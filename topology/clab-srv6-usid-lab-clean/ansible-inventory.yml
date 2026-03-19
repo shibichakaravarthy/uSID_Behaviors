@@ -1,0 +1,45 @@
+all:
+  vars:
+    # The generated inventory is assumed to be used from the clab host.
+    # Hence no http proxy should be used. Therefore we make sure the http
+    # module does not attempt using any global http proxy.
+    ansible_httpapi_use_proxy: false
+  children:
+    linux:
+      hosts:
+        clab-srv6-usid-lab-clean-R1:
+          ansible_host: 172.20.20.28
+        clab-srv6-usid-lab-clean-R2:
+          ansible_host: 172.20.20.30
+        clab-srv6-usid-lab-clean-R3:
+          ansible_host: 172.20.20.21
+        clab-srv6-usid-lab-clean-R4:
+          ansible_host: 172.20.20.36
+        clab-srv6-usid-lab-clean-R5:
+          ansible_host: 172.20.20.22
+        clab-srv6-usid-lab-clean-R6:
+          ansible_host: 172.20.20.29
+        clab-srv6-usid-lab-clean-R7:
+          ansible_host: 172.20.20.33
+        clab-srv6-usid-lab-clean-R8:
+          ansible_host: 172.20.20.27
+        clab-srv6-usid-lab-clean-R9:
+          ansible_host: 172.20.20.31
+        clab-srv6-usid-lab-clean-egress:
+          ansible_host: 172.20.20.26
+        clab-srv6-usid-lab-clean-firewall:
+          ansible_host: 172.20.20.35
+        clab-srv6-usid-lab-clean-host:
+          ansible_host: 172.20.20.32
+        clab-srv6-usid-lab-clean-ids:
+          ansible_host: 172.20.20.23
+        clab-srv6-usid-lab-clean-ingress:
+          ansible_host: 172.20.20.24
+        clab-srv6-usid-lab-clean-load_balancer:
+          ansible_host: 172.20.20.20
+        clab-srv6-usid-lab-clean-monitor_node:
+          ansible_host: 172.20.20.37
+        clab-srv6-usid-lab-clean-server:
+          ansible_host: 172.20.20.34
+        clab-srv6-usid-lab-clean-service_edge:
+          ansible_host: 172.20.20.25
