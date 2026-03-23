@@ -7,59 +7,138 @@ topology:
     ingress:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0012::1/64 dev eth1
+        - ip -6 addr add fc00:1000:0023::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0024::1/64 dev eth3
 
     # Core Routers
     R1:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0023::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0035::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0034::1/64 dev eth3
+        - ip -6 addr add fc00:1000:0036::1/64 dev eth4
+
     R2:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0024::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0046::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0034::2/64 dev eth3
+        - ip -6 addr add fc00:1000:0045::1/64 dev eth4
+
     R3:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0035::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0075::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0056::1/64 dev eth3
+        - ip -6 addr add fc00:1000:0045::2/64 dev eth4
+        - ip -6 addr add fc00:1000:0058::1/64 dev eth5
+
     R4:
-      kind:  linux
+      kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0046::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0068::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0056::2/64 dev eth3
+        - ip -6 addr add fc00:1000:0036::2/64 dev eth4
+        - ip -6 addr add fc00:1000:0067::1/64 dev eth5
+
     R5:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0075::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0711::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0067::2/64 dev eth3
+        - ip -6 addr add fc00:1000:0057::1/64 dev eth4
+
     R6:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0068::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0810::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0058::2/64 dev eth3
+        - ip -6 addr add fc00:1000:0811::1/64 dev eth4
+
     R7:
       kind: linux
       image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0911::1/64 dev eth1
+        - ip -6 addr add fc00:1000:0910::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0057::2/64 dev eth3
+
     R8:
       kind: linux
-      image: frrouting/frr:latest 
-    
+      image: frrouting/frr:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0810::2/64 dev eth1
+        - ip -6 addr add fc00:1000:0910::2/64 dev eth2
+
     # Egress
     egress:
       kind: linux
       image: frrouting/frr:latest
-     
-    #Host
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip -6 addr add fc00:1000:0711::2/64 dev eth1
+        - ip -6 addr add fc00:1000:1112::1/64 dev eth2
+        - ip -6 addr add fc00:1000:0911::2/64 dev eth3
+        - ip -6 addr add fc00:1000:0811::2/64 dev eth4
+
+    # Host
     host:
       kind: linux
       image: ubuntu:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.disable_ipv6=0
+        - sysctl -w net.ipv6.conf.default.disable_ipv6=0
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
+        - ip link set eth0 up
+        - ip -6 addr add fc00:1000:0012::10/64 dev eth0
+        - ip -6 route add default via fc00:1000:0012::1
 
-    #Server
+    # Server
     server:
       kind: linux
       image: ubuntu:latest
+      exec:
+        - sysctl -w net.ipv6.conf.all.disable_ipv6=0
+        - sysctl -w net.ipv6.conf.default.disable_ipv6=0
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
+        - ip link set eth0 up
+        - ip -6 addr add fc00:1000:1112::2/64 dev eth0
+        - ip -6 route add default via fc00:1000:1112::1
 
 
   links:
-  
+
     # Host to Ingress
-    - endpoints: [host:eth1, ingress:eth1] 
+    - endpoints: [host:eth1, ingress:eth1]
 
-    # Ingress to Core entry 
+    # Ingress to Core entry
     - endpoints: [ingress:eth2, R1:eth1]
-    - endpoints: [ingress:eth3, R2:eth1] 
+    - endpoints: [ingress:eth3, R2:eth1]
 
-    # Core full mesh
+    # Core mesh
     - endpoints: [R1:eth2, R3:eth1]
     - endpoints: [R1:eth3, R2:eth3]
     - endpoints: [R1:eth4, R4:eth4]
@@ -73,15 +152,17 @@ topology:
 
     - endpoints: [R4:eth5, R5:eth3]
     - endpoints: [R4:eth2, R6:eth1]
-    
+
+    - endpoints: [R5:eth4, R7:eth3]
+
     - endpoints: [R6:eth2, R8:eth1]
 
     - endpoints: [R7:eth2, R8:eth2]
 
-    #core to egress
+    # Core to Egress
     - endpoints: [R5:eth2, egress:eth1]
     - endpoints: [R7:eth1, egress:eth3]
     - endpoints: [R6:eth4, egress:eth4]
 
-    #egress to server
+    # Egress to Server
     - endpoints: [egress:eth2, server:eth1]

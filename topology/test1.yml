@@ -1,0 +1,72 @@
+name: SRv6-Test-Lab
+
+topology:
+  defaults:
+    sysctls:
+      net.ipv6.conf.all.forwarding: 1
+      net.ipv6.conf.all.seg6_enabled: 1
+      net.ipv6.conf.default.seg6_enabled: 1
+
+  kinds:
+    linux:
+      restart-policy: unless-stopped
+
+  nodes:
+    ingress:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - ./configs/ingress.conf:/etc/frr/frr.conf
+      exec:
+        - sysctl -w net.ipv6.conf.eth1.seg6_enabled=1
+        - sysctl -w net.ipv6.conf.eth2.seg6_enabled=1
+
+    R1:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - ./configs/R1.conf:/etc/frr/frr.conf
+      exec:
+        - sysctl -w net.ipv6.conf.eth1.seg6_enabled=1
+        - sysctl -w net.ipv6.conf.eth2.seg6_enabled=1
+
+    R2:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - ./configs/R2.conf:/etc/frr/frr.conf
+      exec:
+        - sysctl -w net.ipv6.conf.eth1.seg6_enabled=1
+        - sysctl -w net.ipv6.conf.eth2.seg6_enabled=1
+
+    egress:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - ./configs/egress.conf:/etc/frr/frr.conf
+      exec:
+        - sysctl -w net.ipv6.conf.eth1.seg6_enabled=1
+        - sysctl -w net.ipv6.conf.eth2.seg6_enabled=1
+
+    h1:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip -6 addr add fc00:10::10/64 dev eth1
+        - ip link set eth1 up
+        - ip -6 route add default via fc00:10::1
+
+    h2:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip -6 addr add fc00:40::10/64 dev eth1
+        - ip link set eth1 up
+        - ip -6 route add default via fc00:40::1
+
+  links:
+    - endpoints: ["h1:eth1", "ingress:eth1"]
+    - endpoints: ["ingress:eth2", "R1:eth1"]
+    - endpoints: ["R1:eth2", "R2:eth1"]
+    - endpoints: ["R2:eth2", "egress:eth1"]
+    - endpoints: ["egress:eth2", "h2:eth1"]
