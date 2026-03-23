@@ -1,4 +1,4 @@
-name: SRv6_Phase_1
+name: SRv6Phase1
 
 topology:
   nodes:
@@ -19,7 +19,7 @@ topology:
       kind: linux
       image: frrouting/frr:latest
     R4:
-      kind: linux
+      kind:  linux
       image: frrouting/frr:latest
     R5:
       kind: linux
@@ -38,16 +38,16 @@ topology:
     egress:
       kind: linux
       image: frrouting/frr:latest
-    
+     
     #Host
     host:
       kind: linux
-      image: frrouting/frr:latest
+      image: ubuntu:latest
 
     #Server
-    server1:
+    server:
       kind: linux
-      image: frrouting/frr:latest
+      image: ubuntu:latest
 
 
   links:
@@ -84,4 +84,4 @@ topology:
     - endpoints: [R6:eth4, egress:eth4]
 
     #egress to server
-    - endpoints: [egress:eth2, server1:eth1]
+    - endpoints: [egress:eth2, server:eth1]
