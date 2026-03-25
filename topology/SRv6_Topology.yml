@@ -1,79 +1,111 @@
-name: srv6-usid-lab-clean
+name: srv6-usid-lab
 
 topology:
+  defaults:
+    sysctls:
+      net.ipv6.conf.all.forwarding: 1
+
   nodes:
 
+    # =========================
     # Ingress
+    # =========================
     ingress:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/ingress.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
 
+    # =========================
     # Spine Routers
+    # =========================
     R2:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R2.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R3:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R3.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R7:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R7.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
 
+    # =========================
     # Leaf Routers
+    # =========================
     R1:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R1.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R4:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R4.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R5:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R5.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R6:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R6.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R8:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R8.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
+
     R9:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/R9.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
 
-    # Service Layer
-    service_edge:
-      kind: linux
-      image: frrouting/frr:latest
-
-    firewall:
-      kind: linux
-      image: frrouting/frr:latest
-
-    ids:
-      kind: linux
-      image: frrouting/frr:latest
-
-    load_balancer:
-      kind: linux
-      image: frrouting/frr:latest
-
+    # =========================
     # Egress
+    # =========================
     egress:
       kind: linux
       image: frrouting/frr:latest
+      binds:
+        - ./configs/egress.conf:/etc/frr/frr.conf
+        - ./configs/daemons:/etc/frr/daemons
 
-    # Monitoring
-    monitor_node:
-      kind: linux
-      image: frrouting/frr:latest
-
-    # Hosts
+    # =========================
+    # End Hosts
+    # =========================
     host:
       kind: linux
-      image: alpine:latest
+      image: ubuntu:22.04
 
     server:
       kind: linux
-      image: alpine:latest
+      image: ubuntu:22.04
 
   links:
 
@@ -84,7 +116,7 @@ topology:
     - endpoints: ["ingress:eth2", "R1:eth1"]
     - endpoints: ["ingress:eth3", "R4:eth1"]
 
-    # Leaf → Spine (FULL MESH)
+    # Leaf → Spine (Clos Fabric)
     - endpoints: ["R1:eth2", "R2:eth1"]
     - endpoints: ["R1:eth3", "R3:eth1"]
     - endpoints: ["R1:eth4", "R7:eth1"]
@@ -109,18 +141,10 @@ topology:
     - endpoints: ["R9:eth2", "R3:eth6"]
     - endpoints: ["R9:eth3", "R7:eth6"]
 
-    # Leaf → Service Edge
-    - endpoints: ["R6:eth4", "service_edge:eth1"]
-    - endpoints: ["R8:eth4", "service_edge:eth2"]
-
-    # Service Chain (STRICT ORDER)
-    - endpoints: ["service_edge:eth3", "firewall:eth1"]
-    - endpoints: ["firewall:eth2", "ids:eth1"]
-    - endpoints: ["ids:eth2", "load_balancer:eth1"]
-    - endpoints: ["load_balancer:eth2", "egress:eth1"]
+    # Exit Path
+    - endpoints: ["R6:eth4", "egress:eth1"]
+    - endpoints: ["R8:eth4", "egress:eth2"]
 
     # Egress → Server
-    - endpoints: ["egress:eth2", "server:eth1"]
-
-    # Monitoring (attached to spine)
-    - endpoints: ["monitor_node:eth1", "R3:eth7"]
+    - endpoints: ["egress:eth3", "server:eth1"]
+    
