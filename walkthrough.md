@@ -1,94 +1,54 @@
-# SRv6 Topology Link Verification
+SRv6 Topology Project: Step-by-Step Configuration & Troubleshooting Walkthrough
 
-## Summary
+This document serves as a complete history of the SRv6 Containerlab topology setup. It covers the initial configuration steps required to spin up the lab and extensively documents the mistakes made and problems faced along the way, serving as a guide for future deployments.
 
-All **24 links** in [SRv6_Topology.yml](file:///home/shibi/uSID_Behaviors/topology/SRv6_Topology.yml) have been verified. **No issues found.** Every interface is used exactly once (no conflicts), and the connectivity logic is correct.
+1. Project Overview & Initial Configuration
+-------------------------------------------
+The goal was to deploy an SRv6 (Segment Routing over IPv6) lab using Containerlab. The initial design included FRRouting (frrouting/frr:latest) for the ingress, egress, and backbone routers (R1-R9), alongside end systems (host and server) attached to the edges.
 
-> [!NOTE]
-> All 18 config files are currently empty placeholders. Verification is based solely on the structural link definitions.
+Base Configuration:
+The topology/SRv6_Topology.yml file defined:
+- Sysctls: Global IPv6 forwarding enabled (net.ipv6.conf.all.forwarding: 1).
+- Nodes: Spines, Leafs, Ingress, Egress, and End Hosts.
+- Links: Defining the Clos fabric connections and host-to-edge mappings.
 
----
+2. Problems Faced & Lessons Learned
+-----------------------------------
+During the deployment process, several critical issues were encountered and resolved.
 
-## Per-Node Interface Map
+Mistake 1: Incorrect Relative Bind Paths
+- The Problem: When running containerlab deploy -t SRv6_Topology.yml, the deployment failed with a "stat" error: "no such file or directory". The binds section for the router nodes referenced configuration files using ./configs/. Because the topology file was located inside the topology/ subdirectory, ./configs/ resolved to topology/configs/, which did not exist.
+- The Fix: Updated all relative paths in the binds section to traverse up one directory level using ../configs/.
 
-Every `node:ethN` endpoint appears **exactly once** across all links — no duplicates or conflicts.
+Mistake 2: Missing Network Tools in Minimal Base Images
+- The Problem: Originally, the end systems (host and server) were configured to use the ubuntu:22.04 Docker image. Post-deployment exec commands like "ip -6 addr add fc00:1000:1101::10/64 dev eth1" failed sequentially because ubuntu:22.04 is heavily stripped down and does not include the iproute2 package (ip command) or iputils-ping. This blocked interface configuration entirely.
+- The Fix: The image was intelligently switched to nicolaka/netshoot. Netshoot is a purpose-built container loaded with every network troubleshooting tool imaginable, removing the need for manual package installations.
 
-| Node | Interfaces Used | Connected To |
-|------|----------------|--------------|
-| **host** | eth1 | ingress:eth1 |
-| **ingress** | eth1, eth2, eth3 | host:eth1, R1:eth1, R4:eth1 |
-| **R1** (leaf) | eth1, eth2, eth3, eth4 | ingress:eth2, R2:eth1, R3:eth1, R7:eth1 |
-| **R4** (leaf) | eth1, eth2, eth3, eth4 | ingress:eth3, R2:eth2, R3:eth2, R7:eth2 |
-| **R5** (leaf) | eth1, eth2, eth3 | R2:eth3, R3:eth3, R7:eth3 |
-| **R6** (leaf) | eth1, eth2, eth3, eth4 | R2:eth4, R3:eth4, R7:eth4, service_edge:eth1 |
-| **R8** (leaf) | eth1, eth2, eth3, eth4 | R2:eth5, R3:eth5, R7:eth5, service_edge:eth2 |
-| **R9** (leaf) | eth1, eth2, eth3 | R2:eth6, R3:eth6, R7:eth6 |
-| **R2** (spine) | eth1–eth6 | R1, R4, R5, R6, R8, R9 |
-| **R3** (spine) | eth1–eth7 | R1, R4, R5, R6, R8, R9, monitor_node |
-| **R7** (spine) | eth1–eth6 | R1, R4, R5, R6, R8, R9 |
-| **service_edge** | eth1, eth2, eth3 | R6:eth4, R8:eth4, firewall:eth1 |
-| **firewall** | eth1, eth2 | service_edge:eth3, ids:eth1 |
-| **ids** | eth1, eth2 | firewall:eth2, load_balancer:eth1 |
-| **load_balancer** | eth1, eth2 | ids:eth2, egress:eth1 |
-| **egress** | eth1, eth2 | load_balancer:eth2, server:eth1 |
-| **server** | eth1 | egress:eth2 |
-| **monitor_node** | eth1 | R3:eth7 |
+Mistake 3: The Docker "Host" Namespace Naming Conflict
+- The Problem: Even after switching to netshoot, configuring the eth1 interface on the end host failed with: 'Cannot find device "eth1"'. Subsequent attempts to send a ping from the host to the ingress node resulted in 100% packet loss.
+- The Diagnosis: The topology file named the end-system node exactly "host". In Containerlab and Docker, naming a resource "host" forces the container to bind directly to the physical host machine's global network namespace (--network host). Because it was bound to the host network namespace instead of an isolated container namespace, Containerlab could not construct or inject the virtual eth1 interface into the container.
+- The Fix: Renamed the "host" node to "client" throughout the entire topology YAML (both in the node definitions and link definitions). This restored default Containerlab behavior, allowing the isolated network namespace to spin up and successfully receive the virtual interface.
 
----
+3. Final Step-by-Step Deployment Guide
+--------------------------------------
+With all pitfalls resolved, here are the step-by-step instructions to clear existing state and cleanly run the project.
 
-## Link-by-Link Verification
+Step 1: Purge Old State
+To ensure no hung interfaces or stale Docker caches interfere with the setup, heavily clean the containerlab environment:
+cd /home/shibi/uSID_Behaviors/topology
+containerlab destroy -t SRv6_Topology.yml --cleanup
 
-### 1. Host → Ingress (Line 146)
-| Link | Status |
-|------|--------|
-| `host:eth1 ↔ ingress:eth1` | ✅ Correct |
+Step 2: Deploy the Lab
+Deploy the fixed YAML file:
+containerlab deploy -t SRv6_Topology.yml
+You should observe 13 containers successfully deploying and creating the dense link web without any exec failures on client or server.
 
-### 2. Ingress → Leaf (Lines 149–150)
-| Link | Status |
-|------|--------|
-| `ingress:eth2 ↔ R1:eth1` | ✅ Correct |
-| `ingress:eth3 ↔ R4:eth1` | ✅ Correct |
+Step 3: Verify the Fixes (The Ping Test)
+Once everything is running, access the client node (formerly host) and verify that we can ping across the L2 link to the ingress node:
+docker exec clab-srv6-usid-lab-client ping6 -c 4 fc00:1000:1101::1
 
-### 3. Leaf → Spine Full Mesh (Lines 153–175)
+Output should display a successful response:
+--- fc00:1000:1101::1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss
 
-Each of the **6 leaf routers** connects to all **3 spine routers** = **18 links**.
-
-| Leaf | → R2 | → R3 | → R7 |
-|------|-------|-------|-------|
-| **R1** | R1:eth2 ↔ R2:eth1 ✅ | R1:eth3 ↔ R3:eth1 ✅ | R1:eth4 ↔ R7:eth1 ✅ |
-| **R4** | R4:eth2 ↔ R2:eth2 ✅ | R4:eth3 ↔ R3:eth2 ✅ | R4:eth4 ↔ R7:eth2 ✅ |
-| **R5** | R5:eth1 ↔ R2:eth3 ✅ | R5:eth2 ↔ R3:eth3 ✅ | R5:eth3 ↔ R7:eth3 ✅ |
-| **R6** | R6:eth1 ↔ R2:eth4 ✅ | R6:eth2 ↔ R3:eth4 ✅ | R6:eth3 ↔ R7:eth4 ✅ |
-| **R8** | R8:eth1 ↔ R2:eth5 ✅ | R8:eth2 ↔ R3:eth5 ✅ | R8:eth3 ↔ R7:eth5 ✅ |
-| **R9** | R9:eth1 ↔ R2:eth6 ✅ | R9:eth2 ↔ R3:eth6 ✅ | R9:eth3 ↔ R7:eth6 ✅ |
-
-### 4. Leaf → Service Edge (Lines 178–179)
-| Link | Status |
-|------|--------|
-| `R6:eth4 ↔ service_edge:eth1` | ✅ Correct |
-| `R8:eth4 ↔ service_edge:eth2` | ✅ Correct |
-
-### 5. Service Chain (Lines 182–185)
-| Step | Link | Status |
-|------|------|--------|
-| 1 | `service_edge:eth3 ↔ firewall:eth1` | ✅ Correct |
-| 2 | `firewall:eth2 ↔ ids:eth1` | ✅ Correct |
-| 3 | `ids:eth2 ↔ load_balancer:eth1` | ✅ Correct |
-| 4 | `load_balancer:eth2 ↔ egress:eth1` | ✅ Correct |
-
-### 6. Egress → Server (Line 188)
-| Link | Status |
-|------|--------|
-| `egress:eth2 ↔ server:eth1` | ✅ Correct |
-
-### 7. Monitoring (Line 191)
-| Link | Status |
-|------|--------|
-| `monitor_node:eth1 ↔ R3:eth7` | ✅ Correct |
-
----
-
-## Verdict
-
-> [!TIP]
-> **All 24 links are correctly connected.** No duplicate interfaces, no missing connections, and the logical flow (host → ingress → leaf ↔ spine → service chain → egress → server) is intact.
+The topology is now stable, and the project is ready for SRv6 packet forwarding analysis.

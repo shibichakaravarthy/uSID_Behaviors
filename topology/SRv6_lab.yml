@@ -1,4 +1,4 @@
-name: srv6-usid-lab
+name: SRv6-lab
 
 topology:
   defaults:
@@ -14,8 +14,8 @@ topology:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/ingress.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/ingress.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     # =========================
     # Spine Routers
@@ -24,22 +24,22 @@ topology:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R2.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R2.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R3:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R3.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R3.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R7:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R7.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R7.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     # =========================
     # Leaf Routers
@@ -48,43 +48,43 @@ topology:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R1.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R1.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R4:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R4.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R4.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R5:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R5.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R5.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R6:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R6.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R6.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R8:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R8.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R8.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     R9:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/R9.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/R9.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     # =========================
     # Egress
@@ -93,24 +93,32 @@ topology:
       kind: linux
       image: frrouting/frr:latest
       binds:
-        - ./configs/egress.conf:/etc/frr/frr.conf
-        - ./configs/daemons:/etc/frr/daemons
+        - ../configs/egress.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
 
     # =========================
     # End Hosts
     # =========================
-    host:
+    client:
       kind: linux
-      image: ubuntu:22.04
+      image: alpine:latest
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1101::10/64 dev eth1
+        - ip -6 route add default via fc00:1000:1101::1 dev eth1
 
     server:
       kind: linux
-      image: ubuntu:22.04
+      image: alpine:latest
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1213::10/64 dev eth1
+        - ip -6 route add default via fc00:1000:1213::1 dev eth1
 
   links:
 
     # Host → Ingress
-    - endpoints: ["host:eth1", "ingress:eth1"]
+    - endpoints: ["client:eth1", "ingress:eth1"]
 
     # Ingress → Leaf
     - endpoints: ["ingress:eth2", "R1:eth1"]
