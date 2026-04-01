@@ -101,20 +101,21 @@ topology:
     # =========================
     client:
       kind: linux
-      image: alpine:latest
+      image: ubuntu:latest
       exec:
+        - apt update && apt upgrade -y
+        - apt install -y iputils-ping && apt install -y iproute2
         - ip link set eth1 up
         - ip -6 addr add fc00:1000:1101::10/64 dev eth1
-        - ip -6 route add default via fc00:1000:1101::1 dev eth1
 
     server:
       kind: linux
-      image: alpine:latest
+      image: ubuntu:latest
       exec:
+        - apt update && apt upgrade -y
+        - apt install -y iputils-ping && apt install -y iproute2
         - ip link set eth1 up
         - ip -6 addr add fc00:1000:1213::10/64 dev eth1
-        - ip -6 route add default via fc00:1000:1213::1 dev eth1
-
   links:
 
     # Host → Ingress
