@@ -29,6 +29,18 @@ Mistake 3: The Docker "Host" Namespace Naming Conflict
 - The Diagnosis: The topology file named the end-system node exactly "host". In Containerlab and Docker, naming a resource "host" forces the container to bind directly to the physical host machine's global network namespace (--network host). Because it was bound to the host network namespace instead of an isolated container namespace, Containerlab could not construct or inject the virtual eth1 interface into the container.
 - The Fix: Renamed the "host" node to "client" throughout the entire topology YAML (both in the node definitions and link definitions). This restored default Containerlab behavior, allowing the isolated network namespace to spin up and successfully receive the virtual interface.
 
+Mistake 4: apply_tc.sh Script set -e and pkill Traps
+- The Problem: The network impairment script apply_tc.sh failed immediately and silently on execution. Later, when checking dynamic impairments on R3, it failed again on the pkill step, terminating the script due to set -e.
+- The Diagnosis: 
+  1. Bash post-increment ((container_count++)) starting at 0 evaluates to an arithmetic 0, natively returning an exit status of 1. Under set -euo pipefail, this aborted the script. 
+  2. pkill -f 'sleep.*tc qdisc change' matched its own bash -c wrapper because the search matched the execution string itself, effectively sending a SIGTERM to itself.
+- The Fix: Changed the increment to a standard reassignment container_count=$((container_count + 1)). De-weaponized the pkill by applying a regex bracket trick pkill -f '[s]leep.*tc qdisc change' so the string no longer matches its own executing pattern.
+
+Problem 5: End-to-End Ping Failure (Server Unreachable via ISIS)
+- The Problem: When pinging from client1 to the server (fc00:1000:1213::10), 100% packet loss was observed persistently when impairments were enabled.
+- The Diagnosis: Tracing routes from ingress revealed it lacked a route to the server's subnet. Checking egress showed 0 IS-IS neighbors. Checking R6 (attached to egress) showed the interface connecting them was stuck in an IS-IS "Initializing" state indefinitely. We found that the `apply_tc.sh` script applied a Token Bucket Filter (TBF) with a `burst` limit of `32kbit` (roughly ~4000 bytes). Because IS-IS pads its Hello packets to full MTU (1497 bytes), sending a couple back-to-back packets alongside regular traffic would instantly exhaust the 4000-byte token bucket burst allowance and force the queue to drop the IS-IS network control packets. This constantly severed the OSPF/IS-IS adjacency!
+- The Fix: Updated `apply_tc.sh` and permanently increased the TBF token bucket size: changed `burst 32kbit` to `burst 1mbit`. This expands the momentary buffer sufficiently to easily digest simultaneous large IS-IS protocol bursts without artificial drop-tailing them. Pings now reliably succeed continuously across the dynamically impaired paths yielding the intended ~15-55ms jitter/latency payload tracking!
+
 3. Final Step-by-Step Deployment Guide
 --------------------------------------
 With all pitfalls resolved, here are the step-by-step instructions to clear existing state and cleanly run the project.
