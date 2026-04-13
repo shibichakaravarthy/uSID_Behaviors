@@ -13,6 +13,11 @@ topology:
     ingress:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/ingress.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -25,6 +30,11 @@ topology:
       image: frrouting/frr:latest
       cpu: 0.5
       memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R2.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -34,6 +44,11 @@ topology:
       image: frrouting/frr:latest
       cpu: 0.5
       memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R3.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -43,6 +58,11 @@ topology:
       image: frrouting/frr:latest
       cpu: 0.5
       memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R7.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -53,6 +73,11 @@ topology:
     R1:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R1.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -60,6 +85,11 @@ topology:
     R4:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R4.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -67,6 +97,11 @@ topology:
     R5:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R5.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -74,6 +109,11 @@ topology:
     R6:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R6.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -81,6 +121,11 @@ topology:
     R8:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R8.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -88,6 +133,11 @@ topology:
     R9:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/R9.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -98,6 +148,11 @@ topology:
     egress:
       kind: linux
       image: frrouting/frr:latest
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: 1
+        net.ipv6.conf.default.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_require_hmac: 0
+        net.ipv6.conf.lo.seg6_enabled: 1
       binds:
         - ../configs/egress.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
@@ -112,7 +167,7 @@ topology:
         - ip link set eth1 up
         - ip -6 addr add fc00:1000:1101::10/64 dev eth1
         - ip -6 route replace default via fc00:1000:1101::1 dev eth1
-    
+
     client2:
       kind: linux
       image: nicolaka/netshoot
@@ -137,17 +192,30 @@ topology:
         - ip -6 addr add fc00:1000:1213::10/64 dev eth1
         - ip -6 route replace default via fc00:1000:1213::1 dev eth1
 
-    #Switch
+    # =========================
+    # Switch (L2 bridge between clients and ingress)
+    # =========================
     sw1:
-      kind: ovs-bridge
+      kind: linux
       image: alpine:latest
+      exec:
+        - ip link add name br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set eth3 master br0
+        - ip link set eth4 master br0
+        - ip link set br0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+        - ip link set eth4 up
 
   # =========================
   # Links
   # =========================
   links:
 
-    # Host → Switch
+    # Clients → Switch
     - endpoints: ["client1:eth1", "sw1:eth1"]
     - endpoints: ["client2:eth1", "sw1:eth2"]
     - endpoints: ["client3:eth1", "sw1:eth3"]
@@ -190,4 +258,3 @@ topology:
 
     # Egress → Server
     - endpoints: ["egress:eth3", "server:eth1"]
-    
