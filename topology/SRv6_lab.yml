@@ -12,7 +12,7 @@ topology:
     # =========================
     ingress:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -27,7 +27,7 @@ topology:
     # =========================
     R2:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       cpu: 0.5
       memory: 256Mi
       sysctls:
@@ -41,7 +41,7 @@ topology:
 
     R3:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       cpu: 0.5
       memory: 256Mi
       sysctls:
@@ -55,7 +55,7 @@ topology:
 
     R7:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       cpu: 0.5
       memory: 256Mi
       sysctls:
@@ -72,7 +72,7 @@ topology:
     # =========================
     R1:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -84,7 +84,7 @@ topology:
 
     R4:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -96,7 +96,7 @@ topology:
 
     R5:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -108,7 +108,7 @@ topology:
 
     R6:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -120,7 +120,7 @@ topology:
 
     R8:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -132,7 +132,7 @@ topology:
 
     R9:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -147,7 +147,7 @@ topology:
     # =========================
     egress:
       kind: linux
-      image: frrouting/frr:latest
+      image: quay.io/frrouting/frr:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: 1
         net.ipv6.conf.default.seg6_enabled: 1
@@ -184,12 +184,20 @@ topology:
         - ip -6 addr add fc00:1000:1101::30/64 dev eth1
         - ip -6 route replace default via fc00:1000:1101::1 dev eth1
 
-    server:
+    webserver:
       kind: linux
       image: nicolaka/netshoot
       exec:
         - ip link set eth1 up
         - ip -6 addr add fc00:1000:1213::10/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1213::1 dev eth1
+    
+    backup-server:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1213::20/64 dev eth1
         - ip -6 route replace default via fc00:1000:1213::1 dev eth1
 
     # =========================
@@ -209,6 +217,19 @@ topology:
         - ip link set eth2 up
         - ip link set eth3 up
         - ip link set eth4 up
+    
+    sw2:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip link add name br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set eth3 master br0
+        - ip link set br0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
 
   # =========================
   # Links
@@ -256,5 +277,9 @@ topology:
     - endpoints: ["R6:eth4", "egress:eth1"]
     - endpoints: ["R8:eth4", "egress:eth2"]
 
-    # Egress → Server
-    - endpoints: ["egress:eth3", "server:eth1"]
+    # Egress → sw2
+    - endpoints: ["egress:eth3", "sw2:eth1"]
+  
+    # sw2 → webserver and backup_server
+    - endpoints: ["sw2:eth2", "webserver:eth1"]
+    - endpoints: ["sw2:eth3", "backup-server:eth1"]
