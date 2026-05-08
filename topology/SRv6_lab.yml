@@ -21,6 +21,9 @@ topology:
       binds:
         - ../configs/ingress.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+        - ../bash/ingress-policy.sh:/bash/ingress-policy.sh
+      exec:
+        - bash /bash/ingress-policy.sh
 
     # =========================
     # Spine Routers
@@ -52,6 +55,9 @@ topology:
       binds:
         - ../configs/R3.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+        - ../bash/R3-SRv6.sh:/bash/R3-SRv6.sh
+      exec:
+        - bash /bash/R3-SRv6.sh
 
     R7:
       kind: linux
@@ -129,6 +135,9 @@ topology:
       binds:
         - ../configs/R8.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+        - ../bash/R8-SRv6.sh:/bash/R8-SRv6.sh
+      exec:
+        - bash /bash/R8-SRv6.sh
 
     R9:
       kind: linux
@@ -156,6 +165,9 @@ topology:
       binds:
         - ../configs/egress.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+        - ../bash/egress-policy.sh:/bash/egress-policy.sh
+      exec:
+        - bash /bash/egress-policy.sh
 
     # =========================
     # End Hosts
