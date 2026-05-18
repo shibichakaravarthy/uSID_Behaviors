@@ -7,3 +7,5 @@ modprobe seg6_loc
 ip -6 route add fc00:1000:8::100/128 \
  encap seg6local action End \
  dev lo
+
+ 
