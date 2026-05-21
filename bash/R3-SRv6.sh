@@ -4,6 +4,6 @@
 modprobe seg6_loc
 
 # Add SRv6 policy
-ip -6 route add fc00:1000:3::100/128 \
+ip -6 route add fc00:1000:3::/128 \
  encap seg6local action End \
  dev lo

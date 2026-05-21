@@ -1,6 +1,3 @@
-
-Copy
-
 #!/bin/bash
 set -euo pipefail
  
