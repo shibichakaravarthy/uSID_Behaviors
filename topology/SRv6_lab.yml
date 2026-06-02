@@ -25,6 +25,9 @@ topology:
       exec:
         - /usr/lib/frr/frrinit.sh start
         - bash /bash/ingress-policy.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     # =========================
     # Spine Routers
@@ -44,6 +47,9 @@ topology:
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R3:
       kind: linux
@@ -62,6 +68,9 @@ topology:
       exec:
         - /usr/lib/frr/frrinit.sh start
         - bash /bash/R3-SRv6.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R7:
       kind: linux
@@ -78,6 +87,9 @@ topology:
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     # =========================
     # Leaf Routers
@@ -97,6 +109,9 @@ topology:
       exec:
         - /usr/lib/frr/frrinit.sh start
         - bash /bash/R1-SRv6.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R4:
       kind: linux
@@ -111,6 +126,9 @@ topology:
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R5:
       kind: linux
@@ -125,6 +143,9 @@ topology:
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R6:
       kind: linux
@@ -139,6 +160,9 @@ topology:
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R8:
       kind: linux
@@ -155,6 +179,9 @@ topology:
       exec:
         - /usr/lib/frr/frrinit.sh start
         - bash /bash/R8-SRv6.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     R9:
       kind: linux
@@ -169,6 +196,9 @@ topology:
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     # =========================
     # Egress
@@ -188,6 +218,9 @@ topology:
       exec:
         - /usr/lib/frr/frrinit.sh start
         - bash /bash/egress-policy.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
     # =========================
     # End Hosts
@@ -257,7 +290,10 @@ topology:
         - ip link set eth2 up
         - ip link set eth3 up
         - ip link set eth4 up
-    
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
     sw2:
       kind: linux
       image: alpine:latest
@@ -272,6 +308,9 @@ topology:
         - ip link set eth2 up
         - ip link set eth3 up
         - ip link set eth4 up
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
 
   # =========================
   # Links

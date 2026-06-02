@@ -27,7 +27,7 @@ exec_in_container() {
   local name
   name=$(container_name "$node")
  
-  if ! docker exec "$name" bash -c "$cmd"; then
+  if ! docker exec -u root "$name" bash -c "$cmd"; then
     log_error "Command failed on $node"
     return 1
   fi
