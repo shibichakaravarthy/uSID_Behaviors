@@ -3,7 +3,7 @@ name: SRv6-lab
 topology:
   defaults:
     sysctls:
-      net.ipv6.conf.all.forwarding: 1
+      net.ipv6.conf.all.forwarding: "1"
 
   nodes:
 
@@ -12,17 +12,18 @@ topology:
     # =========================
     ingress:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/ingress.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
         - ../bash/ingress-policy.sh:/bash/ingress-policy.sh
       exec:
+        - /usr/lib/frr/frrinit.sh start
         - bash /bash/ingress-policy.sh
 
     # =========================
@@ -30,143 +31,162 @@ topology:
     # =========================
     R2:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       cpu: 0.5
       memory: 256Mi
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R2.conf:/etc/frr/frr.conf
+        - ../configs/R2.conf:/etc/frr/frr.conf 
         - ../configs/daemons:/etc/frr/daemons
+      exec:
+        - /usr/lib/frr/frrinit.sh start
 
     R3:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       cpu: 0.5
       memory: 256Mi
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R3.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
         - ../bash/R3-SRv6.sh:/bash/R3-SRv6.sh
       exec:
+        - /usr/lib/frr/frrinit.sh start
         - bash /bash/R3-SRv6.sh
 
     R7:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       cpu: 0.5
       memory: 256Mi
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R7.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+      exec:
+        - /usr/lib/frr/frrinit.sh start
 
     # =========================
     # Leaf Routers
     # =========================
     R1:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R1.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+        - ../bash/R1-SRv6.sh:/bash/R1-SRv6.sh
+      exec:
+        - /usr/lib/frr/frrinit.sh start
+        - bash /bash/R1-SRv6.sh
 
     R4:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R4.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+      exec:
+        - /usr/lib/frr/frrinit.sh start
 
     R5:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R5.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+      exec:
+        - /usr/lib/frr/frrinit.sh start
 
     R6:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R6.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+      exec:
+        - /usr/lib/frr/frrinit.sh start
 
     R8:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R8.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
         - ../bash/R8-SRv6.sh:/bash/R8-SRv6.sh
       exec:
+        - /usr/lib/frr/frrinit.sh start
         - bash /bash/R8-SRv6.sh
 
     R9:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/R9.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+      exec:
+        - /usr/lib/frr/frrinit.sh start
 
     # =========================
     # Egress
     # =========================
     egress:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
-        net.ipv6.conf.all.seg6_enabled: 1
-        net.ipv6.conf.default.seg6_enabled: 1
-        net.ipv6.conf.all.seg6_require_hmac: 0
-        net.ipv6.conf.lo.seg6_enabled: 1
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
         - ../configs/egress.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
         - ../bash/egress-policy.sh:/bash/egress-policy.sh
       exec:
+        - /usr/lib/frr/frrinit.sh start
         - bash /bash/egress-policy.sh
 
     # =========================
