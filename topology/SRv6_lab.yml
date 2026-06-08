@@ -43,7 +43,7 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R2.conf:/etc/frr/frr.conf 
+        - ../configs/R2.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
@@ -223,6 +223,49 @@ topology:
         - SYS_ADMIN
 
     # =========================
+    # Service Function Chain
+    # =========================
+
+    firewall:
+      kind: linux
+      image: quay.io/frrouting/frr:10.5.3
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/firewall.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
+
+      exec:
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    ids:
+      kind: linux
+      image: quay.io/frrouting/frr:10.5.3
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/ids.conf:/etc/frr/frr.conf
+        - ../configs/daemons:/etc/frr/daemons
+
+      exec:
+        - ip link set eth1 up
+        - ip link set eth2 up
+
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    # =========================
     # End Hosts
     # =========================
     client1:
@@ -256,7 +299,7 @@ topology:
         - ip link set eth1 up
         - ip -6 addr add fc00:1000:1213::10/64 dev eth1
         - ip -6 route replace default via fc00:1000:1213::1 dev eth1
-    
+
     backup-server:
       kind: linux
       image: nicolaka/netshoot
@@ -273,8 +316,10 @@ topology:
         - ip -6 addr add fc00:1000:1213::30/64 dev eth1
         - ip -6 route replace default via fc00:1000:1213::1 dev eth1
 
+
+
     # =========================
-    # Switch (L2 bridge between clients and ingress)
+    # Switch (L2 bridge)
     # =========================
     sw1:
       kind: linux
@@ -317,15 +362,15 @@ topology:
   # =========================
   links:
 
-    # Clients → Switch
+    # Clients → Switch1
     - endpoints: ["client1:eth1", "sw1:eth1"]
     - endpoints: ["client2:eth1", "sw1:eth2"]
     - endpoints: ["client3:eth1", "sw1:eth3"]
 
-    # Switch → Ingress
+    # Switch1 → Ingress
     - endpoints: ["sw1:eth4", "ingress:eth1"]
 
-    # Ingress → Leaf
+    # ingress → R1 and R4
     - endpoints: ["ingress:eth2", "R1:eth1"]
     - endpoints: ["ingress:eth3", "R4:eth1"]
 
@@ -354,13 +399,19 @@ topology:
     - endpoints: ["R9:eth2", "R3:eth6"]
     - endpoints: ["R9:eth3", "R7:eth6"]
 
-    # Exit Path
-    - endpoints: ["R6:eth4", "egress:eth1"]
-    - endpoints: ["R8:eth4", "egress:eth2"]
+    # Exit Path: R6/R8 → Firewall
+    - endpoints: ["R6:eth4", "firewall:eth1"]
+    - endpoints: ["R8:eth4", "firewall:eth2"]
+
+    # Firewall → IDS
+    - endpoints: ["firewall:eth3", "ids:eth1"]
+
+    # IDS → Egress
+    - endpoints: ["ids:eth2", "egress:eth1"]
 
     # Egress → sw2
-    - endpoints: ["egress:eth3", "sw2:eth1"]
-  
+    - endpoints: ["egress:eth2", "sw2:eth1"]
+
     # sw2 → webserver and backup_server
     - endpoints: ["sw2:eth2", "webserver:eth1"]
     - endpoints: ["sw2:eth3", "backup-server:eth1"]
