@@ -10,7 +10,7 @@ topology:
     # =========================
     # Ingress
     # =========================
-    ingress1:
+    edge1:
       kind: linux
       image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
@@ -30,7 +30,7 @@ topology:
         - SYS_ADMIN
 
 
-    ingress2:
+    edge2:
       kind: linux
       image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
@@ -49,7 +49,7 @@ topology:
         - NET_ADMIN
         - SYS_ADMIN
 
-    ingress3:
+    edge3:
       kind: linux
       image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
@@ -242,7 +242,7 @@ topology:
     # =========================
     # Egress
     # =========================
-    egress:
+    edge4:
       kind: linux
       image: bmcdougall/frr-srv6-usid:1.4
       sysctls:
@@ -315,9 +315,12 @@ topology:
       binds:
         - ../configs/ids2.conf:/etc/frr/frr.conf
         - ../configs/daemons:/etc/frr/daemons
+        - ../bash/ids2-policy.sh:/bash/ids2-policy.sh
 
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/ids2-policy.sh
+
         - ip link set eth1 up
         - ip link set eth2 up
         - ip link set eth3 up
@@ -611,10 +614,10 @@ topology:
     - endpoints: ["sw1:eth4", "ce1:eth1"]
 
     # ce1 → sw2
-    - endpoints: ["ce1:eth2", "ingress1:eth1"]
+    - endpoints: ["ce1:eth2", "edge1:eth1"]
 
     # Ingress → ids2
-    - endpoints: ["ingress1:eth2", "ids2:eth1"]
+    - endpoints: ["edge1:eth2", "ids2:eth1"]
 
     # ids2 → R1 and R4
     - endpoints: ["ids2:eth2", "R1:eth1"]
@@ -634,8 +637,8 @@ topology:
     - endpoints: ["R5:eth3", "R7:eth3"]
     - endpoints: ["R5:eth4", "ids3:eth2"]
 
-    - endpoints: ["ids3:eth1", "ingress3:eth2"]
-    - endpoints: ["ingress3:eth1", "ce3:eth2"]
+    - endpoints: ["ids3:eth1", "edge3:eth2"]
+    - endpoints: ["edge3:eth1", "ce3:eth2"]
     - endpoints: ["ce3:eth1", "sw4:eth4"]
 
     #R&D to sw4
@@ -656,9 +659,9 @@ topology:
     - endpoints: ["R9:eth3", "R7:eth6"]
     - endpoints: ["R9:eth4", "ids1:eth2"]
 
-    - endpoints: ["ids1:eth1", "ingress2:eth2"]
+    - endpoints: ["ids1:eth1", "edge2:eth2"]
 
-    - endpoints: ["ingress2:eth1", "ce4:eth2"]
+    - endpoints: ["edge2:eth1", "ce4:eth2"]
     - endpoints: ["ce4:eth1", "sw3:eth4"]
 
     #Client1 -> sw3
@@ -673,10 +676,10 @@ topology:
     - endpoints: ["R8:eth4", "firewall:eth2"]
 
     # Firewall → Egress
-    - endpoints: ["firewall:eth3", "egress:eth1"]
+    - endpoints: ["firewall:eth3", "edge4:eth1"]
 
     # Egress → sw2
-    - endpoints: ["egress:eth2", "ce2:eth2"]
+    - endpoints: ["edge4:eth2", "ce2:eth2"]
     - endpoints: ["ce2:eth1", "sw2:eth1"]
 
     # sw2 → webserver and backup_server
