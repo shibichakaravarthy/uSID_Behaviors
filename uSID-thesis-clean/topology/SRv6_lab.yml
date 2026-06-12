@@ -1,4 +1,4 @@
-name: SRv6-lab
+name: srv6-lab
 
 topology:
   defaults:
@@ -19,12 +19,12 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/edge1.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/edge1-policy.sh:/bash/edge1-policy.sh
+        - ../configs/SRv6/edge1.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/edge1.sh:/bash/srv6_bash/edge1.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/edge1-policy.sh
+        - bash /bash/srv6_bash/edge1.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -39,12 +39,12 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/edge2.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/edge2-policy.sh:/bash/edge2-policy.sh
+        - ../configs/SRv6/edge2.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/edge2.sh:/bash/srv6_bash/edge2.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/edge2-policy.sh
+        - bash /bash/srv6_bash/edge2.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -58,12 +58,34 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/edge3.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/edge3-policy.sh:/bash/edge3-policy.sh
+        - ../configs/SRv6/edge3.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/edge3.sh:/bash/srv6_bash/edge3.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/edge3-policy.sh
+        - bash /bash/srv6_bash/edge3.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    # =========================
+    # egress
+    # =========================
+    edge4:
+      kind: linux
+      image: quay.io/frrouting/frr:10.6.0
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.all.seg6_require_hmac: "0"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/SRv6/edge4.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/edge4.sh:/bash/srv6_bash/edge4.sh
+      exec:
+        - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/edge4.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -82,8 +104,8 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R2.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/R2.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
       cap-add:
@@ -101,12 +123,12 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R3.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/R3-SRv6.sh:/bash/R3-SRv6.sh
+        - ../configs/SRv6/R3.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/R3.sh:/bash/srv6_bash/R3.sh  
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/R3-SRv6.sh
+        - bash /bash/srv6_bash/R3.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -122,8 +144,8 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R7.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/R7.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
       cap-add:
@@ -142,12 +164,12 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R1.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/R1-SRv6.sh:/bash/R1-SRv6.sh
+        - ../configs/SRv6/R1.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/R1.sh:/bash/srv6_bash/R1.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/R1-SRv6.sh
+        - bash /bash/srv6_bash/R1.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -161,8 +183,8 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R4.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/R4.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
       cap-add:
@@ -178,8 +200,8 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R5.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/R5.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
       cap-add:
@@ -195,8 +217,8 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R6.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/R6.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
       cap-add:
@@ -212,12 +234,12 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R8.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/R8-SRv6.sh:/bash/R8-SRv6.sh
+        - ../configs/SRv6/R8.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/R8.sh:/bash/srv6_bash/R8.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/R8-SRv6.sh
+        - bash /bash/srv6_bash/R8.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -231,35 +253,15 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/R9.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/R9.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
 
-    # =========================
-    # edge4
-    # =========================
-    edge4:
-      kind: linux
-      image: quay.io/frrouting/frr:10.6.0
-      sysctls:
-        net.ipv6.conf.all.seg6_enabled: "1"
-        net.ipv6.conf.default.seg6_enabled: "1"
-        net.ipv6.conf.all.seg6_require_hmac: "0"
-        net.ipv6.conf.lo.seg6_enabled: "1"
-      binds:
-        - ../configs/edge4.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/edge4-policy.sh:/bash/edge4-policy.sh
-      exec:
-        - /usr/lib/frr/frrinit.sh start
-        - bash /bash/edge4-policy.sh
-      cap-add:
-        - NET_ADMIN
-        - SYS_ADMIN
+
 
     # =========================
     # Service Function Chain
@@ -273,11 +275,13 @@ topology:
         net.ipv6.conf.default.seg6_enabled: "1"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/firewall.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/firewall.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/FW1.sh:/bash/srv6_bash/FW1.sh
 
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/FW1.sh
         - ip link set eth1 up
         - ip link set eth2 up
         - ip link set eth3 up
@@ -294,13 +298,16 @@ topology:
         net.ipv6.conf.default.seg6_enabled: "1"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ids1.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/ids1.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/ids1.sh:/bash/srv6_bash/ids1.sh
 
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/ids1.sh
         - ip link set eth1 up
         - ip link set eth2 up
+        - ip link set eth3 up
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -313,14 +320,15 @@ topology:
         net.ipv6.conf.default.seg6_enabled: "1"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ids2.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/ids2.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/ids2.sh:/bash/srv6_bash/ids2.sh
 
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/ids2.sh
         - ip link set eth1 up
         - ip link set eth2 up
-        - ip link set eth3 up
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -333,11 +341,13 @@ topology:
         net.ipv6.conf.default.seg6_enabled: "1"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ids3.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
+        - ../configs/SRv6/ids3.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../bash/srv6_bash/ids3.sh:/bash/srv6_bash/ids3.sh
 
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/ids3.sh
         - ip link set eth1 up
         - ip link set eth2 up
       cap-add:
@@ -455,12 +465,10 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ce1.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/ce1-policy.sh:/bash/ce1-policy.sh
+        - ../configs/SRv6/ce1.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/ce1-policy.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -474,12 +482,10 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ce2.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/ce2-policy.sh:/bash/ce2-policy.sh
+        - ../configs/SRv6/ce2.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/ce2-policy.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -493,12 +499,10 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ce3.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/ce3-policy.sh:/bash/ce3-policy.sh
+        - ../configs/SRv6/ce3.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/ce3-policy.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -512,12 +516,10 @@ topology:
         net.ipv6.conf.all.seg6_require_hmac: "0"
         net.ipv6.conf.lo.seg6_enabled: "1"
       binds:
-        - ../configs/ce4.conf:/etc/frr/frr.conf
-        - ../configs/daemons:/etc/frr/daemons
-        - ../bash/ce4-policy.sh:/bash/ce4-policy.sh
+        - ../configs/SRv6/ce4.conf:/etc/frr/frr.conf
+        - ../configs/SRv6/daemons:/etc/frr/daemons
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /bash/ce4-policy.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -613,12 +615,12 @@ topology:
     # ce1 → sw2
     - endpoints: ["ce1:eth2", "edge1:eth1"]
 
-    # Ingress → ids2
-    - endpoints: ["edge1:eth2", "ids2:eth1"]
+    # Ingress → ids1
+    - endpoints: ["edge1:eth2", "ids1:eth1"]
 
-    # ids2 → R1 and R4
-    - endpoints: ["ids2:eth2", "R1:eth1"]
-    - endpoints: ["ids2:eth3", "R4:eth1"]
+    # ids1 → R1 and R4
+    - endpoints: ["ids1:eth2", "R1:eth1"]
+    - endpoints: ["ids1:eth3", "R4:eth1"]
 
     # Leaf → Spine (Clos Fabric)
     - endpoints: ["R1:eth2", "R2:eth1"]
@@ -654,9 +656,9 @@ topology:
     - endpoints: ["R9:eth1", "R2:eth6"]
     - endpoints: ["R9:eth2", "R3:eth6"]
     - endpoints: ["R9:eth3", "R7:eth6"]
-    - endpoints: ["R9:eth4", "ids1:eth2"]
+    - endpoints: ["R9:eth4", "ids2:eth2"]
 
-    - endpoints: ["ids1:eth1", "edge2:eth2"]
+    - endpoints: ["ids2:eth1", "edge2:eth2"]
 
     - endpoints: ["edge2:eth1", "ce4:eth2"]
     - endpoints: ["ce4:eth1", "sw3:eth4"]
