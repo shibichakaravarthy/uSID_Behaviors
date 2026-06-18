@@ -277,12 +277,14 @@ topology:
       binds:
         - ../configs/uSID/firewall.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
+        - ../bash/usid/fw1.sh:/bash/usid/fw1.sh
 
       exec:
         - /usr/lib/frr/frrinit.sh start
         - ip link set eth1 up
         - ip link set eth2 up
         - ip link set eth3 up
+        - bash /bash/usid/fw1.sh
 
       cap-add:
         - NET_ADMIN
