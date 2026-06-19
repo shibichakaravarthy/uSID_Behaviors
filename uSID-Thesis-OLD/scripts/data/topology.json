@@ -1,0 +1,38 @@
+{
+  "_comment": "uSID-lab fabric topology — derived from topology/uSID.yml links section. Only SID-bearing nodes included (end-hosts, CEs, switches excluded). Edge nodes are included as source/target but also carry SIDs (End.DX6).",
+  "nodes": [
+    "edge1", "edge2", "edge3", "edge4",
+    "ids1", "ids2", "ids3", "firewall",
+    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9"
+  ],
+  "links": [
+    ["edge1", "ids1"],
+    ["ids1",  "R1"],
+    ["ids1",  "R4"],
+    ["R1",    "R2"],
+    ["R1",    "R3"],
+    ["R1",    "R7"],
+    ["R4",    "R2"],
+    ["R4",    "R3"],
+    ["R4",    "R7"],
+    ["R5",    "R2"],
+    ["R5",    "R3"],
+    ["R5",    "R7"],
+    ["R5",    "ids3"],
+    ["ids3",  "edge3"],
+    ["R9",    "R2"],
+    ["R9",    "R3"],
+    ["R9",    "R7"],
+    ["R9",    "ids2"],
+    ["ids2",  "edge2"],
+    ["R6",    "R2"],
+    ["R6",    "R3"],
+    ["R6",    "R7"],
+    ["R8",    "R2"],
+    ["R8",    "R3"],
+    ["R8",    "R7"],
+    ["R6",    "firewall"],
+    ["R8",    "firewall"],
+    ["firewall", "edge4"]
+  ]
+}
