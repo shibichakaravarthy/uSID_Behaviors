@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-DATA_DIR   = Path("data")
+DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 POLICY_FILE = DATA_DIR / "usid_policy.json"
 STATE_FILE  = DATA_DIR / "policy_updater_state.json"
 

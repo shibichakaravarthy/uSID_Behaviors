@@ -2,7 +2,7 @@ import json
 import heapq
 from pathlib import Path
 
-DATA_DIR = Path("data")
+DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 
 GRAPH_FILE  = DATA_DIR / "topology_graph.json"
 SCORES_FILE = DATA_DIR / "link_scores.json"

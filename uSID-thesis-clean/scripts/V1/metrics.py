@@ -3,50 +3,80 @@
 # pyrefly: ignore [missing-import]
 from prometheus_client import Gauge, Counter, start_http_server
 
-LABELS = ["target", "mode", "path_id"]
+# ---------------------------------------------------------------------------
+# Telemetry layer — the collector writes these every round.
+# ---------------------------------------------------------------------------
 
-# Core telemetry gauges
-RTT_GAUGE = Gauge("srv6_rtt_ms", "Average RTT in milliseconds", LABELS)
-JITTER_GAUGE = Gauge("srv6_jitter_ms", "RTT standard deviation (jitter proxy)", LABELS)
-LOSS_GAUGE = Gauge("srv6_loss_pct", "Packet loss percentage", LABELS)
-UTIL_GAUGE = Gauge("srv6_utilization_pct", "Interface utilization percentage", LABELS)
-USID_COUNT_GAUGE = Gauge("srv6_usid_count", "Number of encoded uSIDs in the active path", LABELS)
-HOP_COUNT_GAUGE = Gauge("srv6_hop_count", "Hop count to target", LABELS)
-MODE_GAUGE = Gauge("srv6_mode_state", "0 = compressed, 1 = explicit", LABELS)
+# Path metrics: one series per (source, target, mode, path_type, path_id).
+# path_id disambiguates candidate paths that share a path_type.
+PATH_LABELS = ["source", "target", "mode", "path_type", "path_id"]
 
-# Additional gauges
-SID_REACHABILITY_GAUGE = Gauge(
-    "srv6_sid_reachability",
-    "1 if the address in 'sid' answered a ping, else 0. This is a reachability check, NOT path verification",
-    LABELS,
+# Link metrics: one series per directed link, per mode.
+LINK_LABELS = ["node", "neighbor", "interface", "mode"]
+
+RTT_GAUGE = Gauge(
+    "srv6_rtt_ms",
+    "Average RTT in milliseconds",
+    PATH_LABELS,
+)
+JITTER_GAUGE = Gauge(
+    "srv6_jitter_ms",
+    "RTT standard deviation (jitter proxy)",
+    PATH_LABELS,
+)
+LOSS_GAUGE = Gauge(
+    "srv6_loss_pct",
+    "Packet loss percentage",
+    PATH_LABELS,
+)
+UTIL_GAUGE = Gauge(
+    "srv6_link_utilization_pct",
+    "Link utilization percentage",
+    LINK_LABELS,
+)
+
+# ---------------------------------------------------------------------------
+# Controller layer — parked here, unused until these modules exist:
+#   policy_updater.py / usid_synthesizer.py / link_scoring.py
+# Defining an unused Gauge costs nothing at runtime; rewriting later does.
+# ---------------------------------------------------------------------------
+
+POLICY_LABELS = ["source", "target", "path_id"]
+
+USID_COUNT_GAUGE = Gauge(
+    "srv6_usid_count",
+    "Number of encoded uSIDs in the active path",
+    POLICY_LABELS,
+)
+HOP_COUNT_GAUGE = Gauge(
+    "srv6_hop_count",
+    "Hop count to target",
+    POLICY_LABELS,
 )
 HEADER_OVERHEAD_GAUGE = Gauge(
     "srv6_header_overhead_bytes",
-    "Estimated SRH+IPv6 header overhead in bytes for the active SID list (Tulumello et al. 2020 formula)",
-    LABELS,
+    "Estimated SRH+IPv6 header overhead in bytes for the active SID list "
+    "(Tulumello et al. 2020 formula)",
+    POLICY_LABELS,
 )
 COMPRESSION_RATIO_GAUGE = Gauge(
     "srv6_compression_ratio_pct",
-    "Percent reduction in header overhead vs. an equivalent Normal-SID-only list, for the same usid_count",
-    LABELS,
-)
-SID_COUNT_MISMATCH_GAUGE = Gauge(
-    "srv6_sid_count_mismatch",
-    "1 if usid_count != len(sid_list) this round, else 0",
-    LABELS,
+    "Percent reduction in header overhead vs. an equivalent Normal-SID-only list",
+    POLICY_LABELS,
 )
 HEALTH_SCORE_GAUGE = Gauge(
     "srv6_health_score",
     "Heuristic composite health score (lower = healthier)",
-    LABELS,
+    POLICY_LABELS,
 )
 NODE_STATE_GAUGE = Gauge(
     "srv6_node_state",
     "0=UP, 1=DEGRADED, 2=DOWN",
-    LABELS,
+    POLICY_LABELS,
 )
 
-# Counters
+# Counters (controller layer). Keyed by target only — the dimensions they
+# count over (mode, path, SID list) can't be labels or they'd defeat the count.
 POLICY_CHANGES_COUNTER = Counter(
     "srv6_policy_changes_total",
     "Number of times this node's (mode, path_id) policy changed",
@@ -72,6 +102,7 @@ SERVICE_CHAIN_CHANGES_COUNTER = Counter(
     "Number of times this node's active service chain changed",
     ["target"],
 )
+
 
 # Exporter starter (called once by the main script)
 def start_exporter(port: int = 8000):

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-DATA_DIR = Path("data")
+DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 
 PATH_FILE      = DATA_DIR / "best_paths.json"
 INVENTORY_FILE = DATA_DIR / "usid_inventory.json"

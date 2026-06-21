@@ -23,6 +23,7 @@ topology:
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../bash/usid/edge1.sh:/bash/usid/edge1.sh
       exec:
+        - apk add --no-cache tshark
         - /usr/lib/frr/frrinit.sh start
         - bash /bash/usid/edge1.sh
       cap-add:
@@ -203,8 +204,10 @@ topology:
       binds:
         - ../configs/uSID/R5.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
+        - ../bash/usid/R5.sh:/bash/usid/R5.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/usid/R5.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -256,8 +259,10 @@ topology:
       binds:
         - ../configs/uSID/R9.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
+        - ../bash/usid/R9.sh:/bash/usid/R9.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/usid/R9.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN

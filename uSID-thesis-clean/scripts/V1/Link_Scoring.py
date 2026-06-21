@@ -2,7 +2,7 @@ import json
 import logging
 from pathlib import Path
 
-DATA_DIR = Path("data")
+DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 
 TELEMETRY_FILE = DATA_DIR / "telemetry.json"
 SCORES_FILE = DATA_DIR / "link_scores.json"   # was "scores.json" — fixed to match path_computation.py

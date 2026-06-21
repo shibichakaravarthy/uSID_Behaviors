@@ -15,3 +15,19 @@ ip -6 route add fc00:1000:1101::/64 \
   encap seg6 mode encap \
   segs fcbb:3000:6:7:4:11:100:: \
   dev eth1
+
+# uSID policy: server → IT clients (fc00:1000:2209::/64)
+# Path: edge4(ingress) → R6(6) → R7(7) → R9(9) → edge2(12:100) → ce4 → sw3 → IT hosts
+ip -6 route del fc00:1000:2209::/64 2>/dev/null || true
+ip -6 route add fc00:1000:2209::/64 \
+  encap seg6 mode encap \
+  segs fcbb:3000:6:7:9:12:100:: \
+  dev eth1
+
+# uSID policy: server → R&D clients (fc00:1000:2210::/64)
+# Path: edge4(ingress) → R6(6) → R7(7) → R5(5) → edge3(13:100) → ce3 → sw4 → R&D hosts
+ip -6 route del fc00:1000:2210::/64 2>/dev/null || true
+ip -6 route add fc00:1000:2210::/64 \
+  encap seg6 mode encap \
+  segs fcbb:3000:6:7:5:13:100:: \
+  dev eth1
