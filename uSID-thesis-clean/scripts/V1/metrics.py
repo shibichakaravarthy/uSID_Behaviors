@@ -34,6 +34,11 @@ UTIL_GAUGE = Gauge(
     "Link utilization percentage",
     LINK_LABELS,
 )
+CAPACITY_GAUGE = Gauge(
+    "srv6_link_capacity_gbps",
+    "Physical link capacity in Gbps (from fiber model)",
+    LINK_LABELS,
+)
 
 # ---------------------------------------------------------------------------
 # Controller layer — parked here, unused until these modules exist:

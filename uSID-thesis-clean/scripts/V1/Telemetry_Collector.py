@@ -26,6 +26,7 @@ from metrics import (
     JITTER_GAUGE,
     LOSS_GAUGE,
     UTIL_GAUGE,
+    CAPACITY_GAUGE,
     start_exporter,
 )
 # Sets the path to the directory where the telemetry data will be stored.
@@ -106,6 +107,11 @@ class LinkSnapshot:
     rx_utilization_pct: float # Receive utilization percentage.
     tx_utilization_pct: float # Transmit utilization percentage.
     utilization_pct: float # max(rx, tx) — congestion can be one-directional
+    # Physical fiber metadata (from fiber_model section via topology_graph.json)
+    distance_km: float = 0.0 # Simulated fiber run length.
+    tier: str = "" # Link tier: access, metro, core, wan, sfc.
+    quality: str = "" # Link quality class: premium, normal, degraded.
+    capacity_gbps: float = 0.0 # Real-world transceiver capacity.
 
 
 class TelemetryCollector:
@@ -252,12 +258,12 @@ class TelemetryCollector:
             log.debug("counters unavailable for %s/%s: %s", node, interface, e)
             return None, None
 
-    def _read_speed(self, node, interface):
+    def _read_speed(self, node, interface, graph_entry=None):
         """Link capacity in Mbps.
 
         Priority order:
-          1. tc qdisc tbf rate on the interface (set by startup scripts).
-          2. /sys/class/net/{iface}/speed (always -1 for veth — skipped).
+          1. capacity_gbps from enriched topology graph (from fiber_model).
+          2. tc qdisc tbf rate on the interface (set by startup scripts).
           3. USID_LINK_SPEED_MBPS env-var fallback (default 100).
         Cached: capacity does not change mid-experiment.
         """
@@ -265,9 +271,15 @@ class TelemetryCollector:
         if key in self._speed_cache:
             return self._speed_cache[key]
 
-        speed = self._read_tc_rate(node, interface)
-        if speed is None:
-            speed = DEFAULT_LINK_SPEED_MBPS
+        # 1. Physical model capacity (lab_rate_mbps = scaled-down tc rate)
+        if graph_entry and graph_entry.get("lab_rate_mbps"):
+            speed = graph_entry["lab_rate_mbps"]
+        else:
+            # 2. Probe tc for tbf rate
+            speed = self._read_tc_rate(node, interface)
+            if speed is None:
+                # 3. Env-var fallback
+                speed = DEFAULT_LINK_SPEED_MBPS
 
         self._speed_cache[key] = speed
         return speed
@@ -299,21 +311,21 @@ class TelemetryCollector:
         Skips eth0 (clab management)."""
         graph = self.load_graph()
 
-        # (node, neighbor, interface) for every data-plane link end.
+        # (node, neighbor, interface, graph_entry) for every data-plane link end.
         targets = []
         for node, data in graph.items():
             for nbr_name, link_entries in data.get("neighbors", {}).items():
                 for entry in link_entries:
                     iface = entry.get("local_if")
                     if iface and iface != "eth0":
-                        targets.append((node, nbr_name, iface))
+                        targets.append((node, nbr_name, iface, entry))
 
         def read_all():
             counters = {}   # (node, iface) -> (rx, tx)
             with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
                 futs = {
                     pool.submit(self._read_counters, node, iface): (node, iface)
-                    for node, _, iface in targets
+                    for node, _, iface, _ in targets
                 }
                 for fut in as_completed(futs):
                     counters[futs[fut]] = fut.result()
@@ -327,10 +339,10 @@ class TelemetryCollector:
             return round(min(max(delta_bytes * 8 / (speed_mbps * 1e6) / SAMPLE_WINDOW * 100.0, 0.0), 100.0), 2)
 
         snapshots = []
-        for node, nbr_name, iface in targets:
+        for node, nbr_name, iface, graph_entry in targets:
             (rx0, tx0) = c0.get((node, iface), (None, None))
             (rx1, tx1) = c1.get((node, iface), (None, None))
-            speed_mbps = self._read_speed(node, iface)
+            speed_mbps = self._read_speed(node, iface, graph_entry=graph_entry)
 
             if None in (rx0, tx0, rx1, tx1):
                 rx_util = tx_util = 0.0
@@ -340,6 +352,13 @@ class TelemetryCollector:
             util = max(rx_util, tx_util)   # one-directional congestion shows here
 
             link_id = "--".join(sorted([node, nbr_name]))  # canonical undirected id
+
+            # Physical fiber metadata from enriched graph
+            distance_km = graph_entry.get("distance_km", 0.0)
+            tier = graph_entry.get("tier", "")
+            quality_class = graph_entry.get("quality", "")
+            capacity_gbps = graph_entry.get("capacity_gbps", 0.0)
+
             snap = LinkSnapshot(
                 timestamp=ts,
                 node=node,
@@ -350,13 +369,21 @@ class TelemetryCollector:
                 rx_utilization_pct=rx_util,
                 tx_utilization_pct=tx_util,
                 utilization_pct=util,
+                distance_km=distance_km,
+                tier=tier,
+                quality=quality_class,
+                capacity_gbps=capacity_gbps,
             )
-            UTIL_GAUGE.labels(
+
+            labels = dict(
                 node=snap.node,
                 neighbor=snap.neighbor,
                 interface=snap.interface,
                 mode=METRIC_MODE,
-            ).set(snap.utilization_pct)
+            )
+            UTIL_GAUGE.labels(**labels).set(snap.utilization_pct)
+            if capacity_gbps > 0:
+                CAPACITY_GAUGE.labels(**labels).set(capacity_gbps)
             snapshots.append(snap)
 
         return snapshots

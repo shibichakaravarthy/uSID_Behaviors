@@ -112,16 +112,67 @@ class TopologyMapper:
         return "host"
 
     # ------------------------------------------------------------------ #
+    # Physical link database                                               #
+    # ------------------------------------------------------------------ #
+
+    def _load_link_db(self, topo_data):
+        """
+        Extract the fiber_model section from the parsed topology YAML
+        and return:
+          - link_lookup:  {canonical_key -> link_props}   for fast merge
+          - defaults:     global fiber defaults
+          - bw_tiers:     bandwidth tier definitions
+
+        canonical_key = "<->".join(sorted([ep1, ep2]))
+        """
+        db = topo_data.get("fiber_model", {})
+        if not db:
+            print("Info: no 'fiber_model' section in topology — "
+                  "physical metadata will not be added to the graph.")
+            return {}, {}, {}
+
+        defaults = db.get("defaults", {})
+        bw_tiers = db.get("bandwidth_tiers", {})
+        quality_profiles = db.get("quality_profiles", {})
+
+        lookup = {}
+        for link in db.get("links", []):
+            eps = link.get("endpoints", [])
+            if len(eps) != 2:
+                continue
+            key = "<->".join(sorted(eps))
+
+            tier = link.get("tier", "metro")
+            bw = bw_tiers.get(tier, {})
+            distance_km = link.get("distance_km", 0)
+            us_per_km = defaults.get("propagation_us_per_km", 4.9)
+
+            lookup[key] = {
+                "distance_km":          distance_km,
+                "tier":                 tier,
+                "quality":              link.get("quality", "normal"),
+                "capacity_gbps":        bw.get("real_gbps", 10),
+                "lab_rate_mbps":        bw.get("lab_mbps", 100),
+                "propagation_delay_ms": round(distance_km * us_per_km / 1000.0, 4),
+            }
+
+        return lookup, defaults, bw_tiers
+
+    # ------------------------------------------------------------------ #
     # Graph construction                                                   #
     # ------------------------------------------------------------------ #
 
     def load_topology(self):
         with open(self.topology_file, encoding="utf-8") as f:
-            return yaml.safe_load(f)
+            docs = [d for d in yaml.safe_load_all(f) if d]
+        merged = {}
+        for doc in docs:
+            merged.update(doc)
+        return merged
 
     def build_graph(self):
         """
-        Returns adjacency dict:
+        Returns adjacency dict enriched with physical fiber metadata:
         {
           "R1": {
             "kind":      "linux",
@@ -129,14 +180,23 @@ class TopologyMapper:
             "neighbors": {
               "R2": [
                 {
-                  "link_id":   "R1-R2",
-                  "local_if":  "eth1",
-                  "remote_if": "eth2"
+                  "link_id":              "R1:eth2<->R2:eth1",
+                  "local_if":             "eth1",
+                  "remote_if":            "eth2",
+                  "distance_km":          90,
+                  "tier":                 "core",
+                  "quality":              "normal",
+                  "capacity_gbps":        100,
+                  "propagation_delay_ms": 0.441
                 }
               ]
             }
           }
         }
+
+        Physical metadata comes from the `fiber_model` section of the
+        same topology YAML.  If the section is missing or a link has no
+        entry, the link is still included but without the extra fields.
 
         Multiple parallel links between the same pair are stored as a list,
         so no link is silently overwritten.
@@ -147,6 +207,7 @@ class TopologyMapper:
         links = topo.get("topology", {}).get("links", []) or []
 
         loopback_map = self._build_loopback_map(nodes, self.topology_file)
+        link_lookup, _, _ = self._load_link_db(topo)
 
         graph = {}
         for node_name, node_data in nodes.items():
@@ -158,6 +219,8 @@ class TopologyMapper:
                 "loopback":  loopback_map.get(node_name),
                 "neighbors": {},
             }
+
+        enriched_count = 0
 
         for link in links:
             endpoints = link.get("endpoints")
@@ -187,15 +250,29 @@ class TopologyMapper:
             # and including interface names avoids collision on parallel links.
             link_id = "<->".join(sorted([f"{node1}:{if1}", f"{node2}:{if2}"]))
 
+            # ── Physical metadata from fiber_model section ──
+            # Look up using the original endpoint strings (order-independent).
+            db_key = "<->".join(sorted([ep1, ep2]))
+            phys = link_lookup.get(db_key, {})
+            if phys:
+                enriched_count += 1
+
             # src_node/dst_node are included explicitly so the telemetry
             # collector never has to re-parse the link_id string.
-            entry1 = {"link_id": link_id, "src_node": node1, "dst_node": node2,
-                      "local_if": if1, "remote_if": if2}
-            entry2 = {"link_id": link_id, "src_node": node2, "dst_node": node1,
-                      "local_if": if2, "remote_if": if1}
+            base = {"link_id": link_id, "src_node": node1, "dst_node": node2,
+                    "local_if": if1, "remote_if": if2}
+            base.update(phys)  # merge physical metadata
 
-            graph[node1]["neighbors"].setdefault(node2, []).append(entry1)
-            graph[node2]["neighbors"].setdefault(node1, []).append(entry2)
+            # Reverse direction entry (swap src/dst, local/remote)
+            base_rev = {"link_id": link_id, "src_node": node2, "dst_node": node1,
+                        "local_if": if2, "remote_if": if1}
+            base_rev.update(phys)
+
+            graph[node1]["neighbors"].setdefault(node2, []).append(base)
+            graph[node2]["neighbors"].setdefault(node1, []).append(base_rev)
+
+        if link_lookup:
+            print(f"Enriched {enriched_count} links with physical fiber metadata")
 
         return graph
 
