@@ -1,18 +1,96 @@
 #!/bin/bash
-
-# Install End (uN) behavior for ids1's uSID locator block (fcbb:3000:82::/48).
-# FRR 10.6.0 does not auto-install the kernel End route — must be done manually.
+# ════════════════════════════════════════════════════════════════════════════════
+# ids1.sh — IDS Service Node Deployment (Site A uplink)
+# ════════════════════════════════════════════════════════════════════════════════
+# Thesis: Observation of IPv6 SRv6 Network Programming
 #
-# Topology: edge1:eth2 → ids1:eth1 → {R1:eth1 via eth2, R4:eth1 via eth3}
-# Traffic from edge1 arrives on eth1; after next-csid shift, kernel routes
-# toward the next SID (R1 or R4 depending on the active uSID list).
-ip -6 route del fcbb:3000:82::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:82::/48 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0
+# Node: ids1 (node_id=82, locator fcbb:3000:82::/48)
+# Role: SRv6 Service Function — passive IDS via Suricata (no packet dropping)
+#
+# SFC position (two modes):
+#   [Implicit]  edge1 → ids1 → fabric  (ids1 is physically inline, all traffic
+#               from Site A flows through even without being in the SID container)
+#   [Explicit]  edge1 → ids1(82) → R7 → R6 → FW → edge4
+#               SID: fcbb:3000:82:7:6:77:10:100  (ids1 explicitly named)
+#
+# Architecture layers:
+#   [1] SRv6 layer  : End.uN (next-csid) — used only when SID 82 is active
+#   [2] Service     : Suricata — passive AF_PACKET capture on all data interfaces
+#
+# Topology connections:
+#   ids1:eth1 ← edge1:eth2  (Site A ingress traffic)
+#   ids1:eth2 → R1 fabric   (uplink toward IS-IS fabric)
+#   ids1:eth3 → R4 fabric   (uplink toward IS-IS fabric)
+# ════════════════════════════════════════════════════════════════════════════════
 
-# FRR IS-IS installs End.X at fcbb:3000:82:1::/64 (metric 20) with the adjacency to
-# edge1 (function index 1 = first adj = back toward edge1).  R1's node-ID is also 1,
-# so a uSID using R1 as next hop encodes function=1 in the DA — which IS-IS End.X
-# incorrectly forwards BACK to edge1.  Override it with End.uN at lower metric so
-# the kernel routing table (not the adjacency table) selects the correct next hop.
+set -e
+
+# ── Layer 1: SRv6 End.uN ─────────────────────────────────────────────────────
+ip -6 route del fcbb:3000:82::/48 2>/dev/null || true
+ip -6 route add fcbb:3000:82::/48 \
+    encap seg6local action End flavors next-csid lblen 32 nflen 16 \
+    dev eth0
+
+echo "[ids1] End.uN installed: fcbb:3000:82::/48 → next-csid via eth0"
+
+# IS-IS End.X conflict workaround:
+# FRR IS-IS installs End.X at fcbb:3000:82:1::/64 (adj toward edge1 back).
+# Override with End.uN at metric 1 (lower = preferred) so the kernel
+# forwards toward the correct next-hop instead of looping back to edge1.
 ip -6 route del fcbb:3000:82:1::/64 metric 1 2>/dev/null || true
-ip -6 route add fcbb:3000:82:1::/64 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric 1
+ip -6 route add fcbb:3000:82:1::/64 \
+    encap seg6local action End flavors next-csid lblen 32 nflen 16 \
+    dev eth0 metric 1
+
+# ── Enable IPv6 forwarding ────────────────────────────────────────────────────
+sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
+sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
+sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
+
+# ── Layer 2: Suricata IDS ─────────────────────────────────────────────────────
+if ! command -v suricata >/dev/null 2>&1; then
+    echo "[ids1] WARNING: suricata not found — is image usid-ids:1.0 in use?"
+    echo "[ids1] Run: apt-get install -y suricata"
+    exit 0
+fi
+
+mkdir -p /var/log/suricata /var/run/suricata
+
+# Set interfaces to promiscuous mode (required for AF_PACKET passive capture)
+for iface in eth1 eth2 eth3 eth4; do
+    if ip link show "$iface" &>/dev/null; then
+        ip link set "$iface" promisc on
+        echo "[ids1] Promiscuous mode enabled: $iface"
+    fi
+done
+
+# Verify Suricata config
+if [ -f /deployment/suricata/suricata.yaml ]; then
+    suricata -c /deployment/suricata/suricata.yaml -T >/dev/null 2>&1 && \
+        echo "[ids1] Suricata config OK" || \
+        echo "[ids1] WARNING: Suricata config test failed"
+
+    # Start Suricata as daemon
+    # --af-packet: use AF_PACKET (IDS mode — no NFQUEUE, no packet modification)
+    # -D: daemonize
+    # -l: log directory
+    suricata \
+        -c /deployment/suricata/suricata.yaml \
+        --af-packet \
+        -D \
+        --pidfile /var/run/suricata/suricata.pid \
+        -l /var/log/suricata/
+
+    echo "[ids1] Suricata started (IDS mode, AF_PACKET)"
+else
+    echo "[ids1] WARNING: /deployment/suricata/suricata.yaml not found"
+    # Fallback: start with built-in defaults on eth1
+    suricata --af-packet=eth1 -D -l /var/log/suricata/ &
+fi
+
+echo "[ids1] Deployment complete."
+echo "[ids1] SRv6 End.uN: fcbb:3000:82::/48 (explicit SFC)"
+echo "[ids1] Suricata: passive IDS on eth1, eth2, eth3"
+echo "[ids1] Alerts: /var/log/suricata/fast.log"
+echo "[ids1] EVE JSON: /var/log/suricata/eve.json"
+echo "[ids1] Control: suricatasc -c /var/run/suricata/suricata-command.socket"

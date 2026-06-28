@@ -1,0 +1,216 @@
+#!/usr/sbin/nft -f
+#
+# fw1.nft — Stateful SRv6-aware Firewall Ruleset
+# ════════════════════════════════════════════════════════════════════════════════
+# Thesis: Observation of IPv6 Segment Routing (SRv6) Network Programming
+#
+# This ruleset operates on the FW service node (fcbb:3000:77::/48).
+# Traffic arrives as SRv6-encapsulated packets (mode encap).  After the
+# kernel seg6local End.uN behavior shifts the uSID container, the packet
+# is forwarded through the FORWARD chain below.
+#
+# Packet structure at the FORWARD hook (after End.uN fires):
+#
+#   ┌─────────────────────────────────────────────────┐  byte 0
+#   │ Outer IPv6 header (40 bytes)                   │
+#   │   src: encapsulating edge node address          │
+#   │   dst: NEXT active SID  (e.g. fcbb:3000:10:100)│
+#   │   nexthdr: 43 (Segment Routing Header)         │
+#   ├─────────────────────────────────────────────────┤  byte 40
+#   │ SRH — Segment Routing Header (24 bytes)         │
+#   │   hdr_ext_len: 2 (= 1 SID × 16B / 8)          │
+#   │   routing_type: 4 (SRv6)                        │
+#   │   segments_left: 0 (all consumed by uSID shift) │
+#   │   nexthdr: 41 (IPv6-in-IPv6)                   │
+#   │   SID[0]: original uSID container value         │
+#   ├─────────────────────────────────────────────────┤  byte 64
+#   │ Inner IPv6 header (40 bytes)                   │
+#   │   src: actual client IPv6 address               │
+#   │   dst: actual server IPv6 address               │
+#   │   nexthdr: 6=TCP | 17=UDP | 58=ICMPv6          │
+#   ├─────────────────────────────────────────────────┤  byte 104
+#   │ Inner L4 payload (TCP / UDP / ICMPv6)          │
+#   │   TCP src port:  byte 104–105 (bit 832–847)    │
+#   │   TCP dst port:  byte 106–107 (bit 848–863)    │
+#   └─────────────────────────────────────────────────┘
+#
+# Inner-header byte offsets (uSID, 1-SID SRH = 24 bytes):
+#   Inner IPv6 start     :  byte 64   (bit 512)
+#   Inner IPv6 nexthdr   :  byte 70   (bit 560)   — 40+24+6
+#   Inner IPv6 src addr  :  byte 72   (bit 576)
+#   Inner IPv6 dst addr  :  byte 88   (bit 704)
+#   Inner TCP dst port   :  byte 106  (bit 848)   — 40+24+40+2
+#   Inner TCP src port   :  byte 104  (bit 832)
+# ════════════════════════════════════════════════════════════════════════════════
+
+flush ruleset
+
+table ip6 srv6_fw {
+
+    # ── Counters (visible via: nft list table ip6 srv6_fw) ──────────────────
+    counter c_total_transit    { comment "All forwarded packets" }
+    counter c_srv6_transit     { comment "SRv6-encapsulated packets" }
+    counter c_allowed_http     { comment "Allowed HTTP (inner TCP 80)" }
+    counter c_allowed_https    { comment "Allowed HTTPS (inner TCP 443)" }
+    counter c_allowed_icmpv6   { comment "Allowed ICMPv6" }
+    counter c_blocked_telnet   { comment "Blocked Telnet (inner TCP 23)" }
+    counter c_blocked_ssh      { comment "Blocked SSH (inner TCP 22)" }
+    counter c_blocked_other    { comment "Dropped — no rule match" }
+
+    # ── Site B server SID set ─────────────────────────────────────────────────
+    # Traffic destined for Site B servers always has dst=edge4's End.DX6 SID
+    # after FW's End.uN shifts the uSID container.
+    set site_b_sids {
+        type ipv6_addr
+        flags interval
+        elements = { fcbb:3000:10:100:: }
+    }
+
+    # ── Return-path SID set (servers → client sites) ──────────────────────────
+    set client_site_sids {
+        type ipv6_addr
+        flags interval
+        elements = {
+            fcbb:3000:11:100::,    # edge1  Site A
+            fcbb:3000:12:100::,    # edge2  Site C
+            fcbb:3000:13:100::     # edge3  Site D
+        }
+    }
+
+    # ── SRv6 locator block ────────────────────────────────────────────────────
+    set srv6_locators {
+        type ipv6_addr
+        flags interval
+        elements = { fcbb:3000::/32 }
+    }
+
+    # ── INPUT chain — protect the FW node itself ──────────────────────────────
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        # Accept loopback
+        iif lo accept
+
+        # Accept packets destined to FW's own uSID locator (seg6local handles them)
+        ip6 daddr fcbb:3000:77::/48 accept
+
+        # Accept ICMPv6 (NDP, router advertisements, echo)
+        ip6 nexthdr ipv6-icmp accept
+
+        # Accept IS-IS hellos (required for FRR adjacency)
+        ip6 nexthdr 89 accept    # IS-IS uses protocol 89 over IPv6
+
+        # Accept established return traffic
+        ct state established,related accept
+
+        # Log and drop everything else
+        log prefix "[FW-INPUT-DROP] " flags all counter name c_blocked_other drop
+    }
+
+    # ── FORWARD chain — the main SFC inspection point ─────────────────────────
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+
+        # ── Count all forwarded traffic ──────────────────────────────────────
+        counter name c_total_transit
+
+        # ── Accept established/related (stateful) ────────────────────────────
+        ct state established,related accept
+        ct state invalid \
+            log prefix "[FW-INVALID-STATE] " drop
+
+        # ── Pass IS-IS and SRv6 control-plane traffic ─────────────────────────
+        ip6 nexthdr 89 accept
+        ip6 daddr ff02::/16 accept    # multicast (NDP, IS-IS)
+
+        # ── SRv6-encapsulated transit traffic ─────────────────────────────────
+        # All SRv6 mode-encap packets have outer nexthdr=43 (Routing Header).
+        # After FW's End.uN shifts the uSID, the outer dst is the next SID.
+
+        ip6 nexthdr 43 {
+
+            # Count all SRv6 transit
+            counter name c_srv6_transit
+
+            # Log every SRv6 packet (for thesis experiment data)
+            log prefix "[FW-SRv6-TRANSIT] " flags ip options
+
+            # ── Traffic towards Site B servers ────────────────────────────────
+            ip6 daddr @site_b_sids {
+
+                # Inner ICMPv6 (ping tests for SRv6 characterization)
+                # Inner IPv6 nexthdr at bit 560 = 58 (ICMPv6)
+                @nh,560,8 == 58 {
+                    counter name c_allowed_icmpv6
+                    accept
+                }
+
+                # Inner ICMPv4 (protocol 1)
+                @nh,560,8 == 1 accept
+
+                # Inner TCP — inspect dst port
+                @nh,560,8 == 6 {
+
+                    # BLOCK Telnet (TCP dst 23) — log with detail
+                    @nh,848,16 == 23 {
+                        counter name c_blocked_telnet
+                        log prefix "[FW-BLOCK-TELNET] " flags all
+                        reject with icmpv6 type admin-prohibited
+                    }
+
+                    # BLOCK SSH inbound from external sites (TCP dst 22)
+                    @nh,848,16 == 22 {
+                        counter name c_blocked_ssh
+                        log prefix "[FW-BLOCK-SSH] " flags all
+                        reject with icmpv6 type admin-prohibited
+                    }
+
+                    # Allow HTTP (TCP dst 80)
+                    @nh,848,16 == 80 {
+                        counter name c_allowed_http
+                        accept
+                    }
+
+                    # Allow HTTPS (TCP dst 443)
+                    @nh,848,16 == 443 {
+                        counter name c_allowed_https
+                        accept
+                    }
+
+                    # Allow all other TCP (DNS=53, FTP=21, etc.)
+                    accept
+                }
+
+                # Inner UDP — allow all
+                @nh,560,8 == 17 accept
+
+                # Default: accept remaining (OSPF, BGP, etc. inside SRv6)
+                accept
+            }
+
+            # ── Return traffic from Site B to client sites ─────────────────────
+            ip6 daddr @client_site_sids {
+                accept
+            }
+
+            # ── Intra-fabric SRv6 traffic (spine/leaf control) ────────────────
+            ip6 daddr @srv6_locators accept
+
+            # ── Default SRv6 drop (log for analysis) ──────────────────────────
+            log prefix "[FW-SRv6-DROP] " flags all
+            counter name c_blocked_other
+            drop
+        }
+
+        # ── Non-SRv6 traffic (should not occur in this topology) ───────────────
+        log prefix "[FW-NON-SRv6-DROP] " flags all
+        counter name c_blocked_other
+        drop
+    }
+
+    # ── OUTPUT chain — FW-originated traffic ──────────────────────────────────
+    chain output {
+        type filter hook output priority 0; policy accept;
+        # FRR IS-IS and seg6local generate their own packets — allow all
+    }
+}

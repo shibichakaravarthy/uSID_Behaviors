@@ -1,0 +1,194 @@
+# ════════════════════════════════════════════════════════════════════════════════
+# thesis.rules — Suricata Detection Rules for SRv6 SFC Thesis Experiments
+# ════════════════════════════════════════════════════════════════════════════════
+# Thesis: Observation of IPv6 SRv6 Network Programming
+#
+# These rules are designed to detect traffic flowing through the SRv6 Service
+# Function Chain (SFC).  Because Suricata 7 decodes IPv6 extension headers
+# (including the Segment Routing Header) and recursively parses inner IPv6
+# packets, these rules match on the INNER application-layer traffic even though
+# the packets are SRv6-encapsulated at the IDS node.
+#
+# Rule SID range: 9000001 – 9000099
+#
+# Reference: Suricata Rule Documentation — https://docs.suricata.io
+# ════════════════════════════════════════════════════════════════════════════════
+
+# ── Category 1: Basic connectivity (Experiment E1 — Reachability) ────────────
+
+# ICMP Echo Request (ping) inside SRv6-encapsulated paths
+# Observation: confirms SRv6 steering directs ICMP through this IDS node
+alert icmp any any -> $SITE_B any (
+    msg:"SRv6-SFC [E1] ICMPv6 Echo Request to Site B servers";
+    itype:128;
+    classtype:misc-activity;
+    sid:9000001; rev:1;
+)
+
+alert icmp $SITE_B any -> any any (
+    msg:"SRv6-SFC [E1] ICMPv6 Echo Reply from Site B servers";
+    itype:129;
+    classtype:misc-activity;
+    sid:9000002; rev:1;
+)
+
+# ── Category 2: Application traffic (Experiment E2 — HTTP/HTTPS) ────────────
+
+# HTTP GET requests to Site B servers
+alert http any any -> $SITE_B $HTTP_PORTS (
+    msg:"SRv6-SFC [E2] HTTP GET request to Site B via SFC chain";
+    flow:to_server,established;
+    http.method; content:"GET";
+    classtype:misc-activity;
+    sid:9000010; rev:1;
+)
+
+# HTTP response from server
+alert http $SITE_B $HTTP_PORTS -> any any (
+    msg:"SRv6-SFC [E2] HTTP response from Site B via SFC chain";
+    flow:to_client,established;
+    http.stat_code; content:"200";
+    classtype:misc-activity;
+    sid:9000011; rev:1;
+)
+
+# Any HTTP traffic through the SFC chain
+alert http any any -> any any (
+    msg:"SRv6-SFC [E2] HTTP traffic observed via IDS node";
+    classtype:misc-activity;
+    sid:9000012; rev:1;
+)
+
+# HTTPS (TLS ClientHello)
+alert tls any any -> any $HTTPS_PORTS (
+    msg:"SRv6-SFC [E2] TLS ClientHello to Site B via SFC chain";
+    flow:to_server,established;
+    classtype:misc-activity;
+    sid:9000013; rev:1;
+)
+
+# ── Category 3: Blocked services (Experiment E3 — FW policy verification) ────
+#
+# These rules detect traffic that the FW node should BLOCK.
+# If the FW nftables rules are correctly blocking Telnet/SSH, these alerts
+# should appear on the IDS node (which is BEFORE the FW in the SFC chain)
+# but NOT generate corresponding server-side activity.
+# This cross-correlation proves the FW enforcement is working.
+
+# Telnet connection attempt (TCP 23) — should be blocked by FW nftables
+alert tcp any any -> $SITE_B $TELNET_PORTS (
+    msg:"SRv6-SFC [E3] Telnet attempt to Site B — FW should BLOCK";
+    flow:to_server;
+    flags:S;
+    classtype:policy-violation;
+    priority:2;
+    sid:9000020; rev:1;
+)
+
+# SSH connection attempt (TCP 22) — should be blocked by FW nftables
+alert tcp any any -> $SITE_B $SSH_PORTS (
+    msg:"SRv6-SFC [E3] SSH attempt to Site B — FW should BLOCK";
+    flow:to_server;
+    flags:S;
+    classtype:policy-violation;
+    priority:2;
+    sid:9000021; rev:1;
+)
+
+# If Telnet connection SUCCEEDS (FW not blocking) — critical alert
+alert tcp any any -> $SITE_B $TELNET_PORTS (
+    msg:"SRv6-SFC [E3] CRITICAL: Telnet handshake COMPLETED — FW policy FAILED";
+    flow:to_server,established;
+    classtype:policy-violation;
+    priority:1;
+    sid:9000022; rev:1;
+)
+
+# ── Category 4: Reconnaissance (Experiment E4 — Port scan detection) ─────────
+
+# TCP SYN scan (nmap -sS style) — detects rapid connection attempts
+alert tcp any any -> $HOME_NET any (
+    msg:"SRv6-SFC [E4] TCP SYN scan detected via IDS SFC node";
+    flow:to_server;
+    flags:S,12;
+    threshold:type threshold, track by_src, count 5, seconds 2;
+    classtype:attempted-recon;
+    priority:2;
+    sid:9000030; rev:1;
+)
+
+# ICMP ping sweep (nmap -sn style)
+alert icmp any any -> $HOME_NET any (
+    msg:"SRv6-SFC [E4] ICMP ping sweep detected via IDS SFC node";
+    itype:128;
+    threshold:type threshold, track by_src, count 10, seconds 5;
+    classtype:network-scan;
+    priority:2;
+    sid:9000031; rev:1;
+)
+
+# UDP scan (nmap -sU style)
+alert udp any any -> $HOME_NET any (
+    msg:"SRv6-SFC [E4] UDP port scan detected via IDS SFC node";
+    threshold:type threshold, track by_src, count 10, seconds 3;
+    classtype:attempted-recon;
+    priority:3;
+    sid:9000032; rev:1;
+)
+
+# ── Category 5: Cross-site traffic (Experiment E5 — SRv6 path verification) ──
+#
+# Site-to-site traffic alerts help verify that SRv6 policies are steering
+# traffic through the correct IDS node.  IDS1 (ids1, node 82) should ONLY
+# see Site A traffic (edge1 → ids1 → fabric).
+
+# Site A → Site B (servers): confirms SRv6 LL-1 basic path through ids1
+alert ip $SITE_A any -> $SITE_B any (
+    msg:"SRv6-SFC [E5] Site A client to Site B server — via ids1 uplink";
+    classtype:misc-activity;
+    sid:9000040; rev:1;
+)
+
+# Site A → Site C (IT direct path): confirms LL-2 policy
+alert ip $SITE_A any -> $SITE_C any (
+    msg:"SRv6-SFC [E5] Site A to Site C IT — direct cross-site via R7";
+    classtype:misc-activity;
+    sid:9000041; rev:1;
+)
+
+# Site A → Site D (R&D direct path): confirms LL-3 policy
+alert ip $SITE_A any -> $SITE_D any (
+    msg:"SRv6-SFC [E5] Site A to Site D R&D — direct cross-site via R7";
+    classtype:misc-activity;
+    sid:9000042; rev:1;
+)
+
+# ── Category 6: BWP-2 bandwidth policy (Experiment E6 — cloudserver) ─────────
+
+# Traffic to cloudserver (fc00:1000:1213::30) — should use BWP-2 (R2 spine)
+# This alert fires when BWP-2 cloudserver traffic is observed on the IDS node
+alert ip any any -> fc00:1000:1213::30 any (
+    msg:"SRv6-SFC [E6] Traffic to cloudserver (Server3) — BWP-2 R2 spine policy";
+    classtype:misc-activity;
+    sid:9000050; rev:1;
+)
+
+# ── Category 7: SRv6 anomalies (Experiment E7 — SRv6 behavior observation) ───
+
+# Large packet with SRv6 extension headers (MTU observation)
+alert ip any any -> any any (
+    msg:"SRv6-SFC [E7] Large IPv6 packet with extension headers";
+    dsize:>1400;
+    ip6_exthdr:rh;
+    classtype:misc-activity;
+    sid:9000060; rev:1;
+)
+
+# ── Category 8: DNS (baseline for all experiments) ───────────────────────────
+
+alert dns any any -> any 53 (
+    msg:"SRv6-SFC DNS query observed via IDS SFC chain";
+    dns.query;
+    classtype:misc-activity;
+    sid:9000070; rev:1;
+)

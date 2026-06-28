@@ -1,0 +1,33 @@
+# ── Firewall Service Node Image ────────────────────────────────────────────────
+# Extends FRR 10.6.0 with nftables + conntrack for stateful packet filtering.
+# FRRouting + IS-IS + seg6local End.uN remain fully intact.
+# nftables operates ALONGSIDE the SRv6 forwarding plane.
+#
+# Build:
+#   docker build -f Dockerfile.fw -t usid-fw:1.0 .
+#
+# Usage in Containerlab (topology/uSID.yml):
+#   image: usid-fw:1.0
+# ────────────────────────────────────────────────────────────────────────────────
+
+FROM quay.io/frrouting/frr:10.6.0
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        nftables \
+        conntrack \
+        libnetfilter-conntrack-dev \
+        iproute2 \
+        tcpdump \
+        iputils-ping \
+        curl \
+        wget \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/log/nftables \
+    && touch /var/log/nftables/dropped.log
+
+# Enable nft syslog output for dropped packet logging
+RUN echo 'kernel.printk_ratelimit = 0' >> /etc/sysctl.conf || true
+
+LABEL maintainer="SRv6 Thesis Lab" \
+      description="FRR 10.6.0 + nftables SFC Firewall Node"
