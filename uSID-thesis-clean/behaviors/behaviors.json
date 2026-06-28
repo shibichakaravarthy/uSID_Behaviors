@@ -1,0 +1,294 @@
+{
+  "schema_version": "2.0",
+  "locator_block": "fcbb:3000::/32",
+  "linux_kernel_baseline": "6.1",
+  "behaviors": [
+    {
+      "behavior_id": "BH001",
+      "behavior": "uN",
+      "full_name": "End.uN",
+      "category": "forwarding",
+      "role": "Standard forwarding (transit)",
+      "description": "Shifts the active uSID by removing the leading micro-SID from the DA and forwards toward the next uSID in the container. SRv6 transit without decapsulation.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:1::/48",
+      "usid_compression": true,
+      "decapsulation": false,
+      "encapsulation": false,
+      "linux": true,
+      "linux_route_type": "seg6local action End (uSID flavor)",
+      "frr_keyword": "uN",
+      "expected_packet_action": "DA uSID shift; outer IPv6 header retained; no SRH pop",
+      "functional_checks": [
+        "FIB entry for locator present in kernel",
+        "DA uSID shift observed (leading uSID consumed)",
+        "Next-hop resolves to downstream uSID neighbor",
+        "No decapsulation; payload unchanged"
+      ],
+      "structural_metrics": [
+        "fib_entry_present"
+      ],
+      "verification_level": "L2",
+      "verify": [
+        "ip -6 route show",
+        "ip -6 route get <locator>",
+        "tcpdump -nni <iface> ip6"
+      ],
+      "phase": 1
+    },
+    {
+      "behavior_id": "BH002",
+      "behavior": "uA",
+      "full_name": "End.X.uN (uA)",
+      "category": "cross-connect",
+      "role": "Endpoint action with L3 cross-connect",
+      "description": "uSID shift combined with a cross-connect to a specific adjacency (L3 next-hop on a given interface). Forwards to a pre-configured neighbor after consuming the active uSID.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:2::/48",
+      "usid_compression": true,
+      "decapsulation": false,
+      "encapsulation": false,
+      "linux": true,
+      "linux_route_type": "seg6local action End.X (uSID flavor)",
+      "frr_keyword": "uA",
+      "expected_packet_action": "DA uSID shift; forced forwarding to configured adjacency/interface",
+      "functional_checks": [
+        "FIB entry binds locator to specific adjacency",
+        "Packet egresses configured interface regardless of IGP best path",
+        "DA uSID shift observed",
+        "Adjacency next-hop matches configuration"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "adjacency_binding_correct",
+        "egress_interface_match"
+      ],
+      "verification_level": "L2",
+      "verify": [
+        "ip -6 route show",
+        "ip -6 route get <locator>",
+        "tcpdump -nni <iface> ip6"
+      ],
+      "phase": 1
+    },
+    {
+      "behavior_id": "BH003",
+      "behavior": "uDT6",
+      "full_name": "End.DT6 (uDT6)",
+      "category": "vpn-lookup",
+      "role": "VPN lookup (per-VRF IPv6 table)",
+      "description": "Decapsulates outer IPv6/SRH and performs an IPv6 FIB lookup in a specific VRF table bound to the uSID. L3VPN egress PE behavior.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:3::/48",
+      "usid_compression": true,
+      "decapsulation": true,
+      "encapsulation": false,
+      "linux": true,
+      "linux_route_type": "seg6local action End.DT6 table <vrf-table-id>",
+      "frr_keyword": "uDT6",
+      "expected_packet_action": "Outer header + SRH removed; inner IPv6 looked up in bound VRF table",
+      "functional_checks": [
+        "FIB entry maps locator to a VRF table id",
+        "Outer IPv6/SRH fully decapsulated",
+        "Inner IPv6 DA resolved in the correct VRF table",
+        "Inner packet delivered into VPN forwarding context"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "vrf_table_binding_correct",
+        "decap_correct",
+        "inner_lookup_table_match"
+      ],
+      "verification_level": "L3",
+      "verify": [
+        "ip -6 route show table <vrf-table-id>",
+        "ip -6 route show vrf <vrf>",
+        "tcpdump -nni <iface> ip6"
+      ],
+      "phase": 1
+    },
+    {
+      "behavior_id": "BH004",
+      "behavior": "uDX6",
+      "full_name": "End.DX6 (uDX6)",
+      "category": "cross-connect",
+      "role": "Decapsulate and cross-connect to IPv6 host/interface",
+      "description": "Decapsulates outer IPv6/SRH and forwards the inner IPv6 packet directly to a configured L3 adjacency/interface without a FIB lookup. Per-CE L3VPN delivery.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:4::/48",
+      "usid_compression": true,
+      "decapsulation": true,
+      "encapsulation": false,
+      "linux": true,
+      "linux_route_type": "seg6local action End.DX6 nh6 <addr> dev <iface>",
+      "frr_keyword": "uDX6",
+      "expected_packet_action": "Decap; inner IPv6 sent to configured next-hop/interface, no FIB lookup",
+      "functional_checks": [
+        "FIB entry binds locator to nh6 + device",
+        "Outer header + SRH removed",
+        "Inner IPv6 delivered to configured next-hop without table lookup",
+        "Egress interface matches configuration"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "nh6_binding_correct",
+        "decap_correct",
+        "egress_interface_match"
+      ],
+      "verification_level": "L3",
+      "verify": [
+        "ip -6 route show",
+        "ip -6 route get <locator>",
+        "tcpdump -nni <iface> ip6"
+      ],
+      "phase": 1
+    },
+    {
+      "behavior_id": "BH005",
+      "behavior": "uDX4",
+      "full_name": "End.DX4 (uDX4)",
+      "category": "cross-connect",
+      "role": "Decapsulate and deliver to IPv4 network",
+      "description": "Decapsulates outer IPv6/SRH and cross-connects the inner IPv4 packet to a configured IPv4 next-hop/interface. IPv4 L3VPN delivery over an SRv6 underlay.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:5::/48",
+      "usid_compression": true,
+      "decapsulation": true,
+      "encapsulation": false,
+      "linux": true,
+      "linux_route_type": "seg6local action End.DX4 nh4 <addr> dev <iface>",
+      "frr_keyword": "uDX4",
+      "expected_packet_action": "Decap; inner IPv4 sent to configured IPv4 next-hop/interface",
+      "functional_checks": [
+        "FIB entry binds locator to nh4 + device",
+        "Outer IPv6/SRH removed exposing inner IPv4",
+        "Inner IPv4 delivered to configured IPv4 next-hop",
+        "Egress interface matches configuration"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "nh4_binding_correct",
+        "decap_correct",
+        "ipv4_egress_match"
+      ],
+      "verification_level": "L3",
+      "verify": [
+        "ip -6 route show",
+        "ip -4 route show",
+        "tcpdump -nni <iface> ip"
+      ],
+      "phase": 2
+    },
+    {
+      "behavior_id": "BH006",
+      "behavior": "uT",
+      "full_name": "End.T (uT)",
+      "category": "table-lookup",
+      "role": "IPv6 table lookup in a specific routing table",
+      "description": "Consumes the active uSID and performs an IPv6 FIB lookup in a specified routing table. Differs from uN in that forwarding is resolved via an explicit table rather than transit shift.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:6::/48",
+      "usid_compression": true,
+      "decapsulation": false,
+      "encapsulation": false,
+      "linux": true,
+      "linux_route_type": "seg6local action End.T table <table-id>",
+      "frr_keyword": "uT",
+      "expected_packet_action": "DA uSID shift; subsequent IPv6 lookup in configured table",
+      "functional_checks": [
+        "FIB entry maps locator to a table id",
+        "Lookup performed in the configured table",
+        "DA uSID shift observed",
+        "Forwarding result matches table contents"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "table_binding_correct",
+        "lookup_table_match"
+      ],
+      "verification_level": "L3",
+      "verify": [
+        "ip -6 route show table <table-id>",
+        "ip -6 route get <inner-dst> table <table-id>",
+        "tcpdump -nni <iface> ip6"
+      ],
+      "phase": 2
+    },
+    {
+      "behavior_id": "BH007",
+      "behavior": "uB6",
+      "full_name": "End.B6.Insert (uB6)",
+      "category": "binding-insert",
+      "role": "Insert a new SR policy (bind)",
+      "description": "Binding SID behavior: inserts a new SRH with a new segment list into the packet without changing the outer IPv6 source, steering the packet onto a new SR policy. Inserts rather than encapsulates.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:7::/48",
+      "usid_compression": true,
+      "decapsulation": false,
+      "encapsulation": false,
+      "srh_insertion": true,
+      "linux": true,
+      "linux_route_type": "seg6local action End.B6 (insert)",
+      "frr_keyword": "uB6",
+      "expected_packet_action": "New SRH inserted carrying the bound policy segment list; outer IPv6 retained",
+      "functional_checks": [
+        "FIB/policy entry binds locator to a segment list",
+        "New SRH present after the behavior node",
+        "Segment list matches the configured SR policy",
+        "Outer IPv6 source unchanged (insert, not encap)"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "policy_binding_correct",
+        "srh_inserted",
+        "segment_list_match"
+      ],
+      "verification_level": "L3",
+      "linux_support_note": "SRH insert mode availability is kernel/config dependent; verify on target kernel",
+      "verify": [
+        "ip -6 route show",
+        "tcpdump -nni <iface> ip6 (inspect SRH)",
+        "wireshark/tshark SRH segment-list dissect"
+      ],
+      "phase": 3
+    },
+    {
+      "behavior_id": "BH008",
+      "behavior": "uB6.Encaps",
+      "full_name": "End.B6.Encaps (uB6.Encaps)",
+      "category": "binding-encap",
+      "role": "Encapsulate with a new SRH (bind + encap)",
+      "description": "Binding SID behavior that encapsulates the packet in a new outer IPv6 header plus a new SRH carrying the bound SR policy. The original packet becomes the inner payload, steered onto a new SR policy with a fresh source.",
+      "rfc": "RFC 9800",
+      "locator": "fcbb:3000:8::/48",
+      "usid_compression": true,
+      "decapsulation": false,
+      "encapsulation": true,
+      "srh_insertion": true,
+      "linux": true,
+      "linux_route_type": "seg6local action End.B6.Encaps (encap)",
+      "frr_keyword": "uB6.Encaps",
+      "expected_packet_action": "New outer IPv6 + SRH prepended; original packet encapsulated as inner payload",
+      "functional_checks": [
+        "FIB/policy entry binds locator to a segment list + source",
+        "New outer IPv6 header present with configured source",
+        "New SRH carries the bound policy segment list",
+        "Original packet preserved as inner payload"
+      ],
+      "structural_metrics": [
+        "fib_entry_present",
+        "policy_binding_correct",
+        "outer_encap_present",
+        "srh_segment_list_match",
+        "inner_payload_preserved"
+      ],
+      "verification_level": "L3",
+      "verify": [
+        "ip -6 route show",
+        "tcpdump -nni <iface> ip6 (inspect outer + SRH)",
+        "wireshark/tshark outer-header + SRH dissect"
+      ],
+      "phase": 3
+    }
+  ]
+}

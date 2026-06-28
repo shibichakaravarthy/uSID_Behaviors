@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "EXP001",
+  "description": "Functional verification of End.uN transit forwarding on R1, observed via client1 -> webserver ping",
+  "status": "active",
+  "behavior_id": "BH001",
+  "topology": "uSID",
+  "lab_name": "clab-uSID-lab",
+  "nodes": {
+    "source": "clab-uSID-lab-client1",
+    "target_behavior_node": "clab-uSID-lab-R1",
+    "destination": "clab-uSID-lab-webserver"
+  },
+  "environment_checks": {
+    "required_containers": [
+      "clab-uSID-lab-client1",
+      "clab-uSID-lab-R1",
+      "clab-uSID-lab-webserver"
+    ]
+  },
+  "traffic": [
+    {
+      "type": "ping",
+      "from": "clab-uSID-lab-client1",
+      "target": "fc00:1000:1213::10",
+      "count": 10,
+      "interval_s": 0.2,
+      "capture": {
+        "container": "clab-uSID-lab-edge1",
+        "interface": "eth2",
+        "filter": "ip6"
+      }
+    }
+  ],
+  "metrics": [
+    "functional_checks_pass",
+    "structural_metrics_pass",
+    "rtt_avg_ms",
+    "packet_loss_pct"
+  ],
+  "expected": {
+    "connectivity": true,
+    "behavior_verification": true
+  },
+  "execution": {
+    "runs": 1,
+    "stop_on_failure": true
+  },
+  "output": {
+    "directory": "results/EXP001",
+    "result": "result.json"
+  }
+}

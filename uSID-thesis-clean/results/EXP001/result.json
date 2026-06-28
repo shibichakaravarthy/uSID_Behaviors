@@ -1,0 +1,54 @@
+{
+  "experiment_id": "EXP001",
+  "behavior_id": "BH001",
+  "behavior": "uN",
+  "behavior_name": "End.uN",
+  "topology": "uSID",
+  "lab_name": "clab-uSID-lab",
+  "timestamp_utc": "2026-06-28T15:20:07.989458+00:00",
+  "verdict": "PASS",
+  "verification": {
+    "environment": {
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "container_running:clab-uSID-lab-client1",
+          "ok": true
+        },
+        {
+          "check": "container_running:clab-uSID-lab-R1",
+          "ok": true
+        },
+        {
+          "check": "container_running:clab-uSID-lab-webserver",
+          "ok": true
+        }
+      ]
+    },
+    "behavior": {
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "fib_entry_present",
+          "ok": true,
+          "locator": "fcbb:3000:1::/48",
+          "installed_prefix": "fcbb:3000:1:1::/64"
+        }
+      ]
+    }
+  },
+  "traffic": [
+    {
+      "type": "ping",
+      "target": "fc00:1000:1213::10",
+      "count": 10,
+      "status": "PASS",
+      "rtt_avg_ms": 8.614,
+      "packet_loss_pct": 0.0
+    }
+  ],
+  "expected": {
+    "connectivity": true,
+    "behavior_verification": true
+  }
+}
