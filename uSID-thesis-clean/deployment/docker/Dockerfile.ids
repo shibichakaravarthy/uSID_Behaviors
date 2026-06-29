@@ -15,28 +15,16 @@
 
 FROM quay.io/frrouting/frr:10.6.0
 
-RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        software-properties-common \
+RUN apk add --no-cache \
+        suricata \
         curl \
         ca-certificates \
-        gnupg \
         iproute2 \
         tcpdump \
-        iputils-ping \
+        iputils \
         wget \
         jq \
-    && curl -sSL https://oisf.net/oisf-key.asc | apt-key add - \
-    && add-apt-repository "deb https://packages.oisf.net/suricata/7.0/ubuntu/ $(lsb_release -cs) main" \
-    && apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        suricata \
-    && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /var/log/suricata /var/lib/suricata/rules /etc/suricata
-
-# Fetch the Emerging Threats Open ruleset (offline snapshot for reproducibility)
-# Comment out to skip — thesis.rules alone is sufficient for lab experiments.
-# RUN suricata-update update-sources && suricata-update
 
 LABEL maintainer="SRv6 Thesis Lab" \
       description="FRR 10.6.0 + Suricata 7 IDS-mode Service Node"

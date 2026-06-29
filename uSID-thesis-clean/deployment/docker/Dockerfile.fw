@@ -12,22 +12,17 @@
 
 FROM quay.io/frrouting/frr:10.6.0
 
-RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+RUN apk add --no-cache \
         nftables \
-        conntrack \
-        libnetfilter-conntrack-dev \
+        conntrack-tools \
+        libnetfilter_conntrack \
         iproute2 \
         tcpdump \
-        iputils-ping \
+        iputils \
         curl \
         wget \
-    && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /var/log/nftables \
     && touch /var/log/nftables/dropped.log
-
-# Enable nft syslog output for dropped packet logging
-RUN echo 'kernel.printk_ratelimit = 0' >> /etc/sysctl.conf || true
 
 LABEL maintainer="SRv6 Thesis Lab" \
       description="FRR 10.6.0 + nftables SFC Firewall Node"

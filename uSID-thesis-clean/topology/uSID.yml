@@ -281,7 +281,7 @@ topology:
 
     firewall:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: usid-fw:1.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -290,6 +290,7 @@ topology:
         - ../configs/uSID/firewall.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../deployment/usid/fw1.sh:/deployment/usid/fw1.sh
+        - ../deployment/nftables/fw1.nft:/deployment/nftables/fw1.nft
 
       exec:
         - /usr/lib/frr/frrinit.sh start
@@ -304,7 +305,7 @@ topology:
 
     ids1:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: usid-ids:1.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -313,20 +314,22 @@ topology:
         - ../configs/uSID/ids1.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../deployment/usid/ids1.sh:/deployment/usid/ids1.sh
+        - ../deployment/suricata:/deployment/suricata
 
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /deployment/usid/ids1.sh
         - ip link set eth1 up
         - ip link set eth2 up
         - ip link set eth3 up
+        - bash /deployment/usid/ids1.sh
       cap-add:
         - NET_ADMIN
+        - NET_RAW
         - SYS_ADMIN
 
     ids2:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: usid-ids:1.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -335,20 +338,22 @@ topology:
         - ../configs/uSID/ids2.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../deployment/usid/ids2.sh:/deployment/usid/ids2.sh
+        - ../deployment/suricata:/deployment/suricata
 
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /deployment/usid/ids2.sh
         - ip link set eth1 up
         - ip link set eth2 up
+        - bash /deployment/usid/ids2.sh
       cap-add:
         - NET_ADMIN
+        - NET_RAW
         - SYS_ADMIN
 
 
     ids3:
       kind: linux
-      image: quay.io/frrouting/frr:10.6.0
+      image: usid-ids:1.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -357,14 +362,16 @@ topology:
         - ../configs/uSID/ids3.conf:/etc/frr/frr.conf
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../deployment/usid/ids3.sh:/deployment/usid/ids3.sh
+        - ../deployment/suricata:/deployment/suricata
 
       exec:
         - /usr/lib/frr/frrinit.sh start
-        - bash /deployment/usid/ids3.sh
         - ip link set eth1 up
         - ip link set eth2 up
+        - bash /deployment/usid/ids3.sh
       cap-add:
         - NET_ADMIN
+        - NET_RAW
         - SYS_ADMIN
 
     # =========================
