@@ -1,0 +1,70 @@
+#!/usr/sbin/nft -f
+# ════════════════════════════════════════════════════════════════════════════════
+# fw1_usid.nft — SRv6 uSID Forwarding Plane (End.uN fallback for Ubuntu 22.04)
+# ════════════════════════════════════════════════════════════════════════════════
+#
+# Context
+# ───────
+# FRR 10.6.0 does NOT auto-install kernel seg6local routes.
+# iproute2 >= 5.19 supports:
+#   ip -6 route add fcbb:3000:77::/48 encap seg6local action End \
+#       flavors next-csid lblen 32 nflen 16 dev <iface>
+#
+# Ubuntu 22.04 ships iproute2-5.15.0 which rejects 'flavors next-csid'.
+# This file implements the equivalent in nftables: rewrite the IPv6 dst
+# field in the PREROUTING MANGLE hook (before the routing decision) so the
+# kernel forwards to the correct next-hop without End.uN kernel processing.
+#
+# All uSID containers passing through the firewall (node_id=77,
+# locator fcbb:3000:77::/48) are listed explicitly below.
+# Rule: strip the 0077 group (bits 32-47) from the destination, shifting
+# the remaining groups left by 16 bits.
+#
+# Load order: this file must be loaded BEFORE fw1_policy.nft so that
+# fw1_policy.nft's table flush does not remove this table.
+# ════════════════════════════════════════════════════════════════════════════════
+
+# Idempotent reset — does not touch other tables (esp. srv6_fw)
+add table ip6 usid_shift
+flush table ip6 usid_shift
+
+table ip6 usid_shift {
+
+    chain prerouting {
+        type filter hook prerouting priority mangle; policy accept;
+
+        # ── Forward paths: all site → server traffic ─────────────────────────
+        # Every ingress edge (edge1/2/3) encodes a path ending with
+        #   ...0077:0010:0300:: at the firewall.
+        # After shifting:  fcbb:3000:0077:0010:0300:: → fcbb:3000:0010:0300::
+        # Edge4 then processes End.DX6 fcbb:3000:10:300::/64 → Site B servers.
+        ip6 daddr fcbb:3000:77:10:300:: \
+            ip6 daddr set fcbb:3000:10:300::
+
+        # ── Return paths via R6 (basic /64 catch-all from edge4) ─────────────
+        # fcbb:3000:77:6:7:4:11:100 → fcbb:3000:6:7:4:11:100::  (Site A, R6→R7→R4→edge1)
+        ip6 daddr fcbb:3000:77:6:7:4:11:100 \
+            ip6 daddr set fcbb:3000:6:7:4:11:100::
+
+        # fcbb:3000:77:6:7:9:12:100 → fcbb:3000:6:7:9:12:100::  (Site C, R6→R7→R9→edge2)
+        ip6 daddr fcbb:3000:77:6:7:9:12:100 \
+            ip6 daddr set fcbb:3000:6:7:9:12:100::
+
+        # fcbb:3000:77:6:7:5:13:100 → fcbb:3000:6:7:5:13:100::  (Site D, R6→R7→R5→edge3)
+        ip6 daddr fcbb:3000:77:6:7:5:13:100 \
+            ip6 daddr set fcbb:3000:6:7:5:13:100::
+
+        # ── Return paths via R8 (low-latency /128 from edge4) ─────────────────
+        # fcbb:3000:77:8:7:4:11:100 → fcbb:3000:8:7:4:11:100::  (client2 LL, R8→R7→R4→edge1)
+        ip6 daddr fcbb:3000:77:8:7:4:11:100 \
+            ip6 daddr set fcbb:3000:8:7:4:11:100::
+
+        # fcbb:3000:77:8:7:9:12:100 → fcbb:3000:8:7:9:12:100::  (it2 LL, R8→R7→R9→edge2)
+        ip6 daddr fcbb:3000:77:8:7:9:12:100 \
+            ip6 daddr set fcbb:3000:8:7:9:12:100::
+
+        # fcbb:3000:77:8:7:5:13:100 → fcbb:3000:8:7:5:13:100::  (rd2 LL, R8→R7→R5→edge3)
+        ip6 daddr fcbb:3000:77:8:7:5:13:100 \
+            ip6 daddr set fcbb:3000:8:7:5:13:100::
+    }
+}

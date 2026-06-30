@@ -11,7 +11,7 @@
 #   [Implicit]  edge1 → ids1 → fabric  (ids1 is physically inline, all traffic
 #               from Site A flows through even without being in the SID container)
 #   [Explicit]  edge1 → ids1(82) → R7 → R6 → FW → edge4
-#               SID: fcbb:3000:82:7:6:77:10:100  (ids1 explicitly named)
+#               SID: fcbb:3000:82:7:6:77:10:300  (ids1 explicitly named)
 #
 # Architecture layers:
 #   [1] SRv6 layer  : End.uN (next-csid) — used only when SID 82 is active
@@ -26,28 +26,38 @@
 set -e
 
 # ── Layer 1: SRv6 End.uN ─────────────────────────────────────────────────────
+# iproute2 >= 5.19 required for 'End flavors next-csid'; Ubuntu 22.04 has 5.15.0.
+# Failure here is non-fatal: ids1 still forwards as a plain IPv6 transit node.
+# Explicit SFC paths that include node 82 in the SID list will not work without
+# End.uN, but all basic paths (ids1 is inline but not in the SID container)
+# continue to function normally.
 ip -6 route del fcbb:3000:82::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:82::/48 \
+if ip -6 route add fcbb:3000:82::/48 \
     encap seg6local action End flavors next-csid lblen 32 nflen 16 \
-    dev eth0
+    dev eth0 2>/dev/null; then
+    echo "[ids1] End.uN installed via seg6local (iproute2 next-csid)"
+else
+    echo "[ids1] WARNING: seg6local next-csid unsupported — node acts as plain IPv6 transit"
+fi
 
-echo "[ids1] End.uN installed: fcbb:3000:82::/48 → next-csid via eth0"
-
-# IS-IS End.X conflict workaround:
-# FRR IS-IS installs End.X at fcbb:3000:82:1::/64 (adj toward edge1 back).
-# Override with End.uN at metric 1 (lower = preferred) so the kernel
-# forwards toward the correct next-hop instead of looping back to edge1.
+# IS-IS End.X conflict workaround (also requires next-csid; skip gracefully).
 ip -6 route del fcbb:3000:82:1::/64 metric 1 2>/dev/null || true
 ip -6 route add fcbb:3000:82:1::/64 \
     encap seg6local action End flavors next-csid lblen 32 nflen 16 \
-    dev eth0 metric 1
+    dev eth0 metric 1 2>/dev/null || true
 
 # ── Enable IPv6 forwarding ────────────────────────────────────────────────────
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Layer 2: Suricata IDS ─────────────────────────────────────────────────────
+# ── Layer 2a: nftables monitoring counters ────────────────────────────────────
+if command -v nft >/dev/null 2>&1 && [ -f /deployment/nftables/ids_policy.nft ]; then
+    nft -f /deployment/nftables/ids_policy.nft
+    echo "[ids1] nftables monitoring counters loaded from ids_policy.nft"
+fi
+
+# ── Layer 2b: Suricata IDS ───────────────────────────────────────────────────
 if ! command -v suricata >/dev/null 2>&1; then
     echo "[ids1] WARNING: suricata not found — is image usid-ids:1.0 in use?"
     echo "[ids1] Run: apt-get install -y suricata"

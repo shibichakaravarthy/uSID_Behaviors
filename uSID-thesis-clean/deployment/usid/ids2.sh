@@ -13,18 +13,28 @@
 set -e
 
 # ── Layer 1: SRv6 End.uN ─────────────────────────────────────────────────────
+# iproute2 >= 5.19 required for 'End flavors next-csid'; Ubuntu 22.04 has 5.15.0.
+# Failure is non-fatal: ids2 still forwards as a plain IPv6 transit node.
 ip -6 route del fcbb:3000:81::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:81::/48 \
+if ip -6 route add fcbb:3000:81::/48 \
     encap seg6local action End flavors next-csid lblen 32 nflen 16 \
-    dev eth0
-
-echo "[ids2] End.uN installed: fcbb:3000:81::/48 → next-csid via eth0"
+    dev eth0 2>/dev/null; then
+    echo "[ids2] End.uN installed via seg6local (iproute2 next-csid)"
+else
+    echo "[ids2] WARNING: seg6local next-csid unsupported — node acts as plain IPv6 transit"
+fi
 
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Layer 2: Suricata IDS ─────────────────────────────────────────────────────
+# ── Layer 2a: nftables monitoring counters ────────────────────────────────────
+if command -v nft >/dev/null 2>&1 && [ -f /deployment/nftables/ids_policy.nft ]; then
+    nft -f /deployment/nftables/ids_policy.nft
+    echo "[ids2] nftables monitoring counters loaded from ids_policy.nft"
+fi
+
+# ── Layer 2b: Suricata IDS ───────────────────────────────────────────────────
 if ! command -v suricata >/dev/null 2>&1; then
     echo "[ids2] WARNING: suricata not found — is image usid-ids:1.0 in use?"
     exit 0

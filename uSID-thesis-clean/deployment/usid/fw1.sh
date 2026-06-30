@@ -22,15 +22,39 @@
 
 set -e
 
-# ── Layer 1: SRv6 End.uN (unchanged from base configuration) ─────────────────
-# FRR 10.6.0 does NOT auto-install kernel seg6local routes.
-# This must be done manually before nftables so forwarding is operational.
-ip -6 route del fcbb:3000:77::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:77::/48 \
-    encap seg6local action End flavors next-csid lblen 32 nflen 16 \
-    dev eth0
+# ── Wait for IS-IS convergence ────────────────────────────────────────────────
+# The nftables uSID shift rewrites dst to fcbb:3000:10::/48; if IS-IS hasn't
+# announced that route yet the rewritten packet is dropped immediately.
+_wait_isis() {
+    local route="fcbb:3000:10::/48"
+    local elapsed=0
+    echo "[fw1] Waiting for IS-IS convergence ($route)..."
+    while ! ip -6 route show "$route" 2>/dev/null | grep -q "proto isis"; do
+        if [ $elapsed -ge 120 ]; then
+            echo "[fw1] WARNING: IS-IS timeout after 120s — continuing anyway"
+            return
+        fi
+        sleep 2
+        elapsed=$((elapsed + 2))
+    done
+    echo "[fw1] IS-IS converged after ${elapsed}s"
+}
+_wait_isis
 
-echo "[fw1] End.uN installed: fcbb:3000:77::/48 → next-csid via eth0"
+# ── Layer 1: SRv6 End.uN ─────────────────────────────────────────────────────
+# FRR 10.6.0 does NOT auto-install kernel seg6local routes.
+# iproute2 >= 5.19 supports 'End flavors next-csid'; Ubuntu 22.04 ships 5.15.0
+# which does not — fall back to nftables destination rewrite in that case.
+ip -6 route del fcbb:3000:77::/48 2>/dev/null || true
+if ip -6 route add fcbb:3000:77::/48 \
+    encap seg6local action End flavors next-csid lblen 32 nflen 16 \
+    dev eth0 2>/dev/null; then
+    echo "[fw1] End.uN installed via seg6local (iproute2 next-csid)"
+else
+    echo "[fw1] seg6local next-csid unsupported; loading nftables uSID shift"
+    nft -f /deployment/nftables/fw1_usid.nft
+    echo "[fw1] nftables uSID shift loaded from fw1_usid.nft (7 rules)"
+fi
 
 # ── Enable IPv6 forwarding (required for transit node) ───────────────────────
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
@@ -38,17 +62,15 @@ sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
 # ── Layer 2: nftables firewall ────────────────────────────────────────────────
-# Load ruleset from the configuration file.
-# flush ruleset is included in fw1.nft — safe to reload repeatedly.
+# fw1_policy.nft uses table-scoped flush (add+flush table ip6 srv6_fw) so it
+# does NOT wipe the usid_shift table installed above.
 
 if command -v nft >/dev/null 2>&1; then
-    nft flush ruleset 2>/dev/null || true
-
-    if [ -f /deployment/nftables/fw1.nft ]; then
-        nft -f /deployment/nftables/fw1.nft
-        echo "[fw1] nftables ruleset loaded from /deployment/nftables/fw1.nft"
+    if [ -f /deployment/nftables/fw1_policy.nft ]; then
+        nft -f /deployment/nftables/fw1_policy.nft
+        echo "[fw1] nftables firewall policy loaded from fw1_policy.nft"
     else
-        echo "[fw1] WARNING: /deployment/nftables/fw1.nft not found — firewall INACTIVE"
+        echo "[fw1] WARNING: /deployment/nftables/fw1_policy.nft not found — firewall INACTIVE"
         # Apply minimal fallback: log all forward traffic
         nft add table ip6 srv6_fw
         nft add chain ip6 srv6_fw forward '{ type filter hook forward priority 0; policy accept; }'

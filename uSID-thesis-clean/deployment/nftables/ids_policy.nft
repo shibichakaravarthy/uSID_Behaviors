@@ -1,0 +1,39 @@
+#!/usr/sbin/nft -f
+# ════════════════════════════════════════════════════════════════════════════════
+# ids_policy.nft — IDS Node nftables Monitoring Policy
+# ════════════════════════════════════════════════════════════════════════════════
+#
+# Shared by ids1, ids2, ids3 (usid-ids:1.0, Ubuntu 22.04).
+#
+# IDS nodes operate in PASSIVE mode (Suricata AF_PACKET — no packet blocking).
+# This table adds lightweight per-interface traffic counters so thesis
+# experiments can observe traffic volume without needing Suricata live.
+#
+# Policy: ACCEPT everything — this table only counts and logs, never drops.
+#
+# Usage:
+#   nft -f /deployment/nftables/ids_policy.nft
+# ════════════════════════════════════════════════════════════════════════════════
+
+add table ip6 ids_monitor
+flush table ip6 ids_monitor
+
+table ip6 ids_monitor {
+
+    # ── Counters ─────────────────────────────────────────────────────────────
+    counter c_total_fwd    { comment "All forwarded packets" }
+    counter c_srv6_fwd     { comment "SRv6-encapsulated packets forwarded" }
+    counter c_icmpv6       { comment "ICMPv6 packets (ping / neighbour disc)" }
+    counter c_isis         { comment "IS-IS control packets (nexthdr 89)" }
+
+    # ── FORWARD chain — passive observation ──────────────────────────────────
+    chain forward {
+        type filter hook forward priority 0; policy accept;
+
+        counter name c_total_fwd
+
+        ip6 nexthdr 43  counter name c_srv6_fwd
+        ip6 nexthdr 58  counter name c_icmpv6
+        ip6 nexthdr 89  counter name c_isis
+    }
+}

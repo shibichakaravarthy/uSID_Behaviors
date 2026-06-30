@@ -1,1 +1,0 @@
-[[Hypothesis, Goal and aim]]
