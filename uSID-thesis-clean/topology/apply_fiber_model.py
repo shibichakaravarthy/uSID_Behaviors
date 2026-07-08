@@ -17,7 +17,7 @@ containerlab's virtual links run at wire speed and only fiber impairments
 
 Modeling decisions
 ------------------
-* L2 switches (sw1–sw4) are pure Linux bridges with no IP and no
+* L2 switches (sw1–sw2) are pure Linux bridges with no IP and no
   meaningful egress qdisc. They are never shaped; every switch port's
   peer is a host or CE router we can shape directly.
 * Access links that traverse a bridge are modeled UNIDIRECTIONALLY on

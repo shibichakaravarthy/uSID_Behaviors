@@ -36,7 +36,7 @@ from pathlib import Path
 PASS, FAIL, SKIP, ERROR = "PASS", "FAIL", "SKIP", "ERROR"
 
 # LSDB flooding is verified from topologically distant vantage points.
-LSDB_VANTAGE_POINTS = ["edge1", "edge2"]
+LSDB_VANTAGE_POINTS = ["edge1", "edge4"]
 
 
 @dataclass

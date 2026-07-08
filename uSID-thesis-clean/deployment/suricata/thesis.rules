@@ -149,20 +149,6 @@ alert ip $SITE_A any -> $SITE_B any (
     sid:9000040; rev:1;
 )
 
-# Site A → Site C (IT direct path): confirms LL-2 policy
-alert ip $SITE_A any -> $SITE_C any (
-    msg:"SRv6-SFC [E5] Site A to Site C IT — direct cross-site via R7";
-    classtype:misc-activity;
-    sid:9000041; rev:1;
-)
-
-# Site A → Site D (R&D direct path): confirms LL-3 policy
-alert ip $SITE_A any -> $SITE_D any (
-    msg:"SRv6-SFC [E5] Site A to Site D R&D — direct cross-site via R7";
-    classtype:misc-activity;
-    sid:9000042; rev:1;
-)
-
 # ── Category 6: BWP-2 bandwidth policy (Experiment E6 — cloudserver) ─────────
 
 # Traffic to cloudserver (fc00:1000:1213::30) — should use BWP-2 (R2 spine)

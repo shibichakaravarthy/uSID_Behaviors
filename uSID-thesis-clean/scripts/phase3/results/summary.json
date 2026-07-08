@@ -1,0 +1,264 @@
+{
+  "provenance": {
+    "generated_by": "aggregate.py",
+    "generated_at": "2026-07-08T15:40:07.046640Z",
+    "git_revision": "927260cf2c1745b4e3277b3c6fc3b56526e028d2"
+  },
+  "framing": "Execution Cost is a composite indicator proposed in this thesis and is computed as the equal-weighted mean of normalized execution metrics (Behavior Count, SID Shift Count, Header Overhead, Relative Forwarding Latency, Execution Complexity \u2014 each normalized to [0,1]). Overall Network Performance is likewise a composite indicator proposed in this thesis. Neither is a standard SRv6 metric; read them together with their components, never alone.",
+  "weights_used": {
+    "note": "All normalization references and weights for the two composite indicators, in one visible place. Execution Cost and Overall Network Performance are composite indicators PROPOSED IN THIS THESIS (equal-weighted means of transparently normalized metrics) \u2014 they are not standard SRv6 metrics. Components are always reported alongside the composites.",
+    "complexity_weights": {
+      "note": "operation weights for the Execution Complexity score",
+      "H.Encaps": 2,
+      "uN": 1,
+      "End.DX6": 2,
+      "unknown-rewrite": 1
+    },
+    "execution_cost": {
+      "note": "higher = more work per delivered packet; the five components (Behavior Count, SID Shift Count, Header Overhead, Relative Forwarding Latency, Execution Complexity) are each normalized to [0,1] against the stated reference, then equal-weight averaged",
+      "latency_ratio_cap": 2.0,
+      "components": {
+        "behavior_count_norm": {
+          "weight": 1.0,
+          "reference": "behaviors executed / observed router hops"
+        },
+        "sid_shift_norm": {
+          "weight": 1.0,
+          "reference": "uN shifts / observed router hops"
+        },
+        "header_overhead_norm": {
+          "weight": 1.0,
+          "reference": "encap bytes added / bytes a classic uncompressed SRv6 SID list would add"
+        },
+        "latency_norm": {
+          "weight": 1.0,
+          "reference": "median SRv6-hop inter-hop delay / median transit-hop inter-hop delay, capped at latency_ratio_cap (Containerlab approximation)"
+        },
+        "complexity_norm": {
+          "weight": 1.0,
+          "reference": "complexity score / (2 x observed router hops), 2 = heaviest single-op weight"
+        }
+      }
+    },
+    "network_performance": {
+      "note": "higher = better; every component is normalized to [0,1] against the stated reference",
+      "throughput_reference_bps": 1000000000.0,
+      "components": {
+        "rtt_score": {
+          "weight": 1.0,
+          "reference": "IGP baseline RTT (headend to egress-PE loopback, unsteered) / steered RTT, capped at 1"
+        },
+        "jitter_score": {
+          "weight": 1.0,
+          "reference": "IGP baseline RTT mdev / steered RTT mdev, capped at 1"
+        },
+        "loss_score": {
+          "weight": 1.0,
+          "reference": "1 - packet loss fraction"
+        },
+        "hop_efficiency": {
+          "weight": 1.0,
+          "reference": "IGP shortest router hops / observed router hops, capped at 1"
+        },
+        "determinism": {
+          "weight": 1.0,
+          "reference": "share of probes on the modal path"
+        },
+        "path_stability": {
+          "weight": 1.0,
+          "reference": "share of probe windows whose modal path equals the run modal path"
+        },
+        "forwarding_consistency": {
+          "weight": 1.0,
+          "reference": "share of probes whose path is an acceptable expected path"
+        },
+        "throughput_score": {
+          "weight": 1.0,
+          "reference": "iperf3 bits/s / throughput_reference_bps, capped at 1; excluded when iperf3 was not run"
+        }
+      }
+    }
+  },
+  "journeys": {
+    "edge1-BASIC": {
+      "execution_cost": {
+        "value": 0.5180059002950148,
+        "components": {
+          "behavior_count_norm": {
+            "raw": 5,
+            "normalized": 0.7142857142857143,
+            "weight": 1.0,
+            "reference": "behaviors executed / observed router hops"
+          },
+          "sid_shift_norm": {
+            "raw": 3,
+            "normalized": 0.42857142857142855,
+            "weight": 1.0,
+            "reference": "uN shifts / observed router hops"
+          },
+          "header_overhead_norm": {
+            "raw": 64,
+            "normalized": 0.5714285714285714,
+            "weight": 1.0,
+            "reference": "encap bytes added / bytes a classic uncompressed SRv6 SID list would add"
+          },
+          "latency_norm": {
+            "raw": 0.7514875743787189,
+            "normalized": 0.37574378718935947,
+            "weight": 1.0,
+            "reference": "median SRv6-hop inter-hop delay / median transit-hop inter-hop delay, capped at latency_ratio_cap (Containerlab approximation)"
+          },
+          "complexity_norm": {
+            "raw": 7,
+            "normalized": 0.5,
+            "weight": 1.0,
+            "reference": "complexity score / (2 x observed router hops), 2 = heaviest single-op weight"
+          }
+        }
+      },
+      "overall_network_performance": {
+        "value": 1.0,
+        "components": {
+          "rtt_score": {
+            "raw": 6.105,
+            "normalized": null,
+            "weight": 1.0,
+            "reference": "IGP baseline RTT (headend to egress-PE loopback, unsteered) / steered RTT, capped at 1"
+          },
+          "jitter_score": {
+            "raw": 0.337,
+            "normalized": null,
+            "weight": 1.0,
+            "reference": "IGP baseline RTT mdev / steered RTT mdev, capped at 1"
+          },
+          "loss_score": {
+            "raw": 0.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "1 - packet loss fraction"
+          },
+          "hop_efficiency": {
+            "raw": 7,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "IGP shortest router hops / observed router hops, capped at 1"
+          },
+          "determinism": {
+            "raw": 1.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "share of probes on the modal path"
+          },
+          "path_stability": {
+            "raw": 1.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "share of probe windows whose modal path equals the run modal path"
+          },
+          "forwarding_consistency": {
+            "raw": 1.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "share of probes whose path is an acceptable expected path"
+          },
+          "throughput_score": {
+            "raw": null,
+            "normalized": null,
+            "weight": 1.0,
+            "reference": "iperf3 bits/s / throughput_reference_bps, capped at 1; excluded when iperf3 was not run"
+          }
+        }
+      }
+    },
+    "edge4-BASIC": {
+      "execution_cost": {
+        "value": 0.7,
+        "components": {
+          "behavior_count_norm": {
+            "raw": 6,
+            "normalized": 0.8571428571428571,
+            "weight": 1.0,
+            "reference": "behaviors executed / observed router hops"
+          },
+          "sid_shift_norm": {
+            "raw": 4,
+            "normalized": 0.5714285714285714,
+            "weight": 1.0,
+            "reference": "uN shifts / observed router hops"
+          },
+          "header_overhead_norm": {
+            "raw": 64,
+            "normalized": 0.5,
+            "weight": 1.0,
+            "reference": "encap bytes added / bytes a classic uncompressed SRv6 SID list would add"
+          },
+          "latency_norm": {
+            "raw": 3.1607773851590104,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "median SRv6-hop inter-hop delay / median transit-hop inter-hop delay, capped at latency_ratio_cap (Containerlab approximation)"
+          },
+          "complexity_norm": {
+            "raw": 8,
+            "normalized": 0.5714285714285714,
+            "weight": 1.0,
+            "reference": "complexity score / (2 x observed router hops), 2 = heaviest single-op weight"
+          }
+        }
+      },
+      "overall_network_performance": {
+        "value": 1.0,
+        "components": {
+          "rtt_score": {
+            "raw": 5.968,
+            "normalized": null,
+            "weight": 1.0,
+            "reference": "IGP baseline RTT (headend to egress-PE loopback, unsteered) / steered RTT, capped at 1"
+          },
+          "jitter_score": {
+            "raw": 0.323,
+            "normalized": null,
+            "weight": 1.0,
+            "reference": "IGP baseline RTT mdev / steered RTT mdev, capped at 1"
+          },
+          "loss_score": {
+            "raw": 0.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "1 - packet loss fraction"
+          },
+          "hop_efficiency": {
+            "raw": 7,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "IGP shortest router hops / observed router hops, capped at 1"
+          },
+          "determinism": {
+            "raw": 1.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "share of probes on the modal path"
+          },
+          "path_stability": {
+            "raw": 1.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "share of probe windows whose modal path equals the run modal path"
+          },
+          "forwarding_consistency": {
+            "raw": 1.0,
+            "normalized": 1.0,
+            "weight": 1.0,
+            "reference": "share of probes whose path is an acceptable expected path"
+          },
+          "throughput_score": {
+            "raw": null,
+            "normalized": null,
+            "weight": 1.0,
+            "reference": "iperf3 bits/s / throughput_reference_bps, capped at 1; excluded when iperf3 was not run"
+          }
+        }
+      }
+    }
+  }
+}

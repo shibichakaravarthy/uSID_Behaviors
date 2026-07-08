@@ -34,7 +34,7 @@ table ip6 usid_shift {
         type filter hook prerouting priority mangle; policy accept;
 
         # ── Forward paths: all site → server traffic ─────────────────────────
-        # Every ingress edge (edge1/2/3) encodes a path ending with
+        # The ingress edge (edge1) encodes a path ending with
         #   ...0077:0010:0300:: at the firewall.
         # After shifting:  fcbb:3000:0077:0010:0300:: → fcbb:3000:0010:0300::
         # Edge4 then processes End.DX6 fcbb:3000:10:300::/64 → Site B servers.
@@ -46,25 +46,9 @@ table ip6 usid_shift {
         ip6 daddr fcbb:3000:77:6:7:4:11:100 \
             ip6 daddr set fcbb:3000:6:7:4:11:100::
 
-        # fcbb:3000:77:6:7:9:12:100 → fcbb:3000:6:7:9:12:100::  (Site C, R6→R7→R9→edge2)
-        ip6 daddr fcbb:3000:77:6:7:9:12:100 \
-            ip6 daddr set fcbb:3000:6:7:9:12:100::
-
-        # fcbb:3000:77:6:7:5:13:100 → fcbb:3000:6:7:5:13:100::  (Site D, R6→R7→R5→edge3)
-        ip6 daddr fcbb:3000:77:6:7:5:13:100 \
-            ip6 daddr set fcbb:3000:6:7:5:13:100::
-
         # ── Return paths via R8 (low-latency /128 from edge4) ─────────────────
         # fcbb:3000:77:8:7:4:11:100 → fcbb:3000:8:7:4:11:100::  (client2 LL, R8→R7→R4→edge1)
         ip6 daddr fcbb:3000:77:8:7:4:11:100 \
             ip6 daddr set fcbb:3000:8:7:4:11:100::
-
-        # fcbb:3000:77:8:7:9:12:100 → fcbb:3000:8:7:9:12:100::  (it2 LL, R8→R7→R9→edge2)
-        ip6 daddr fcbb:3000:77:8:7:9:12:100 \
-            ip6 daddr set fcbb:3000:8:7:9:12:100::
-
-        # fcbb:3000:77:8:7:5:13:100 → fcbb:3000:8:7:5:13:100::  (rd2 LL, R8→R7→R5→edge3)
-        ip6 daddr fcbb:3000:77:8:7:5:13:100 \
-            ip6 daddr set fcbb:3000:8:7:5:13:100::
     }
 }

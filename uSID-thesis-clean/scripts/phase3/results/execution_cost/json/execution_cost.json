@@ -1,0 +1,81 @@
+{
+  "provenance": {
+    "generated_by": "reporting/exports.py",
+    "generated_at": "2026-07-08T15:40:07.458673Z",
+    "git_revision": "927260cf2c1745b4e3277b3c6fc3b56526e028d2"
+  },
+  "metric": "Execution Cost (composite)",
+  "framing": "Execution Cost is a composite indicator proposed in this thesis and is computed as the equal-weighted mean of normalized execution metrics (Behavior Count, SID Shift Count, Header Overhead, Relative Forwarding Latency, Execution Complexity \u2014 each normalized to [0,1]). Overall Network Performance is likewise a composite indicator proposed in this thesis. Neither is a standard SRv6 metric; read them together with their components, never alone.",
+  "journeys": {
+    "edge1-BASIC": {
+      "value": 0.5180059002950148,
+      "components": {
+        "behavior_count_norm": {
+          "raw": 5,
+          "normalized": 0.7142857142857143,
+          "weight": 1.0,
+          "reference": "behaviors executed / observed router hops"
+        },
+        "sid_shift_norm": {
+          "raw": 3,
+          "normalized": 0.42857142857142855,
+          "weight": 1.0,
+          "reference": "uN shifts / observed router hops"
+        },
+        "header_overhead_norm": {
+          "raw": 64,
+          "normalized": 0.5714285714285714,
+          "weight": 1.0,
+          "reference": "encap bytes added / bytes a classic uncompressed SRv6 SID list would add"
+        },
+        "latency_norm": {
+          "raw": 0.7514875743787189,
+          "normalized": 0.37574378718935947,
+          "weight": 1.0,
+          "reference": "median SRv6-hop inter-hop delay / median transit-hop inter-hop delay, capped at latency_ratio_cap (Containerlab approximation)"
+        },
+        "complexity_norm": {
+          "raw": 7,
+          "normalized": 0.5,
+          "weight": 1.0,
+          "reference": "complexity score / (2 x observed router hops), 2 = heaviest single-op weight"
+        }
+      }
+    },
+    "edge4-BASIC": {
+      "value": 0.7,
+      "components": {
+        "behavior_count_norm": {
+          "raw": 6,
+          "normalized": 0.8571428571428571,
+          "weight": 1.0,
+          "reference": "behaviors executed / observed router hops"
+        },
+        "sid_shift_norm": {
+          "raw": 4,
+          "normalized": 0.5714285714285714,
+          "weight": 1.0,
+          "reference": "uN shifts / observed router hops"
+        },
+        "header_overhead_norm": {
+          "raw": 64,
+          "normalized": 0.5,
+          "weight": 1.0,
+          "reference": "encap bytes added / bytes a classic uncompressed SRv6 SID list would add"
+        },
+        "latency_norm": {
+          "raw": 3.1607773851590104,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "median SRv6-hop inter-hop delay / median transit-hop inter-hop delay, capped at latency_ratio_cap (Containerlab approximation)"
+        },
+        "complexity_norm": {
+          "raw": 8,
+          "normalized": 0.5714285714285714,
+          "weight": 1.0,
+          "reference": "complexity score / (2 x observed router hops), 2 = heaviest single-op weight"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+# behavior_lab.clab.yml — SRv6 Behavior Verification Environment (BVE) rig.
+#
+# Minimal 4-node line topology: one behavior per DUT per experiment.
+#
+#   tester ──── dut ──── helper ──── sink
+#   (inject)   (behavior) (next-hop)  (inner destination)
+#
+# Addressing (mirrored in generation/rig.py — keep in sync):
+#   tester:eth1 2001:db8:100::10/64   dut:eth1 2001:db8:100::1/64
+#   dut:eth2    2001:db8:101::1/64    helper:eth1 2001:db8:101::2/64
+#   helper:eth2 2001:db8:102::1/64    sink:eth1 2001:db8:102::2/64
+#   helper lo   fcbb:3000:2::/128  (accepts the post-shift DA)
+#
+# Behavior deployment itself is NOT done here — deployment/deploy.py owns it,
+# so the rig always boots behavior-free (clean-slate principle from Phase 1).
+
+name: bve
+
+topology:
+  defaults:
+    image-pull-policy: never
+    image: frr-usid:10.6.0
+    sysctls:
+      net.ipv6.conf.all.forwarding: "1"
+      net.ipv6.conf.all.seg6_enabled: "1"
+      net.ipv6.conf.default.seg6_enabled: "1"
+      net.ipv6.conf.all.seg6_require_hmac: "0"
+      net.ipv6.conf.lo.seg6_enabled: "1"
+      net.ipv6.conf.all.accept_ra: "0"
+    cap-add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    binds:
+      # the frr-usid entrypoint refuses to start without a daemons file,
+      # on every node — even ones that never run FRR
+      - ../../../configs/uSID/daemons:/etc/frr/daemons
+
+  nodes:
+    tester:
+      kind: linux
+      exec:
+        - ip -6 addr add 2001:db8:100::10/64 dev eth1
+        - ip -6 route add fcbb:3000::/32 via 2001:db8:100::1
+        - ip -6 route add 2001:db8:101::/64 via 2001:db8:100::1
+        - ip -6 route add 2001:db8:102::/64 via 2001:db8:100::1
+
+    dut:
+      kind: linux
+      binds:
+        - configs/dut.conf:/etc/frr/frr.conf.src:ro
+      exec:
+        - ip -6 addr add 2001:db8:100::1/64 dev eth1
+        - ip -6 addr add 2001:db8:101::1/64 dev eth2
+        - ip -6 route add fcbb:3000:2::/48 via 2001:db8:101::2
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - /usr/lib/frr/frrinit.sh start
+
+    helper:
+      kind: linux
+      exec:
+        - ip -6 addr add 2001:db8:101::2/64 dev eth1
+        - ip -6 addr add 2001:db8:102::1/64 dev eth2
+        - ip -6 addr add fcbb:3000:2::/128 dev lo
+        - ip -6 route add 2001:db8:100::/64 via 2001:db8:101::1
+
+    sink:
+      kind: linux
+      exec:
+        - ip -6 addr add 2001:db8:102::2/64 dev eth1
+        - ip -6 route add 2001:db8:100::/64 via 2001:db8:102::1
+        - ip -6 route add fcbb:3000::/32 via 2001:db8:102::1
+
+  links:
+    - endpoints: ["tester:eth1", "dut:eth1"]
+    - endpoints: ["dut:eth2", "helper:eth1"]
+    - endpoints: ["helper:eth2", "sink:eth1"]

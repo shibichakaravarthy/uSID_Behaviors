@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """observer.py — Phase 4: observation infrastructure validation.
 
-Exercises the capture/dissection toolchain over the canary path defined in
-expected_state.json (observation section) and audits field exposure at three
-levels, per the platform-validation chapter:
+Exercises the capture/dissection toolchain over a canary path derived from
+the SR-TE policies recorded in expected_state.json (nothing hand-maintained:
+the policy's uSID carrier is decoded against the routers' LocalSIDs to yield
+the node sequence, egress PE and capture points) and audits field exposure
+at three levels, per the platform-validation chapter:
 
     capture level      probe packets appear at every observation point,
                        with monotonic timestamps per capture host
@@ -224,13 +226,124 @@ def tshark_extract(pcap: Path) -> list[dict]:
     return rows
 
 
+# ═══════════ observation plan derived from the spec's SR-TE policies ════════
+
+def _sid_groups(sid: str) -> list[int]:
+    """16-bit groups of a SID/address (any prefix length stripped)."""
+    return [int(g, 16) for g in
+            ipaddress.IPv6Address(sid.split("/")[0]).exploded.split(":")]
+
+
+def derive_observation(spec: dict) -> dict:
+    """Build the canary path and capture points from the policies in the spec.
+
+    Routers are scanned in sorted order; the first resolvable SR-TE policy
+    defines the canary:
+
+        node sequence   the uSID carrier's 16-bit IDs after the locator
+                        block, matched against the routers' uN LocalSIDs;
+                        the carrier tail matching an End.DX6 LocalSID
+                        identifies the egress PE
+        dst host        the host whose address falls in the policy prefix
+        src host        found by walking customer-side links (CE / bridge
+                        nodes) outward from the ingress PE
+        capture points  ingress post-encap (the policy's dev), both ends of
+                        the egress PE's core link, and — last, as the
+                        post-decap point — the End.DX6 interface
+    """
+    nodes = spec["topology"]["nodes"]
+    links = spec["topology"]["links"]
+    routers = spec["routers"]
+    block_groups = int(spec["experiment"]["locator_block"].split("/")[1]) // 16
+
+    un_nodes = {}    # uN node ID (16-bit group after the block) -> router
+    dx6_sids = []    # (router, localsid entry, function groups after block)
+    for name, router in sorted(routers.items()):
+        for sid in router["localsids"]:
+            groups = _sid_groups(sid["sid"])[block_groups:]
+            if sid["behavior"] == "uN":
+                un_nodes[groups[0]] = name
+            elif sid["behavior"] == "End.DX6":
+                while groups and groups[-1] == 0:
+                    groups.pop()
+                dx6_sids.append((name, sid, groups))
+
+    adjacency: dict[str, list[str]] = {}
+    for endpoint_a, endpoint_b in links:
+        node_a, node_b = endpoint_a.split(":")[0], endpoint_b.split(":")[0]
+        adjacency.setdefault(node_a, []).append(node_b)
+        adjacency.setdefault(node_b, []).append(node_a)
+
+    def hosts_behind(pe: str) -> list[str]:
+        """Hosts reachable from a PE across customer-side nodes only."""
+        seen, queue, found = {pe}, [pe], []
+        while queue:
+            for neighbour in adjacency.get(queue.pop(0), []):
+                if neighbour in seen:
+                    continue
+                seen.add(neighbour)
+                role = nodes[neighbour]["role"]
+                if role == "host":
+                    found.append(neighbour)
+                elif role in ("customer_edge", "bridge"):
+                    queue.append(neighbour)
+        return sorted(found)
+
+    for ingress in sorted(r for r in routers if routers[r]["sr_policies"]):
+        for policy in routers[ingress]["sr_policies"]:
+            carrier = _sid_groups(policy["segments"][-1])[block_groups:]
+            while carrier and carrier[-1] == 0:
+                carrier.pop()
+            egress = dx6 = transit_ids = None
+            for name, sid, func in dx6_sids:
+                if func and carrier[-len(func):] == func:
+                    egress, dx6 = name, sid
+                    transit_ids = carrier[:-len(func)]
+                    break
+            if egress is None or not all(i in un_nodes for i in transit_ids):
+                continue
+            dst_net = ipaddress.ip_network(policy["prefix"])
+            dst_hosts = [h for h, v in sorted(spec["hosts"].items())
+                         if v.get("ipv6") and
+                         ipaddress.ip_address(v["ipv6"].split("/")[0]) in dst_net]
+            src_hosts = hosts_behind(ingress)
+            if not dst_hosts or not src_hosts:
+                continue
+            points = [f"{ingress}:{policy['dev']}"]
+            for endpoint_a, endpoint_b in links:
+                for mine, other in ((endpoint_a, endpoint_b),
+                                    (endpoint_b, endpoint_a)):
+                    node, iface = mine.split(":")
+                    if node == egress and iface != dx6["interface"]:
+                        points += [other, mine]
+            points.append(f"{egress}:{dx6['interface']}")
+            return {
+                "canary_path": {
+                    "name": f"{policy['name']} {src_hosts[0]} -> {dst_hosts[0]}",
+                    "policy_router": ingress,
+                    "src_host": src_hosts[0],
+                    "dst_host": dst_hosts[0],
+                    "dst_addr": spec["hosts"][dst_hosts[0]]["ipv6"].split("/")[0],
+                    "dst_prefix": policy["prefix"],
+                    "segments": policy["segments"],
+                    "node_sequence": ([ingress]
+                                      + [un_nodes[i] for i in transit_ids]
+                                      + [egress]),
+                },
+                "capture_points": points,
+            }
+    raise RuntimeError(
+        "no SR-TE policy in the spec resolves to a canary path "
+        "(check sr_policies, localsids and hosts in expected_state.json)")
+
+
 # ═════════════════════════════ the audit ════════════════════════════════════
 
 class Observer:
     def __init__(self, spec: dict, count: int):
         self.spec = spec
         self.count = count
-        self.obs = spec["observation"]
+        self.obs = derive_observation(spec)
         self.lab_prefix = f"clab-{spec['topology']['name']}-"
         self.checks: list[Check] = []
 
@@ -246,7 +359,7 @@ class Observer:
 
     def send_canary_probes(self):
         cp = self.obs["canary_path"]
-        dst = cp["dst_prefix"].split("/")[0]
+        dst = cp["dst_addr"]
         out = self.node_exec(cp["src_host"], "ping", "-6",
                              "-c", str(self.count), "-i", "0.3", dst)
         m = re.search(r"(\d+) received", out) or \
@@ -278,7 +391,7 @@ class Observer:
 
     def audit_capture_level(self, point, py_pkts):
         cp = self.obs["canary_path"]
-        inner_dst = cp["dst_prefix"].split("/")[0]
+        inner_dst = cp["dst_addr"]
         probes = [p for p in py_pkts if not p.get("truncated")
                   and p.get("icmpv6_type") == 128
                   and inner_dst in p["dst"]]
@@ -404,12 +517,14 @@ def main():
     (outdir / "pcaps").mkdir(parents=True, exist_ok=True)
 
     obs = Observer(spec, args.count)
-    points = spec["observation"]["capture_points"]
+    points = obs.obs["capture_points"]
     post_decap = points[-1]  # egress-PE server-side interface
 
     # ── canary run: capture at all points while probes traverse the path ─
-    print(f"Phase 4 — canary capture on {len(points)} points "
-          f"({args.count} probes)")
+    cp = obs.obs["canary_path"]
+    print(f"Phase 4 — canary {cp['name']} "
+          f"via {' -> '.join(cp['node_sequence'])}")
+    print(f"  capture on {len(points)} points ({args.count} probes)")
     caps = CaptureSet(obs.lab_prefix, points)
     caps.start()
     obs.send_canary_probes()
@@ -452,7 +567,7 @@ def main():
         "title": "Observation infrastructure validation",
         "spec_git_revision": spec["sources"]["git_revision"],
         "executed_utc": datetime.now(timezone.utc).isoformat(),
-        "canary_path": spec["observation"]["canary_path"],
+        "canary_path": obs.obs["canary_path"],
         "probe_count": args.count,
         "summary": summary,
         "accepted": summary[FAIL] == 0 and summary[ERROR] == 0,

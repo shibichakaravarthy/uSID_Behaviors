@@ -1,0 +1,4507 @@
+{
+  "phase": 3,
+  "title": "Data-plane validation",
+  "spec_git_revision": "927260cf2c1745b4e3277b3c6fc3b56526e028d2",
+  "executed_utc": "2026-07-06T17:00:02.413062+00:00",
+  "duration_s": 2.8,
+  "summary": {
+    "PASS": 122,
+    "FAIL": 372,
+    "SKIP": 5,
+    "ERROR": 0
+  },
+  "accepted": false,
+  "checks": [
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "edge1",
+      "description": "fcbb:3000:11:100:: (End.DX6) installed",
+      "expected": "End.DX6 dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "edge2",
+      "description": "fcbb:3000:12:100:: (End.DX6) installed",
+      "expected": "End.DX6 dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "edge3",
+      "description": "fcbb:3000:13:100:: (End.DX6) installed",
+      "expected": "End.DX6 dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "edge4",
+      "description": "fcbb:3000:10:300::/64 (End.DX6) installed",
+      "expected": "End.DX6 dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R2",
+      "description": "fcbb:3000:2::/48 (uN) installed",
+      "expected": "uN dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R7",
+      "description": "fcbb:3000:7::/48 (uN) installed",
+      "expected": "uN dev eth4",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R4",
+      "description": "fcbb:3000:4::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R5",
+      "description": "fcbb:3000:5::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R6",
+      "description": "fcbb:3000:6::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R8",
+      "description": "fcbb:3000:8::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "R9",
+      "description": "fcbb:3000:9::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "firewall",
+      "description": "fcbb:3000:77::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "SKIP"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "ids1",
+      "description": "fcbb:3000:82::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "SKIP"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "ids1",
+      "description": "fcbb:3000:82:1::/64 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "SKIP"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "ids2",
+      "description": "fcbb:3000:81::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "SKIP"
+    },
+    {
+      "phase": 3,
+      "check": "3.1-localsid",
+      "node": "ids3",
+      "description": "fcbb:3000:83::/48 (uN) installed",
+      "expected": "uN dev eth0",
+      "observed": "not installed",
+      "result": "SKIP"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "edge1",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "edge2",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "edge3",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "edge4",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R2",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R3",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R7",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R1",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R4",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R5",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R6",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R8",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "R9",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "firewall",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ids1",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ids2",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ids3",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ce1",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ce2",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ce3",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.2-no-surplus-seg6local",
+      "node": "ce4",
+      "description": "kernel holds only manifest seg6local entries",
+      "expected": "no surplus",
+      "observed": "no surplus",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge1",
+      "description": "[BASIC] encap route for fc00:1000:1213::10/128",
+      "expected": "segs ['fcbb:3000:7:6:77:10:300::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge1",
+      "description": "[LL-1] encap route for fc00:1000:1213::20/128",
+      "expected": "segs ['fcbb:3000:4:7:8:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge1",
+      "description": "[BWP-2] encap route for fc00:1000:1213::30/128",
+      "expected": "segs ['fcbb:3000:4:2:6:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge1",
+      "description": "[LL-2] encap route for fc00:1000:2209::/64",
+      "expected": "segs ['fcbb:3000:4:7:9:12:100::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge1",
+      "description": "[LL-3] encap route for fc00:1000:2210::/64",
+      "expected": "segs ['fcbb:3000:4:7:5:13:100::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge2",
+      "description": "[BASIC] encap route for fc00:1000:1213::/64",
+      "expected": "segs ['fcbb:3000:9:7:6:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge2",
+      "description": "[LL-1] encap route for fc00:1000:1213::20/128",
+      "expected": "segs ['fcbb:3000:9:7:8:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge2",
+      "description": "[BWP-2] encap route for fc00:1000:1213::30/128",
+      "expected": "segs ['fcbb:3000:9:2:6:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge2",
+      "description": "[LL-2] encap route for fc00:1000:1101::/64",
+      "expected": "segs ['fcbb:3000:9:7:4:11:100::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge2",
+      "description": "[LL-3] encap route for fc00:1000:2210::/64",
+      "expected": "segs ['fcbb:3000:9:7:5:13:100::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge3",
+      "description": "[BASIC] encap route for fc00:1000:1213::/64",
+      "expected": "segs ['fcbb:3000:5:7:6:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge3",
+      "description": "[LL-1] encap route for fc00:1000:1213::20/128",
+      "expected": "segs ['fcbb:3000:5:7:8:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge3",
+      "description": "[BWP-2] encap route for fc00:1000:1213::30/128",
+      "expected": "segs ['fcbb:3000:5:2:6:77:10:300'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge3",
+      "description": "[LL-2] encap route for fc00:1000:1101::/64",
+      "expected": "segs ['fcbb:3000:5:7:4:11:100::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge3",
+      "description": "[LL-3] encap route for fc00:1000:2209::/64",
+      "expected": "segs ['fcbb:3000:5:7:9:12:100::'] dev eth2",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge4",
+      "description": "[BASIC] encap route for fc00:1000:1101::/64",
+      "expected": "segs ['fcbb:3000:77:6:7:4:11:100'] dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge4",
+      "description": "[LL-1] encap route for fc00:1000:1101::20/128",
+      "expected": "segs ['fcbb:3000:77:8:7:4:11:100'] dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge4",
+      "description": "[BASIC] encap route for fc00:1000:2209::/64",
+      "expected": "segs ['fcbb:3000:77:6:7:9:12:100'] dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge4",
+      "description": "[LL-2] encap route for fc00:1000:2209::20/128",
+      "expected": "segs ['fcbb:3000:77:8:7:9:12:100'] dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge4",
+      "description": "[BASIC] encap route for fc00:1000:2210::/64",
+      "expected": "segs ['fcbb:3000:77:6:7:5:13:100'] dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.3-sr-policy",
+      "node": "edge4",
+      "description": "[LL-3] encap route for fc00:1000:2210::20/128",
+      "expected": "segs ['fcbb:3000:77:8:7:5:13:100'] dev eth1",
+      "observed": "not installed",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge1",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge2",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge3",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "edge4",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R2",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R3",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R7",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R1",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R4",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R5",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R6",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R8",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "R9",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "firewall",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids1",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids2",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ids3",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce1",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce2",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce3",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R1",
+      "expected": "fcbb:3000:1::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R2",
+      "expected": "fcbb:3000:2::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R3",
+      "expected": "fcbb:3000:3::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R4",
+      "expected": "fcbb:3000:4::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R5",
+      "expected": "fcbb:3000:5::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R6",
+      "expected": "fcbb:3000:6::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R7",
+      "expected": "fcbb:3000:7::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R8",
+      "expected": "fcbb:3000:8::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of R9",
+      "expected": "fcbb:3000:9::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of edge1",
+      "expected": "fcbb:3000:11::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of edge2",
+      "expected": "fcbb:3000:12::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of edge3",
+      "expected": "fcbb:3000:13::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of edge4",
+      "expected": "fcbb:3000:10::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of firewall",
+      "expected": "fcbb:3000:77::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of ids1",
+      "expected": "fcbb:3000:82::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of ids2",
+      "expected": "fcbb:3000:81::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.4-locator-fib",
+      "node": "ce4",
+      "description": "kernel route to locator of ids3",
+      "expected": "fcbb:3000:83::/48",
+      "observed": "absent",
+      "result": "FAIL"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge1",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge1",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge1",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge1",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge1",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge2",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge2",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge2",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge2",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge2",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge3",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge3",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge3",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge3",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge3",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge4",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge4",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge4",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge4",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "edge4",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R2",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R2",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R2",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R2",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R2",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R3",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R3",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R3",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R3",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R3",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R7",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R7",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R7",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R7",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R7",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R1",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R1",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R1",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R1",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R1",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R4",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R4",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R4",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R4",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R4",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R5",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R5",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R5",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R5",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R5",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R6",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R6",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R6",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R6",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R6",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R8",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R8",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R8",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R8",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R8",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R9",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R9",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R9",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R9",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "R9",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "firewall",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "firewall",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "firewall",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "firewall",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids1",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids1",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids1",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids1",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids2",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids2",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids2",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids2",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids3",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids3",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids3",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ids3",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce1",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce1",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce1",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce1",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce1",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce2",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce2",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce2",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce2",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce2",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce3",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce3",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce3",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce3",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce3",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce4",
+      "description": "net.ipv6.conf.all.forwarding",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce4",
+      "description": "net.ipv6.conf.all.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce4",
+      "description": "net.ipv6.conf.default.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce4",
+      "description": "net.ipv6.conf.all.seg6_require_hmac",
+      "expected": "0",
+      "observed": "0",
+      "result": "PASS"
+    },
+    {
+      "phase": 3,
+      "check": "3.5-sysctl",
+      "node": "ce4",
+      "description": "net.ipv6.conf.lo.seg6_enabled",
+      "expected": "1",
+      "observed": "1",
+      "result": "PASS"
+    }
+  ]
+}
