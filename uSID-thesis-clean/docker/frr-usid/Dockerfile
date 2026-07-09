@@ -29,7 +29,7 @@ RUN git clone --depth 1 --branch v2.1.128 \
     rm -rf /src/libyang
 
 # ============================================================================
-# STAGE 2 — Build FRR (pre-patched local source, no GitHub clone)
+# STAGE 2 — Build FRR (clones frr-10.6.0, applies thesis patch in-build)
 # ============================================================================
 FROM alpine:3.22 AS frr-builder
 
@@ -68,9 +68,16 @@ RUN addgroup -g 92 -S frr && \
     adduser  -u 92 -S -D -H -G frr frr && \
     adduser  frr frrvty
 
-# Copy the pre-patched FRR source (context = repo root)
-COPY uSID-Thesis-OLD/frr/ /src/frr/
-RUN chown -R frr:frr /src/frr
+# Clone FRR 10.6.0 and apply the thesis patch in-build (self-contained:
+# a fresh `git clone` of this repo + build.sh reproduces the image, no
+# external source tree required). The patch suppresses IS-IS automatic
+# SRv6 SID kernel installation — the uSID controller owns the data plane.
+COPY uSID-thesis-clean/docker/frr-usid/patches/ /patches/
+RUN git clone --depth 1 --branch frr-10.6.0 \
+        https://github.com/FRRouting/frr.git /src/frr && \
+    cd /src/frr && \
+    git apply --verbose /patches/0001-isisd-no-srv6-sid-kernel-install.patch && \
+    chown -R frr:frr /src/frr
 
 USER frr
 RUN cd /src/frr && libtoolize --force --copy && ./bootstrap.sh

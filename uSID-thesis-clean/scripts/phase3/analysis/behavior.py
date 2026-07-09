@@ -27,6 +27,16 @@ def analyze(state: dict, observations: dict, validation: dict,
             raw_dir: Path) -> dict:
     results = {}
     for journey_id, observed in observations["journeys"].items():
+        # Behavior characterization needs at least one probe. Zero probes
+        # means the collect stage captured no traffic for this journey
+        # (lab unreachable, ping failed, or empty capture) — surface that
+        # explicitly instead of failing later with a cryptic StopIteration.
+        if not observed["probes"]:
+            raise RuntimeError(
+                f"journey {journey_id!r}: no probes collected — nothing to "
+                f"characterize. Check the collect stage / "
+                f"raw/{journey_id}/collection_manifest.json.")
+
         expected_chain = [(w["node"], w["behavior"]) for w in
                           state["expected_journeys"][journey_id]["waypoints"]]
 
@@ -49,8 +59,15 @@ def analyze(state: dict, observations: dict, validation: dict,
         # representative probe: the first whose full hop chain is the modal
         # chain — its capture timestamps become the execution timeline
         modal_chain = modal(chains)
-        rep = next(p for p, c in zip(observed["probes"], chains)
-                   if c == modal_chain)
+        rep = next((p for p, c in zip(observed["probes"], chains)
+                    if c == modal_chain), None)
+        if rep is None:
+            raise RuntimeError(
+                f"journey {journey_id!r}: modal chain not found among "
+                f"probes (probes={len(observed['probes'])}, "
+                f"chains={len(chains)}, modal_chain={modal_chain!r}) — "
+                f"this should be unreachable when probes exist and "
+                f"indicates a logic error in chain construction.")
         t0 = rep["hops"][0]["t_in"]
         timeline = [{"hop": i,
                      "t_rel_us": round((h["t_in"] - t0) * 1e6, 1),
