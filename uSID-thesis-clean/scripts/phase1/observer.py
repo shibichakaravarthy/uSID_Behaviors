@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """observer.py — Phase 4: observation infrastructure validation.
 
+Legacy note: packet capture and PCAP storage now belong exclusively to
+`scripts/final/packet_capture.py`. This module is retained only for
+parsing/dissection helpers and historical validation logic; it must not
+create new captures or write new PCAPs.
+
 Exercises the capture/dissection toolchain over a canary path derived from
 the SR-TE policies recorded in expected_state.json (nothing hand-maintained:
 the policy's uSID carrier is decoded against the routers' LocalSIDs to yield
@@ -38,9 +43,7 @@ import re
 import struct
 import subprocess
 import sys
-import time
 from dataclasses import asdict
-from datetime import datetime, timezone
 from pathlib import Path
 
 from validator import Check, PASS, FAIL, SKIP, ERROR
@@ -148,44 +151,13 @@ def run(argv, timeout=60, check=True):
 
 
 class CaptureSet:
-    """tcpdump sidecars attached to the capture nodes' network namespaces."""
+    """Legacy capture entrypoint retained only to block direct use."""
 
     def __init__(self, lab_prefix: str, points: list[str]):
-        self.lab_prefix = lab_prefix
-        self.points = points
-        self.names = {}
-
-    def start(self):
-        for point in self.points:
-            node, iface = point.split(":")
-            name = f"{SIDECAR_PREFIX}{node}-{iface}"
-            subprocess.run(["docker", "rm", "-f", name],
-                           capture_output=True)  # clear stale sidecar
-            run(["docker", "run", "-d", "--name", name,
-                 "--network", f"container:{self.lab_prefix}{node}",
-                 SIDECAR_IMAGE,
-                 "tcpdump", "-i", iface, "-s", "0", "--immediate-mode",
-                 "-w", "/cap.pcap", "ip6"])
-            self.names[point] = name
-        time.sleep(2)  # let tcpdump attach before probes flow
-
-    def stop_and_collect(self, outdir: Path) -> dict[str, Path]:
-        time.sleep(2)  # drain in-flight packets
-        pcaps = {}
-        for point, name in self.names.items():
-            run(["docker", "kill", "-s", "INT", name])  # flush + exit
-        for point, name in self.names.items():
-            for _ in range(20):
-                state = run(["docker", "inspect", "-f",
-                             "{{.State.Running}}", name]).strip()
-                if state == "false":
-                    break
-                time.sleep(0.5)
-            dest = outdir / f"{point.replace(':', '_')}.pcap"
-            run(["docker", "cp", f"{name}:/cap.pcap", str(dest)])
-            run(["docker", "rm", name])
-            pcaps[point] = dest
-        return pcaps
+        raise RuntimeError(
+            "Packet capture is centralized in scripts/final/packet_capture.py. "
+            "observer.py no longer starts tcpdump or writes PCAP files."
+        )
 
 
 TSHARK_FIELDS = [
@@ -501,91 +473,12 @@ def write_field_audit(path: Path, rows: list[dict]):
 
 
 def main():
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--spec", default=str(Path(__file__).parent /
-                                          "expected_state.json"))
-    ap.add_argument("--count", type=int, default=5,
-                    help="number of canary probe packets")
-    ap.add_argument("--output-dir", default=None)
-    args = ap.parse_args()
-
-    spec = json.loads(Path(args.spec).read_text())
-    outdir = Path(args.output_dir) if args.output_dir else (
-        Path(__file__).parent / "results" /
-        datetime.now(timezone.utc).strftime("observation_%Y%m%dT%H%M%SZ"))
-    (outdir / "pcaps").mkdir(parents=True, exist_ok=True)
-
-    obs = Observer(spec, args.count)
-    points = obs.obs["capture_points"]
-    post_decap = points[-1]  # egress-PE server-side interface
-
-    # ── canary run: capture at all points while probes traverse the path ─
-    cp = obs.obs["canary_path"]
-    print(f"Phase 4 — canary {cp['name']} "
-          f"via {' -> '.join(cp['node_sequence'])}")
-    print(f"  capture on {len(points)} points ({args.count} probes)")
-    caps = CaptureSet(obs.lab_prefix, points)
-    caps.start()
-    obs.send_canary_probes()
-    pcaps = caps.stop_and_collect(outdir / "pcaps")
-
-    audit_rows = []
-    t0 = time.time()
-    for point, pcap in pcaps.items():
-        py_pkts = parse_pcap(pcap)
-        ts_pkts = tshark_extract(pcap)
-        obs.audit_capture_level(point, py_pkts)
-        obs.audit_dissection_level(point, ts_pkts,
-                                   srh_expected=(point != post_decap))
-        obs.audit_toolchain_agreement(point, py_pkts, ts_pkts)
-        for tool, pkts in (("python", py_pkts), ("tshark", ts_pkts)):
-            for p in pkts:
-                if not p.get("truncated"):
-                    audit_rows.append({"point": point, "tool": tool, **p})
-
-    # ── negative control: plain IPv6 on the first capture point ─────────
-    neg_point = points[0]
-    print(f"  negative control on {neg_point}")
-    neg = CaptureSet(obs.lab_prefix, [neg_point])
-    neg.start()
-    obs.send_negative_probes(neg_point)
-    neg_dir = outdir / "pcaps" / "negative"
-    neg_dir.mkdir(exist_ok=True)
-    neg_pcaps = neg.stop_and_collect(neg_dir)
-    for point, pcap in neg_pcaps.items():
-        py_pkts = parse_pcap(pcap)
-        ts_pkts = tshark_extract(pcap)
-        obs.audit_negative_control(point, py_pkts, ts_pkts)
-
-    # ── report ───────────────────────────────────────────────────────────
-    write_field_audit(outdir / "field_audit.csv", audit_rows)
-    summary = {s: sum(1 for c in obs.checks if c.result == s)
-               for s in (PASS, FAIL, SKIP, ERROR)}
-    report = {
-        "phase": 4,
-        "title": "Observation infrastructure validation",
-        "spec_git_revision": spec["sources"]["git_revision"],
-        "executed_utc": datetime.now(timezone.utc).isoformat(),
-        "canary_path": obs.obs["canary_path"],
-        "probe_count": args.count,
-        "summary": summary,
-        "accepted": summary[FAIL] == 0 and summary[ERROR] == 0,
-        "checks": [asdict(c) for c in obs.checks],
-    }
-    (outdir / "phase4_report.json").write_text(
-        json.dumps(report, indent=2) + "\n")
-
-    verdict = "ACCEPTED" if report["accepted"] else "FAILED"
-    print(f"  {verdict}: {summary[PASS]} pass, {summary[FAIL]} fail, "
-          f"{summary[SKIP]} skip, {summary[ERROR]} error")
-    for c in obs.checks:
-        if c.result in (FAIL, ERROR):
-            print(f"    {c.result} {c.check} [{c.node}] {c.description}\n"
-                  f"         expected: {c.expected}\n"
-                  f"         observed: {c.observed}")
-    print(f"Artifacts written to {outdir}")
-    return 0 if report["accepted"] else 1
+    print(
+        "observer.py no longer performs packet capture or writes PCAP files.\n"
+        "Use scripts/final/packet_capture.py to generate and store captures,\n"
+        "then use analysis modules to read those PCAPs."
+    )
+    return 1
 
 
 if __name__ == "__main__":
