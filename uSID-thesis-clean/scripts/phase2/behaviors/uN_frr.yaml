@@ -1,0 +1,51 @@
+# uN via FRR — the same End.uN behavior, but installed through FRR's uSID
+# locator configuration instead of a direct kernel route.
+#
+# This exists to reproduce the platform finding from Phase 1: FRR 10.6.0
+# ACCEPTS the uSID locator configuration (rc=0) but does not program the
+# End (NEXT-C-SID) route into the kernel FIB. The installation gate then
+# fails (no seg6local route), the run is recorded as NOT_INSTALLED, and the
+# probes never fire. A NOT_INSTALLED verdict *with evidence* is the result,
+# not an error — it is exactly the "installed != executed" distinction.
+#
+# Compare its summary row against uN (iproute2), which VERIFIES: same
+# behavior, same platform, different installation method, different outcome.
+
+id: uN-frr
+name: "End.uN via FRR locator (uSID) — gap probe"
+rfc: "RFC 9800 / RFC 8986 §4.1"
+locator: "fcbb:3000:1::/48"
+
+install:
+  method: frr
+  command:                            # applied via vtysh, line by line
+    - "configure terminal"
+    - "segment-routing"
+    - "srv6"
+    - "locators"
+    - "locator MAIN"
+    - "prefix fcbb:3000:1::/48 block-len 32 node-len 16 func-bits 16"
+    - "behavior usid"
+    - "end"
+  route_must_contain: ["seg6local", "action End", "next-csid"]
+  resolves: "fcbb:3000:1:2::"
+  # no iproute2 cleanup; the FRR locator is removed by deploy.cleanup()
+
+# The probes are identical to uN.yaml so that IF a future FRR/kernel does
+# program the route, this file measures the same evolution. On FRR 10.6.0
+# they are never reached (gate fails first).
+probes:
+  - name: shift
+    description: "next uSID present in DA; 16-bit left shift"
+    count: 1
+    packet:
+      outer: { src: "2001:db8:100::10", dst: "fcbb:3000:1:2::", hop_limit: 64 }
+      srh: none
+      inner: { src: "2001:db8:100::10", dst: "2001:db8:102::2" }
+    expect:
+      destination: "fcbb:3000:2::"
+      hop_limit_delta: -1
+      srh: { ingress: absent, egress: absent }
+      payload: preserved
+      forwarded: true
+      complete: true

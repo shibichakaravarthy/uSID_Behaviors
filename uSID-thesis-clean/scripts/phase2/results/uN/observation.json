@@ -1,0 +1,203 @@
+{
+  "behavior": "uN",
+  "name": "End.uN (NEXT-C-SID flavor of End)",
+  "rfc": "RFC 9800 / RFC 8986 \u00a74.1",
+  "installed": true,
+  "installed_route": "fcbb:3000:1::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 metric 1024 pref medium",
+  "install_checks": [
+    {
+      "name": "route-present",
+      "ok": true,
+      "detail": "fcbb:3000:1::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 metric 1024 pref medium"
+    },
+    {
+      "name": "route-get fcbb:3000:1:2::",
+      "ok": true,
+      "detail": "fcbb:3000:1:2:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 src 2001:db8:100::1 metric 1024 pref medium"
+    },
+    {
+      "name": "sysctl net.ipv6.conf.all.forwarding",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "sysctl net.ipv6.conf.all.seg6_enabled",
+      "ok": true,
+      "detail": "1"
+    }
+  ],
+  "verdict": "VERIFIED",
+  "env": {
+    "kernel": "7.0.0-28-generic",
+    "frr": "FRRouting 10.6.0-usid (dut) on Linux(7.0.0-28-generic).",
+    "date": "2026-07-21"
+  },
+  "probes": {
+    "shift": {
+      "observation_status": "observed",
+      "observation_quality": "clean",
+      "anomalies": [],
+      "evolution": {
+        "outer_src": [
+          "2001:db8:100::10",
+          "2001:db8:100::10"
+        ],
+        "outer_dst": [
+          "fcbb:3000:1:2::",
+          "fcbb:3000:2::"
+        ],
+        "hop_limit": [
+          64,
+          63
+        ],
+        "hop_limit_delta": -1,
+        "srh_ingress": null,
+        "srh_egress": null,
+        "sl_delta": null,
+        "payload_identical": true,
+        "decapsulated": false,
+        "consistent": true
+      },
+      "ingress_frames": 5,
+      "egress_frames": 5,
+      "matched_pairs": 5,
+      "egress_seen": true,
+      "checks": {
+        "destination_changed_to": {
+          "result": "PASS",
+          "detail": "egress DA fcbb:3000:2:: (expected fcbb:3000:2::)"
+        },
+        "hop_limit_decremented": {
+          "result": "PASS",
+          "detail": "hop limit delta -1 (expected -1)"
+        },
+        "srh_transition": {
+          "result": "PASS",
+          "detail": "SRH absent->absent (expected absent->absent)"
+        },
+        "payload_transition": {
+          "result": "PASS",
+          "detail": "inner identical=True, decapsulated=False (mode preserved)"
+        },
+        "forwarded": {
+          "result": "PASS",
+          "detail": "egress observed=True (expected True)"
+        },
+        "pair_completeness": {
+          "result": "PASS",
+          "detail": "5/5 packets completed ingress->egress"
+        },
+        "packet_consistency": {
+          "result": "PASS",
+          "detail": "identical evolution across 5 packets"
+        }
+      }
+    },
+    "end_of_container": {
+      "observation_status": "observed",
+      "observation_quality": "clean",
+      "anomalies": [],
+      "evolution": {
+        "outer_src": [
+          "2001:db8:100::10",
+          "2001:db8:100::10"
+        ],
+        "outer_dst": [
+          "fcbb:3000:1::",
+          "fcbb:3000:2::"
+        ],
+        "hop_limit": [
+          64,
+          63
+        ],
+        "hop_limit_delta": -1,
+        "srh_ingress": {
+          "segments": [
+            "fcbb:3000:2::"
+          ],
+          "segments_left": 1
+        },
+        "srh_egress": {
+          "segments": [
+            "fcbb:3000:2::"
+          ],
+          "segments_left": 0
+        },
+        "sl_delta": -1,
+        "payload_identical": true,
+        "decapsulated": false,
+        "consistent": true
+      },
+      "ingress_frames": 5,
+      "egress_frames": 5,
+      "matched_pairs": 5,
+      "egress_seen": true,
+      "checks": {
+        "destination_changed_to": {
+          "result": "PASS",
+          "detail": "egress DA fcbb:3000:2:: (expected fcbb:3000:2::)"
+        },
+        "hop_limit_decremented": {
+          "result": "PASS",
+          "detail": "hop limit delta -1 (expected -1)"
+        },
+        "srh_transition": {
+          "result": "PASS",
+          "detail": "SRH present->present (expected present->present); SL delta -1 (expected -1)"
+        },
+        "payload_transition": {
+          "result": "PASS",
+          "detail": "inner identical=True, decapsulated=False (mode preserved)"
+        },
+        "forwarded": {
+          "result": "PASS",
+          "detail": "egress observed=True (expected True)"
+        },
+        "pair_completeness": {
+          "result": "PASS",
+          "detail": "5/5 packets completed ingress->egress"
+        },
+        "packet_consistency": {
+          "result": "PASS",
+          "detail": "identical evolution across 5 packets"
+        }
+      }
+    },
+    "negative_no_srh": {
+      "observation_status": "no_egress",
+      "observation_quality": "clean",
+      "anomalies": [],
+      "evolution": {
+        "outer_src": [
+          "2001:db8:100::10",
+          null
+        ],
+        "outer_dst": [
+          "fcbb:3000:1::",
+          null
+        ],
+        "hop_limit": [
+          64,
+          null
+        ],
+        "hop_limit_delta": null,
+        "srh_ingress": null,
+        "srh_egress": null,
+        "sl_delta": null,
+        "payload_identical": false,
+        "decapsulated": false,
+        "consistent": true
+      },
+      "ingress_frames": 5,
+      "egress_frames": 0,
+      "matched_pairs": 0,
+      "egress_seen": false,
+      "checks": {
+        "forwarded": {
+          "result": "PASS",
+          "detail": "egress observed=False (expected False)"
+        }
+      }
+    }
+  }
+}

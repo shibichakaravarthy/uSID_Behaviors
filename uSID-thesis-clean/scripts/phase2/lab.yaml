@@ -1,0 +1,23 @@
+# lab.yaml — the single description of the rig the experiments assume.
+# Mirrors lab.clab.yml. One source of truth for node/interface/address
+# facts the toolkit needs; kept tiny on purpose.
+
+lab_name: bve
+lab_prefix: clab-bve-          # containerlab names each node <prefix><node>
+image: "frr-usid:10.6.0"
+
+# where the probe is injected
+inject:
+  node: tester
+  iface: eth1
+
+# where the packet is captured, before and after the behavior
+capture:
+  ingress: dut:eth1            # tester-facing (seg6local dev binding)
+  egress: dut:eth2            # helper-facing
+
+# reference addresses (documentation; probes carry their own in the YAML)
+addresses:
+  tester: "2001:db8:100::10"
+  sink: "2001:db8:102::2"
+  helper_next_usid: "fcbb:3000:2::"

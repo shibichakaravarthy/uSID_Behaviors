@@ -1,100 +1,84 @@
-# SRv6 Behavior Verification Environment (BVE) — Phase 2
+# Phase 2 — SRv6 Behavior Observation
 
-A reusable, reproducible framework that verifies each SRv6/uSID behavior
-executes exactly according to its expected forwarding semantics before it
-is used inside larger SRv6 network programs (Phase 3/4). Stdlib-only
-Python, following the Phase 1 toolchain philosophy.
+A small, research-oriented toolkit that observes one SRv6/uSID behavior at
+a time and asks a single question:
 
-## Pipeline
+> Does the packet evolve across the DUT the way the RFC says this behavior
+> should — and can the behavior therefore be considered verified on this
+> platform?
 
-```
-Behavior Registry (../../behaviors/behaviors.json — single source of truth)
-  → Experiment Generator      → experiments/generated/<BH>.json
-  → Expected State Generator  → <run>/expected.json      (never in git)
-  → Behavior Deployment       → deployment.json          (iproute2 | frr)
-  → Installation Verification → install_verification.json (3-gate)
-  → Traffic Execution         → injection/*.pcap, injection.json
-  → Observation Framework     → pcaps/, state/*.json
-  → Behavior Characterization → characterized.json + behavior_trace.md
-  → Behavior Verification     → comparison.json (verdict + confidence)
-  → Evidence Collection       → evidence.json (sha256) + manifest.json
-  → Automatic Report          → report.md
-  → Verified Behavior Library → results/library.{json,md}
-```
+The **packet evolution** (how the packet changed from ingress to egress)
+is the result; the verdict is a consequence of it.
 
-Core methodological rule: **characterization is expectation-blind** — it
-reads only evidence (pcaps, state snapshots, the injection record), never
-`expected.json`. Verification is a mechanical field-by-field comparison
-of two structured models. `behavior_trace.md` is a human-readable
-reconstruction for the reader; it never participates in verification.
+## Methodology (three acts, three files)
 
-Verdicts: `VERIFIED` / `FAILED` / `PARTIALLY_VERIFIED` / `NOT_SUPPORTED`.
-Confidence (HIGH/MEDIUM/LOW) is derived mechanically from which evidence
-classes are present — never assigned by hand.
+| Act | Module | What it does |
+|---|---|---|
+| **Observe** | `traffic.py` | capture the packet at DUT ingress and egress while a known probe is sent |
+| **Characterize** | `characterize.py` | describe how the packet evolved — **blind to the expectation** |
+| **Verify** | `verify.py` + `checks.py` | compare that description to the RFC expectation; derive the verdict |
+
+`deploy.py` (install + installation check) and `report.py` (evolution-first
+report) bracket the three acts; `run_experiment.py` runs them in order.
+`lab.py` and `_send.py` are support, not analysis.
+
+## One behavior = one YAML
+
+Each experiment is a single hand-written file in `behaviors/` declaring
+three things: how to install the behavior, what probe(s) to send, and the
+RFC-defined transformation to expect. See `behaviors/uN.yaml`.
 
 ## Layout
 
 ```
-registry/           loader for the repo-root behavior registry
-generation/         rig model + generator.py (behavior data, experiment,
-                    expected model)
-deployment/         deploy (iproute2/frr) + 3-gate installation verifier
-execution/          injector.py (packet build + pcap + replay)
-                    sender.py (runs inside tester container)
-observation/        packet / routing / interface / system / topology
-characterization/   expectation-blind evidence -> characterized.json
-verification/       invariant library + verdict engine
-reporting/          report.md, library, manifest + evidence index
-orchestration/      run_behavior.py (end-to-end), selftest_offline.py
-topology/           behavior_lab.clab.yml — 4-node rig
+lab.yaml            rig facts (nodes, interfaces, capture points)
+lab.clab.yml        4-node containerlab topology
+configs/dut.conf    minimal FRR baseline for the DUT
+behaviors/*.yaml    one experiment per behavior  (INPUT)
+srv6observe/        the 7 methodology scripts + lab.py + _send.py
+results/<id>/       ingress.pcap, egress.pcap, observation.json, report.md
+results/summary.md  one row per behavior across the phase
 ```
 
-## Workflow
+## Requirements
 
-When you open `phase2/`, the experimental flow is:
+- containerlab + docker, and the `frr-usid:10.6.0` image (from Phase 1)
+- `nicolaka/netshoot` (capture sidecars)
+- Python 3 with **Scapy** and **PyYAML**
+  (`pip install scapy pyyaml` — the repo venv `scripts/venv` works)
+- run as root (raw-socket send + tcpdump sidecars)
 
-1. `registry/` loads the behavior definition.
-2. `generation/generator.py` builds the runnable experiment and the expected model.
-3. `deployment/` installs the behavior and checks that it is really active.
-4. `execution/injector.py` builds packets, writes pcaps, and replays them from the tester.
-5. `observation/observers.py` collects packet captures and state snapshots.
-6. `characterization/` reconstructs what happened from evidence only.
-7. `verification/` compares observed behavior against the expected model.
-8. `reporting/` writes the report, manifest, evidence index, and updates the behavior library.
-9. `orchestration/` ties the whole run together.
-
-Rig: `tester — dut — helper — sink`; one behavior per DUT per experiment.
-Captures run in netshoot tcpdump sidecars at `dut:eth1` (ingress) and
-`dut:eth2` (egress); injection replays crafted frames from the tester's
-namespace, addressed to the DUT's real MAC.
-
-## Usage
+## Run
 
 ```bash
-cd scripts/phase2
+cd scripts/phase2_redesign
 
-# 0. validate the pipeline itself (no lab needed)
-python3 -m orchestration.selftest_offline
+# 1. bring up the rig (once)
+sudo containerlab deploy -t lab.clab.yml
 
-# 1. bring up the rig
-sudo containerlab deploy -t topology/behavior_lab.clab.yml
+# 2. run one behavior end to end
+sudo python3 -m srv6observe.run_experiment behaviors/uN.yaml
 
-# 2. Run B — kernel installation (expected: VERIFIED)
-python3 -m orchestration.run_behavior BH001 --method iproute2
-
-# 3. Run A — FRR-managed installation (gap probe; a NOT_SUPPORTED verdict
-#    with full evidence is the finding, not an error)
-python3 -m orchestration.run_behavior BH001 --method frr
-
-# results
-cat results/library.md
+# 3. read the result
+cat results/uN/report.md
+cat results/summary.md
 ```
 
-## Adding a behavior
+## Outputs (only what the research uses)
 
-1. Registry entry in `../../behaviors/behaviors.json` (if not present).
-2. Add the behavior data entry in `generation/generator.py`.
-3. If its semantics need a check that no existing invariant expresses,
-   add one function to `verification/invariants.py`.
+| File | Purpose |
+|---|---|
+| `ingress.pcap`, `egress.pcap` | raw evidence — re-openable in Wireshark |
+| `observation.json` | packet evolution + per-check results + verdict |
+| `report.md` | the human story: evolution table, then verdict |
+| `summary.md` | which behaviors are verified on this platform |
 
-No other code changes: the framework/experiment separation is the point.
+## Verdicts
+
+- **NOT_INSTALLED** — the behavior did not program on this platform
+  (a finding: installed ≠ executed).
+- **VERIFIED** — installed, and every declared RFC check passed.
+- **MISMATCH** — installed, but the observed evolution differed from the RFC.
+
+The `negative_no_srh` probe in `uN.yaml` is the experiment's control: it
+must be dropped, proving the method can produce a non-VERIFIED result.
