@@ -1,84 +1,87 @@
 # Phase 2 — SRv6 Behavior Observation
 
-A small, research-oriented toolkit that observes one SRv6/uSID behavior at
-a time and asks a single question:
+A small, research-oriented toolkit designed to observe one SRv6/uSID behavior at a time by addressing a single research question:
 
-> Does the packet evolve across the DUT the way the RFC says this behavior
-> should — and can the behavior therefore be considered verified on this
-> platform?
+> Does the packet evolve across the DUT as specified by the RFC for this behavior, and can the behavior therefore be considered verified on this platform?
 
-The **packet evolution** (how the packet changed from ingress to egress)
-is the result; the verdict is a consequence of it.
+The **packet evolution** (how the packet changes from ingress to egress) is the primary observation. The verification verdict is derived from that observation.
 
-## Methodology (three acts, three files)
+## Methodology (Three Acts, Three Files)
 
-| Act | Module | What it does |
-|---|---|---|
-| **Observe** | `traffic.py` | capture the packet at DUT ingress and egress while a known probe is sent |
-| **Characterize** | `characterize.py` | describe how the packet evolved — **blind to the expectation** |
-| **Verify** | `verify.py` + `checks.py` | compare that description to the RFC expectation; derive the verdict |
+| Act              | Module                    | Purpose                                                                                                            |
+| ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Observe**      | `traffic.py`              | Captures the packet at the DUT ingress and egress while transmitting a known probe.                                |
+| **Characterize** | `characterize.py`         | Describes how the packet evolved based solely on the observations, **without knowledge of the expected behavior**. |
+| **Verify**       | `verify.py` + `checks.py` | Compares the observed packet evolution against the RFC-defined expectation and derives the verification verdict.   |
 
-`deploy.py` (install + installation check) and `report.py` (evolution-first
-report) bracket the three acts; `run_experiment.py` runs them in order.
-`lab.py` and `_send.py` are support, not analysis.
+The methodology is supported by two additional components:
 
-## One behavior = one YAML
+* `deploy.py` installs the behavior and confirms that the installation succeeded.
+* `report.py` generates an evolution-first report based on the observations.
 
-Each experiment is a single hand-written file in `behaviors/` declaring
-three things: how to install the behavior, what probe(s) to send, and the
-RFC-defined transformation to expect. See `behaviors/uN.yaml`.
+The entire workflow is orchestrated by `run_experiment.py`, while `lab.py` and `_send.py` provide supporting functionality rather than performing analysis.
 
-## Layout
+## One Behavior = One YAML File
 
-```
-lab.yaml            rig facts (nodes, interfaces, capture points)
-lab.clab.yml        4-node containerlab topology
-configs/dut.conf    minimal FRR baseline for the DUT
-behaviors/*.yaml    one experiment per behavior  (INPUT)
-srv6observe/        the 7 methodology scripts + lab.py + _send.py
+Each experiment is defined by a single hand-written YAML file in the `behaviors/` directory. Every YAML file specifies:
+
+1. How the behavior should be installed.
+2. Which probe(s) should be transmitted.
+3. The RFC-defined packet transformation expected for that behavior.
+
+An example is provided in `behaviors/uN.yaml`.
+
+## Repository Layout
+
+```text
+lab.yaml            Rig configuration (nodes, interfaces, capture points)
+lab.clab.yml        Four-node Containerlab topology
+configs/dut.conf    Minimal FRR baseline configuration for the DUT
+behaviors/*.yaml    One YAML file per behavior (INPUT)
+srv6observe/        Core methodology scripts, plus lab.py and _send.py
 results/<id>/       ingress.pcap, egress.pcap, observation.json, report.md
-results/summary.md  one row per behavior across the phase
+results/summary.md  Summary of all behavior verification results
 ```
 
 ## Requirements
 
-- containerlab + docker, and the `frr-usid:10.6.0` image (from Phase 1)
-- `nicolaka/netshoot` (capture sidecars)
-- Python 3 with **Scapy** and **PyYAML**
-  (`pip install scapy pyyaml` — the repo venv `scripts/venv` works)
-- run as root (raw-socket send + tcpdump sidecars)
+* Containerlab and Docker, along with the `frr-usid:10.6.0` image (generated during Phase 1)
+* `nicolaka/netshoot` for packet capture sidecars
+* Python 3 with **Scapy** and **PyYAML**
+  (`pip install scapy pyyaml`; the repository virtual environment at `scripts/venv` can also be used)
+* Root privileges (required for raw-socket packet transmission and `tcpdump` capture sidecars)
 
-## Run
+## Running an Experiment
 
 ```bash
 cd scripts/phase2_redesign
 
-# 1. bring up the rig (once)
+# 1. Deploy the laboratory topology (run once)
 sudo containerlab deploy -t lab.clab.yml
 
-# 2. run one behavior end to end
+# 2. Execute a complete behavior experiment
 sudo python3 -m srv6observe.run_experiment behaviors/uN.yaml
 
-# 3. read the result
+# 3. Review the generated results
 cat results/uN/report.md
 cat results/summary.md
 ```
 
-## Outputs (only what the research uses)
+## Outputs
 
-| File | Purpose |
-|---|---|
-| `ingress.pcap`, `egress.pcap` | raw evidence — re-openable in Wireshark |
-| `observation.json` | packet evolution + per-check results + verdict |
-| `report.md` | the human story: evolution table, then verdict |
-| `summary.md` | which behaviors are verified on this platform |
+Only the artifacts required for the research are generated.
 
-## Verdicts
+| File                          | Purpose                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ingress.pcap`, `egress.pcap` | Raw packet captures that can be reopened and inspected using Wireshark.                         |
+| `observation.json`            | Packet evolution, individual verification checks, and the overall verdict.                      |
+| `report.md`                   | A human-readable report presenting the packet evolution followed by the verification verdict.   |
+| `summary.md`                  | A summary indicating which SRv6 behaviors were successfully verified on the evaluated platform. |
 
-- **NOT_INSTALLED** — the behavior did not program on this platform
-  (a finding: installed ≠ executed).
-- **VERIFIED** — installed, and every declared RFC check passed.
-- **MISMATCH** — installed, but the observed evolution differed from the RFC.
+## Verification Verdicts
 
-The `negative_no_srh` probe in `uN.yaml` is the experiment's control: it
-must be dropped, proving the method can produce a non-VERIFIED result.
+* **NOT_INSTALLED** — The behavior could not be programmed on the platform. This is itself a research finding, demonstrating that successful installation and successful execution are not equivalent.
+* **VERIFIED** — The behavior was successfully installed, and all RFC-defined verification checks passed.
+* **MISMATCH** — The behavior was installed, but the observed packet evolution differed from the RFC-defined expectation.
+
+The `negative_no_srh` probe defined in `uN.yaml` serves as the experiment's control case. It is expected to be dropped, demonstrating that the methodology can correctly identify and report a non-VERIFIED outcome.
