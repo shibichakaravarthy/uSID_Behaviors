@@ -51,13 +51,45 @@ sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Layer 2a: nftables monitoring counters ────────────────────────────────────
-if command -v nft >/dev/null 2>&1 && [ -f /deployment/nftables/ids_policy.nft ]; then
-    nft -f /deployment/nftables/ids_policy.nft
-    echo "[ids1] nftables monitoring counters loaded from ids_policy.nft"
+# ── Bootstrap: ensure nft is present ──────────────────────────────────────────
+# The usid-ids:1.0 image ships Suricata but NOT nftables, so the SID-gating
+# dispatch (which enqueues SID-82 packets to NFQUEUE 0) has no engine without
+# this. Install it once if missing; harmless/instant when already present.
+# (Permanent fix: add `nftables` to deployment/docker/Dockerfile.ids.)
+if ! command -v nft >/dev/null 2>&1; then
+    echo "[ids1] nft missing — installing nftables via apt..."
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq >/dev/null 2>&1 && apt-get install -y -qq nftables >/dev/null 2>&1 \
+        && echo "[ids1] nftables installed" \
+        || echo "[ids1] WARNING: nftables install failed — IDS gating will be INACTIVE"
 fi
 
-# ── Layer 2b: Suricata IDS ───────────────────────────────────────────────────
+# ── Layer 2a: SRv6 SFC service engine (SID-gated IDS) ─────────────────────────
+# The IDS is now an SRv6 service function. The dispatch chain enqueues to
+# NFQUEUE 0 ONLY packets whose ACTIVE segment is the IDS uSID
+# (fcbb:3000:82::/48); everything else is forwarded untouched and never reaches
+# Suricata. SID→service binding: deployment/nftables/sfc/registry.conf.
+#
+# Superseded: ids_policy.nft (the old passive "count every forwarded packet"
+# model). Delete any stale ids_monitor table.
+nft delete table ip6 ids_monitor 2>/dev/null || true
+
+SFC_DIR=/deployment/nftables/sfc
+if command -v nft >/dev/null 2>&1 && [ -x "$SFC_DIR/sfc_gen.sh" ]; then
+    "$SFC_DIR/sfc_gen.sh" ids > /tmp/sfc_ids.nft
+    nft -f /tmp/sfc_ids.nft
+    echo "[ids1] SRv6 SFC engine loaded (service: ids) — table ip6 srv6_sfc"
+else
+    echo "[ids1] WARNING: nft or $SFC_DIR/sfc_gen.sh missing — IDS service INACTIVE"
+    echo "[ids1] Node still forwards as a plain SRv6 transit node."
+fi
+
+# ── Layer 2b: Suricata IDS (NFQUEUE, SID-gated) ───────────────────────────────
+# Suricata runs in NFQUEUE mode (-q 0): it receives ONLY the packets the SFC
+# dispatch chain enqueued (active SID == IDS SID), inspects/logs them, and
+# re-injects with an ACCEPT verdict — SRv6 forwarding is never modified. No
+# promiscuous AF_PACKET capture: the IDS no longer sniffs unrelated traffic.
+# (Requires a Suricata build with NFQUEUE support: `suricata --build-info | grep -i nfq`.)
 if ! command -v suricata >/dev/null 2>&1; then
     echo "[ids1] WARNING: suricata not found — is image usid-ids:1.0 in use?"
     echo "[ids1] Run: apt-get install -y suricata"
@@ -66,41 +98,30 @@ fi
 
 mkdir -p /var/log/suricata /var/run/suricata
 
-# Set interfaces to promiscuous mode (required for AF_PACKET passive capture)
-for iface in eth1 eth2 eth3 eth4; do
-    if ip link show "$iface" &>/dev/null; then
-        ip link set "$iface" promisc on
-        echo "[ids1] Promiscuous mode enabled: $iface"
-    fi
-done
-
-# Verify Suricata config
 if [ -f /deployment/suricata/suricata.yaml ]; then
     suricata -c /deployment/suricata/suricata.yaml -T >/dev/null 2>&1 && \
         echo "[ids1] Suricata config OK" || \
         echo "[ids1] WARNING: Suricata config test failed"
 
-    # Start Suricata as daemon
-    # --af-packet: use AF_PACKET (IDS mode — no NFQUEUE, no packet modification)
-    # -D: daemonize
-    # -l: log directory
+    # -q 0: read from NFQUEUE 0 (IDS mode — re-injects with accept verdict)
     suricata \
         -c /deployment/suricata/suricata.yaml \
-        --af-packet \
+        -q 0 \
         -D \
         --pidfile /var/run/suricata/suricata.pid \
         -l /var/log/suricata/
 
-    echo "[ids1] Suricata started (IDS mode, AF_PACKET)"
+    echo "[ids1] Suricata started (IDS mode, NFQUEUE 0 — SID-gated)"
 else
     echo "[ids1] WARNING: /deployment/suricata/suricata.yaml not found"
-    # Fallback: start with built-in defaults on eth1
-    suricata --af-packet=eth1 -D -l /var/log/suricata/ &
+    # Fallback: still NFQUEUE-gated, built-in defaults
+    suricata -q 0 -D -l /var/log/suricata/ &
 fi
 
 echo "[ids1] Deployment complete."
 echo "[ids1] SRv6 End.uN: fcbb:3000:82::/48 (explicit SFC)"
-echo "[ids1] Suricata: passive IDS on eth1, eth2, eth3"
+echo "[ids1] IDS service SID: fcbb:3000:82::/48 → NFQUEUE 0 (Suricata, SID-gated)"
+echo "[ids1] Counters: nft list table ip6 srv6_sfc"
 echo "[ids1] Alerts: /var/log/suricata/fast.log"
 echo "[ids1] EVE JSON: /var/log/suricata/eve.json"
 echo "[ids1] Control: suricatasc -c /var/run/suricata/suricata-command.socket"

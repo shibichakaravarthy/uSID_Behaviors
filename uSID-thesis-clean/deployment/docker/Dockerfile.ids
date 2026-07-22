@@ -15,15 +15,22 @@
 
 FROM frr-usid:10.6.0
 
-RUN apk add --no-cache \
+# NOTE: the running usid-ids:1.0 image is Ubuntu 22.04 (apt-based). nftables is
+# required for the SID-gated SFC dispatch (NFQUEUE 0 → Suricata); without it the
+# IDS cannot be triggered by its SID. ids1.sh also installs it at deploy time as
+# a fallback for pre-built images that predate this line.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         suricata \
+        nftables \
         curl \
         ca-certificates \
         iproute2 \
         tcpdump \
-        iputils \
+        iputils-ping \
         wget \
         jq \
+    && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /var/log/suricata /var/lib/suricata/rules /etc/suricata
 
 LABEL maintainer="SRv6 Thesis Lab" \

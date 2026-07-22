@@ -61,28 +61,29 @@ sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Layer 2: nftables firewall ────────────────────────────────────────────────
-# fw1_policy.nft uses table-scoped flush (add+flush table ip6 srv6_fw) so it
-# does NOT wipe the usid_shift table installed above.
+# ── Layer 2: SRv6 SFC service engine (SID-gated firewall) ─────────────────────
+# The firewall is now an SRv6 service function. Its rules run ONLY for packets
+# whose ACTIVE segment is the firewall uSID (fcbb:3000:77::/48); all other
+# transit traffic is forwarded untouched. The SID→service binding lives in
+# deployment/nftables/sfc/registry.conf; sfc_gen.sh emits the classify+dispatch
+# engine plus the service chain into its own table (ip6 srv6_sfc), separate from
+# the usid_shift forwarding core above.
+#
+# Superseded: fw1_policy.nft (the old "inspect every forwarded packet" model).
+# Delete any stale srv6_fw table so its policy-drop forward chain cannot
+# blackhole plain-transit traffic.
+nft delete table ip6 srv6_fw 2>/dev/null || true
 
-if command -v nft >/dev/null 2>&1; then
-    if [ -f /deployment/nftables/fw1_policy.nft ]; then
-        nft -f /deployment/nftables/fw1_policy.nft
-        echo "[fw1] nftables firewall policy loaded from fw1_policy.nft"
-    else
-        echo "[fw1] WARNING: /deployment/nftables/fw1_policy.nft not found — firewall INACTIVE"
-        # Apply minimal fallback: log all forward traffic
-        nft add table ip6 srv6_fw
-        nft add chain ip6 srv6_fw forward '{ type filter hook forward priority 0; policy accept; }'
-        nft add rule ip6 srv6_fw forward ip6 nexthdr 43 log prefix '"[FW-FALLBACK] "'
-    fi
-
-    # ── Verify ruleset is active ──────────────────────────────────────────────
-    echo "[fw1] Active nftables rules:"
-    nft list table ip6 srv6_fw 2>/dev/null | grep -E "counter|chain|policy" || true
+SFC_DIR=/deployment/nftables/sfc
+if command -v nft >/dev/null 2>&1 && [ -x "$SFC_DIR/sfc_gen.sh" ]; then
+    "$SFC_DIR/sfc_gen.sh" fw > /tmp/sfc_fw.nft
+    nft -f /tmp/sfc_fw.nft
+    echo "[fw1] SRv6 SFC engine loaded (service: fw) — table ip6 srv6_sfc"
+    echo "[fw1] Dispatch (SID-gated):"
+    nft list chain ip6 srv6_sfc dispatch 2>/dev/null | grep -E "mark|accept|counter" || true
 else
-    echo "[fw1] WARNING: nft not available — is image usid-fw:1.0 in use?"
-    echo "[fw1] Run: apt-get install -y nftables"
+    echo "[fw1] WARNING: nft or $SFC_DIR/sfc_gen.sh missing — firewall service INACTIVE"
+    echo "[fw1] Node still forwards as a plain SRv6 transit node."
 fi
 
 # ── Enable kernel packet logging (for nftables log statements) ────────────────
@@ -97,7 +98,7 @@ if command -v dmesg >/dev/null 2>&1; then
 fi
 
 echo "[fw1] Deployment complete."
-echo "[fw1] SRv6 End.uN: fcbb:3000:77::/48"
-echo "[fw1] nftables: table ip6 srv6_fw (forward chain)"
-echo "[fw1] Logs: /var/log/nftables/dropped.log"
-echo "[fw1] Counters: nft list table ip6 srv6_fw"
+echo "[fw1] SRv6 End.uN (forwarding core): fcbb:3000:77::/48  (table ip6 usid_shift)"
+echo "[fw1] SRv6 firewall service SID  : fcbb:3000:77::/48  (table ip6 srv6_sfc / svc_fw)"
+echo "[fw1] Logs    : /var/log/nftables/dropped.log"
+echo "[fw1] Counters: nft list table ip6 srv6_sfc"

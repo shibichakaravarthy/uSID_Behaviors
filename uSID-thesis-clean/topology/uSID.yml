@@ -274,8 +274,8 @@ topology:
         - ../configs/uSID/firewall.conf:/etc/frr/frr.conf.src:ro
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../deployment/usid/fw1.sh:/deployment/usid/fw1.sh
-        - ../deployment/nftables/fw1_usid.nft:/deployment/nftables/fw1_usid.nft
-        - ../deployment/nftables/fw1_policy.nft:/deployment/nftables/fw1_policy.nft
+        # Mount the whole nftables dir so the SFC engine (sfc/) is available
+        - ../deployment/nftables:/deployment/nftables
 
       exec:
         - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
@@ -302,7 +302,8 @@ topology:
         - ../configs/uSID/daemons:/etc/frr/daemons
         - ../deployment/usid/ids1.sh:/deployment/usid/ids1.sh
         - ../deployment/suricata:/deployment/suricata
-        - ../deployment/nftables/ids_policy.nft:/deployment/nftables/ids_policy.nft
+        # Mount the whole nftables dir so the SFC engine (sfc/) is available
+        - ../deployment/nftables:/deployment/nftables
 
       exec:
         - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
