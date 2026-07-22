@@ -1,0 +1,32 @@
+id: BH006
+name: "End uncompressed baseline"
+rfc: "RFC 8986 §4.1"
+locator: "fcbb:3000:7::/48"
+usid: {function: "0007"}
+behavior: {rfc_name: "End", flavor: none}
+frr:
+  installable: false
+  reason: "FRR static-sids supports uN, not plain uncompressed End."
+install:
+  method: iproute2
+  route: "fcbb:3000:7::/48"
+  command: >
+    ip -6 route replace fcbb:3000:7::/48 encap seg6local
+    action End dev eth1
+  route_must_contain: ["seg6local", "action End"]
+  resolves: "fcbb:3000:7::"
+  cleanup: "ip -6 route del fcbb:3000:7::/48 || true"
+probes:
+  - name: uncompressed_end
+    count: 1
+    packet:
+      outer: {src: "2001:db8:100::10", dst: "fcbb:3000:7::", hop_limit: 64}
+      srh: {segments: ["fcbb:3000:7::", "fcbb:3000:2::"], segments_left: 1}
+      inner: {src: "2001:db8:100::10", dst: "2001:db8:102::2"}
+    expect:
+      destination: "fcbb:3000:2::"
+      hop_limit_delta: -1
+      srh: {ingress: present, egress: present, sl_delta: -1}
+      payload: preserved
+      forwarded: true
+      complete: true

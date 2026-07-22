@@ -28,7 +28,20 @@ def _check(name, ok, detail):
 
 def deploy(lab, behavior) -> dict:
     inst = behavior["install"]
-    locator = behavior["locator"]
+    locator = inst.get("route", behavior["locator"])
+
+    if inst.get("supported") is False:
+        reason = inst.get("unsupported_reason",
+                          "platform does not expose this install path")
+        return {
+            "method": inst.get("method", "unknown"),
+            "install_rc": None,
+            "install_output": reason,
+            "installed_route": "<not attempted>",
+            "install_checks": [_check("support-boundary", False, reason)],
+            "installed": False,
+            "not_supported": True,
+        }
 
     # clean any stale state first (fresh start each run)
     if inst.get("cleanup"):
@@ -46,11 +59,14 @@ def deploy(lab, behavior) -> dict:
     # gate 1 — route present, right attributes, not dev lo
     _, route = dexec_sh(lab, "dut", f"ip -6 route show {locator}")
     line = route.strip().splitlines()[0] if route.strip() else ""
-    tokens_ok = bool(line) and all(t in line
-                                   for t in inst.get("route_must_contain", []))
+    required = inst.get("route_must_contain", [])
+    missing = [t for t in required if t not in line]
+    tokens_ok = bool(line) and not missing
     not_lo = bool(line) and "dev lo" not in line
-    checks.append(_check("route-present", tokens_ok and not_lo,
-                         line or "<no route>"))
+    detail = line or "<no route>"
+    if missing:
+        detail += f"; missing tokens: {missing}"
+    checks.append(_check("route-present", tokens_ok and not_lo, detail))
 
     # gate 2 — the actual test DA resolves to the seg6local route
     resolves_target = inst.get("resolves")
@@ -59,9 +75,12 @@ def deploy(lab, behavior) -> dict:
         _, res = dexec_sh(lab, "dut", f"ip -6 route get {resolves_target}")
         res_line = res.strip().splitlines()[0] if res.strip() else "<none>"
         required = inst.get("route_must_contain", [])
-        resolves_ok = all(token in res_line for token in required)
-        checks.append(_check(f"route-get {resolves_target}", resolves_ok,
-                             res_line))
+        missing_res = [t for t in required if t not in res_line]
+        resolves_ok = not missing_res
+        detail = res_line
+        if missing_res:
+            detail += f"; missing tokens: {missing_res}"
+        checks.append(_check(f"route-get {resolves_target}", resolves_ok, detail))
 
     # gate 3 — required sysctls (recorded; must be on to execute)
     sysctls_ok = True
@@ -80,6 +99,7 @@ def deploy(lab, behavior) -> dict:
         "installed_route": line or "<no route>",
         "install_checks": checks,
         "installed": installed,
+        "not_supported": False,
     }
 
 

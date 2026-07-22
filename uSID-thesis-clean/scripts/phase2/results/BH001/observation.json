@@ -1,0 +1,140 @@
+{
+  "behavior": "BH001",
+  "name": "End with NEXT-CSID",
+  "rfc": "RFC 9800 \u00a74.1.1 applied to RFC 8986 \u00a74.1",
+  "installed": true,
+  "installed_route": "fcbb:3000:1::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 metric 1024 pref medium",
+  "install_checks": [
+    {
+      "name": "route-present",
+      "ok": true,
+      "detail": "fcbb:3000:1::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 metric 1024 pref medium"
+    },
+    {
+      "name": "route-get fcbb:3000:1:2::",
+      "ok": true,
+      "detail": "fcbb:3000:1:2:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 src 2001:db8:100::1 metric 1024 pref medium"
+    },
+    {
+      "name": "sysctl net.ipv6.conf.all.forwarding",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "sysctl net.ipv6.conf.all.seg6_enabled",
+      "ok": true,
+      "detail": "1"
+    }
+  ],
+  "verdict": "VERIFIED",
+  "control_plane": {
+    "installable": true,
+    "alias": "uN",
+    "config": "frr.conf"
+  },
+  "data_plane_install": {
+    "method": "iproute2",
+    "installed": true,
+    "not_supported": false
+  },
+  "env": {
+    "kernel": "7.0.0-28-generic",
+    "frr": "FRRouting 10.6.0-usid (dut) on Linux(7.0.0-28-generic).",
+    "date": "2026-07-22"
+  },
+  "probes": {
+    "shift": {
+      "observation_status": "observed",
+      "observation_quality": "clean",
+      "anomalies": [],
+      "evolution": {
+        "outer_src": [
+          "2001:db8:100::10",
+          "2001:db8:100::10"
+        ],
+        "outer_dst": [
+          "fcbb:3000:1:2::",
+          "fcbb:3000:2::"
+        ],
+        "hop_limit": [
+          64,
+          63
+        ],
+        "hop_limit_delta": -1,
+        "srh_ingress": null,
+        "srh_egress": null,
+        "sl_delta": null,
+        "payload_identical": true,
+        "decapsulated": false,
+        "consistent": true,
+        "inconsistent_fields": []
+      },
+      "ingress_frames": 1,
+      "egress_frames": 1,
+      "matched_pairs": 1,
+      "egress_seen": true,
+      "identity_selectors": [
+        "icmp.id",
+        "icmp.seq",
+        "inner.src",
+        "inner.dst"
+      ],
+      "decap_method": "default",
+      "checks": {
+        "next_csid_shift": {
+          "result": "PASS",
+          "detail": "egress DA fcbb:3000:2:: (NEXT-CSID shift of fcbb:3000:1:2:: with lblen 32/nflen 16 gives fcbb:3000:2::)",
+          "check": "next_csid_shift"
+        },
+        "destination": {
+          "result": "PASS",
+          "detail": "egress DA fcbb:3000:2:: (expected fcbb:3000:2::)",
+          "check": "destination_changed_to"
+        },
+        "hop_limit_delta": {
+          "result": "PASS",
+          "detail": "hop limit delta -1 (expected -1)",
+          "check": "hop_limit_decremented"
+        },
+        "srh": {
+          "result": "PASS",
+          "detail": "SRH absent->absent (expected absent->absent)",
+          "check": "srh_transition"
+        },
+        "payload": {
+          "result": "PASS",
+          "detail": "inner identical=True, decapsulated=False (mode preserved)",
+          "check": "payload_transition"
+        },
+        "forwarded": {
+          "result": "PASS",
+          "detail": "egress observed=True (expected True)",
+          "check": "forwarded"
+        },
+        "complete": {
+          "result": "PASS",
+          "detail": "1/1 packets completed ingress->egress",
+          "check": "pair_completeness"
+        },
+        "packet_consistency": {
+          "result": "PASS",
+          "detail": "identical evolution across 1 packets",
+          "check": "packet_consistency"
+        }
+      }
+    }
+  },
+  "aggregate": {
+    "runs": 5,
+    "aggregate_verdict": "VERIFIED",
+    "consistency_score": 1.0,
+    "consistency_detail": "consistent VERIFIED across all 5 runs",
+    "individual_verdicts": [
+      "VERIFIED",
+      "VERIFIED",
+      "VERIFIED",
+      "VERIFIED",
+      "VERIFIED"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+id: BH007
+name: "H.Encaps headend"
+rfc: "RFC 8986 §5.1"
+locator: "fcbb:3000:8::/48"
+usid: {function: "0008"}
+behavior: {rfc_name: "H.Encaps", flavor: headend}
+frr:
+  installable: false
+  reason: "FRR headend steering is not a static-sids local behavior in this rig."
+install:
+  method: iproute2
+  route: "2001:db8:102::2/128"
+  command: >
+    ip -6 route replace 2001:db8:102::2/128 encap seg6 mode encap
+    segs fcbb:3000:1:2:: dev eth2
+  route_must_contain: ["encap seg6", "fcbb:3000:1:2::"]
+  resolves: "2001:db8:102::2"
+  cleanup: "ip -6 route del 2001:db8:102::2/128 || true"
+probes:
+  - name: headend_encap
+    count: 1
+    packet:
+      outer: {src: "2001:db8:100::10", dst: "2001:db8:102::2", hop_limit: 64}
+      srh: none
+      inner: {src: "2001:db8:100::10", dst: "2001:db8:102::2"}
+    expect:
+      hop_limit_delta: -1
+      srh: {ingress: absent, egress: present}
+      payload: preserved
+      forwarded: true
+      complete: true

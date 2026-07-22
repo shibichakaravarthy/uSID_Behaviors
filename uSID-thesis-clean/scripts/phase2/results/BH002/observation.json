@@ -1,0 +1,123 @@
+{
+  "behavior": "BH002",
+  "name": "End.X with NEXT-CSID",
+  "rfc": "RFC 9800 \u00a74.1.2 applied to RFC 8986 \u00a74.2",
+  "installed": true,
+  "installed_route": "fcbb:3000:3::/48  encap seg6local action End.X nh6 2001:db8:101::2 flavors next-csid lblen 32 nflen 16 dev eth2 metric 1024 pref medium",
+  "install_checks": [
+    {
+      "name": "route-present",
+      "ok": true,
+      "detail": "fcbb:3000:3::/48  encap seg6local action End.X nh6 2001:db8:101::2 flavors next-csid lblen 32 nflen 16 dev eth2 metric 1024 pref medium"
+    },
+    {
+      "name": "route-get fcbb:3000:3:2::",
+      "ok": true,
+      "detail": "fcbb:3000:3:2:: from ::  encap seg6local action End.X nh6 2001:db8:101::2 flavors next-csid lblen 32 nflen 16 dev eth2 src 2001:db8:101::1 metric 1024 pref medium"
+    },
+    {
+      "name": "sysctl net.ipv6.conf.all.forwarding",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "sysctl net.ipv6.conf.all.seg6_enabled",
+      "ok": true,
+      "detail": "1"
+    }
+  ],
+  "verdict": "VERIFIED",
+  "control_plane": {
+    "installable": true,
+    "alias": "uA",
+    "interface": "eth2",
+    "nexthop": "2001:db8:101::2",
+    "config": "frr.conf"
+  },
+  "data_plane_install": {
+    "method": "iproute2",
+    "installed": true,
+    "not_supported": false
+  },
+  "env": {
+    "kernel": "7.0.0-28-generic",
+    "frr": "FRRouting 10.6.0-usid (dut) on Linux(7.0.0-28-generic).",
+    "iproute2": "ip utility, iproute2-6.15.0",
+    "containerlab": "\u28f4\u287e\u281b\u281b\u2816 \u28a0\u28f6\u281f\u281b\u28b7\u28e6 \u28b8\u28ff\u28e7  \u28ff \u2818\u281b\u28bb\u285f\u281b\u281b  \u28fe\u28ff\u2840  \u28ff\u2847 \u28ff\u28ff\u2844 \u28b8\u2847 \u28ff\u285f\u281b\u281b\u2803\u28b8\u28ff\u281b\u281b\u28f7\u2844 \u001b[38;2;0;201;255m\u28ff\u2847\u001b[0m      \u001b[38;2;0;201;255m\u28ff\u2847\u001b[0m    \n\u28b8\u28ff     \u28ff\u2847   \u28ff\u2847\u28b8\u28ff\u2839\u28e7\u2840\u28ff   \u28b8\u2847   \u28f8\u284f\u28b9\u28e7  \u28ff\u2847 \u28ff\u284f\u28bf\u28c4\u28b8\u2847 \u28ff\u28e7\u28e4\u28e4 \u28b8\u28ff\u28c0\u28c0\u28fe\u2807 \u001b[38;2;0;201;255m\u28ff\u2847\u2810\u281f\u281b\u28bf\u2846\u001b[0m \u001b[38;2;0;201;255m\u28ff\u2877\u281b\u28bf\u28c6\u001b[0m \n\u2818\u28ff\u28c4  \u2840 \u28bb\u28e7\u2840 \u28e0\u28ff\u2803\u28b8\u28ff \u2818\u28f7\u28ff   \u28b8\u2847  \u28a0\u28ff\u2837\u2836\u28bf\u2846 \u28ff\u2847 \u28ff\u2847 \u28bb\u28fe\u2847 \u28ff\u2847   \u28b8\u28ff\u2809\u28bb\u28e7\u2840 \u001b[38;2;0;201;255m\u28ff\u2847\u28b0\u285f\u281b\u28fb\u2847\u001b[0m \u001b[38;2;0;201;255m\u28ff\u2847\u001b[0m \u001b[38;2;0;201;255m\u28f8\u287f\u001b[0m \n \u2808\u2819\u281b\u281b\u2809  \u2809\u281b\u281b\u280b\u2801 \u2818\u281b  \u2808\u281b   \u2818\u2803  \u281a\u2803  \u2818\u281b \u281b\u2803 \u281b\u2803  \u2819\u2803 \u281b\u281b\u281b\u281b\u2803\u2818\u281b  \u2819\u2813 \u001b[38;2;0;201;255m\u281b\u2803\u2808\u281b\u281b\u2819\u2803\u001b[0m \u001b[38;2;0;201;255m\u281b\u281b\u281b\u281b\u2801\u001b[0m \n\n    version: 0.77.0\n     commit: 05c2006e3\n       date: 2026-06-28T08:07:27Z\n     source: https://github.com/srl-labs/containerlab\n rel. notes: https://containerlab.dev/rn/0.77/",
+    "image": "frr-usid:10.6.0",
+    "date": "2026-07-22"
+  },
+  "probes": {
+    "cross_connect_shift": {
+      "observation_status": "observed",
+      "observation_quality": "clean",
+      "anomalies": [],
+      "evolution": {
+        "outer_src": [
+          "2001:db8:100::10",
+          "2001:db8:100::10"
+        ],
+        "outer_dst": [
+          "fcbb:3000:3:2::",
+          "fcbb:3000:2::"
+        ],
+        "hop_limit": [
+          64,
+          63
+        ],
+        "hop_limit_delta": -1,
+        "srh_ingress": null,
+        "srh_egress": null,
+        "sl_delta": null,
+        "payload_identical": true,
+        "decapsulated": false,
+        "consistent": true
+      },
+      "ingress_frames": 1,
+      "egress_frames": 1,
+      "matched_pairs": 1,
+      "egress_seen": true,
+      "identity_selectors": [
+        "icmp.id",
+        "icmp.seq",
+        "inner.src",
+        "inner.dst"
+      ],
+      "decap_method": "default",
+      "checks": {
+        "next_csid_shift": {
+          "result": "PASS",
+          "detail": "static validator checked that DA.Argument is non-zero"
+        },
+        "destination_changed_to": {
+          "result": "PASS",
+          "detail": "egress DA fcbb:3000:2:: (expected fcbb:3000:2::)"
+        },
+        "hop_limit_decremented": {
+          "result": "PASS",
+          "detail": "hop limit delta -1 (expected -1)"
+        },
+        "srh_transition": {
+          "result": "PASS",
+          "detail": "SRH absent->absent (expected absent->absent)"
+        },
+        "payload_transition": {
+          "result": "PASS",
+          "detail": "inner identical=True, decapsulated=False (mode preserved)"
+        },
+        "forwarded": {
+          "result": "PASS",
+          "detail": "egress observed=True (expected True)"
+        },
+        "pair_completeness": {
+          "result": "PASS",
+          "detail": "1/1 packets completed ingress->egress"
+        },
+        "packet_consistency": {
+          "result": "PASS",
+          "detail": "identical evolution across 1 packets"
+        }
+      }
+    }
+  }
+}

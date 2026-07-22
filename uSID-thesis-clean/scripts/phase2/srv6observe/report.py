@@ -34,7 +34,8 @@ def _val(v):
     return v
 
 
-def write(out_dir, lab, behavior, characterization, deployment, result, env):
+def write(out_dir, lab, behavior, characterization, deployment, result, env,
+          aggregate=None):
     # ---- observation.json (evolution-first) -----------------------------
     obs = {
         "behavior": behavior["id"],
@@ -44,9 +45,23 @@ def write(out_dir, lab, behavior, characterization, deployment, result, env):
         "installed_route": deployment["installed_route"],
         "install_checks": deployment.get("install_checks", []),
         "verdict": result["verdict"],
+        "control_plane": behavior.get("frr", {}),
+        "data_plane_install": {
+            "method": deployment.get("method"),
+            "installed": deployment.get("installed"),
+            "not_supported": deployment.get("not_supported", False),
+        },
         "env": env,
         "probes": {},
     }
+    if aggregate:
+        obs["aggregate"] = {
+            "runs": aggregate["runs"],
+            "aggregate_verdict": aggregate["aggregate_verdict"],
+            "consistency_score": aggregate["consistency_score"],
+            "consistency_detail": aggregate["consistency_detail"],
+            "individual_verdicts": aggregate["individual_verdicts"],
+        }
     for name, pr in characterization.items():
         obs["probes"][name] = {
             "observation_status": pr.get("observation_status"),
@@ -57,6 +72,8 @@ def write(out_dir, lab, behavior, characterization, deployment, result, env):
             "egress_frames": pr["egress_frames"],
             "matched_pairs": pr["matched_pairs"],
             "egress_seen": pr["egress_seen"],
+            "identity_selectors": pr.get("identity_selectors"),
+            "decap_method": pr.get("decap_method"),
             "checks": result["probes"].get(name, {}).get("checks", {}),
         }
     (out_dir / "observation.json").write_text(json.dumps(obs, indent=2) + "\n")
@@ -75,8 +92,8 @@ def write(out_dir, lab, behavior, characterization, deployment, result, env):
                      [(c["name"], "✓" if c["ok"] else "✗", c["detail"])
                       for c in obs["install_checks"]]), ""]
     if not deployment["installed"]:
-        L += ["**Behavior did not install on this platform — verdict "
-              "NOT_INSTALLED.**",
+        L += [f"**Behavior did not install on this platform — verdict "
+              f"{result['verdict']}.**",
               "A platform finding, not an error (installed != executed).", ""]
 
     for name, p in obs["probes"].items():
@@ -119,6 +136,15 @@ def write(out_dir, lab, behavior, characterization, deployment, result, env):
 
     L += ["## Verdict", "", f"**{result['verdict']}**", ""]
 
+    if aggregate:
+        L += ["## Repeatability", "",
+              f"Aggregate over {aggregate['runs']} runs: "
+              f"**{aggregate['aggregate_verdict']}** "
+              f"(consistency {aggregate['consistency_score']:.0%}).  ",
+              f"Per-run verdicts: "
+              f"{', '.join(aggregate['individual_verdicts'])}.", "",
+              aggregate["consistency_detail"], ""]
+
     # Appendix: Installation output
     install_output = deployment.get("install_output")
     if install_output:
@@ -126,22 +152,30 @@ def write(out_dir, lab, behavior, characterization, deployment, result, env):
 
     (out_dir / "report.md").write_text("\n".join(L))
 
-    _update_summary(out_dir.parent, behavior, result, env)
+    _update_summary(out_dir.parent, behavior, result, env, aggregate=aggregate)
 
 
-def _update_summary(results_dir, behavior, result, env):
+def _update_summary(results_dir, behavior, result, env, aggregate=None):
+    verdict = aggregate["aggregate_verdict"] if aggregate else result["verdict"]
     sp = results_dir / "summary.json"
     data = json.loads(sp.read_text()) if sp.exists() else {}
     data[behavior["id"]] = {
         "name": behavior.get("name", ""),
-        "verdict": result["verdict"],
+        "verdict": verdict,
+        "frr_installable": behavior.get("frr", {}).get("installable", False),
+        "kernel_installed": verdict not in {"NOT_INSTALLED", "NOT_SUPPORTED"},
+        "forwarding_correct": verdict == "VERIFIED",
         "kernel": env["kernel"],
         "date": env["date"],
     }
     sp.write_text(json.dumps(data, indent=2) + "\n")
 
-    rows = [(k, v["name"], v["verdict"], v["kernel"], v["date"])
+    rows = [(k, v["name"], "yes" if v.get("frr_installable") else "no",
+             "yes" if v.get("kernel_installed") else "no",
+             "yes" if v.get("forwarding_correct") else "no",
+             v["verdict"], v["kernel"], v["date"])
             for k, v in sorted(data.items())]
     md = ["# Phase 2 — Verified SRv6 Behaviors (summary)", "",
-          _table(["behavior", "name", "verdict", "kernel", "date"], rows), ""]
+          _table(["behavior", "name", "FRR expressible", "kernel installed",
+                  "forwarding correct", "verdict", "kernel", "date"], rows), ""]
     (results_dir / "summary.md").write_text("\n".join(md))

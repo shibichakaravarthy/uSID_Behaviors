@@ -22,6 +22,7 @@ import ipaddress
 import json
 import time
 from pathlib import Path
+import uuid
 
 # pyrefly: ignore [missing-import]
 from scapy.layers.l2 import Ether
@@ -33,12 +34,8 @@ from scapy.utils import wrpcap
 
 from .lab import sh, dexec
 
-SIDECAR = "nicolaka/netshoot"
 PAYLOAD = b"BVE-SRv6-EVOLUTION-PROBE--------"   # 32 bytes, recognisable
-ICMP_ID_BASE = 0xBE00
-PPS = 20
 SEND_SHIM = Path(__file__).resolve().parent / "_send.py"
-CONTAINER_DIR = "/tmp/bve"
 
 
 def _v6(addr, where) -> str:
@@ -65,7 +62,10 @@ def _build(spec, src_mac, dst_mac, icmp_id, seq) -> Ether:
         ICMPv6EchoRequest(id=icmp_id, seq=seq, data=PAYLOAD)
     srh = spec.get("srh")
     if srh and srh != "none":
-        segs = srh["segments"]
+        # Behavior files use human path order; RFC 8754 encodes Segment
+        # List entries in reverse processing order, so craft-time reversal
+        # keeps the YAML auditable without producing an invalid SRH.
+        segs = list(reversed(srh["segments"]))
         num_segments = len(segs)
         last_entry = num_segments - 1
         seg_left = srh["segments_left"]
@@ -91,13 +91,16 @@ def _build(spec, src_mac, dst_mac, icmp_id, seq) -> Ether:
 
 def _start_capture(lab, point) -> str:
     node, iface = point.split(":")
-    name = f"bve-cap-{node}-{iface}"
+    # use a unique container name to avoid collisions from previous runs
+    suffix = uuid.uuid4().hex[:6]
+    name = f"bve-cap-{node}-{iface}-{suffix}"
     sh(["docker", "rm", "-f", name])
+    sidecar = lab.get("sidecar", "nicolaka/netshoot")
     sh(["docker", "run", "-d", "--name", name, "--network",
-        f"container:{lab['lab_prefix']}{node}", SIDECAR,
+        f"container:{lab['lab_prefix']}{node}", sidecar,
         "tcpdump", "-i", iface, "-s", "0", "--immediate-mode",
         "-w", "/cap.pcap", "ip6"], check=True)
-    time.sleep(0.5)
+    time.sleep(lab.get("docker_ready_wait", 0.5))
     _, st = sh(["docker", "inspect", "-f", "{{.State.Running}}", name])
     if st.strip() != "true":
         _, logs = sh(["docker", "logs", name])
@@ -134,10 +137,17 @@ def run_traffic(lab, behavior, out_dir: Path) -> dict:
 
     # craft every frame; each probe carries its own ICMP id
     frames, probes = [], {}
+    icmp_base = lab.get("icmp_id_base", 0xBE00)
     for idx, probe in enumerate(behavior["probes"]):
-        icmp_id = ICMP_ID_BASE + idx
+        icmp_id = icmp_base + idx
         count = probe.get("count", 1)  # set per probe via `count:` in the behavior YAML
-        probes[probe["name"]] = {"icmp_id": icmp_id, "count": count}
+        probes[probe["name"]] = {
+            "icmp_id": icmp_id,
+            "count": count,
+            "identity": probe.get("identity"),
+            "type": probe.get("type", "icmp6"),
+            "packet": probe.get("packet"),
+        }
         for seq in range(1, count + 1):
             frames.append(_build(probe["packet"], src_mac, dst_mac,
                                  icmp_id, seq))
@@ -151,14 +161,14 @@ def run_traffic(lab, behavior, out_dir: Path) -> dict:
         egr_name = _start_capture(lab, egr_point)
         time.sleep(2)                                 # let tcpdump attach
         prefix = lab["lab_prefix"]
-        sh(["docker", "exec", prefix + tester, "mkdir", "-p", CONTAINER_DIR])
-        sh(["docker", "cp", str(SEND_SHIM),
-            f"{prefix}{tester}:{CONTAINER_DIR}/_send.py"])
-        sh(["docker", "cp", str(inj_pcap),
-            f"{prefix}{tester}:{CONTAINER_DIR}/injected.pcap"])
+        container_dir = lab.get("container_dir", "/tmp/bve")
+        sh(["docker", "exec", prefix + tester, "mkdir", "-p", container_dir])
+        sh(["docker", "cp", str(SEND_SHIM), f"{prefix}{tester}:{container_dir}/_send.py"]) 
+        sh(["docker", "cp", str(inj_pcap), f"{prefix}{tester}:{container_dir}/injected.pcap"]) 
+        pps = lab.get("pps", 20)
         sh(["docker", "exec", prefix + tester, "python3",
-            f"{CONTAINER_DIR}/_send.py", inj_iface,
-            f"{CONTAINER_DIR}/injected.pcap", str(PPS)], check=True)
+            f"{container_dir}/_send.py", inj_iface,
+            f"{container_dir}/injected.pcap", str(pps)], check=True)
         time.sleep(2)                                 # drain in-flight
         _stop_capture(ing_name, out_dir / "ingress.pcap")
         _stop_capture(egr_name, out_dir / "egress.pcap")
@@ -197,9 +207,10 @@ def preflight(lab):
             problems.append(f"capture {role} interface {point} missing: "
                             f"{out.strip()}")
 
-    rc, out = sh(["docker", "run", "--rm", SIDECAR, "which", "tcpdump"])
+    sidecar = lab.get("sidecar", "nicolaka/netshoot")
+    rc, out = sh(["docker", "run", "--rm", sidecar, "which", "tcpdump"])
     if rc != 0 or "tcpdump" not in out:
-        problems.append(f"sidecar {SIDECAR} does not provide tcpdump: "
+        problems.append(f"sidecar {sidecar} does not provide tcpdump: "
                         f"{out.strip()}")
 
     if problems:

@@ -20,7 +20,21 @@ def load_yaml(path) -> dict:
 
 
 def load_lab() -> dict:
-    return load_yaml(ROOT / "lab.yaml")
+    lab = load_yaml(ROOT / "lab.yaml")
+    # Defaults for runtime, can be overridden in lab.yaml
+    lab.setdefault("sidecar", "nicolaka/netshoot")
+    lab.setdefault("container_dir", "/tmp/bve")
+    lab.setdefault("pps", 20)
+    lab.setdefault("icmp_id_base", 0xBE00)
+    lab.setdefault("capture_timeout", 60)
+    lab.setdefault("docker_ready_wait", 0.5)
+
+    # Basic validation of required keys
+    if "inject" not in lab or "node" not in lab["inject"]:
+        raise RuntimeError("lab.yaml missing required `inject.node` configuration")
+    if "capture" not in lab or "ingress" not in lab["capture"] or "egress" not in lab["capture"]:
+        raise RuntimeError("lab.yaml missing required `capture.ingress`/`capture.egress` configuration")
+    return lab
 
 
 def sh(argv, timeout=60, check=False):
@@ -28,7 +42,8 @@ def sh(argv, timeout=60, check=False):
     check=True (used only where a failure must abort the experiment)."""
     p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
     if check and p.returncode != 0:
-        raise RuntimeError(f"{' '.join(map(str, argv))}\n{p.stderr.strip()}")
+        # include stdout for better diagnostics
+        raise RuntimeError(f"command failed: {' '.join(map(str, argv))}\nstdout: {p.stdout.strip()}\nstderr: {p.stderr.strip()}")
     return p.returncode, p.stdout + p.stderr
 
 
