@@ -9,7 +9,7 @@
   },
   "sources": {
     "topology": "topology/uSID.yml",
-    "git_revision": "99571ca243250a8eca2f27a9ec860740da057f22"
+    "git_revision": "ba10d83ac4baacc00a73b24904b9a74e7499a6e3"
   },
   "topology": {
     "name": "uSID-lab",
@@ -435,10 +435,10 @@
       "sr_policies": [
         {
           "name": "BASIC",
-          "prefix": "fc00:1000:1213::/64",
+          "prefix": "fc00:1000:1213::10/128",
           "mode": "encap",
           "segments": [
-            "fcbb:3000:7:6:77:10:300::"
+            "fcbb:3000:7:6:10:300::"
           ],
           "dev": "eth2"
         }
@@ -490,7 +490,7 @@
       ],
       "localsids": [
         {
-          "sid": "fcbb:3000:10:300::/64",
+          "sid": "fcbb:3000:10:300::",
           "behavior": "End.DX6",
           "interface": "eth2",
           "install": "required",
@@ -503,7 +503,7 @@
           "prefix": "fc00:1000:1101::/64",
           "mode": "encap",
           "segments": [
-            "fcbb:3000:77:6:7:4:11:100"
+            "fcbb:3000:6:7:11:100::"
           ],
           "dev": "eth1"
         }
@@ -1506,59 +1506,44 @@
       ]
     }
   },
-  "expected_journeys": {
-    "edge1-BASIC": {
+  "journeys": [
+    {
+      "id": "edge1-BASIC",
       "policy": "BASIC",
       "headend": "edge1",
-      "steered_prefix": "fc00:1000:1213::/64",
-      "mode": "encap",
-      "segments": [
-        "fcbb:3000:7:6:77:10:300::"
-      ],
-      "container": "fcbb:3000:7:6:77:10:300::",
-      "usids": [
-        "0007",
-        "0006",
-        "0077",
-        "0010",
-        "0300"
-      ],
-      "resolved": true,
+      "traffic": {
+        "src_host": "client1",
+        "src_addr": "fc00:1000:1101::10",
+        "dst_host": "webserver",
+        "dst_addr": "fc00:1000:1213::10"
+      },
       "waypoints": [
         {
           "node": "edge1",
           "behavior": "H.Encaps",
-          "da_in": "fc00:1000:1213::20",
-          "da_out": "fcbb:3000:7:6:77:10:300::"
+          "da_in": "fc00:1000:1213::10",
+          "da_out": "fcbb:3000:7:6:10:300::"
         },
         {
           "node": "R7",
           "behavior": "uN",
           "matched_sid": "fcbb:3000:7::/48",
           "install": "required",
-          "da_in": "fcbb:3000:7:6:77:10:300::",
-          "da_out": "fcbb:3000:6:77:10:300::"
+          "da_in": "fcbb:3000:7:6:10:300::",
+          "da_out": "fcbb:3000:6:10:300::"
         },
         {
           "node": "R6",
           "behavior": "uN",
           "matched_sid": "fcbb:3000:6::/48",
           "install": "required",
-          "da_in": "fcbb:3000:6:77:10:300::",
-          "da_out": "fcbb:3000:77:10:300::"
-        },
-        {
-          "node": "firewall",
-          "behavior": "uN",
-          "matched_sid": "fcbb:3000:77::/48",
-          "install": "conditional",
-          "da_in": "fcbb:3000:77:10:300::",
+          "da_in": "fcbb:3000:6:10:300::",
           "da_out": "fcbb:3000:10:300::"
         },
         {
           "node": "edge4",
           "behavior": "End.DX6",
-          "matched_sid": "fcbb:3000:10:300::/64",
+          "matched_sid": "fcbb:3000:10:300::",
           "install": "required",
           "da_in": "fcbb:3000:10:300::",
           "da_out": null,
@@ -1589,162 +1574,144 @@
         },
         {
           "from": "R6",
-          "to": "firewall",
-          "paths": [
-            []
-          ]
-        },
-        {
-          "from": "firewall",
           "to": "edge4",
           "paths": [
-            []
+            [
+              "firewall"
+            ]
           ]
         }
       ],
-      "igp_shortest": {
-        "from": "edge1",
-        "to": "edge4",
-        "paths": [
-          [
-            "ids1",
-            "R1",
-            "R2",
-            "R6",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R4",
-            "R2",
-            "R6",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R1",
-            "R3",
-            "R6",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R4",
-            "R3",
-            "R6",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R1",
-            "R7",
-            "R6",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R4",
-            "R7",
-            "R6",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R1",
-            "R2",
-            "R8",
-            "firewall"
-          ],
-          [
-            "ids1",
-            "R4",
-            "R2",
-            "R8",
-            "firewall"
-          ]
-        ],
-        "hops": 7
-      },
-      "traffic": {
-        "src_host": "client1",
-        "src_addr": "fc00:1000:1101::10",
-        "dst_host": "backup-server",
-        "dst_addr": "fc00:1000:1213::20"
-      },
-      "capture_nodes": [
-        "R1",
-        "R4",
-        "R6",
-        "R7",
-        "edge1",
-        "edge4",
-        "firewall",
-        "ids1"
-      ],
-      "expected_overhead": {
-        "encap_bytes": 64,
-        "srh_bytes": 24,
-        "srh_segments": 1,
-        "usid_shifts": 3,
-        "behaviors_executed": 5,
-        "uncompressed_equivalent_srh_bytes": 72
-      }
+      "nodes": [
+        {
+          "name": "R1",
+          "interface": "eth1",
+          "direction": "IN",
+          "pcap": "pcaps/R1_eth1_in.pcap"
+        },
+        {
+          "name": "R1",
+          "interface": "eth4",
+          "direction": "OUT",
+          "pcap": "pcaps/R1_eth4_out.pcap"
+        },
+        {
+          "name": "R4",
+          "interface": "eth1",
+          "direction": "IN",
+          "pcap": "pcaps/R4_eth1_in.pcap"
+        },
+        {
+          "name": "R4",
+          "interface": "eth4",
+          "direction": "OUT",
+          "pcap": "pcaps/R4_eth4_out.pcap"
+        },
+        {
+          "name": "R6",
+          "interface": "eth3",
+          "direction": "IN",
+          "pcap": "pcaps/R6_eth3_in.pcap"
+        },
+        {
+          "name": "R6",
+          "interface": "eth4",
+          "direction": "OUT",
+          "pcap": "pcaps/R6_eth4_out.pcap"
+        },
+        {
+          "name": "R7",
+          "interface": "eth1",
+          "direction": "IN",
+          "pcap": "pcaps/R7_eth1_in.pcap"
+        },
+        {
+          "name": "R7",
+          "interface": "eth2",
+          "direction": "IN",
+          "pcap": "pcaps/R7_eth2_in.pcap"
+        },
+        {
+          "name": "R7",
+          "interface": "eth4",
+          "direction": "OUT",
+          "pcap": "pcaps/R7_eth4_out.pcap"
+        },
+        {
+          "name": "edge1",
+          "interface": "eth2",
+          "direction": "OUT",
+          "pcap": "pcaps/edge1_eth2_out.pcap"
+        },
+        {
+          "name": "edge4",
+          "interface": "eth1",
+          "direction": "IN",
+          "pcap": "pcaps/edge4_eth1_in.pcap"
+        },
+        {
+          "name": "firewall",
+          "interface": "eth1",
+          "direction": "IN",
+          "pcap": "pcaps/firewall_eth1_in.pcap"
+        },
+        {
+          "name": "firewall",
+          "interface": "eth3",
+          "direction": "OUT",
+          "pcap": "pcaps/firewall_eth3_out.pcap"
+        },
+        {
+          "name": "ids1",
+          "interface": "eth1",
+          "direction": "IN",
+          "pcap": "pcaps/ids1_eth1_in.pcap"
+        },
+        {
+          "name": "ids1",
+          "interface": "eth2",
+          "direction": "OUT",
+          "pcap": "pcaps/ids1_eth2_out.pcap"
+        },
+        {
+          "name": "ids1",
+          "interface": "eth3",
+          "direction": "OUT",
+          "pcap": "pcaps/ids1_eth3_out.pcap"
+        }
+      ]
     },
-    "edge4-BASIC": {
+    {
+      "id": "edge4-BASIC",
       "policy": "BASIC",
       "headend": "edge4",
-      "steered_prefix": "fc00:1000:1101::/64",
-      "mode": "encap",
-      "segments": [
-        "fcbb:3000:77:6:7:4:11:100"
-      ],
-      "container": "fcbb:3000:77:6:7:4:11:100",
-      "usids": [
-        "0077",
-        "0006",
-        "0007",
-        "0004",
-        "0011",
-        "0100"
-      ],
-      "resolved": true,
+      "traffic": {
+        "src_host": "webserver",
+        "src_addr": "fc00:1000:1213::10",
+        "dst_host": "client1",
+        "dst_addr": "fc00:1000:1101::10"
+      },
       "waypoints": [
         {
           "node": "edge4",
           "behavior": "H.Encaps",
           "da_in": "fc00:1000:1101::10",
-          "da_out": "fcbb:3000:77:6:7:4:11:100"
-        },
-        {
-          "node": "firewall",
-          "behavior": "uN",
-          "matched_sid": "fcbb:3000:77::/48",
-          "install": "conditional",
-          "da_in": "fcbb:3000:77:6:7:4:11:100",
-          "da_out": "fcbb:3000:6:7:4:11:100:0"
+          "da_out": "fcbb:3000:6:7:11:100::"
         },
         {
           "node": "R6",
           "behavior": "uN",
           "matched_sid": "fcbb:3000:6::/48",
           "install": "required",
-          "da_in": "fcbb:3000:6:7:4:11:100:0",
-          "da_out": "fcbb:3000:7:4:11:100::"
+          "da_in": "fcbb:3000:6:7:11:100::",
+          "da_out": "fcbb:3000:7:11:100::"
         },
         {
           "node": "R7",
           "behavior": "uN",
           "matched_sid": "fcbb:3000:7::/48",
           "install": "required",
-          "da_in": "fcbb:3000:7:4:11:100::",
-          "da_out": "fcbb:3000:4:11:100::"
-        },
-        {
-          "node": "R4",
-          "behavior": "uN",
-          "matched_sid": "fcbb:3000:4::/48",
-          "install": "required",
-          "da_in": "fcbb:3000:4:11:100::",
+          "da_in": "fcbb:3000:7:11:100::",
           "da_out": "fcbb:3000:11:100::"
         },
         {
@@ -1760,16 +1727,11 @@
       "transit_legs": [
         {
           "from": "edge4",
-          "to": "firewall",
-          "paths": [
-            []
-          ]
-        },
-        {
-          "from": "firewall",
           "to": "R6",
           "paths": [
-            []
+            [
+              "firewall"
+            ]
           ]
         },
         {
@@ -1781,107 +1743,117 @@
         },
         {
           "from": "R7",
-          "to": "R4",
-          "paths": [
-            []
-          ]
-        },
-        {
-          "from": "R4",
           "to": "edge1",
           "paths": [
             [
+              "R1",
+              "ids1"
+            ],
+            [
+              "R4",
               "ids1"
             ]
           ]
         }
       ],
-      "igp_shortest": {
-        "from": "edge4",
-        "to": "edge1",
-        "paths": [
-          [
-            "firewall",
-            "R6",
-            "R2",
-            "R1",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R8",
-            "R2",
-            "R1",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R6",
-            "R3",
-            "R1",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R8",
-            "R3",
-            "R1",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R6",
-            "R7",
-            "R1",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R8",
-            "R7",
-            "R1",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R6",
-            "R2",
-            "R4",
-            "ids1"
-          ],
-          [
-            "firewall",
-            "R8",
-            "R2",
-            "R4",
-            "ids1"
-          ]
-        ],
-        "hops": 7
-      },
-      "traffic": {
-        "src_host": "backup-server",
-        "src_addr": "fc00:1000:1213::20",
-        "dst_host": "client1",
-        "dst_addr": "fc00:1000:1101::10"
-      },
-      "capture_nodes": [
-        "R4",
-        "R6",
-        "R7",
-        "edge1",
-        "edge4",
-        "firewall",
-        "ids1"
-      ],
-      "expected_overhead": {
-        "encap_bytes": 64,
-        "srh_bytes": 24,
-        "srh_segments": 1,
-        "usid_shifts": 4,
-        "behaviors_executed": 6,
-        "uncompressed_equivalent_srh_bytes": 88
-      }
+      "nodes": [
+        {
+          "name": "R1",
+          "interface": "eth4",
+          "direction": "IN",
+          "pcap": "pcaps/R1_eth4_in.pcap"
+        },
+        {
+          "name": "R1",
+          "interface": "eth1",
+          "direction": "OUT",
+          "pcap": "pcaps/R1_eth1_out.pcap"
+        },
+        {
+          "name": "R4",
+          "interface": "eth4",
+          "direction": "IN",
+          "pcap": "pcaps/R4_eth4_in.pcap"
+        },
+        {
+          "name": "R4",
+          "interface": "eth1",
+          "direction": "OUT",
+          "pcap": "pcaps/R4_eth1_out.pcap"
+        },
+        {
+          "name": "R6",
+          "interface": "eth4",
+          "direction": "IN",
+          "pcap": "pcaps/R6_eth4_in.pcap"
+        },
+        {
+          "name": "R6",
+          "interface": "eth3",
+          "direction": "OUT",
+          "pcap": "pcaps/R6_eth3_out.pcap"
+        },
+        {
+          "name": "R7",
+          "interface": "eth4",
+          "direction": "IN",
+          "pcap": "pcaps/R7_eth4_in.pcap"
+        },
+        {
+          "name": "R7",
+          "interface": "eth1",
+          "direction": "OUT",
+          "pcap": "pcaps/R7_eth1_out.pcap"
+        },
+        {
+          "name": "R7",
+          "interface": "eth2",
+          "direction": "OUT",
+          "pcap": "pcaps/R7_eth2_out.pcap"
+        },
+        {
+          "name": "edge1",
+          "interface": "eth2",
+          "direction": "IN",
+          "pcap": "pcaps/edge1_eth2_in.pcap"
+        },
+        {
+          "name": "edge4",
+          "interface": "eth1",
+          "direction": "OUT",
+          "pcap": "pcaps/edge4_eth1_out.pcap"
+        },
+        {
+          "name": "firewall",
+          "interface": "eth3",
+          "direction": "IN",
+          "pcap": "pcaps/firewall_eth3_in.pcap"
+        },
+        {
+          "name": "firewall",
+          "interface": "eth1",
+          "direction": "OUT",
+          "pcap": "pcaps/firewall_eth1_out.pcap"
+        },
+        {
+          "name": "ids1",
+          "interface": "eth2",
+          "direction": "IN",
+          "pcap": "pcaps/ids1_eth2_in.pcap"
+        },
+        {
+          "name": "ids1",
+          "interface": "eth3",
+          "direction": "IN",
+          "pcap": "pcaps/ids1_eth3_in.pcap"
+        },
+        {
+          "name": "ids1",
+          "interface": "eth1",
+          "direction": "OUT",
+          "pcap": "pcaps/ids1_eth1_out.pcap"
+        }
+      ]
     }
-  }
+  ]
 }
