@@ -20,12 +20,14 @@ plus a negative control: ordinary non-SRv6 IPv6 traffic must yield zero
 SRH fields from both tools.
 
 The audited point set is exactly the captured point set. Capture points
-are read from the Phase 1 observation plan using the same rules as
-`packet_capture.py`, with no filtering: a point that was captured but not
-audited would be an unobserved gap in the evidence, so any divergence
-between plan and stored PCAPs is reported as a failure rather than
-skipped. Nothing is re-derived here from SR policies, locators or
-topology. PCAP files are located by the naming contract of
+are read from the Phase 1 observation plan using the same helpers as
+`packet_capture.py` (imported directly, not re-derived), with no
+filtering: a point that was captured but not audited would be an
+unobserved gap in the evidence, so any divergence between plan and stored
+PCAPs is reported as a failure rather than skipped. No conclusion about
+SRv6 behaviour or forwarding correctness is drawn here; the topology is
+only consulted to tell an unselected ECMP branch apart from a genuine
+capture gap. PCAP files are located by the naming contract of
 `packet_capture.py` (`{node}_{interface}.pcap`).
 
 No conclusion about SRv6 behaviour is drawn here; the packets only
@@ -45,43 +47,27 @@ import json
 import struct
 import subprocess
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-# Graceful fallback so the module can be exercised standalone; the real
-# validator.Check is authoritative when the package is importable.
-try:
-    from validator import Check, PASS, FAIL, SKIP, ERROR
-except ImportError:  # pragma: no cover - exercised only outside the repo
-    PASS, FAIL, SKIP, ERROR = "PASS", "FAIL", "SKIP", "ERROR"
+from validator import Check, PASS, FAIL, SKIP, ERROR
 
-    @dataclass
-    class Check:  # type: ignore[no-redef]
-        phase: int
-        check: str
-        node: str
-        desc: str
-        expected: str
-        observed: str
-        result: str
+# observer.py and packet_capture.py both need to know which capture points are
+# ECMP-exclusive branches of a multi-path leg (so an unselected branch can be
+# treated as optional rather than a hard failure). packet_capture.py already
+# derives this correctly from the topology graph, so it's imported rather
+# than re-derived a second time and risking the two tools disagreeing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "final"))
+from packet_capture import (
+    iter_journeys,
+    journey_capture_interfaces,
+    build_topology_links,
+    build_journey_validation,
+)
 
 SIDECAR_IMAGE = "nicolaka/netshoot"
 PHASE = 4
-
-# Journeys whose plan entry carries this flag are the non-SRv6 negative
-# control: their traffic must never be encapsulated, so both tools must
-# report zero SRH fields at every point the journey touches.
-NEGATIVE_CONTROL_KEY = "negative_control"
-
-# Points at which probes are observed *after* decapsulation, and therefore
-# legitimately carry no routing header.
-POST_DECAP_KEY = "post_decap"
-
-# Points that may legitimately carry no traffic (unselected ECMP branches).
-# Capture-presence is reported as SKIP there instead of FAIL; every other
-# check still applies to whatever was captured.
-OPTIONAL_KEY = "optional"
 
 
 # ═════════════ programmatic extraction: pure-Python pcap/SRH parser ═════════
@@ -269,124 +255,90 @@ def load_plan(path: Path) -> dict:
         raise RuntimeError(f"invalid JSON in observation plan: {path}") from exc
 
 
-def iter_journeys(plan: dict) -> list[dict]:
-    """Normalise `journeys` to a list of dicts, each carrying an `id`.
-
-    Mirrors packet_capture.py so both modules read the same plan shape.
-    """
-    journeys = plan.get("journeys", [])
-    if isinstance(journeys, dict):
-        out = []
-        for journey_id, journey in journeys.items():
-            entry = dict(journey)
-            entry.setdefault("id", journey_id)
-            out.append(entry)
-        return out
-    if isinstance(journeys, list):
-        return journeys
-    raise RuntimeError("observation plan 'journeys' must be a list or dict")
+def journey_traffic(journey: dict) -> tuple[str, str]:
+    """(src_addr, dst_addr) for one journey — both directions, because an
+    ICMPv6 echo reply carries them swapped from the request."""
+    traffic = journey.get("traffic") or {}
+    src_addr, dst_addr = traffic.get("src_addr"), traffic.get("dst_addr")
+    if not src_addr or not dst_addr:
+        raise RuntimeError(
+            f"journey '{journey.get('id', '<unknown>')}' is missing "
+            "traffic.src_addr or traffic.dst_addr")
+    return src_addr, dst_addr
 
 
-def journey_points(journey: dict) -> list[str]:
-    """Capture points ('node:interface') declared for one journey.
-
-    The same two plan shapes packet_capture.py accepts, in the same order of
-    precedence and with no filtering, so the audited point set is identical
-    to the captured point set. Restricting this to policy waypoints would
-    leave captured points unexamined — ECMP transit candidates in
-    particular — and would silently produce an empty audit for any plan that
-    does not carry waypoint metadata.
-    """
-    seen: set[str] = set()
-    points: list[str] = []
-
-    if journey.get("nodes"):
-        for node in journey["nodes"]:
-            point = f"{node['name']}:{node['interface']}"
-            if point not in seen:
-                seen.add(point)
-                points.append(point)
-        return points
-
-    if journey.get("capture_points"):
-        for capture_point in journey["capture_points"]:
-            node_name = capture_point["node"]
-            for direction in ("ingress_interfaces", "egress_interfaces"):
-                for iface in capture_point.get(direction, []):
-                    point = f"{node_name}:{iface}"
-                    if point not in seen:
-                        seen.add(point)
-                        points.append(point)
-        return points
-
-    raise RuntimeError(
-        f"journey '{journey.get('id', '<unknown>')}' declares no capture "
-        "points")
+def journey_is_negative_control(journey: dict) -> bool:
+    """A journey is the non-SRv6 negative control iff it carries no SRv6
+    encapsulation at all. Derived from its waypoint chain rather than a
+    manual plan flag, so this self-activates whenever such a journey is
+    defined instead of requiring the plan generator to remember a flag."""
+    return not any(wp.get("behavior") in ("H.Encaps", "uN")
+                   for wp in journey.get("waypoints", []))
 
 
-def _flagged_points(journey: dict, key: str) -> set[str]:
-    """Points whose plan entry carries a boolean flag.
-
-    Absence of the flag is never treated as permission: callers fold these
-    conjunctively so an unflagged journey through a point restores the
-    stricter expectation.
-    """
+def post_decap_points(journey: dict) -> set[str]:
+    """Points that observe a journey's terminal (decapsulating) node on its
+    egress side — i.e. after the End.DX6 behavior has already stripped the
+    SRH — where no routing header is expected. Derived from the waypoint
+    chain (the last waypoint is always the terminal one; walk_usid_program
+    in info_collector.py stops there) plus each capture point's recorded
+    direction, instead of a manual flag."""
+    waypoints = journey.get("waypoints") or []
+    if not waypoints:
+        return set()
+    terminal_node = waypoints[-1]["node"]
     points: set[str] = set()
     for node in journey.get("nodes", []):
-        if node.get(key):
+        if node["name"] == terminal_node and node.get("direction") == "OUT":
             points.add(f"{node['name']}:{node['interface']}")
     for capture_point in journey.get("capture_points", []):
-        if not capture_point.get(key):
+        if capture_point["node"] != terminal_node:
             continue
-        node_name = capture_point["node"]
-        for direction in ("ingress_interfaces", "egress_interfaces"):
-            for iface in capture_point.get(direction, []):
-                points.add(f"{node_name}:{iface}")
+        for iface in capture_point.get("egress_interfaces", []):
+            points.add(f"{terminal_node}:{iface}")
     return points
 
 
-def journey_traffic(journey: dict) -> tuple[str, str]:
-    """(src_host, dst_addr) for one journey, as packet_capture.py pinged."""
-    traffic = journey.get("traffic") or {}
-    src_host, dst_addr = traffic.get("src_host"), traffic.get("dst_addr")
-    if not src_host or not dst_addr:
-        raise RuntimeError(
-            f"journey '{journey.get('id', '<unknown>')}' is missing "
-            "traffic.src_host or traffic.dst_addr")
-    return src_host, dst_addr
-
-
-def build_point_plan(journeys: list[dict]) -> dict[str, dict]:
-    """Fold the journeys into one record per capture point.
-
-    Each record carries the destination addresses whose probes should be
-    visible there, and three flags. The flags are AND-ed across journeys:
-    one encapsulated journey through a point makes an SRH mandatory there,
-    and one mandatory journey makes traffic mandatory, regardless of what
-    the other journeys declare.
+def build_point_plan(journeys: list[dict],
+                     topology_links: dict) -> dict[str, dict]:
+    """Fold the journeys into one record per capture point: the addresses
+    whose probes should be visible there, and three structurally-derived
+    flags. `post_decap`/`negative_control` are AND-ed across journeys (one
+    encapsulated or non-decapsulated journey through a point restores the
+    stricter expectation); `optional` is a flat union, matching how
+    packet_capture.py itself treats ECMP-exclusive branches.
     """
+    optional_points: set[str] = set()
+    for journey in journeys:
+        validation = build_journey_validation(journey, topology_links)
+        for alt_group in validation.alternative_groups:
+            for alt_points in alt_group:
+                optional_points.update(alt_points)
+
     plan: dict[str, dict] = {}
     for journey in journeys:
         journey_id = journey.get("id", "<unknown>")
-        _, dst_addr = journey_traffic(journey)
-        negative = bool(journey.get(NEGATIVE_CONTROL_KEY))
-        decap_points = _flagged_points(journey, POST_DECAP_KEY)
-        optional_points = _flagged_points(journey, OPTIONAL_KEY)
+        src_addr, dst_addr = journey_traffic(journey)
+        negative = journey_is_negative_control(journey)
+        decap_points = post_decap_points(journey)
 
-        for point in journey_points(journey):
+        for capture in journey_capture_interfaces(journey):
+            point = capture.point
             record = plan.setdefault(point, {
                 "journeys": [],
-                "dst_addrs": [],
+                "addrs": [],
                 "post_decap": True,
                 "negative_control": True,
-                "optional": True,
             })
             record["journeys"].append(journey_id)
-            if dst_addr not in record["dst_addrs"]:
-                record["dst_addrs"].append(dst_addr)
+            for addr in (src_addr, dst_addr):
+                if addr not in record["addrs"]:
+                    record["addrs"].append(addr)
             record["post_decap"] &= point in decap_points
             record["negative_control"] &= negative
-            record["optional"] &= point in optional_points
+
+    for point, record in plan.items():
+        record["optional"] = point in optional_points
     return plan
 
 
@@ -433,29 +385,34 @@ class Observer:
                             py_pkts: list[dict]) -> list[dict]:
         """Probes present, nothing truncated, timestamps monotonic.
 
-        Probes are matched on the journey's destination host address. That
-        address is present in `dst` both before encapsulation and after,
+        Probes are matched on the journey's host addresses (both directions:
+        an echo reply carries them swapped from the request). Either address
+        is present in `src`/`dst` both before encapsulation and after,
         because the parser recurses through Next Header 41 and appends the
-        inner header's addresses in wire order. It is deliberately not
-        matched against `segments`, which carry uSID values from a different
-        address space and can never equal a host address; such a clause
-        would be dead code masquerading as a widened match.
+        inner header's addresses in wire order. Matching only echo requests
+        to the destination address would miss ECMP branches that only carry
+        the reply — request and reply hash onto different links by design,
+        so a branch that never sees a request can still be the one genuinely
+        carrying the reply. It is deliberately not matched against
+        `segments`, which carry uSID values from a different address space
+        and can never equal a host address; such a clause would be dead code
+        masquerading as a widened match.
         """
         record = self.point_plan[point]
-        dst_addrs = record["dst_addrs"]
+        addrs = record["addrs"]
         probes = [p for p in py_pkts
                   if not p.get("truncated")
-                  and p.get("icmpv6_type") == 128
-                  and any(a in p["dst"] for a in dst_addrs)]
+                  and p.get("icmpv6_type") in (128, 129)
+                  and any(a in p["dst"] or a in p["src"] for a in addrs)]
 
         if record["optional"] and not probes:
             self.add("4.1-capture-presence", point,
-                     "planned echo requests captured "
+                     "planned echo requests/replies captured "
                      "(point declared optional)",
                      f">= {self.count}", "0 (unselected branch)", SKIP)
         else:
             self.add("4.1-capture-presence", point,
-                     "planned echo requests captured",
+                     "planned echo requests/replies captured",
                      f">= {self.count}", len(probes),
                      PASS if len(probes) >= self.count else FAIL)
 
@@ -634,7 +591,7 @@ def audit(pcap_dir: Path, plan_path: Path, count: int) -> Observer:
     if not journeys:
         raise RuntimeError("no journeys in observation plan")
 
-    point_plan = build_point_plan(journeys)
+    point_plan = build_point_plan(journeys, build_topology_links(plan))
     if not point_plan:
         raise RuntimeError(
             "the observation plan yielded no capture points; refusing to "

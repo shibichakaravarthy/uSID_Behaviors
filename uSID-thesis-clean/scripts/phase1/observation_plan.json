@@ -3,13 +3,13 @@
     "scenario": "uSID Basic",
     "routing_protocol": "ISIS",
     "srv6_mode": "uSID",
-    "locator_block": "fcbb:3000::/32",
     "traffic_profile": "ICMPv6",
-    "capture_enabled": true
+    "capture_enabled": true,
+    "locator_block": "fcbb:3000::/32"
   },
   "sources": {
     "topology": "topology/uSID.yml",
-    "git_revision": "ba10d83ac4baacc00a73b24904b9a74e7499a6e3"
+    "git_revision": "eda5ccadc65b1d990f459f943788187847d69576"
   },
   "topology": {
     "name": "uSID-lab",
@@ -37,7 +37,7 @@
       "R2": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "spine",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -50,7 +50,7 @@
       "R3": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "spine",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -63,7 +63,7 @@
       "R7": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "spine",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -76,7 +76,7 @@
       "R1": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "leaf",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -87,7 +87,7 @@
       "R4": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "leaf",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -98,7 +98,7 @@
       "R5": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "leaf",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -108,7 +108,7 @@
       "R6": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "leaf",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -119,7 +119,7 @@
       "R8": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "leaf",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -130,7 +130,7 @@
       "R9": {
         "kind": "linux",
         "image": "frr-usid:10.6.0",
-        "role": "leaf",
+        "role": "router",
         "interfaces": [
           "eth1",
           "eth2",
@@ -517,7 +517,7 @@
       }
     },
     "R2": {
-      "role": "spine",
+      "role": "router",
       "hostname": "R2",
       "config_file": "configs/uSID/R2.conf",
       "provisioning_script": "deployment/usid/R2.sh",
@@ -613,7 +613,7 @@
       }
     },
     "R3": {
-      "role": "spine",
+      "role": "router",
       "hostname": "R3",
       "config_file": "configs/uSID/R3.conf",
       "provisioning_script": "deployment/usid/R3.sh",
@@ -709,7 +709,7 @@
       }
     },
     "R7": {
-      "role": "spine",
+      "role": "router",
       "hostname": "R7",
       "config_file": "configs/uSID/R7.conf",
       "provisioning_script": "deployment/usid/R7.sh",
@@ -805,7 +805,7 @@
       }
     },
     "R1": {
-      "role": "leaf",
+      "role": "router",
       "hostname": "R1",
       "config_file": "configs/uSID/R1.conf",
       "provisioning_script": "deployment/usid/R1.sh",
@@ -881,7 +881,7 @@
       }
     },
     "R4": {
-      "role": "leaf",
+      "role": "router",
       "hostname": "R4",
       "config_file": "configs/uSID/R4.conf",
       "provisioning_script": "deployment/usid/R4.sh",
@@ -957,7 +957,7 @@
       }
     },
     "R5": {
-      "role": "leaf",
+      "role": "router",
       "hostname": "R5",
       "config_file": "configs/uSID/R5.conf",
       "provisioning_script": "deployment/usid/R5.sh",
@@ -1023,7 +1023,7 @@
       }
     },
     "R6": {
-      "role": "leaf",
+      "role": "router",
       "hostname": "R6",
       "config_file": "configs/uSID/R6.conf",
       "provisioning_script": "deployment/usid/R6.sh",
@@ -1099,7 +1099,7 @@
       }
     },
     "R8": {
-      "role": "leaf",
+      "role": "router",
       "hostname": "R8",
       "config_file": "configs/uSID/R8.conf",
       "provisioning_script": "deployment/usid/R8.sh",
@@ -1175,7 +1175,7 @@
       }
     },
     "R9": {
-      "role": "leaf",
+      "role": "router",
       "hostname": "R9",
       "config_file": "configs/uSID/R9.conf",
       "provisioning_script": "deployment/usid/R9.sh",
