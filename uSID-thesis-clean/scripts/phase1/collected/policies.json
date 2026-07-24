@@ -1,0 +1,76 @@
+{
+  "edge1": {
+    "source": "deployment/usid/edge1.sh",
+    "policies": [
+      {
+        "name": "BASIC",
+        "destination": "fc00:1000:1213::10/128",
+        "mode": "encap",
+        "segments": [
+          "fcbb:3000:7:6:10:300::"
+        ],
+        "interface": "eth2",
+        "usid_path": [
+          {
+            "usid": "0007",
+            "address": "fcbb:3000:7:6:10:300::",
+            "node": "R7",
+            "behavior": "uN"
+          },
+          {
+            "usid": "0006",
+            "address": "fcbb:3000:6:10:300::",
+            "node": "R6",
+            "behavior": "uN"
+          },
+          {
+            "usid": "0010",
+            "address": "fcbb:3000:10:300::",
+            "node": "edge4",
+            "behavior": "End.DX6"
+          }
+        ],
+        "usid_count": 3,
+        "resolved": true,
+        "egress": "edge4"
+      }
+    ]
+  },
+  "edge4": {
+    "source": "deployment/usid/edge4.sh",
+    "policies": [
+      {
+        "name": "BASIC",
+        "destination": "fc00:1000:1101::/64",
+        "mode": "encap",
+        "segments": [
+          "fcbb:3000:6:7:11:100::"
+        ],
+        "interface": "eth1",
+        "usid_path": [
+          {
+            "usid": "0006",
+            "address": "fcbb:3000:6:7:11:100::",
+            "node": "R6",
+            "behavior": "uN"
+          },
+          {
+            "usid": "0007",
+            "address": "fcbb:3000:7:11:100::",
+            "node": "R7",
+            "behavior": "uN"
+          },
+          {
+            "usid": "0011",
+            "address": "fcbb:3000:11:100::",
+            "node": "edge1",
+            "behavior": "End.DX6"
+          }
+        ],
+        "usid_count": 3,
+        "resolved": true,
+        "egress": "edge1"
+      }
+    ]
+  }
+}

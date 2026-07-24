@@ -1,26 +1,23 @@
 #!/usr/bin/env python3
 """Phase 1 - Information Collector.
 
-Reads the static configuration sources of the lab (Containerlab topology
-YAML, FRR configuration files, uSID provisioning scripts) and writes small
-JSON files describing the *declared* network state.
+Reads the static configuration of the uSID lab (Containerlab topology YAML,
+FRR configs, uSID provisioning scripts) and writes JSON files describing the
+*declared* network state. It answers only "what was configured?" - what
+actually happens at runtime is Phase 2's concern.
 
-This script performs no routing computation, no traffic simulation and no
-packet planning.  It answers only one question:
+Scope is the uSID scenario only, so the topology file is fixed rather than
+selectable: the other scenarios in topology/ describe different experiments
+and would produce a differently-shaped state.
 
-    "What was configured?"
-
-What actually happens at runtime is Phase 2's concern.
-
-The collectors are independent - each reads its own sources and returns its
-own structure, so a new one can be added without touching the others:
+Collectors are independent - each reads its own sources and returns its own
+structure:
 
     collect_topology()   - nodes and links, from the YAML
-    collect_routers()    - identity, locator and IS-IS interfaces, from frr.conf
+    collect_routers()    - identity, locator, IS-IS interfaces, from frr.conf
     collect_localsids()  - declared LocalSIDs, from the provisioning scripts
+    collect_policies()   - declared steering policies, from the same scripts
     collect_hosts()      - endpoint addressing, from the YAML exec commands
-
-Sections below: Helpers, Readers, Collectors, Output, Main.
 """
 
 import argparse
@@ -32,9 +29,8 @@ from pathlib import Path
 
 import yaml
 
-# Project root is two directories above this script.
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_TOPOLOGY_FILE = REPOSITORY_ROOT / "topology" / "uSID.yml"
+TOPOLOGY_FILE = REPOSITORY_ROOT / "topology" / "uSID.yml"
 
 # Container-side paths that identify what a bind mount is for.
 FRR_CONFIG_MARKER = "/etc/frr/frr.conf"
@@ -45,24 +41,18 @@ PROVISIONING_MARKER = "/deployment/usid/"
 
 def classify_node_role(node_name, node_spec):
     """Human-readable label only. Nothing downstream branches on this value."""
+    if "labels" in node_spec and "role" in node_spec["labels"]:
+        return node_spec["labels"]["role"]
     for command in node_spec.get("exec", []) or []:
         if "type bridge" in command:
             return "bridge"
-    if node_name.startswith("edge"):
-        return "provider_edge"
-    if node_name.startswith("ce"):
-        return "customer_edge"
-    if node_name.startswith("ids"):
-        return "ids"
-    if node_name == "firewall":
-        return "firewall"
-    if re.fullmatch(r"R\d+", node_name):
+    if find_bind(node_spec, FRR_CONFIG_MARKER):
         return "router"
     return "host"
 
 
-def join_continued_lines(script_path):
-    """Yield logical lines from a shell script, joining backslash continuations."""
+def read_logical_lines(script_path):
+    """Yield lines from a shell script, joining backslash continuations."""
     try:
         lines = script_path.read_text().splitlines()
     except OSError:
@@ -80,34 +70,138 @@ def join_continued_lines(script_path):
 
 
 def relative_to_root(path):
-    """Repository-relative path string, or the absolute path if outside the repo."""
+    """Repository-relative path string, for readable output."""
     try:
         return str(Path(path).resolve().relative_to(REPOSITORY_ROOT))
     except ValueError:
         return str(path)
 
 
-def bind_source(bind):
-    """Host-side part of a Containerlab bind mount ('src:dst' or 'src:dst:ro')."""
-    return bind.split(":")[0]
-
-
-def bind_target(bind):
-    """Container-side part of a bind mount, ignoring any ':ro' suffix."""
-    parts = bind.split(":")
-    return parts[1] if len(parts) > 1 else ""
-
-
 def find_bind(node_spec, marker):
-    """Host-side path of the bind mount whose container target contains `marker`."""
+    """Host-side path of the bind mount whose container target contains marker.
+
+    A Containerlab bind is 'src:dst' or 'src:dst:ro'.
+    """
     for bind in node_spec.get("binds", []) or []:
-        if marker in bind_target(bind):
-            return bind_source(bind)
+        parts = bind.split(":")
+        target = parts[1] if len(parts) > 1 else ""
+        if marker in target:
+            return parts[0]
+    return None
+
+
+def split_usid_carrier(segment, block_len, node_len):
+    """The uSIDs packed into one segment, most significant first.
+
+    A uSID carrier is one IPv6 address holding a block prefix followed by a
+    list of fixed-width uSIDs. The list ends at the first all-zero uSID (the
+    End-of-Carrier marker), so trailing zeros are not hops.
+
+    The split is purely positional: it cannot tell a node uSID from the
+    function bits of a terminating SID, so a carrier ending in an End.DX6
+    SID yields one entry too many. resolve_usid_path() is what resolves
+    this - it stops at the first non-uN behavior, which consumes those bits
+    as part of the matched LocalSID rather than reading them as a hop.
+    """
+    try:
+        value = int(ipaddress.IPv6Address(segment))
+    except ValueError:
+        return []
+    usids = []
+    for offset in range(block_len, 128, node_len):
+        shift = 128 - offset - node_len
+        if shift < 0:
+            break
+        usid = (value >> shift) & ((1 << node_len) - 1)
+        if usid == 0:
+            break
+        usids.append(usid)
+    return usids
+
+
+def shift_usid_carrier(segment, usids, consumed, block_len, node_len):
+    """The destination address a carrier presents after `consumed` uSID hops.
+
+    Each uN hop shifts the carrier left by one uSID, so the address seen by
+    hop N is the block prefix followed by the uSIDs still pending.
+    """
+    try:
+        block = int(ipaddress.IPv6Address(segment)) >> (128 - block_len)
+    except ValueError:
+        return None
+    value = block << (128 - block_len)
+    for position, usid in enumerate(usids[consumed:]):
+        shift = 128 - block_len - (position + 1) * node_len
+        if shift < 0:
+            break
+        value |= usid << shift
+    return ipaddress.IPv6Address(value)
+
+
+def drop_covered_localsids(localsids):
+    """Remove SIDs already covered by a broader entry with the same behavior.
+
+    A script may declare both a locator-wide uN and a longer-prefix uN inside
+    it; the narrower one adds no observable behavior and would appear in the
+    output as a second, apparently distinct LocalSID.
+    """
+    kept = []
+    for candidate in localsids:
+        try:
+            network = ipaddress.IPv6Network(candidate["sid"], strict=False)
+        except ValueError:
+            kept.append(candidate)
+            continue
+        covered = False
+        for other in localsids:
+            if other is candidate or other["behavior"] != candidate["behavior"]:
+                continue
+            try:
+                wider = ipaddress.IPv6Network(other["sid"], strict=False)
+            except ValueError:
+                continue
+            if wider.prefixlen < network.prefixlen and network.subnet_of(wider):
+                covered = True
+                break
+        if not covered:
+            kept.append(candidate)
+    return kept
+
+
+def match_localsid(address, localsids):
+    """Longest-prefix match of `address` against every declared LocalSID.
+
+    Longest-prefix, because a node's uN entry covers its whole locator and
+    would otherwise shadow the /128 End.DX6 entries inside it.
+    """
+    best = None
+    for node_name, entry in localsids.items():
+        for localsid in entry["localsids"]:
+            try:
+                network = ipaddress.IPv6Network(localsid["sid"], strict=False)
+            except ValueError:
+                continue
+            if address in network and (best is None or network.prefixlen > best[0]):
+                best = (network.prefixlen, node_name, localsid)
+    return (best[1], best[2]) if best else None
+
+
+def match_locator(address, routers):
+    """Owner of the locator that contains `address`, or None."""
+    for node_name, router in routers.items():
+        locator = (router.get("locator") or {}).get("prefix")
+        if not locator:
+            continue
+        try:
+            if address in ipaddress.IPv6Network(locator, strict=False):
+                return node_name
+        except ValueError:
+            continue
     return None
 
 
 def derive_locator_block(routers):
-    """Common locator block (e.g. 'fcbb:3000::/32') derived from parsed locators."""
+    """Common locator block (e.g. 'fcbb:3000::/32') from the parsed locators."""
     locators = [r["locator"] for r in routers.values() if r.get("locator")]
     if not locators:
         return None
@@ -122,19 +216,11 @@ def derive_locator_block(routers):
 # ── Readers ─────────────────────────────────────────────────────────────────
 
 def read_topology_file(topology_file):
-    """Load the first YAML document, returning an empty topology if unreadable."""
-    empty = {"name": "unknown", "topology": {"nodes": {}, "links": []}}
-    try:
-        with topology_file.open() as handle:
-            data = next(yaml.safe_load_all(handle), None)
-    except OSError as error:
-        print(f"error: cannot read {topology_file}: {error}", file=sys.stderr)
-        return empty
-    except yaml.YAMLError as error:
-        print(f"error: cannot parse {topology_file}: {error}", file=sys.stderr)
-        return empty
+    """Load the first YAML document from the topology file."""
+    with topology_file.open() as handle:
+        data = next(yaml.safe_load_all(handle), None)
     if not isinstance(data, dict):
-        return empty
+        raise ValueError(f"{topology_file} does not contain a topology mapping")
     data.setdefault("name", topology_file.stem)
     topology = data.setdefault("topology", {})
     topology["nodes"] = topology.get("nodes") or {}
@@ -143,7 +229,7 @@ def read_topology_file(topology_file):
 
 
 def parse_frr_config(config_path):
-    """Extract the IS-IS NET, interfaces and the SRv6 locator from frr.conf."""
+    """Extract the IS-IS NET, interfaces and SRv6 locator from frr.conf."""
     parsed = {"net": None, "interfaces": {}, "locator": None}
     try:
         lines = config_path.read_text().splitlines()
@@ -203,7 +289,7 @@ def parse_frr_config(config_path):
                 continue
 
         # 'locator NAME' opens the block; anchored so it cannot match the
-        # 'prefix ...' line that lives inside it.
+        # 'prefix ...' line inside it.
         if re.match(r"locator (\S+)$", line):
             inside_locator_block = True
 
@@ -217,40 +303,133 @@ SEG6LOCAL_ROUTE_REGEX = re.compile(
     r"(?:\s+nh6 \S+)?\s+dev (\S+)"
 )
 
+SEG6_ENCAP_ROUTE_REGEX = re.compile(
+    r"ip -6 route (?:add|replace) (\S+)\s+encap seg6 mode (\S+)\s+"
+    r"segs (\S+)\s+dev (\S+)"
+)
+
+# '# [BASIC]  client -> Site B servers' - the tag names the policy, the rest
+# is its declared intent. Phase 3 keys its result directories on this name.
+POLICY_LABEL_REGEX = re.compile(r"#\s*\[([^\]]+)\]\s*(.*)")
+
 
 def parse_provisioning_script(script_path):
     """Extract the declared LocalSIDs: sid, behavior, interface, method.
 
-    `method` is "seg6local" for an unconditional kernel install, or
-    "fallback" when the script itself hedges the install (`if ip -6 route
-    add ...; then` or a trailing `|| true`) because the kernel seg6local
-    next-csid flavor may be unsupported by the container's iproute2 — in
-    that case an nftables SID-shift (or plain-transit degradation) is the
-    script's own declared substitute, so the SID's absence there is
-    expected rather than a platform defect.
+    A LocalSID is a configured My-Local-SID-Table entry: a concrete SID value
+    bound to a behavior and an output interface on one node.
     """
     localsids = []
     seen = set()
-    for logical_line in join_continued_lines(script_path):
+    for logical_line in read_logical_lines(script_path):
         line = logical_line.strip()
-        if line.startswith("#"):
-            continue
-        if "ip -6 route add" not in line or "route del" in line:
+        if line.startswith("#") or "route del" in line:
             continue
         match = SEG6LOCAL_ROUTE_REGEX.search(line)
         if not match:
             continue
         sid, action, device = match.groups()
         behavior = "uN" if action.startswith("End flavors") else "End.DX6"
+        # iproute2 accepts a bare address for a host route; record it as an
+        # explicit /128 so every SID in the output carries a prefix length.
+        if "/" not in sid:
+            sid = f"{sid}/128"
         key = (sid, behavior, device)
         if key in seen:
             continue
         seen.add(key)
-        method = "fallback" if (line.startswith("if ") or "|| true" in line) \
-            else "seg6local"
-        localsids.append({"sid": sid, "behavior": behavior,
-                          "interface": device, "method": method})
-    return localsids
+        entry = {"sid": sid, "behavior": behavior}
+        # uN forwards by FIB lookup on the shifted address, so the `dev`
+        # argument iproute2 requires is not a forwarding decision. Only the
+        # decapsulating behaviors are genuinely bound to an interface.
+        if behavior != "uN":
+            entry["interface"] = device
+        # A hedged install (`if ip -6 route add ...; then` or a trailing
+        # `|| true`) means the script itself treats the kernel route as
+        # optional, because the container's iproute2 may lack the next-csid
+        # flavor and an nftables SID-shift is the declared substitute. Absent
+        # this marker the install is unconditional.
+        if line.startswith("if ") or "|| true" in line:
+            entry["method"] = "fallback"
+        localsids.append(entry)
+    return drop_covered_localsids(localsids)
+
+
+def parse_policy_script(script_path):
+    """Extract the declared steering policies: destination, segments, interface.
+
+    A policy is an `encap seg6` route: a packet whose own destination address
+    matches `destination` leaves this node inside an SRv6 encapsulation
+    carrying `segments`. `destination` is therefore an address of the original
+    packet, not an SRv6 SID - a /128 steers one host, a shorter prefix steers
+    a subnet.
+
+    Only the nodes that steer traffic declare these, so in this lab the result
+    is empty for every node except the two provider edges - found by what the
+    script declares, not by node name.
+    """
+    policies = []
+    pending_name = None
+    pending_description = None
+
+    for logical_line in read_logical_lines(script_path):
+        line = logical_line.strip()
+
+        if line.startswith("#"):
+            match = POLICY_LABEL_REGEX.match(line)
+            if match:
+                pending_name = match.group(1).strip()
+                pending_description = match.group(2).strip() or None
+            continue
+
+        if "route del" in line:
+            continue
+        match = SEG6_ENCAP_ROUTE_REGEX.search(line)
+        if not match:
+            continue
+
+        destination, mode, segments, device = match.groups()
+        policy = {
+            "name": pending_name,
+            "destination": destination,
+            "mode": mode,
+            # iproute2 takes a comma-separated segment list; a uSID policy
+            # normally carries the whole path in one segment.
+            "segments": segments.split(","),
+            "interface": device,
+        }
+        # The comment states the intended match width. Where it disagrees with
+        # the destination actually declared, the route is authoritative and the
+        # comment is stale - record it rather than silently emitting both.
+        note = describe_destination_mismatch(destination, pending_description)
+        if note:
+            policy["destination_note"] = note
+        policies.append(policy)
+        pending_name = None
+        pending_description = None
+
+    return policies
+
+
+def describe_destination_mismatch(destination, description):
+    """Note explaining a description claiming a width the destination does not.
+
+    Returns None when the comment says nothing about width or agrees with it.
+    """
+    if not description:
+        return None
+    match = re.search(r"/(\d+)", description)
+    if not match:
+        return None
+    claimed = int(match.group(1))
+    try:
+        declared = ipaddress.IPv6Network(destination, strict=False).prefixlen
+    except ValueError:
+        return None
+    if claimed == declared:
+        return None
+    return (f"comment describes a /{claimed} but the route declares "
+            f"/{declared}; the route is authoritative")
 
 
 def parse_host_exec(execution_commands):
@@ -266,7 +445,7 @@ def parse_host_exec(execution_commands):
 
 # ── Collectors ──────────────────────────────────────────────────────────────
 
-def collect_topology(topology_data, topology_file, include_sources=False):
+def collect_topology(topology_data, topology_file):
     """Nodes (kind, role, interfaces) and links, from the YAML alone."""
     nodes = topology_data["topology"]["nodes"]
     links = [
@@ -290,20 +469,18 @@ def collect_topology(topology_data, topology_file, include_sources=False):
             "interfaces": sorted(node_interfaces.get(node_name, ())),
         }
 
-    topology = {
+    return {
         "name": topology_data["name"],
+        "source": relative_to_root(topology_file),
         "node_count": len(collected_nodes),
         "link_count": len(links),
         "nodes": collected_nodes,
         "links": links,
     }
-    if include_sources:
-        topology["source"] = relative_to_root(topology_file)
-    return topology
 
 
-def collect_routers(topology_data, config_dir, include_sources=False):
-    """Per-router IS-IS identity, locator and IS-IS interfaces, from each frr.conf."""
+def collect_routers(topology_data, config_dir):
+    """Per-router IS-IS identity, locator and IS-IS interfaces, from frr.conf."""
     routers = {}
     for node_name, node_spec in topology_data["topology"]["nodes"].items():
         node_spec = node_spec or {}
@@ -318,26 +495,22 @@ def collect_routers(topology_data, config_dir, include_sources=False):
         router = {
             "isis_net": frr["net"],
             "loopback": interfaces.get("lo", {}).get("ipv6"),
-            "locator": frr["locator"],
+            # ce1/ce2 run IS-IS but declare no locator: they are IS-IS
+            # participants outside the SRv6 domain, not misconfigured routers.
+            "srv6": frr["locator"] is not None,
             "isis_interfaces": sorted(
                 name for name, spec in interfaces.items()
                 if name != "lo" and spec.get("isis") and not spec.get("isis_passive")
             ),
         }
-        if include_sources:
-            router["source"] = relative_to_root(config_path) if config_path.exists() else None
+        if frr["locator"]:
+            router["locator"] = frr["locator"]
         routers[node_name] = router
     return routers
 
 
-def collect_localsids(topology_data, config_dir, include_sources=False):
-    """Declared LocalSIDs per node, from each uSID provisioning script.
-
-    A LocalSID is a configured My-Local-SID-Table entry: a concrete SID value
-    bound to a behavior and an output interface on one node.  This is not the
-    same thing as the abstract SRv6 behavior catalogue (uN, uDT6, ...), which
-    is defined at specification level and verified in Phase 2.
-    """
+def collect_localsids(topology_data, config_dir):
+    """Declared LocalSIDs per node, from each uSID provisioning script."""
     localsids = {}
     for node_name, node_spec in topology_data["topology"]["nodes"].items():
         node_spec = node_spec or {}
@@ -346,11 +519,85 @@ def collect_localsids(topology_data, config_dir, include_sources=False):
             continue
 
         script_path = (config_dir / script_bind).resolve()
-        entry = {"localsids": parse_provisioning_script(script_path)}
-        if include_sources:
-            entry["source"] = relative_to_root(script_path) if script_path.exists() else None
-        localsids[node_name] = entry
+        localsids[node_name] = {
+            "source": relative_to_root(script_path),
+            "localsids": parse_provisioning_script(script_path),
+        }
     return localsids
+
+
+def resolve_usid_path(policy, locator, routers, localsids):
+    """Walk one policy's segments, naming the node each uSID belongs to.
+
+    Each hop is resolved against the *declared* state only - the LocalSIDs of
+    every node, then the locators as a fallback - so this stays a reading of
+    the configuration and never consults the running lab. The walk stops at
+    the first behavior that terminates the encapsulation (End.DX6), which is
+    the policy's egress.
+    """
+    block_len = locator.get("block_len", 32)
+    node_len = locator.get("node_len", 16)
+
+    hops = []
+    for segment in policy["segments"]:
+        usids = split_usid_carrier(segment, block_len, node_len)
+        for index in range(len(usids)):
+            address = shift_usid_carrier(segment, usids, index, block_len, node_len)
+            if address is None:
+                break
+            width = node_len // 4
+            hop = {"usid": f"{usids[index]:0{width}x}", "address": str(address),
+                   "node": None, "behavior": None}
+            found = match_localsid(address, localsids)
+            if found:
+                hop["node"], localsid = found
+                hop["behavior"] = localsid["behavior"]
+            else:
+                hop["node"] = match_locator(address, routers)
+            hops.append(hop)
+            # Anything other than a transit uN consumes the carrier.
+            if hop["behavior"] and hop["behavior"] != "uN":
+                return hops
+    return hops
+
+
+def collect_policies(topology_data, config_dir, routers, localsids):
+    """Declared SRv6 steering policies per node, from the same scripts.
+
+    Where collect_localsids() answers "what does this node do to traffic that
+    arrives encapsulated?", this answers "what does this node encapsulate, and
+    along which path?". Each policy carries the raw declaration plus the uSID
+    path decoded from the carrier.
+    """
+    policies = {}
+    for node_name, node_spec in topology_data["topology"]["nodes"].items():
+        node_spec = node_spec or {}
+        script_bind = find_bind(node_spec, PROVISIONING_MARKER)
+        if not script_bind:
+            continue
+
+        script_path = (config_dir / script_bind).resolve()
+        declared = parse_policy_script(script_path)
+        if not declared:
+            continue
+
+        locator = (routers.get(node_name, {}).get("locator")) or {}
+        for policy in declared:
+            hops = resolve_usid_path(policy, locator, routers, localsids)
+            last = hops[-1] if hops else None
+            policy["usid_path"] = hops
+            policy["usid_count"] = len(hops)
+            # Resolved means the walk reached a terminating behavior, i.e. an
+            # egress was identified rather than the path running out of uSIDs.
+            policy["resolved"] = bool(last and last["behavior"]
+                                      and last["behavior"] != "uN")
+            policy["egress"] = last["node"] if policy["resolved"] else None
+
+        policies[node_name] = {
+            "source": relative_to_root(script_path),
+            "policies": declared,
+        }
+    return policies
 
 
 def collect_hosts(topology_data):
@@ -368,14 +615,17 @@ def collect_hosts(topology_data):
     return hosts
 
 
-def collect(topology_file, include_sources=False):
-    """Run every collector against the same topology file."""
+def collect(topology_file=TOPOLOGY_FILE):
+    """Run every collector against the uSID topology file."""
     topology_data = read_topology_file(topology_file)
     config_dir = topology_file.parent
 
-    topology = collect_topology(topology_data, topology_file, include_sources)
-    routers = collect_routers(topology_data, config_dir, include_sources)
-    localsids = collect_localsids(topology_data, config_dir, include_sources)
+    topology = collect_topology(topology_data, topology_file)
+    routers = collect_routers(topology_data, config_dir)
+    localsids = collect_localsids(topology_data, config_dir)
+    # Policies are resolved against the locators and LocalSIDs of the other
+    # nodes, so they must be collected after both.
+    policies = collect_policies(topology_data, config_dir, routers, localsids)
     hosts = collect_hosts(topology_data)
 
     return {
@@ -386,43 +636,37 @@ def collect(topology_file, include_sources=False):
         "topology": topology,
         "routers": routers,
         "localsids": localsids,
+        "policies": policies,
         "hosts": hosts,
     }
 
 
 # ── Output ──────────────────────────────────────────────────────────────────
 
-def write_json(obj, path):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2) + "\n")
-
-
-def write_state(state, outdir, single_file=False):
-    """Write the collected state, returning the list of paths written."""
+def write_state(state, outdir):
+    """Write one JSON file per section, returning the paths written."""
     outdir = Path(outdir)
-    if single_file:
-        path = outdir / "collected_info.json"
-        write_json(state, path)
-        return [path]
-
+    outdir.mkdir(parents=True, exist_ok=True)
     written = []
     for section, content in state.items():
         path = outdir / f"{section}.json"
-        write_json(content, path)
+        path.write_text(json.dumps(content, indent=2) + "\n")
         written.append(path)
     return written
 
 
-def print_summary(state, topology_file, written):
+def print_summary(state, written):
     routers = state["routers"]
     localsid_count = sum(len(e["localsids"]) for e in state["localsids"].values())
-    print(f"collected from {relative_to_root(topology_file)}")
+    policies = [p for e in state["policies"].values() for p in e["policies"]]
+    print(f"collected from {state['topology']['source']}")
     print(f"  nodes: {state['topology']['node_count']} "
           f"(routers {len(routers)}, hosts {len(state['hosts'])})")
     print(f"  links: {state['topology']['link_count']}")
-    print(f"  locators: {sum(1 for r in routers.values() if r['locator'])}")
+    print(f"  locators: {sum(1 for r in routers.values() if r['srv6'])}")
     print(f"  LocalSIDs: {localsid_count}")
+    print(f"  policies: {len(policies)} on {len(state['policies'])} nodes "
+          f"({sum(1 for p in policies if p['resolved'])} resolved to an egress)")
     print(f"  locator block: {state['experiment']['locator_block']}")
     for path in written:
         print(f"  wrote {path}")
@@ -431,29 +675,21 @@ def print_summary(state, topology_file, written):
 # ── Main ────────────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(description="Phase 1 information collector")
-    parser.add_argument(
-        "-t", "--topology", default=str(DEFAULT_TOPOLOGY_FILE),
-        help="Containerlab topology YAML file")
+    parser = argparse.ArgumentParser(
+        description="Phase 1 information collector (uSID scenario, "
+                    f"{relative_to_root(TOPOLOGY_FILE)})")
     parser.add_argument(
         "-o", "--outdir", default=str(Path(__file__).parent / "collected"),
         help="directory for the generated JSON files")
-    parser.add_argument(
-        "--single-file", action="store_true",
-        help="write one combined collected_info.json instead of separate files")
-    parser.add_argument(
-        "--with-sources", action="store_true",
-        help="record which file each value was read from (provenance for the appendix)")
     arguments = parser.parse_args()
 
-    topology_file = Path(arguments.topology).resolve()
-    if not topology_file.exists():
-        print(f"error: topology file not found: {topology_file}", file=sys.stderr)
+    if not TOPOLOGY_FILE.exists():
+        print(f"error: topology file not found: {TOPOLOGY_FILE}", file=sys.stderr)
         return 1
 
-    state = collect(topology_file, include_sources=arguments.with_sources)
-    written = write_state(state, arguments.outdir, arguments.single_file)
-    print_summary(state, topology_file, written)
+    state = collect(TOPOLOGY_FILE)
+    written = write_state(state, arguments.outdir)
+    print_summary(state, written)
     return 0
 
 

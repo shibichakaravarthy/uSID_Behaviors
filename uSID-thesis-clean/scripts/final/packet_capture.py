@@ -15,6 +15,7 @@ save the resulting PCAP files.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import logging
 import subprocess
@@ -72,7 +73,7 @@ class RuntimePaths:
     """Resolved filesystem layout for this module."""
 
     repo_root: Path
-    plan_path: Path
+    config_dir: Path
     output_dir: Path
 
 
@@ -105,13 +106,13 @@ def configure_logging(verbose: bool) -> None:
     logging.basicConfig(level=level, format="%(levelname)s: %(message)s")
 
 
-def resolve_paths(plan_override: str | None, output_override: str | None) -> RuntimePaths:
+def resolve_paths(config_override: str | None, output_override: str | None) -> RuntimePaths:
     script_dir = Path(__file__).resolve().parent
     repo_root = script_dir.parents[1]
-    plan_path = (
-        Path(plan_override).resolve()
-        if plan_override
-        else repo_root / "scripts" / "phase1" / "observation_plan.json"
+    config_dir = (
+        Path(config_override).resolve()
+        if config_override
+        else repo_root / "scripts" / "phase1" / "collected"
     )
     output_dir = (
         Path(output_override).resolve()
@@ -121,32 +122,136 @@ def resolve_paths(plan_override: str | None, output_override: str | None) -> Run
 
     return RuntimePaths(
         repo_root=repo_root,
-        plan_path=plan_path,
+        config_dir=config_dir,
         output_dir=output_dir,
     )
 
 
-def load_plan(plan_path: Path) -> dict:
-    if not plan_path.exists():
-        raise PlanError(f"Observation plan not found: {plan_path}")
-    try:
-        return json.loads(plan_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise PlanError(f"Invalid JSON in observation plan: {plan_path}") from exc
+def load_configs(config_dir: Path) -> dict:
+    configs = {}
+    for name in ("experiment", "hosts", "localsids", "policies", "routers", "topology"):
+        path = config_dir / f"{name}.json"
+        if not path.exists():
+            path = config_dir / f"{name.rstrip('s')}.json"
+            if not path.exists():
+                raise PlanError(f"Configuration file not found: {name}(s).json in {config_dir}")
+        try:
+            configs[name] = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise PlanError(f"Invalid JSON in {path}") from exc
+    return configs
 
 
-def iter_journeys(plan: dict) -> list[dict]:
-    journeys = plan.get("journeys", [])
-    if isinstance(journeys, dict):
-        normalized = []
-        for journey_id, journey in journeys.items():
-            entry = dict(journey)
-            entry.setdefault("id", journey_id)
-            normalized.append(entry)
-        return normalized
-    if isinstance(journeys, list):
-        return journeys
-    raise PlanError("Observation plan 'journeys' must be a list or dict.")
+def generate_journeys(configs: dict) -> list[dict]:
+    policies = configs["policies"]
+    hosts = configs["hosts"]
+    topology = configs["topology"]
+    
+    adj = {}
+    for link in topology.get("links", []):
+        node_a, iface_a = link[0].split(":")
+        node_b, iface_b = link[1].split(":")
+        adj.setdefault(node_a, {})[node_b] = (iface_a, iface_b)
+        adj.setdefault(node_b, {})[node_a] = (iface_b, iface_a)
+
+    def shortest_path(src: str, dst: str) -> list[str]:
+        if src == dst:
+            return [src]
+        queue = [[src]]
+        seen = {src}
+        while queue:
+            path = queue.pop(0)
+            node = path[-1]
+            for neighbor in adj.get(node, {}):
+                if neighbor == dst:
+                    return path + [neighbor]
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    queue.append(path + [neighbor])
+        raise PlanError(f"No path found between {src} and {dst}")
+
+    def find_host_in_subnet(subnet_str: str) -> tuple[str | None, str | None]:
+        subnet = ipaddress.IPv6Network(subnet_str, strict=False)
+        for hname, hinfo in hosts.items():
+            ip_str = hinfo.get("ipv6", "")
+            if ip_str:
+                ip = ipaddress.IPv6Interface(ip_str).ip
+                if ip in subnet:
+                    return hname, str(ip)
+        return None, None
+
+    def find_src_host(headend: str, dst_host: str) -> str | None:
+        for hname in hosts:
+            if hname == dst_host:
+                continue
+            try:
+                path = shortest_path(hname, dst_host)
+                if headend in path:
+                    return hname
+            except Exception:
+                pass
+        for hname in hosts:
+            if hname != dst_host:
+                return hname
+        return None
+
+    journeys = []
+    for headend, data in policies.items():
+        for pol in data.get("policies", []):
+            dst_subnet = pol.get("destination", "")
+            dst_host, dst_addr = find_host_in_subnet(dst_subnet)
+            if not dst_host:
+                continue
+            
+            src_host = find_src_host(headend, dst_host)
+            policy_nodes = [headend]
+            for segment in pol.get("usid_path", []):
+                policy_nodes.append(segment["node"])
+                
+            nodes_capture = []
+            
+            if src_host:
+                try:
+                    src_path = shortest_path(src_host, headend)
+                    headend_ingress = adj[headend][src_path[-2]][0]
+                    nodes_capture.append({"name": headend, "interface": headend_ingress})
+                except Exception:
+                    pass
+            
+            for i in range(len(policy_nodes) - 1):
+                start = policy_nodes[i]
+                end = policy_nodes[i+1]
+                path = shortest_path(start, end)
+                
+                egress_iface = adj[start][path[1]][0]
+                nodes_capture.append({"name": start, "interface": egress_iface})
+                
+                ingress_iface = adj[end][path[-2]][0]
+                nodes_capture.append({"name": end, "interface": ingress_iface})
+                
+            if dst_host:
+                try:
+                    dst_path = shortest_path(policy_nodes[-1], dst_host)
+                    egress_egress_iface = adj[policy_nodes[-1]][dst_path[1]][0]
+                    nodes_capture.append({"name": policy_nodes[-1], "interface": egress_egress_iface})
+                except Exception:
+                    pass
+            
+            seen_n = set()
+            unique_nc = []
+            for nc in nodes_capture:
+                key = (nc["name"], nc["interface"])
+                if key not in seen_n:
+                    seen_n.add(key)
+                    unique_nc.append(nc)
+                    
+            journeys.append({
+                "id": f"{headend}-{pol.get('name', 'POL')}",
+                "traffic": {"src_host": src_host, "dst_addr": dst_addr},
+                "nodes": unique_nc
+            })
+            
+    return journeys
 
 
 def journey_capture_interfaces(journey: dict) -> list[CaptureInterface]:
@@ -196,9 +301,9 @@ def journey_traffic(journey: dict) -> JourneyTraffic:
     return JourneyTraffic(journey_id=journey_id, src_host=src_host, dst_addr=dst_addr)
 
 
-def build_topology_links(plan: dict) -> dict[frozenset[str], tuple[tuple[str, str], tuple[str, str]]]:
+def build_topology_links(topology: dict) -> dict[frozenset[str], tuple[tuple[str, str], tuple[str, str]]]:
     links: dict[frozenset[str], tuple[tuple[str, str], tuple[str, str]]] = {}
-    for endpoint_a, endpoint_b in plan.get("topology", {}).get("links", []):
+    for endpoint_a, endpoint_b in topology.get("links", []):
         node_a, iface_a = endpoint_a.split(":")
         node_b, iface_b = endpoint_b.split(":")
         links[frozenset((node_a, node_b))] = ((node_a, iface_a), (node_b, iface_b))
@@ -294,10 +399,10 @@ def cleanup_output_dir(output_dir: Path) -> None:
         pcap_file.unlink()
 
 
-def derive_lab_prefix(plan: dict, repo_root: Path) -> str:
-    topology_name = plan.get("topology", {}).get("name")
+def derive_lab_prefix(topology: dict, repo_root: Path) -> str:
+    topology_name = topology.get("name")
     if not topology_name:
-        raise PlanError("Unable to derive lab prefix from observation plan.")
+        raise PlanError("Unable to derive lab prefix from topology configuration.")
 
     topology_data_path = repo_root / "topology" / f"clab-{topology_name}" / "topology-data.json"
     if topology_data_path.exists():
@@ -550,7 +655,7 @@ def print_summary(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate ICMPv6 traffic dynamically and capture SRv6 observation PCAPs.")
-    parser.add_argument("--plan", help="Override the observation plan path.")
+    parser.add_argument("--config-dir", help="Override the configuration directory path.")
     parser.add_argument("--output-dir", help="Override the PCAP output directory.")
     parser.add_argument("--target-count", type=int, default=DEFAULT_PING_TARGET, help="Number of successful Echo Request/Reply exchanges required.")
     parser.add_argument("--interval", type=float, default=DEFAULT_PING_INTERVAL, help="Interval between ICMPv6 echo requests.")
@@ -564,19 +669,19 @@ def main() -> int:
     capture_session: CaptureSession | None = None
 
     try:
-        paths = resolve_paths(args.plan, args.output_dir)
-        plan = load_plan(paths.plan_path)
-        journeys = iter_journeys(plan)
+        paths = resolve_paths(args.config_dir, args.output_dir)
+        configs = load_configs(paths.config_dir)
+        journeys = generate_journeys(configs)
         if not journeys:
-            raise PlanError("No journeys found in observation plan.")
+            raise PlanError("No journeys found in configurations.")
 
-        lab_prefix = derive_lab_prefix(plan, paths.repo_root)
+        lab_prefix = derive_lab_prefix(configs["topology"], paths.repo_root)
         capture_interfaces = collect_unique_interfaces(journeys)
         if not capture_interfaces:
-            raise PlanError("No capture interfaces found in observation plan.")
+            raise PlanError("No capture interfaces found in configurations.")
 
         traffic_matrix = [journey_traffic(journey) for journey in journeys]
-        topology_links = build_topology_links(plan)
+        topology_links = build_topology_links(configs["topology"])
         validation_rules = [build_journey_validation(journey, topology_links) for journey in journeys]
         optional_points = {
             point

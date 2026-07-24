@@ -9,9 +9,9 @@ ip -6 route add fcbb:3000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 
 # ── Site A → Site B (server subnet fc00:1000:1213::/64) ─────────────────────
 
-# [BASIC]  client → Site B servers (catch-all /64 — covers webserver ::10, backup-server ::20, cloudserver ::30)
-# Path: edge1 → R7(uN) → R6(uN) → FW(uN) → edge4(End.DX6 func 0300)
-# uSID: fcbb:3000 | 0007 | 0006 | 0010 | 0300
+# [BASIC]  client → Site B servers 
+# Path: edge1 → R7(uN) → R6(uN) → edge4(End.DX6 func 0100)
+# uSID: fcbb:3000 | 0007 | 0006 | 0010 | 0100
 # WAN leg: R6→FW (200 km, degraded)
 ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 ip -6 route add fc00:1000:1213::10/128 \

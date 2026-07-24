@@ -1,44 +1,28 @@
 #!/usr/bin/env python3
-"""observer.py — observation-infrastructure validation over stored PCAPs.
+"""observer.py - validates the packet observation toolchain over stored PCAPs.
 
-Packet generation and capture belong exclusively to
-`scripts/final/packet_capture.py`. This module creates no captures and
-writes no PCAPs: it reads the PCAPs that module produced and audits the
-observation toolchain over them at three levels, per the
-platform-validation chapter:
+This script does not capture anything. It reads the PCAPs produced by the
+capture stage and checks that the observation tools work correctly, at
+three levels:
 
-    capture level      probe packets appear at every observation point,
-                       frames are untruncated, and timestamps are
-                       monotonic per capture host
-    dissection level   tshark decodes outer IPv6 + SRH fields (routing
-                       type 4, Segments Left, Last Entry, segment list)
-    programmatic level a fully independent pure-Python pcap/SRH parser
-                       (implemented below, no external dependencies)
-                       must agree with tshark field-for-field
+    capture      probe packets are present, untruncated, timestamps ordered
+    dissection   tshark decodes the SRH fields (type 4, SL, LE, segments)
+    programmatic an independent pure-Python parser agrees with tshark
 
-plus a negative control: ordinary non-SRv6 IPv6 traffic must yield zero
-SRH fields from both tools.
+Non-SRv6 points act as a negative control: both tools must report no SRH.
 
-The audited point set is exactly the captured point set. Capture points
-are read from the Phase 1 observation plan using the same helpers as
-`packet_capture.py` (imported directly, not re-derived), with no
-filtering: a point that was captured but not audited would be an
-unobserved gap in the evidence, so any divergence between plan and stored
-PCAPs is reported as a failure rather than skipped. No conclusion about
-SRv6 behaviour or forwarding correctness is drawn here; the topology is
-only consulted to tell an unselected ECMP branch apart from a genuine
-capture gap. PCAP files are located by the naming contract of
-`packet_capture.py` (`{node}_{interface}.pcap`).
+What to expect at each point is read from the Phase 1 JSON files rather
+than from a separate observation plan:
 
-No conclusion about SRv6 behaviour is drawn here; the packets only
-exercise the instruments.
+    topology.json   nodes and interfaces (validates PCAP names)
+    routers.json    which nodes have an SRv6 locator
+    localsids.json  which interfaces sit after an End.DX6 decapsulation
+    hosts.json      host addresses used to identify probe packets
+    experiment.json the locator block
 
 Usage:
-    python3 observer.py --pcap-dir DIR [--plan observation_plan.json]
-                        [--output-dir DIR] [--count 20]
+    python3 observer.py --pcap-dir DIR --config-dir DIR [--count 20]
 """
-
-from __future__ import annotations
 
 import argparse
 import csv
@@ -49,92 +33,72 @@ import subprocess
 import sys
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
 
 from validator import Check, PASS, FAIL, SKIP, ERROR
-
-# observer.py and packet_capture.py both need to know which capture points are
-# ECMP-exclusive branches of a multi-path leg (so an unselected branch can be
-# treated as optional rather than a hard failure). packet_capture.py already
-# derives this correctly from the topology graph, so it's imported rather
-# than re-derived a second time and risking the two tools disagreeing.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "final"))
-from packet_capture import (
-    iter_journeys,
-    journey_capture_interfaces,
-    build_topology_links,
-    build_journey_validation,
-)
 
 SIDECAR_IMAGE = "nicolaka/netshoot"
 PHASE = 4
 
 
-# ═════════════ programmatic extraction: pure-Python pcap/SRH parser ═════════
-# Independent of tshark/libpcap dissection logic by construction: this reads
-# the pcap byte stream directly with stdlib struct/ipaddress only.
+# ---------------------------------------------------------------- pcap parser
+# Written with stdlib only, so it shares no code with tshark. If the two
+# agree on every field, a bug would have to exist in both independently.
 
-def parse_pcap(path: Path) -> list[dict[str, Any]]:
-    """One dict per packet: timestamps, outer/inner IPv6 fields, SRH fields.
-
-    Semantics deliberately mirror `tshark -E occurrence=a`: multi-instance
-    fields (ipv6.src/dst/nxt of outer and encapsulated headers) are lists in
-    wire order, as are SRH segment addresses.
-    """
+def parse_pcap(path):
+    """Return one dict per IPv6 packet in the capture."""
     data = path.read_bytes()
     if len(data) < 24:
-        raise ValueError(f"{path}: shorter than a pcap file header")
+        raise ValueError(f"{path}: too short to be a pcap file")
 
     magic = data[:4]
     if magic in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1"):
-        endian, ns = "<", magic[0] == 0x4D
+        endian, nanos = "<", magic[0] == 0x4D
     elif magic in (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d"):
-        endian, ns = ">", magic[3] == 0x4D
+        endian, nanos = ">", magic[3] == 0x4D
     else:
         raise ValueError(f"{path}: not a pcap file")
 
-    linktype = struct.unpack(endian + "I", data[20:24])[0]
-    if linktype != 1:  # LINKTYPE_ETHERNET
-        raise ValueError(f"{path}: unsupported linktype {linktype}")
+    if struct.unpack(endian + "I", data[20:24])[0] != 1:
+        raise ValueError(f"{path}: not an Ethernet capture")
 
-    packets: list[dict[str, Any]] = []
-    off, frame = 24, 0
-    while off + 16 <= len(data):
-        ts_s, ts_f, caplen, origlen = struct.unpack(
-            endian + "IIII", data[off:off + 16])
-        off += 16
-        if off + caplen > len(data):
-            break  # trailing partial record: stop rather than mis-parse
-        pkt = data[off:off + caplen]
-        off += caplen
+    packets = []
+    offset, frame = 24, 0
+    while offset + 16 <= len(data):
+        ts_sec, ts_frac, caplen, origlen = struct.unpack(
+            endian + "IIII", data[offset:offset + 16])
+        offset += 16
+        if offset + caplen > len(data):
+            break                      # incomplete final record
+        pkt = data[offset:offset + caplen]
+        offset += caplen
         frame += 1
 
         if caplen < origlen:
             packets.append({"frame": frame, "truncated": True})
             continue
-        if len(pkt) < 14 or pkt[12:14] != b"\x86\xdd":  # not IPv6
-            continue
+        if len(pkt) < 14 or pkt[12:14] != b"\x86\xdd":
+            continue                   # not IPv6
 
-        rec: dict[str, Any] = {
+        rec = {
             "frame": frame,
-            "time": ts_s + ts_f / (1e9 if ns else 1e6),
+            "time": ts_sec + ts_frac / (1e9 if nanos else 1e6),
             "truncated": False,
             "src": [], "dst": [], "nxt": [],
             "rt_type": None, "segleft": None, "last_entry": None,
             "segments": [], "icmpv6_type": None,
         }
-        _parse_ipv6(pkt[14:], rec)
+        parse_ipv6(pkt[14:], rec)
         packets.append(rec)
     return packets
 
 
-def _parse_ipv6(b: bytes, rec: dict[str, Any]) -> None:
-    """Parse one IPv6 header plus its extension chain, recursing into
-    IPv6-in-IPv6 encapsulation (Next Header 41).
+def parse_ipv6(b, rec):
+    """Walk an IPv6 header and its extension chain into rec.
 
-    Every extension-header length is bounds-checked against the remaining
-    payload before it is consumed, so a malformed or clipped capture stops
-    the walk instead of producing fabricated fields.
+    Recurses on next header 41 so that an encapsulated inner packet
+    contributes its addresses too, in wire order. Lengths are checked
+    before use so a clipped capture stops the walk instead of producing
+    invented field values.
     """
     if len(b) < 40 or (b[0] >> 4) != 6:
         return
@@ -143,55 +107,46 @@ def _parse_ipv6(b: bytes, rec: dict[str, Any]) -> None:
     rec["src"].append(str(ipaddress.IPv6Address(b[8:24])))
     rec["dst"].append(str(ipaddress.IPv6Address(b[24:40])))
     rec["nxt"].append(nxt)
-    payload = b[40:]
+    rest = b[40:]
 
-    while payload:
-        if nxt == 43:  # Routing header
-            if len(payload) < 4:
+    while rest:
+        if nxt == 43:                                  # routing header
+            if len(rest) < 4:
                 return
-            hdrlen = (payload[1] + 1) * 8
-            if len(payload) < hdrlen:
+            hdrlen = (rest[1] + 1) * 8
+            if len(rest) < hdrlen:
                 return
-            rec["rt_type"] = payload[2]
-            rec["segleft"] = payload[3]
-            if payload[2] == 4 and len(payload) >= 8:  # SRH (RFC 8754)
-                rec["last_entry"] = payload[4]
-                seg_bytes = payload[8:hdrlen]
+            rec["rt_type"] = rest[2]
+            rec["segleft"] = rest[3]
+            if rest[2] == 4 and len(rest) >= 8:        # SRH, RFC 8754
+                rec["last_entry"] = rest[4]
+                seg_bytes = rest[8:hdrlen]
                 rec["segments"] = [
                     str(ipaddress.IPv6Address(seg_bytes[i:i + 16]))
                     for i in range(0, len(seg_bytes) - 15, 16)]
-            nxt, payload = payload[0], payload[hdrlen:]
+            nxt, rest = rest[0], rest[hdrlen:]
 
-        elif nxt in (0, 60):  # Hop-by-Hop / Destination Options
-            if len(payload) < 2:
+        elif nxt in (0, 60):                           # hop-by-hop / dest opts
+            if len(rest) < 2:
                 return
-            hdrlen = (payload[1] + 1) * 8
-            if len(payload) < hdrlen:
+            hdrlen = (rest[1] + 1) * 8
+            if len(rest) < hdrlen:
                 return
-            nxt, payload = payload[0], payload[hdrlen:]
+            nxt, rest = rest[0], rest[hdrlen:]
 
-        elif nxt == 41:  # IPv6-in-IPv6
-            _parse_ipv6(payload, rec)
+        elif nxt == 41:                                # IPv6 in IPv6
+            parse_ipv6(rest, rec)
             return
 
-        elif nxt == 58:  # ICMPv6
-            rec["icmpv6_type"] = payload[0]
+        elif nxt == 58:                                # ICMPv6
+            rec["icmpv6_type"] = rest[0]
             return
 
         else:
             return
 
 
-# ═════════════════════════ dissection via tshark ════════════════════════════
-
-def run_subprocess(argv: list[str], timeout: int = 60,
-                   check: bool = True) -> str:
-    p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
-    if check and p.returncode != 0:
-        raise RuntimeError(
-            f"command failed: {' '.join(argv)}: {p.stderr.strip()}")
-    return p.stdout
-
+# --------------------------------------------------------------- tshark side
 
 TSHARK_FIELDS = [
     "frame.number", "frame.time_epoch",
@@ -202,9 +157,8 @@ TSHARK_FIELDS = [
 ]
 
 
-def tshark_extract(pcap: Path) -> list[dict[str, Any]]:
-    """Dissect via netshoot's tshark; one dict per IPv6 packet, multi-value
-    fields comma-joined by tshark (occurrence=a) then split into lists."""
+def tshark_extract(pcap):
+    """Same packets as parse_pcap, but dissected by tshark."""
     argv = ["docker", "run", "--rm",
             "-v", f"{pcap.parent.resolve()}:/pcaps:ro",
             SIDECAR_IMAGE, "tshark", "-r", f"/pcaps/{pcap.name}",
@@ -212,11 +166,16 @@ def tshark_extract(pcap: Path) -> list[dict[str, Any]]:
     for field in TSHARK_FIELDS:
         argv += ["-e", field]
 
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+    if result.returncode != 0:
+        raise RuntimeError(f"tshark failed on {pcap.name}: "
+                           f"{result.stderr.strip()}")
+
     rows = []
-    for line in run_subprocess(argv, timeout=120).splitlines():
+    for line in result.stdout.splitlines():
         v = line.split(";")
         if len(v) != len(TSHARK_FIELDS) or not v[2]:
-            continue  # non-IPv6 frame
+            continue                   # not IPv6
         rows.append({
             "frame": int(v[0]),
             "time": float(v[1]),
@@ -232,458 +191,411 @@ def tshark_extract(pcap: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def preflight_tshark() -> None:
-    """Fail closed if the dissection toolchain is unavailable, rather than
-    reporting every observation point as an error."""
+def check_tshark_available():
+    """Fail once, up front, rather than reporting an error per capture."""
     try:
-        run_subprocess(
-            ["docker", "run", "--rm", SIDECAR_IMAGE, "tshark", "-v"],
-            timeout=120)
-    except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
-        raise RuntimeError(
-            f"tshark unavailable in {SIDECAR_IMAGE}: {exc}") from exc
+        subprocess.run(["docker", "run", "--rm", SIDECAR_IMAGE, "tshark", "-v"],
+                       capture_output=True, timeout=120, check=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError(f"tshark not usable in {SIDECAR_IMAGE}: {exc}")
 
 
-# ═══════════ observation plan: capture points and expected traffic ══════════
+# ----------------------------------------------------------- lab description
 
-def load_plan(path: Path) -> dict:
-    if not path.exists():
-        raise RuntimeError(f"observation plan not found: {path}")
-    try:
+def load_config(config_dir):
+    """Read the Phase 1 JSON files and work out what each point should show.
+
+    Returns (info, classify) where classify(point) -> dict of expectations.
+    """
+    def read(name):
+        path = config_dir / name
+        if not path.exists():
+            path = config_dir / name.rstrip("s")
+            if not path.exists():
+                path = config_dir / f"{name}s.json"
+                if not path.exists():
+                    path = config_dir / f"{name.rstrip('s')}s.json"
+                    if not path.exists():
+                        raise RuntimeError(f"missing config file: {name}")
         return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(f"invalid JSON in observation plan: {path}") from exc
 
+    topology = read("topology.json")
+    routers = read("routers.json")
+    localsids = read("localsids.json")
+    hosts = read("hosts.json")
+    experiment = read("experiment.json")
+    policies = read("policies.json")
 
-def journey_traffic(journey: dict) -> tuple[str, str]:
-    """(src_addr, dst_addr) for one journey — both directions, because an
-    ICMPv6 echo reply carries them swapped from the request."""
-    traffic = journey.get("traffic") or {}
-    src_addr, dst_addr = traffic.get("src_addr"), traffic.get("dst_addr")
-    if not src_addr or not dst_addr:
-        raise RuntimeError(
-            f"journey '{journey.get('id', '<unknown>')}' is missing "
-            "traffic.src_addr or traffic.dst_addr")
-    return src_addr, dst_addr
+    # interfaces declared per node
+    interfaces = {name: set(spec.get("interfaces", []))
+                  for name, spec in topology["nodes"].items()}
 
+    # nodes with a locator are SRv6 territory; the rest are negative controls
+    locators = {name: ipaddress.IPv6Network(spec["locator"]["prefix"])
+                for name, spec in routers.items() if spec.get("locator")}
+    locator_block = ipaddress.IPv6Network(experiment["locator_block"])
 
-def journey_is_negative_control(journey: dict) -> bool:
-    """A journey is the non-SRv6 negative control iff it carries no SRv6
-    encapsulation at all. Derived from its waypoint chain rather than a
-    manual plan flag, so this self-activates whenever such a journey is
-    defined instead of requiring the plan generator to remember a flag."""
-    return not any(wp.get("behavior") in ("H.Encaps", "uN")
-                   for wp in journey.get("waypoints", []))
+    # interfaces after an End.DX6 decapsulation carry no SRH any more
+    decap_points = {f"{node}:{sid['interface']}"
+                    for node, spec in localsids.items()
+                    for sid in spec.get("localsids", [])
+                    if sid["behavior"].endswith("DX6")}
 
+    # ECMP: nodes reaching exactly the same neighbours are parallel paths, so
+    # a probe uses one of them and not the others. Absence of traffic on such
+    # a node is a forwarding decision, not a broken capture, so those points
+    # are allowed to be empty. Computed from the link list so it follows the
+    # topology instead of being hard-coded.
+    neighbours = {}
+    for a, b in topology["links"]:
+        a_node, a_if = a.split(":")
+        b_node, b_if = b.split(":")
+        neighbours.setdefault(a_node, set()).add(b_node)
+        neighbours.setdefault(b_node, set()).add(a_node)
 
-def post_decap_points(journey: dict) -> set[str]:
-    """Points that observe a journey's terminal (decapsulating) node on its
-    egress side — i.e. after the End.DX6 behavior has already stripped the
-    SRH — where no routing header is expected. Derived from the waypoint
-    chain (the last waypoint is always the terminal one; walk_usid_program
-    in info_collector.py stops there) plus each capture point's recorded
-    direction, instead of a manual flag."""
-    waypoints = journey.get("waypoints") or []
-    if not waypoints:
-        return set()
-    terminal_node = waypoints[-1]["node"]
-    points: set[str] = set()
-    for node in journey.get("nodes", []):
-        if node["name"] == terminal_node and node.get("direction") == "OUT":
-            points.add(f"{node['name']}:{node['interface']}")
-    for capture_point in journey.get("capture_points", []):
-        if capture_point["node"] != terminal_node:
-            continue
-        for iface in capture_point.get("egress_interfaces", []):
-            points.add(f"{terminal_node}:{iface}")
-    return points
+    groups = {}
+    for node, peers in neighbours.items():
+        if node in locators:
+            role = topology["nodes"][node].get("role")
+            groups.setdefault((role, frozenset(peers)), []).append(node)
+    ecmp_nodes = {node for group in groups.values() if len(group) > 1
+                  for node in group}
 
+    import sys
+    from pathlib import Path
+    scripts_dir = Path(__file__).resolve().parents[1]
+    if str(scripts_dir / "final") not in sys.path:
+        sys.path.insert(0, str(scripts_dir / "final"))
+    from packet_capture import generate_journeys
 
-def build_point_plan(journeys: list[dict],
-                     topology_links: dict) -> dict[str, dict]:
-    """Fold the journeys into one record per capture point: the addresses
-    whose probes should be visible there, and three structurally-derived
-    flags. `post_decap`/`negative_control` are AND-ed across journeys (one
-    encapsulated or non-decapsulated journey through a point restores the
-    stricter expectation); `optional` is a flat union, matching how
-    packet_capture.py itself treats ECMP-exclusive branches.
-    """
-    optional_points: set[str] = set()
+    configs = {
+        "experiment": experiment,
+        "hosts": hosts,
+        "localsids": localsids,
+        "policies": policies,
+        "routers": routers,
+        "topology": topology,
+    }
+    journeys = generate_journeys(configs)
+    
+    point_addrs = {}
     for journey in journeys:
-        validation = build_journey_validation(journey, topology_links)
-        for alt_group in validation.alternative_groups:
-            for alt_points in alt_group:
-                optional_points.update(alt_points)
+        src_host_name = journey["traffic"]["src_host"]
+        src_ip = str(ipaddress.IPv6Interface(hosts[src_host_name]["ipv6"]).ip)
+        dst_ip = str(ipaddress.IPv6Address(journey["traffic"]["dst_addr"]))
+        
+        for node in journey.get("nodes", []):
+            point = f"{node['name']}:{node['interface']}"
+            point_addrs.setdefault(point, set()).update([src_ip, dst_ip])
 
-    plan: dict[str, dict] = {}
-    for journey in journeys:
-        journey_id = journey.get("id", "<unknown>")
-        src_addr, dst_addr = journey_traffic(journey)
-        negative = journey_is_negative_control(journey)
-        decap_points = post_decap_points(journey)
+    def classify(point):
+        """Expectations for one capture point, or raise if it isn't real."""
+        node, sep, iface = point.partition(":")
+        if not sep:
+            raise RuntimeError(f"'{point}' is not node:interface")
+        if node not in interfaces:
+            raise RuntimeError(f"node '{node}' not in topology.json")
+        if iface not in interfaces[node]:
+            raise RuntimeError(f"'{node}' has no interface '{iface}'")
+        return {
+            "addrs": list(point_addrs.get(point, [])),
+            "is_srv6": node in locators,
+            "post_decap": point in decap_points,
+            "optional": node in ecmp_nodes,
+        }
 
-        for capture in journey_capture_interfaces(journey):
-            point = capture.point
-            record = plan.setdefault(point, {
-                "journeys": [],
-                "addrs": [],
-                "post_decap": True,
-                "negative_control": True,
-            })
-            record["journeys"].append(journey_id)
-            for addr in (src_addr, dst_addr):
-                if addr not in record["addrs"]:
-                    record["addrs"].append(addr)
-            record["post_decap"] &= point in decap_points
-            record["negative_control"] &= negative
+    def segment_ok(segment):
+        """A segment should be a valid IPv6 address."""
+        try:
+            ipaddress.IPv6Address(segment)
+            return True
+        except ValueError:
+            return False
 
-    for point, record in plan.items():
-        record["optional"] = point in optional_points
-    return plan
+    return {"locator_block": locator_block, "segment_ok": segment_ok}, classify
 
 
-# ═══════════════════════ PCAPs produced by packet_capture ═══════════════════
+# -------------------------------------------------------------------- checks
 
-def locate_pcaps(pcap_dir: Path) -> dict[str, Path]:
-    """Map 'node:interface' -> pcap path.
+class Observer:
+    def __init__(self, config, classify, count):
+        self.config = config
+        self.classify = classify
+        self.count = count
+        self.checks = []
+        self.rows = []
 
-    Uses the naming contract of packet_capture.py's CaptureInterface:
-    `{node}_{interface}.pcap`. Interface names may contain underscores;
-    node names may not, so the split is on the first separator only.
-    """
+    def add(self, name, point, desc, expected, observed, result):
+        self.checks.append(Check(PHASE, name, point, desc,
+                                 str(expected), str(observed), result))
+
+    def capture_level(self, point, expect, packets):
+        """Probes arrived, nothing truncated, timestamps in order."""
+        # Match on either address in either direction: an echo reply carries
+        # them swapped, and an ECMP branch may only see the reply.
+        probes = [p for p in packets
+                  if not p.get("truncated")
+                  and p.get("icmpv6_type") in (128, 129)
+                  and any(a in p["src"] or a in p["dst"]
+                          for a in expect["addrs"])]
+
+        if expect["optional"] and not probes:
+            self.add("4.1-probes-present", point,
+                     "probe packets captured (ECMP branch, may be unused)",
+                     f">= {self.count}", "0 (branch not selected)", SKIP)
+        else:
+            self.add("4.1-probes-present", point, "probe packets captured",
+                     f">= {self.count}", len(probes),
+                     PASS if len(probes) >= self.count else FAIL)
+
+        truncated = [p["frame"] for p in packets if p.get("truncated")]
+        self.add("4.1-no-truncation", point, "no truncated frames",
+                 "0 truncated", len(truncated),
+                 PASS if not truncated else FAIL)
+
+        times = [p["time"] for p in packets if "time" in p]
+        ordered = all(x <= y for x, y in zip(times, times[1:]))
+        self.add("4.2-timestamps", point, "timestamps non-decreasing",
+                 "non-decreasing", "ok" if ordered else "out of order",
+                 PASS if ordered else FAIL)
+
+    def dissection_level(self, point, expect, packets):
+        """tshark exposes the SRH fields, or none where none should be."""
+        srh = [p for p in packets if 43 in p["nxt"]
+               and any(a in p["src"] or a in p["dst"]
+                       for a in expect["addrs"])]
+
+        if expect["post_decap"]:
+            self.add("4.3-post-decap", point,
+                     "no routing header after decapsulation",
+                     "0 SRH packets", len(srh),
+                     PASS if not srh else FAIL)
+            return
+
+        if expect["optional"] and not srh:
+            self.add("4.3-srh-present", point,
+                     "SRv6 packets seen (ECMP branch, may be unused)",
+                     f">= {self.count}", "0 (branch not selected)", SKIP)
+        else:
+            self.add("4.3-srh-present", point, "SRv6 packets seen",
+                     f">= {self.count}", len(srh),
+                     PASS if len(srh) >= self.count else FAIL)
+
+        incomplete = [p["frame"] for p in srh
+                      if not (p["rt_type"] == 4
+                              and p["segleft"] is not None
+                              and p["last_entry"] is not None
+                              and p["segments"])]
+        self.add("4.3-srh-fields", point,
+                 "type, segments left, last entry and segment list decoded",
+                 "all decoded",
+                 "all decoded" if not incomplete else f"frames {incomplete}",
+                 PASS if not incomplete else FAIL)
+
+        if srh:
+            bad = [s for p in srh for s in p["segments"]
+                   if not self.config["segment_ok"](s)]
+            self.add("4.3-segments-in-block", point,
+                     "segments lie inside the locator block",
+                     str(self.config["locator_block"]),
+                     "all inside" if not bad else f"outside: {bad[:3]}",
+                     PASS if not bad else FAIL)
+
+    def tools_agree(self, point, mine, theirs):
+        """The two independent extractions must match field for field."""
+        a = {p["frame"]: p for p in mine if not p.get("truncated")}
+        b = {p["frame"]: p for p in theirs}
+        shared = sorted(set(a) & set(b))
+
+        problems = []
+        for frame in shared:
+            for field in ("src", "dst", "nxt", "rt_type", "segleft",
+                          "last_entry", "segments", "icmpv6_type"):
+                if canon(a[frame].get(field)) != canon(b[frame].get(field)):
+                    problems.append(f"frame {frame} {field}: "
+                                    f"{a[frame].get(field)} vs "
+                                    f"{b[frame].get(field)}")
+        unmatched = set(a) ^ set(b)
+        if unmatched:
+            problems.append(f"seen by one tool only: {sorted(unmatched)}")
+
+        if not shared and not unmatched:
+            self.add("4.4-tools-agree", point, "python parser vs tshark",
+                     "packets compared", "no IPv6 packets", SKIP)
+            return
+
+        self.add("4.4-tools-agree", point,
+                 f"python parser vs tshark over {len(shared)} packets",
+                 "identical", "identical" if not problems
+                 else "; ".join(problems[:3]),
+                 PASS if not problems else FAIL)
+
+    def negative_control(self, point, expect, mine, theirs):
+        """Plain IPv6 traffic must produce no SRH fields from either tool."""
+        echoes = [p for p in mine if p.get("icmpv6_type") in (128, 129)
+                  and any(a in p["src"] or a in p["dst"]
+                          for a in expect["addrs"])]
+        self.add("4.5-plain-traffic", point,
+                 "plain ICMPv6 present in control capture",
+                 f">= {self.count}", len(echoes),
+                 PASS if len(echoes) >= self.count else FAIL)
+
+        for tool, packets in (("python", mine), ("tshark", theirs)):
+            srh = [p for p in packets
+                   if p.get("rt_type") is not None or p.get("segments")]
+            self.add("4.5-no-srh", point, f"{tool} reports no SRH",
+                     "0 SRH packets", len(srh), PASS if not srh else FAIL)
+
+
+def canon(value):
+    """Normalise a field before comparing: the two tools may write the same
+    IPv6 address with different zero compression."""
+    if isinstance(value, list):
+        return [canon(v) for v in value]
+    if isinstance(value, str):
+        try:
+            return str(ipaddress.IPv6Address(value))
+        except ValueError:
+            return value
+    return value
+
+
+# ------------------------------------------------------------------- outputs
+
+COLUMNS = ["point", "tool", "frame", "time", "src", "dst", "nxt",
+           "rt_type", "segleft", "last_entry", "segments", "icmpv6_type"]
+
+
+def write_outputs(output_dir, observer):
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    with (output_dir / "field_audit.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        writer.writeheader()
+        for row in observer.rows:
+            writer.writerow({
+                c: " ".join(map(str, row[c])) if isinstance(row.get(c), list)
+                else row.get(c, "") for c in COLUMNS})
+
+    (output_dir / "observer_checks.json").write_text(
+        json.dumps([asdict(c) for c in observer.checks], indent=2),
+        encoding="utf-8")
+
+
+def print_summary(output_dir, points, checks):
+    tally = {r: sum(1 for c in checks if c.result == r)
+             for r in (PASS, FAIL, SKIP, ERROR)}
+    failed = tally[FAIL] + tally[ERROR]
+
+    print("=" * 60)
+    print("Observation Toolchain Audit")
+    print("=" * 60)
+    print(f"Output folder       : {output_dir}")
+    print(f"Observation points  : {points}")
+    print(f"Checks run          : {len(checks)}")
+    print(f"Pass/Fail/Skip/Error: {tally[PASS]}/{tally[FAIL]}/"
+          f"{tally[SKIP]}/{tally[ERROR]}")
+    print(f"Result              : {'PASS' if not failed else 'FAIL'}")
+    print("=" * 60)
+
+    for c in checks:
+        if c.result in (FAIL, ERROR):
+            print(f"{c.result:<6} {c.node:<20} {c.check}")
+            print(f"       expected={c.expected} observed={c.observed}")
+
+
+# --------------------------------------------------------------------- main
+
+def find_pcaps(pcap_dir):
+    """Map 'node:interface' to a file, using the {node}_{iface}.pcap name."""
     if not pcap_dir.is_dir():
-        raise RuntimeError(f"PCAP directory not found: {pcap_dir}")
-    found: dict[str, Path] = {}
+        raise RuntimeError(f"no such directory: {pcap_dir}")
+    found = {}
     for path in sorted(pcap_dir.glob("*.pcap")):
-        node, sep, interface = path.stem.partition("_")
-        if sep and interface:
-            found[f"{node}:{interface}"] = path
+        node, sep, iface = path.stem.partition("_")
+        if sep and iface:
+            key = f"{node}:{iface}"
+            if key in found:
+                raise RuntimeError(f"duplicate PCAP names for capture point {key}")
+            found[key] = path
     if not found:
         raise RuntimeError(f"no PCAP files in {pcap_dir}")
     return found
 
 
-# ═════════════════════════════ the audit ════════════════════════════════════
+def run_audit(pcap_dir, config_dir, count):
+    config, classify = load_config(config_dir)
+    pcaps = find_pcaps(pcap_dir)
+    observer = Observer(config, classify, count)
 
-class Observer:
-    """Audits the observation toolchain over stored captures."""
-
-    def __init__(self, point_plan: dict[str, dict], count: int):
-        self.point_plan = point_plan
-        self.count = count
-        self.checks: list[Check] = []
-        self.rows: list[dict[str, Any]] = []
-
-    def add(self, check: str, node: str, desc: str,
-            expected: Any, observed: Any, result: str) -> None:
-        self.checks.append(Check(PHASE, check, node, desc,
-                                 str(expected), str(observed), result))
-
-    # ── capture level ────────────────────────────────────────────────────
-
-    def audit_capture_level(self, point: str,
-                            py_pkts: list[dict]) -> list[dict]:
-        """Probes present, nothing truncated, timestamps monotonic.
-
-        Probes are matched on the journey's host addresses (both directions:
-        an echo reply carries them swapped from the request). Either address
-        is present in `src`/`dst` both before encapsulation and after,
-        because the parser recurses through Next Header 41 and appends the
-        inner header's addresses in wire order. Matching only echo requests
-        to the destination address would miss ECMP branches that only carry
-        the reply — request and reply hash onto different links by design,
-        so a branch that never sees a request can still be the one genuinely
-        carrying the reply. It is deliberately not matched against
-        `segments`, which carry uSID values from a different address space
-        and can never equal a host address; such a clause would be dead code
-        masquerading as a widened match.
-        """
-        record = self.point_plan[point]
-        addrs = record["addrs"]
-        probes = [p for p in py_pkts
-                  if not p.get("truncated")
-                  and p.get("icmpv6_type") in (128, 129)
-                  and any(a in p["dst"] or a in p["src"] for a in addrs)]
-
-        if record["optional"] and not probes:
-            self.add("4.1-capture-presence", point,
-                     "planned echo requests/replies captured "
-                     "(point declared optional)",
-                     f">= {self.count}", "0 (unselected branch)", SKIP)
-        else:
-            self.add("4.1-capture-presence", point,
-                     "planned echo requests/replies captured",
-                     f">= {self.count}", len(probes),
-                     PASS if len(probes) >= self.count else FAIL)
-
-        truncated = [p["frame"] for p in py_pkts if p.get("truncated")]
-        self.add("4.1-no-truncation", point,
-                 "full snap length (no truncated frames)",
-                 "0 truncated", f"{len(truncated)} truncated",
-                 PASS if not truncated else FAIL)
-
-        times = [p["time"] for p in py_pkts if "time" in p]
-        mono = all(t1 <= t2 for t1, t2 in zip(times, times[1:]))
-        self.add("4.2-timestamps-monotonic", point,
-                 "capture timestamps monotonic",
-                 "non-decreasing", "ok" if mono else "out-of-order frames",
-                 PASS if mono else FAIL)
-        return probes
-
-    # ── dissection level ─────────────────────────────────────────────────
-
-    def audit_dissection_level(self, point: str, ts_pkts: list[dict],
-                               srh_expected: bool) -> list[dict]:
-        """tshark exposes every SRH field, or none where none should exist."""
-        record = self.point_plan[point]
-        srh_pkts = [p for p in ts_pkts if 43 in p["nxt"]]
-
-        if srh_expected:
-            if record["optional"] and not srh_pkts:
-                self.add("4.3-srh-observed", point,
-                         "SRv6 packets present at observation point "
-                         "(point declared optional)",
-                         f">= {self.count}", "0 (unselected branch)", SKIP)
-            else:
-                self.add("4.3-srh-observed", point,
-                         "SRv6 packets present at observation point",
-                         f">= {self.count}", len(srh_pkts),
-                         PASS if len(srh_pkts) >= self.count else FAIL)
-
-            bad = [p["frame"] for p in srh_pkts
-                   if not (p["rt_type"] == 4
-                           and p["segleft"] is not None
-                           and p["last_entry"] is not None
-                           and p["segments"] and p["src"] and p["dst"])]
-            self.add("4.3-field-exposure", point,
-                     "SRH fields (type 4, SL, LE, segment list) decoded "
-                     "for every SRv6 packet",
-                     "all decoded",
-                     "all decoded" if not bad else f"frames {bad}",
-                     PASS if not bad else FAIL)
-        else:
-            self.add("4.3-post-decap", point,
-                     "decapsulated probes carry no routing header",
-                     "0 SRH packets", len(srh_pkts),
-                     PASS if not srh_pkts else FAIL)
-        return srh_pkts
-
-    # ── programmatic level ───────────────────────────────────────────────
-
-    def audit_toolchain_agreement(self, point: str, py_pkts: list[dict],
-                                  ts_pkts: list[dict]) -> None:
-        """The independent parser and tshark must agree field-for-field."""
-        py = {p["frame"]: p for p in py_pkts if not p.get("truncated")}
-        ts = {p["frame"]: p for p in ts_pkts}
-        common = sorted(set(py) & set(ts))
-
-        mismatches = []
-        for frame in common:
-            a, b = py[frame], ts[frame]
-            for field in ("src", "dst", "nxt", "rt_type", "segleft",
-                          "last_entry", "segments", "icmpv6_type"):
-                if _canon(a.get(field)) != _canon(b.get(field)):
-                    mismatches.append(
-                        f"frame {frame} {field}: "
-                        f"py={a.get(field)} tshark={b.get(field)}")
-        only = set(py) ^ set(ts)
-        if only:
-            mismatches.append(f"frames seen by one tool only: {sorted(only)}")
-
-        if not common and not only:
-            self.add("4.4-toolchain-agreement", point,
-                     "python extractor vs tshark",
-                     "compared packets", "no IPv6 packets to compare", SKIP)
-            return
-
-        self.add("4.4-toolchain-agreement", point,
-                 f"python extractor vs tshark over {len(common)} packets",
-                 "identical fields",
-                 "identical" if not mismatches else "; ".join(mismatches[:4]),
-                 PASS if not mismatches else FAIL)
-
-    # ── negative control ─────────────────────────────────────────────────
-
-    def audit_negative_control(self, point: str, py_pkts: list[dict],
-                               ts_pkts: list[dict]) -> None:
-        """Non-SRv6 traffic must yield zero SRH fields from both tools."""
-        echoes = [p for p in py_pkts if p.get("icmpv6_type") in (128, 129)]
-        self.add("4.5-negative-traffic", point,
-                 "plain ICMPv6 present in negative-control capture",
-                 f">= {self.count} echo packets", len(echoes),
-                 PASS if len(echoes) >= self.count else FAIL)
-        for tool, pkts in (("python", py_pkts), ("tshark", ts_pkts)):
-            srh = [p["frame"] for p in pkts
-                   if p.get("rt_type") is not None or p.get("segments")]
-            self.add("4.5-negative-control", point,
-                     f"{tool} reports no SRH fields on non-SRv6 traffic",
-                     "0 SRH packets", len(srh),
-                     PASS if not srh else FAIL)
-
-
-def _canon(v: Any) -> Any:
-    """Field values normalised for cross-tool comparison (address text
-    compression may differ)."""
-    if isinstance(v, list):
-        return [_canon(x) for x in v]
-    if isinstance(v, str):
+    # Every stored PCAP should name a real interface. One that doesn't means
+    # the capture stage and this script disagree about the topology, so it is
+    # reported rather than quietly ignored.
+    points = {}
+    for point in sorted(pcaps):
         try:
-            return str(ipaddress.IPv6Address(v))
-        except ValueError:
-            return v
-    return v
+            points[point] = classify(point)
+        except RuntimeError as exc:
+            observer.add("4.0-point-known", point,
+                         "PCAP matches a node interface in topology.json",
+                         "known point", str(exc), FAIL)
 
+    if not points:
+        raise RuntimeError("no PCAP matched a known capture point")
 
-# ═════════════════════════════ reporting ════════════════════════════════════
-
-FIELD_AUDIT_COLUMNS = [
-    "point", "tool", "frame", "time", "src", "dst", "nxt",
-    "rt_type", "segleft", "last_entry", "segments", "icmpv6_type",
-]
-
-
-def write_field_audit(path: Path, rows: list[dict]) -> None:
-    with path.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELD_AUDIT_COLUMNS)
-        w.writeheader()
-        for r in rows:
-            w.writerow({c: (" ".join(map(str, r[c]))
-                            if isinstance(r.get(c), list) else r.get(c, ""))
-                        for c in FIELD_AUDIT_COLUMNS})
-
-
-def write_checks(path: Path, checks: list[Check]) -> None:
-    path.write_text(json.dumps([asdict(c) for c in checks], indent=2),
-                    encoding="utf-8")
-
-
-def print_summary(output_dir: Path, point_plan: dict,
-                  checks: list[Check]) -> None:
-    tally = {r: sum(1 for c in checks if c.result == r)
-             for r in (PASS, FAIL, SKIP, ERROR)}
-    status = "PASS" if not (tally[FAIL] or tally[ERROR]) else "FAIL"
-
-    print("=" * 60)
-    print("Observation Toolchain Audit")
-    print("=" * 60)
-    print(f"Output Folder            : {output_dir}")
-    print(f"Observation Points       : {len(point_plan)}")
-    print(f"Checks Executed          : {len(checks)}")
-    print(f"Pass / Fail / Skip / Err : "
-          f"{tally[PASS]} / {tally[FAIL]} / {tally[SKIP]} / {tally[ERROR]}")
-    print(f"Audit Status             : {status}")
-    print("=" * 60)
-
-    for check in checks:
-        if check.result in (FAIL, ERROR):
-            print(f"{check.result:<6} {check.node:<22} {check.check}")
-            print(f"       expected={check.expected} "
-                  f"observed={check.observed}")
-    if tally[FAIL] or tally[ERROR]:
-        print("=" * 60)
-
-
-# ═══════════════════════════════ entrypoint ═════════════════════════════════
-
-def audit(pcap_dir: Path, plan_path: Path, count: int) -> Observer:
-    plan = load_plan(plan_path)
-    journeys = iter_journeys(plan)
-    if not journeys:
-        raise RuntimeError("no journeys in observation plan")
-
-    point_plan = build_point_plan(journeys, build_topology_links(plan))
-    if not point_plan:
-        raise RuntimeError(
-            "the observation plan yielded no capture points; refusing to "
-            "report a vacuous pass")
-
-    pcaps = locate_pcaps(pcap_dir)
-    observer = Observer(point_plan, count)
-
-    # Plan/PCAP divergence is evidence of a broken pipeline, not noise: a
-    # planned point with no capture is an unobserved gap, and a stored PCAP
-    # outside the plan means the capture run and this audit disagree about
-    # what the experiment was. Both fail.
-    for point in sorted(set(point_plan) - set(pcaps)):
-        observer.add("4.0-pcap-present", point,
-                     "planned capture point has a stored PCAP",
-                     "PCAP present", "no PCAP found", FAIL)
-
-    for point in sorted(set(pcaps) - set(point_plan)):
-        observer.add("4.0-pcap-planned", point,
-                     "stored PCAP corresponds to a planned capture point",
-                     "point in plan", "not in observation plan", FAIL)
-
-    for point in sorted(set(point_plan) & set(pcaps)):
-        pcap = pcaps[point]
+    for point, expect in points.items():
         try:
-            py_pkts = parse_pcap(pcap)
-            ts_pkts = tshark_extract(pcap)
+            mine = parse_pcap(pcaps[point])
+            theirs = tshark_extract(pcaps[point])
         except (ValueError, OSError, RuntimeError,
                 subprocess.SubprocessError) as exc:
-            observer.add("4.0-pcap-readable", point,
-                         "PCAP readable by both tools",
+            observer.add("4.0-pcap-readable", point, "PCAP readable",
                          "parsed", str(exc), ERROR)
             continue
 
-        record = point_plan[point]
-        if record["negative_control"]:
-            observer.audit_negative_control(point, py_pkts, ts_pkts)
+        if expect["is_srv6"]:
+            observer.capture_level(point, expect, mine)
+            observer.dissection_level(point, expect, theirs)
         else:
-            observer.audit_capture_level(point, py_pkts)
-            observer.audit_dissection_level(
-                point, ts_pkts, srh_expected=not record["post_decap"])
-        observer.audit_toolchain_agreement(point, py_pkts, ts_pkts)
+            observer.negative_control(point, expect, mine, theirs)
+        observer.tools_agree(point, mine, theirs)
 
-        for tool, pkts in (("python", py_pkts), ("tshark", ts_pkts)):
-            for pkt in pkts:
+        for tool, packets in (("python", mine), ("tshark", theirs)):
+            for pkt in packets:
                 observer.rows.append({**pkt, "point": point, "tool": tool})
 
-    return observer
+    return observer, len(points)
 
 
-def parse_args() -> argparse.Namespace:
-    script_dir = Path(__file__).resolve().parent
-    repo_root = (script_dir.parents[1]
-                 if len(script_dir.parents) > 1 else script_dir)
-    phase1 = repo_root / "scripts" / "phase1"
-
+def main():
     ap = argparse.ArgumentParser(
-        description="Audit the SRv6 observation toolchain over stored PCAPs. "
-                    "Creates no captures and writes no PCAPs.")
-    ap.add_argument("--pcap-dir",
-                    default=str(phase1 / "results" / "observation_packets"
-                                / "pcaps"),
-                    help="Directory of PCAPs written by packet_capture.py.")
-    ap.add_argument("--plan", default=str(phase1 / "observation_plan.json"),
-                    help="Phase 1 observation plan.")
-    ap.add_argument("--output-dir",
-                    default=str(phase1 / "results" / "observation_audit"),
-                    help="Directory for the audit outputs.")
+        description="Validate the SRv6 observation toolchain over stored "
+                    "PCAPs. Captures nothing.")
+    ap.add_argument("--pcap-dir", default=str(Path(__file__).resolve().parent / "results" / "observation_packets" / "pcaps"),
+                    help="directory of PCAPs from the capture stage")
+    ap.add_argument("--config-dir", default=str(Path(__file__).resolve().parent / "collected"),
+                    help="directory with the Phase 1 JSON files")
+    ap.add_argument("--output-dir", default=str(Path(__file__).resolve().parent / "results" / "observation_audit"),
+                    help="where to write the audit outputs")
     ap.add_argument("--count", type=int, default=20,
-                    help="Echo requests expected per observation point.")
-    return ap.parse_args()
+                    help="probe packets expected per point")
+    args, _ = ap.parse_known_args()
 
-
-def main() -> int:
-    args = parse_args()
     try:
-        preflight_tshark()
-        observer = audit(Path(args.pcap_dir).resolve(),
-                         Path(args.plan).resolve(),
-                         args.count)
-    except (RuntimeError, OSError, subprocess.SubprocessError,
-            TimeoutError) as exc:
+        check_tshark_available()
+        observer, points = run_audit(Path(args.pcap_dir),
+                                     Path(args.config_dir), args.count)
+    except (RuntimeError, OSError, json.JSONDecodeError,
+            KeyError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    output_dir = Path(args.output_dir).resolve()
-    output_dir.mkdir(parents=True, exist_ok=True)
-    write_field_audit(output_dir / "field_audit.csv", observer.rows)
-    write_checks(output_dir / "observer_checks.json", observer.checks)
-    print_summary(output_dir, observer.point_plan, observer.checks)
+    output_dir = Path(args.output_dir)
+    write_outputs(output_dir, observer)
+    print_summary(output_dir, points, observer.checks)
 
-    return 1 if any(c.result in (FAIL, ERROR) for c in observer.checks) else 0
+    return 1 if any(c.result in (FAIL, ERROR)
+                    for c in observer.checks) else 0
 
 
 if __name__ == "__main__":

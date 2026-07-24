@@ -125,6 +125,10 @@ def load_spec(config_dir: Path) -> dict:
     return spec
 
 
+class DockerError(Exception):
+    pass
+
+
 class Lab:
     """Read-only query interface to the running containerlab topology."""
 
@@ -139,11 +143,15 @@ class Lab:
             p = subprocess.run(
                 ["docker", "exec", self.prefix + node] + argv,
                 capture_output=True, text=True, timeout=timeout)
+            if p.returncode in (125, 126, 127):
+                raise DockerError(f"docker exec failed: {p.stderr.strip()}")
             return p.returncode, p.stdout + p.stderr
         except subprocess.TimeoutExpired:
-            return 124, "<timeout>"
+            raise DockerError("<timeout>")
         except Exception as e:  # docker missing, container gone, ...
-            return 125, f"<exec error: {e}>"
+            if isinstance(e, DockerError):
+                raise
+            raise DockerError(f"<exec error: {e}>")
 
     def sh(self, node: str, cmd: str, timeout: int = 15):
         return self.exec(node, ["sh", "-c", cmd], timeout)
@@ -219,9 +227,14 @@ class Validator:
         self._check_links()
 
     def _check_containers(self):
-        p = subprocess.run(
-            ["docker", "ps", "--format", "{{.Names}}\t{{.Image}}\t{{.State}}"],
-            capture_output=True, text=True)
+        try:
+            p = subprocess.run(
+                ["docker", "ps", "--format", "{{.Names}}\t{{.Image}}\t{{.State}}"],
+                capture_output=True, text=True, check=True)
+        except Exception as e:
+            for node in self.spec["topology"]["nodes"]:
+                self.add("A", "A.1-container", node, "container running", "running", f"docker error: {e}", ERROR)
+            return
         running = {}
         for line in p.stdout.splitlines():
             fields = line.split("\t")
@@ -408,7 +421,7 @@ class Validator:
         """dst network -> full route line, for every seg6local route."""
         entries = {}
         for line in self.lab.routes(node).splitlines():
-            if "seg6local" in line:
+            if " encap seg6local " in line:
                 entries[norm_net(line.split()[0])] = line.strip()
         return entries
 
@@ -434,36 +447,39 @@ class Validator:
             for sid in r["localsids"]:
                 key = norm_net(sid["sid"])
                 line = live.get(key)
+                # uN forwards by FIB lookup on the shifted address, so the
+                # collector records no interface for it; only decapsulating
+                # SIDs are bound to one.
+                dev = sid.get("interface")
+                want = sid["behavior"] + (f" dev {dev}" if dev else "")
                 if line is None:
                     if sid.get("method") == "fallback":
                         self._check_fallback_localsid(node, sid)
                     else:
                         self.add("C", "C.1-localsid", node,
                                  f"{sid['sid']} ({sid['behavior']}) installed",
-                                 f"{sid['behavior']} dev {sid['interface']}",
-                                 "not installed", FAIL)
+                                 want, "not installed", FAIL)
                     continue
                 problems = []
                 if sid["behavior"] == "uN":
-                    if "next-csid" not in line:
+                    if " next-csid " not in line:
                         problems.append("no next-csid flavor")
-                    if f"lblen {loc.get('block_len')}" not in line:
+                    if not re.search(rf"\blblen {loc.get('block_len')}\b", line):
                         problems.append("lblen mismatch")
-                    if f"nflen {loc.get('node_len')}" not in line:
+                    if not re.search(rf"\bnflen {loc.get('node_len')}\b", line):
                         problems.append("nflen mismatch")
                 else:  # End.DX6
-                    if "End.DX6" not in line:
+                    if not re.search(r"\bEnd\.DX6\b", line):
                         problems.append("wrong action")
                     if sid.get("nh6") and norm_addr(sid["nh6"]) not in [
                             norm_addr(m) for m in
                             re.findall(r"nh6 (\S+)", line)]:
                         problems.append("nh6 mismatch")
-                if f"dev {sid['interface']}" not in line:
-                    problems.append(f"dev != {sid['interface']}")
+                if dev and not re.search(rf"\bdev {dev}\b", line):
+                    problems.append(f"dev != {dev}")
                 self.add("C", "C.1-localsid", node,
                          f"{sid['sid']} ({sid['behavior']}) attributes match",
-                         f"{sid['behavior']} dev {sid['interface']}"
-                         + (f" nh6 {sid['nh6']}" if sid.get("nh6") else ""),
+                         want + (f" nh6 {sid['nh6']}" if sid.get("nh6") else ""),
                          line if problems else "match",
                          FAIL if problems else PASS)
 
@@ -516,7 +532,7 @@ class Validator:
                 key = norm_net(pol["prefix"])
                 line = next(
                     (l.strip() for l in self.lab.routes(node).splitlines()
-                     if "seg6 mode" in l
+                     if " encap seg6 mode " in l
                      and norm_net(l.split()[0]) == key), None)
                 want_segs = [self._canon_seg(s) for s in pol["segments"]]
                 if line is None:
@@ -531,7 +547,7 @@ class Validator:
                 problems = []
                 if live_segs != want_segs:
                     problems.append(f"segs {live_segs}")
-                if f"dev {pol['dev']}" not in line:
+                if not re.search(rf"\bdev {pol['dev']}\b", line):
                     problems.append(f"dev != {pol['dev']}")
                 self.add("C", "C.3-sr-policy", node,
                          f"[{pol['name']}] encap route for {pol['prefix']}",
@@ -606,7 +622,10 @@ class Validator:
         while True:
             start = len(self.checks)
             t0 = time.time()
-            fn()
+            try:
+                fn()
+            except DockerError as e:
+                self.add(stage, f"{stage}.0-docker", "all", "docker available", "yes", str(e), ERROR)
             batch = self.checks[start:]
             failed = [c for c in batch if c.result == FAIL]
             if not failed or attempt >= retries:
@@ -689,13 +708,12 @@ def main():
                     help="convergence retries per stage on failure")
     ap.add_argument("--retry-interval", type=int, default=10)
     ap.add_argument("--output-dir", default=None,
-                    help="report directory (default: results/validation_<utc>)")
+                    help="report directory (default: results/validation)")
     args = ap.parse_args()
 
     spec = load_spec(Path(args.config_dir))
     outdir = Path(args.output_dir) if args.output_dir else (
-        Path(__file__).parent / "results" /
-        datetime.now(timezone.utc).strftime("validation_%Y%m%dT%H%M%SZ"))
+        Path(__file__).parent / "results" / "validation")
     outdir.mkdir(parents=True, exist_ok=True)
 
     v = Validator(spec, quick=args.quick)
