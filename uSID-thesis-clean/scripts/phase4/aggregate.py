@@ -15,7 +15,10 @@ components are the result, the composite is the abstract of it.
 
 from pathlib import Path
 
-from common import WEIGHTS_PATH, log, provenance, read_json, write_json
+from common import log, provenance, read_json, write_json
+
+# analysis weights live with Phase 4 (this directory)
+WEIGHTS_PATH = Path(__file__).resolve().parent / "weights.json"
 
 
 def _clamp(value: float) -> float:

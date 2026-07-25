@@ -17,15 +17,22 @@ Cost of executing the SRv6 program:
                         capture-point deltas on a shared host kernel,
                         never router processing time; reported median +
                         IQR + sample count only.
-  policy_complexity   — static descriptors of the SRv6 program itself
-                        (segments, micro-SIDs, SRH bytes); reported, never
-                        scored into the composites
+  policy_complexity   — configuration descriptors of the SRv6 program
+                        itself (segments, micro-SIDs, SRH bytes); reported
+                        for context, never scored into the composites
+
+All measured values come from the observed probes; every expected value
+(comparison references and the policy descriptors) is read from the
+validation artifact, so this module never touches the Phase 1 model.
 """
 
 from pathlib import Path
 
 from analysis import median_iqr, modal
-from common import WEIGHTS_PATH, read_json
+from common import read_json
+
+# analysis weights live with Phase 4 (parent directory of analysis/)
+WEIGHTS_PATH = Path(__file__).resolve().parents[1] / "weights.json"
 
 SRV6_OPS = ("H.Encaps", "uN", "End.DX6", "unknown-rewrite")
 
@@ -35,7 +42,10 @@ def analyze(state: dict, observations: dict, validation: dict,
     weights = read_json(WEIGHTS_PATH)["complexity_weights"]
     results = {}
     for journey_id, observed in observations["journeys"].items():
-        expected = state["expected_journeys"][journey_id]
+        # Expected values (comparison references + programmed policy
+        # descriptors) come from validation, not the Phase 1 model directly.
+        vj = validation["journeys"][journey_id]
+        expected = vj["expected"]
         overhead_bytes, overhead_pct, shifts, complexities = [], [], [], []
         latency = {"srv6": [], "transit": [], "per_node": {}}
         shift_hops = None
@@ -77,15 +87,14 @@ def analyze(state: dict, observations: dict, validation: dict,
         if srv6_stats and transit_stats and transit_stats["median"] > 0:
             ratio = srv6_stats["median"] / transit_stats["median"]
 
-        uncompressed_added = 40 + expected["expected_overhead"][
+        uncompressed_added = 40 + expected[
             "uncompressed_equivalent_srh_bytes"]
         added_modal = modal(overhead_bytes)
         results[journey_id] = {
             "header_overhead": {
                 "added_bytes_modal": added_modal,
                 "added_pct": median_iqr(overhead_pct),
-                "expected_added_bytes": expected["expected_overhead"][
-                    "encap_bytes"],
+                "expected_added_bytes": expected["encap_bytes"],
                 "uncompressed_equivalent_added_bytes": uncompressed_added,
                 "compression_saving_bytes": (
                     uncompressed_added - added_modal
@@ -93,7 +102,8 @@ def analyze(state: dict, observations: dict, validation: dict,
             "sid_shift_count": {
                 "modal": modal_shifts, "per_probe": shifts,
                 "per_hop": shift_hops or [],
-                "expected": expected["expected_overhead"]["usid_shifts"]},
+                "expected": expected["shifts"],
+                "match_ratio": vj["summary"]["shift_match"]},
             "execution_complexity": {
                 "modal": modal(complexities), "weights": weights},
             "relative_forwarding_latency": {
@@ -107,11 +117,13 @@ def analyze(state: dict, observations: dict, validation: dict,
                 "srv6_vs_transit_ratio": ratio,
                 "per_node_us": {node: median_iqr(vals) for node, vals
                                 in sorted(latency["per_node"].items())}},
+            # configuration descriptors of the programmed policy, not a
+            # measurement — reported for context, never scored
             "policy_complexity": {
-                "segments": expected["expected_overhead"]["srh_segments"],
-                "micro_sids": len(expected["usids"]),
-                "srh_bytes": expected["expected_overhead"]["srh_bytes"],
-                "behaviors_programmed": expected["expected_overhead"][
-                    "behaviors_executed"]},
+                "source": "configuration (programmed policy)",
+                "segments": expected["srh_segments"],
+                "micro_sids": expected["micro_sids"],
+                "srh_bytes": expected["srh_bytes"],
+                "behaviors_programmed": expected["behaviors"]},
         }
     return results

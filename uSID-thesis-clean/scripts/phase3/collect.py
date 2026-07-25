@@ -127,7 +127,8 @@ def parse_ping(out: str) -> dict:
 
 def _snapshot(nodes: list[str], out_dir: Path):
     """Read-only per-router evidence: which seg6 state was installed at
-    execution time. Context for the thesis appendix, never verification."""
+    execution time. Raw context for the thesis appendix — NOT consumed by
+    Phase 4 (never verification, never analysis)."""
     for node in nodes:
         rec = {"stamp": stamp(node)}
         rc, out = vtysh(node, "show segment-routing srv6 locator")
@@ -211,6 +212,8 @@ def collect_journey(state: dict, journey_id: str, raw_dir: Path,
 
     manifest["probe_finished"] = stamp(traffic["src_host"])
 
+    # traceroute: raw path cross-check for the appendix — NOT consumed by
+    # Phase 4 (the observed path comes from the pcaps, not traceroute).
     traces = []
     for i in range(traceroute_runs):
         rc, out = node_exec(traffic["src_host"],
@@ -242,6 +245,8 @@ def collect_journey(state: dict, journey_id: str, raw_dir: Path,
                      "the 1500 B MTU; unclamped TCP blackholes")}
 
     manifest["pcaps"] = captures.stop_and_collect(jdir / "pcaps")
+    # capture_meta: per-point provenance for the appendix — NOT consumed by
+    # Phase 4 (observe.py globs the pcaps directly).
     manifest["capture_meta"] = captures.meta
 
     # ── IGP baseline: headend → egress-PE loopback (unsteered) ──────────

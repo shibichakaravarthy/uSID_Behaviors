@@ -13,20 +13,30 @@ Phase 1 expected journey and records, per probe:
                     picked is an observation, not an error);
   da_match        — at every behavior waypoint the observed outer
                     destination equals the arithmetically expected one;
+  shift_match     — the observed number of uN operations equals the
+                    expected uSID shift count;
   deviations      — human-readable list of every disagreement.
+
+This is the framework's single comparison engine: no other module compares
+expected against observed. It also publishes the `expected` block (the
+programmed policy's descriptors) so the analysis stage reads only observed
+data plus this artifact, never the Phase 1 model directly.
 
 validation.json record layout:
 { "journeys": { "<journey_id>": {
       "expected_behaviors": [[node, behavior], ...],
+      "expected": {behaviors, shifts, encap_bytes,
+                   uncompressed_equivalent_srh_bytes, srh_segments,
+                   srh_bytes, micro_sids},
       "acceptable_paths": [[router, ...], ...],
       "probes": [ {probe_id, behavior_match, path_match, da_match,
-                   observed_behaviors, observed_path, matched_path,
-                   deviations: [str, ...]}, ... ],
+                   shift_match, observed_behaviors, observed_shifts,
+                   observed_path, matched_path, deviations: [str, ...]}, ...],
       "summary": {probes, completed, behavior_match, path_match, da_match,
-                  observed_path_counts} } } }
+                  shift_match, observed_path_counts} } } }
 
-The analyzers consume these ratios (Execution Order, Forwarding
-Consistency) instead of re-deriving them.
+The analyzers consume these ratios and expected values instead of
+re-deriving them.
 """
 
 from itertools import product
@@ -78,6 +88,15 @@ def validate_probe(probe: dict, journey: dict,
         deviations.append(f"path {observed_path} not among "
                           f"{len(paths)} acceptable expected paths")
 
+    # uSID shift count: observed uN operations vs the expected number.
+    # Validation is the only place expected and observed are compared.
+    observed_shifts = sum(1 for _, op in observed_behaviors if op == "uN")
+    expected_shifts = journey["expected_overhead"]["usid_shifts"]
+    shift_match = observed_shifts == expected_shifts
+    if not shift_match:
+        deviations.append(f"uSID shifts {observed_shifts} != expected "
+                          f"{expected_shifts}")
+
     # outer-DA check at every behavior waypoint (headend checks da_out only:
     # its da_in is the un-encapsulated inner destination)
     da_match = True
@@ -102,7 +121,9 @@ def validate_probe(probe: dict, journey: dict,
             "behavior_match": behavior_match,
             "path_match": matched_path is not None,
             "da_match": da_match,
+            "shift_match": shift_match,
             "observed_behaviors": observed_behaviors,
+            "observed_shifts": observed_shifts,
             "observed_path": observed_path,
             "matched_path": matched_path,
             "deviations": deviations}
@@ -128,18 +149,34 @@ def validate(state: dict, observations: dict, out_path) -> dict:
             "behavior_match": sum(r["behavior_match"] for r in probes) / n,
             "path_match": sum(r["path_match"] for r in probes) / n,
             "da_match": sum(r["da_match"] for r in probes) / n,
+            "shift_match": sum(r["shift_match"] for r in probes) / n,
             "observed_path_counts": path_counts,
         }
+        # The expected side of every comparison, plus the programmed policy
+        # descriptors, published here so the analysis stage reads only
+        # observed data + this validation artifact (never Phase 1 directly).
+        overhead = journey["expected_overhead"]
         validation["journeys"][journey_id] = {
             "expected_behaviors": [[w["node"], w["behavior"]]
                                    for w in journey["waypoints"]],
+            "expected": {
+                "behaviors": overhead["behaviors_executed"],
+                "shifts": overhead["usid_shifts"],
+                "encap_bytes": overhead["encap_bytes"],
+                "uncompressed_equivalent_srh_bytes":
+                    overhead["uncompressed_equivalent_srh_bytes"],
+                "srh_segments": overhead["srh_segments"],
+                "srh_bytes": overhead["srh_bytes"],
+                "micro_sids": len(journey["usids"]),
+            },
             "acceptable_paths": paths,
             "probes": probes,
             "summary": summary,
         }
         log.info("validate[%s]: %d probes — behavior %.0f%%, path %.0f%%, "
-                 "DA %.0f%%", journey_id, len(probes),
+                 "DA %.0f%%, shifts %.0f%%", journey_id, len(probes),
                  100 * summary["behavior_match"],
-                 100 * summary["path_match"], 100 * summary["da_match"])
+                 100 * summary["path_match"], 100 * summary["da_match"],
+                 100 * summary["shift_match"])
     write_json(out_path, validation)
     return validation

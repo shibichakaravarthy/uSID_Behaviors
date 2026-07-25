@@ -134,6 +134,11 @@ def observe_journey(journey_id: str, journey: dict, raw_dir: Path,
         hops = []
         for node, node_events in by_node.items():
             first, last = node_events[0], node_events[-1]
+            # Per-hop record. Fields consumed by Phase 4: node, operation,
+            # da_in/da_out, encap_out, srh_out.segments_left, t_in/t_out,
+            # len_in/len_out. The rest (iface_in/out, encap_in, srh_in,
+            # hl_in/out) are raw wire evidence kept for the thesis appendix
+            # and debugging — not analysed downstream.
             hop = {"node": node,
                    "iface_in": first["iface"], "iface_out": last["iface"],
                    "t_in": first["time"], "t_out": last["time"],

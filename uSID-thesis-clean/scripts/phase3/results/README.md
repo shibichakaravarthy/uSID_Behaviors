@@ -1,6 +1,6 @@
 # Phase 3 results — latest execution
 
-Generated 2026-07-25T09:59:33.572492Z. **This directory always holds the latest framework execution**: every run regenerates and overwrites all JSON artifacts, CSV tables, figures, and the report. Create a manual backup of this directory before re-running if an experiment must be preserved.
+Generated 2026-07-25T10:43:26.668834Z. **This directory always holds the latest framework execution**: every run regenerates and overwrites all JSON artifacts, CSV tables, figures, and the report. Create a manual backup of this directory before re-running if an experiment must be preserved.
 
 ## Layout
 

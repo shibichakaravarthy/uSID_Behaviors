@@ -37,8 +37,11 @@ def analyze(state: dict, observations: dict, validation: dict,
                 f"characterize. Check the collect stage / "
                 f"raw/{journey_id}/collection_manifest.json.")
 
-        expected_chain = [(w["node"], w["behavior"]) for w in
-                          state["expected_journeys"][journey_id]["waypoints"]]
+        # The expected chain comes from validation (the comparison
+        # artifact), so behaviour analysis never reads the Phase 1 model.
+        expected_behaviors = validation["journeys"][journey_id][
+            "expected_behaviors"]
+        expected_chain = [tuple(step) for step in expected_behaviors]
 
         sequences, counts, ratios, chains = [], [], [], []
         for probe in observed["probes"]:
@@ -83,9 +86,7 @@ def analyze(state: dict, observations: dict, validation: dict,
                                              "count": count}
                                             for (node, op), count
                                             in per_node.items()],
-                               "expected": state["expected_journeys"]
-                               [journey_id]["expected_overhead"]
-                               ["behaviors_executed"]},
+                               "expected": len(expected_behaviors)},
             "behavior_sequence": {
                 "modal": [list(step) for step in modal_sequence],
                 "expected": [list(step) for step in expected_chain],

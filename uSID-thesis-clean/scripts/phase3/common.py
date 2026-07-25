@@ -1,19 +1,21 @@
-"""common.py — shared plumbing for the Phase 3 SRv6 Observation & Analysis
-Framework.
+"""common.py — shared plumbing for the SRv6 Observation framework.
 
-Phase 3 is a pure observation pipeline: it loads the Phase 1 collected/
-section files (the only knowledge source) and assembles them — synthesizing
-the expected journeys from the current policies — into its `state`,
-generates ordinary probe traffic through the already-deployed lab, captures
-the packets at every expected hop, and turns the evidence into metrics,
-composite indicators, and thesis figures. It never parses configs, never
-verifies deployment, and never modifies routing.
+Imported by both phases (Phase 4 adds this directory to sys.path):
 
-Toolchain: Python stdlib, plus matplotlib in reporting only. Packet
-dissection is imported from the Phase 2 pcap parser (single source of
-truth, validated field-for-field against tshark in Phase 1). The FRR
-images carry no tcpdump, so captures run in nicolaka/netshoot sidecars
-attached to each node's network namespace.
+  Phase 3 (evidence): loads the Phase 1 collected/ section files (the only
+  knowledge source), assembles them — synthesizing the expected journeys
+  from the current policies — into its `state`, generates ordinary probe
+  traffic through the already-deployed lab, captures the packets at every
+  expected hop, and reconstructs the observed facts. It never parses
+  configs, never verifies deployment, and never modifies routing.
+
+  Phase 4 (interpretation): reads Phase 3's stored evidence and turns it
+  into validation, metrics, composite indicators, and thesis figures.
+
+Toolchain: Python stdlib, plus scapy for pcap dissection (pcap_parser.py)
+and matplotlib in Phase 4 reporting only. The FRR images carry no tcpdump,
+so captures run in nicolaka/netshoot sidecars attached to each node's
+network namespace.
 """
 
 import hashlib
@@ -33,7 +35,6 @@ REPO_ROOT = FRAMEWORK_ROOT.parents[1]                       # repo root
 # synthesize.py. No pre-baked expected_state.json is required.
 PHASE1_COLLECTED_DIR = REPO_ROOT / "scripts" / "phase1" / "collected"
 
-WEIGHTS_PATH = FRAMEWORK_ROOT / "weights.json"
 RESULTS_ROOT = FRAMEWORK_ROOT / "results"
 
 LAB_NAME = "uSID-lab"

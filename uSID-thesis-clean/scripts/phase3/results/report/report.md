@@ -2,8 +2,8 @@
 
 - **Scenario:** uSID Basic (uSID, ISIS)
 - **Locator block:** fcbb:3000::/32
-- **Generated:** 2026-07-25T09:59:33.571858Z (results/ always holds the latest execution; previous outputs are overwritten)
-- **Knowledge source:** `topology/uSID.yml` @ git `5766087ffcc1` (via Phase 1 collected/ section files)
+- **Generated:** 2026-07-25T10:43:26.668214Z (results/ always holds the latest execution; previous outputs are overwritten)
+- **Knowledge source:** `topology/uSID.yml` @ git `f03c501aa10d` (via Phase 1 collected/ section files)
 
 Pipeline: knowledge → collect → observe → validate → analyze → aggregate → report. Every stage boundary is a JSON artifact in this results directory; every metric below has a JSON artifact, a CSV table, and a 300 DPI figure in its dimension directory (see `README.md` for the full catalog).
 
@@ -44,9 +44,9 @@ Observed paths (`observations/validation.json`):
 
 ## 3. Packet characteristics (`packet_characteristics/`)
 
-**edge1-BASIC** — SRH lifetime 6 hops (83 µs median); Segments Left constant at 0: True — the uSID program advances in the destination address, not the SRH.
+**edge1-BASIC** — SRH lifetime 6 hops (120 µs median); Segments Left constant at 0: True — the uSID program advances in the destination address, not the SRH.
 
-**edge4-BASIC** — SRH lifetime 6 hops (121 µs median); Segments Left constant at 0: True — the uSID program advances in the destination address, not the SRH.
+**edge4-BASIC** — SRH lifetime 6 hops (127 µs median); Segments Left constant at 0: True — the uSID program advances in the destination address, not the SRH.
 
 ![da_evolution_edge1-BASIC](../packet_characteristics/graphs/da_evolution_edge1-BASIC.png)
 ![da_evolution_edge4-BASIC](../packet_characteristics/graphs/da_evolution_edge4-BASIC.png)
@@ -63,8 +63,8 @@ Observed paths (`observations/validation.json`):
 
 | journey | encap added | classic SRv6 equiv. | saved | uN shifts | complexity | SRv6/transit delay ratio |
 |---|---|---|---|---|---|---|
-| edge1-BASIC | 64 B | 96 B | 32 B | 2 (exp. 2) | 6 | 1.25× |
-| edge4-BASIC | 64 B | 96 B | 32 B | 2 (exp. 2) | 6 | 1.27× |
+| edge1-BASIC | 64 B | 96 B | 32 B | 2 (exp. 2) | 6 | 1.18× |
+| edge4-BASIC | 64 B | 96 B | 32 B | 2 (exp. 2) | 6 | 1.29× |
 
 Relative forwarding latency is the inter-hop delay — arrival at the next hop minus arrival at the current hop, attributed to the current router — a **Containerlab approximation** (veth capture-point deltas on a shared host kernel), never router processing time; medians + IQR + sample counts only.
 
@@ -82,8 +82,8 @@ Relative forwarding latency is the inter-hop delay — arrival at the next hop m
 
 | journey | hops (IGP) | determinism | stability | consistency | RTT avg | jitter (mad) | loss | baseline RTT |
 |---|---|---|---|---|---|---|---|---|
-| edge1-BASIC | 7 (7) | 100.0% | 100.0% | 100.0% | 0.27 ms | 0.05 ms | 0.0% | – ms |
-| edge4-BASIC | 7 (7) | 100.0% | 100.0% | 100.0% | 0.37 ms | 0.07 ms | 0.0% | – ms |
+| edge1-BASIC | 7 (7) | 100.0% | 100.0% | 100.0% | 0.42 ms | 0.09 ms | 0.0% | – ms |
+| edge4-BASIC | 7 (7) | 100.0% | 100.0% | 100.0% | 0.38 ms | 0.04 ms | 0.0% | – ms |
 
 ![end_to_end_rtt](../network_characteristics/graphs/end_to_end_rtt.png)
 ![rtt_boxplot](../network_characteristics/graphs/rtt_boxplot.png)
@@ -113,8 +113,8 @@ Relative forwarding latency is the inter-hop delay — arrival at the next hop m
 
 | journey | Execution Cost | Overall Network Performance |
 |---|---|---|
-| edge1-BASIC | 0.516 | 1.000 |
-| edge4-BASIC | 0.518 | 1.000 |
+| edge1-BASIC | 0.508 | 1.000 |
+| edge4-BASIC | 0.519 | 1.000 |
 
 ![execution_cost](../execution_cost/graphs/execution_cost.png)
 ![execution_cost_components](../execution_cost/graphs/execution_cost_components.png)
