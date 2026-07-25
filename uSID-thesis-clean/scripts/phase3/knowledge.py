@@ -1,35 +1,45 @@
 """knowledge.py — Knowledge Loader: the single gateway to Phase 1 knowledge.
 
-Deliberately dumb. Phase 1 already parsed the topology, the FRR configs,
-and the provisioning scripts, verified the deployment, and synthesized the
-per-policy expected journeys into expected_state.json. This module loads
-that file, checks that it carries everything Phase 3 depends on, and hands
-it downstream unchanged. No other Phase 3 module ever opens
-expected_state.json, and nothing in Phase 3 re-derives network knowledge.
+Deliberately dumb. Phase 1 parsed the topology, the FRR configs and the
+uSID provisioning scripts into per-section JSON files under
+scripts/phase1/collected/. This module assembles those files into the
+`state` dict Phase 3 depends on — synthesizing the per-policy
+expected_journeys from the current policies (see synthesize.py) — checks it
+carries everything downstream needs, and hands it on unchanged. No other
+Phase 3 module opens the Phase 1 files, and the journeys re-derive
+themselves from whatever policy is deployed now.
 """
 
 from pathlib import Path
 
-from common import EXPECTED_STATE_PATH, log, read_json
+from common import PHASE1_COLLECTED_DIR, log
+from synthesize import build_state
 
-# Sections every downstream stage relies on. expected_journeys is the
-# Phase 1 extension that replaced Phase 3's former discovery/inference
-# stages — refuse to run against a stale file that predates it.
+# Sections every downstream stage relies on. expected_journeys is
+# synthesized from the collected policies; refuse to run without it.
 REQUIRED_SECTIONS = ("experiment", "sources", "topology", "routers",
                      "hosts", "expected_journeys")
 
 
 def load(path: Path | None = None) -> dict:
-    """Load and sanity-check expected_state.json; return it unchanged."""
-    path = Path(path) if path else EXPECTED_STATE_PATH
-    state = read_json(path)
+    """Assemble and sanity-check the state from Phase 1's collected files.
+
+    `path` may point at the collected directory (default) so runs can be
+    steered at an alternate Phase 1 output set.
+    """
+    collected = Path(path) if path else PHASE1_COLLECTED_DIR
+    state = build_state(collected)
 
     missing = [s for s in REQUIRED_SECTIONS if s not in state]
     if missing:
         raise SystemExit(
-            f"{path} is missing section(s) {missing} — regenerate it with "
-            "scripts/phase1/Info_collector.py (the expected_journeys section "
-            "is synthesized by Phase 1, never by Phase 3)")
+            f"{collected} is missing section(s) {missing} — regenerate the "
+            "Phase 1 outputs with scripts/phase1/info_collector.py")
+
+    if not state["expected_journeys"]:
+        raise SystemExit(
+            f"no policies found under {collected} — nothing to observe; "
+            "run scripts/phase1/info_collector.py against the deployment")
 
     unresolved = [jid for jid, j in state["expected_journeys"].items()
                   if not j["resolved"]]
@@ -37,7 +47,7 @@ def load(path: Path | None = None) -> dict:
         raise SystemExit(
             f"expected journey(s) {unresolved} did not resolve to a "
             "decapsulating behavior in Phase 1 — fix the deployment inputs "
-            "and regenerate expected_state.json before observing")
+            "and regenerate the Phase 1 policies before observing")
 
     journeys = state["expected_journeys"]
     log.info("knowledge: %s — %d routers, %d hosts, %d expected journeys (%s)",

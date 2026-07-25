@@ -3,8 +3,8 @@
 
 Pure orchestration of the observation pipeline (no analysis logic here):
 
-    expected_state.json ─ knowledge → collect → observe → validate
-                          → analyze ×4 → aggregate → report
+    phase1/collected/ ─ knowledge → collect → observe → validate
+                        → analyze ×4 → aggregate → report
 
 results/ always represents the LATEST execution: every run wipes and
 regenerates all JSON artifacts, CSV tables, figures, and the report in
@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (EXPECTED_STATE_PATH, RESULTS_ROOT, log, provenance,
+from common import (PHASE1_COLLECTED_DIR, RESULTS_ROOT, log, provenance,
                     read_json, setup_logging, sha256_file, write_json)
 
 import analysis
@@ -58,8 +58,8 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--state", default=None,
-                        help="path to expected_state.json (default: the "
-                             "Phase 1 artifact)")
+                        help="path to the Phase 1 collected/ directory "
+                             "(default: scripts/phase1/collected)")
     parser.add_argument("--journey", action="append", default=None,
                         help="journey id to observe (repeatable; default: "
                              "all expected journeys)")
@@ -81,16 +81,19 @@ def main():
     setup_logging(run_dir / "phase3.log")
 
     # 1. knowledge — the only knowledge source, snapshotted for provenance
-    state_path = Path(args.state) if args.state else EXPECTED_STATE_PATH
+    state_path = Path(args.state) if args.state else PHASE1_COLLECTED_DIR
     state = knowledge.load(state_path)
     journey_ids = args.journey or list(state["expected_journeys"])
     unknown = set(journey_ids) - set(state["expected_journeys"])
     if unknown:
         raise SystemExit(f"unknown journey(s): {sorted(unknown)}")
+    # policies.json is the driving input: its digest pins which deployed
+    # policy this run's synthesized journeys were derived from.
+    policies_path = state_path / "policies.json"
     write_json(run_dir / "observations" / "knowledge.json",
                {"provenance": provenance("run.py"),
                 "source": str(state_path),
-                "sha256": sha256_file(state_path),
+                "sha256": sha256_file(policies_path),
                 "expected_state": state})
 
     # 2. collect — live lab traffic + captures (skipped offline)

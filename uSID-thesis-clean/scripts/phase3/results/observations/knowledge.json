@@ -1,33 +1,33 @@
 {
   "provenance": {
     "generated_by": "run.py",
-    "generated_at": "2026-07-09T10:37:20.743249Z",
-    "git_revision": "fb6c2dfaea18fd3625665201107199062d00db26"
+    "generated_at": "2026-07-25T09:56:25.582213Z",
+    "git_revision": "5766087ffcc15457a40c37dd481a1f3e5a01d1ab"
   },
-  "source": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/phase1/expected_state.json",
-  "sha256": "67c5bb3e5255b4acb9afebe46e57732168fcfb313b7e1835bed71bce79e61de3",
+  "source": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/phase1/collected",
+  "sha256": "1ec1d358195f6939f876c385a48df16480a691e1deef8af53dce6936d4aebedf",
   "expected_state": {
     "experiment": {
       "scenario": "uSID Basic",
-      "routing_protocol": "ISIS",
       "srv6_mode": "uSID",
-      "locator_block": "fcbb:3000::/32",
       "traffic_profile": "ICMPv6",
-      "capture_enabled": true
+      "capture_enabled": true,
+      "routing_protocol": "ISIS",
+      "locator_block": "fcbb:3000::/32"
     },
     "sources": {
       "topology": "topology/uSID.yml",
-      "git_revision": "927260cf2c1745b4e3277b3c6fc3b56526e028d2"
+      "git_revision": "5766087ffcc15457a40c37dd481a1f3e5a01d1ab"
     },
     "topology": {
       "name": "uSID-lab",
+      "source": "topology/uSID.yml",
       "node_count": 23,
       "link_count": 34,
       "nodes": {
         "edge1": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "provider_edge",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2"
@@ -35,8 +35,7 @@
         },
         "edge4": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "provider_edge",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2"
@@ -44,8 +43,7 @@
         },
         "R2": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "spine",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -57,8 +55,7 @@
         },
         "R3": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "spine",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -70,8 +67,7 @@
         },
         "R7": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "spine",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -83,8 +79,7 @@
         },
         "R1": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "leaf",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -94,8 +89,7 @@
         },
         "R4": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "leaf",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -105,8 +99,7 @@
         },
         "R5": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "leaf",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -115,8 +108,7 @@
         },
         "R6": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "leaf",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -126,8 +118,7 @@
         },
         "R8": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "leaf",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -137,8 +128,7 @@
         },
         "R9": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "leaf",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -147,8 +137,7 @@
         },
         "firewall": {
           "kind": "linux",
-          "image": "usid-fw:1.0",
-          "role": "firewall",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -157,8 +146,7 @@
         },
         "ids1": {
           "kind": "linux",
-          "image": "usid-ids:1.0",
-          "role": "ids",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2",
@@ -167,7 +155,6 @@
         },
         "client1": {
           "kind": "linux",
-          "image": "nicolaka/netshoot",
           "role": "host",
           "interfaces": [
             "eth1"
@@ -175,7 +162,6 @@
         },
         "client2": {
           "kind": "linux",
-          "image": "nicolaka/netshoot",
           "role": "host",
           "interfaces": [
             "eth1"
@@ -183,7 +169,6 @@
         },
         "client3": {
           "kind": "linux",
-          "image": "nicolaka/netshoot",
           "role": "host",
           "interfaces": [
             "eth1"
@@ -191,7 +176,6 @@
         },
         "webserver": {
           "kind": "linux",
-          "image": "nicolaka/netshoot",
           "role": "host",
           "interfaces": [
             "eth1"
@@ -199,7 +183,6 @@
         },
         "backup-server": {
           "kind": "linux",
-          "image": "nicolaka/netshoot",
           "role": "host",
           "interfaces": [
             "eth1"
@@ -207,7 +190,6 @@
         },
         "cloudserver": {
           "kind": "linux",
-          "image": "nicolaka/netshoot",
           "role": "host",
           "interfaces": [
             "eth1"
@@ -215,8 +197,7 @@
         },
         "ce1": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "customer_edge",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2"
@@ -224,8 +205,7 @@
         },
         "ce2": {
           "kind": "linux",
-          "image": "frr-usid:10.6.0",
-          "role": "customer_edge",
+          "role": "router",
           "interfaces": [
             "eth1",
             "eth2"
@@ -233,7 +213,6 @@
         },
         "sw1": {
           "kind": "linux",
-          "image": "alpine:latest",
           "role": "bridge",
           "interfaces": [
             "eth1",
@@ -244,7 +223,6 @@
         },
         "sw2": {
           "kind": "linux",
-          "image": "alpine:latest",
           "role": "bridge",
           "interfaces": [
             "eth1",
@@ -395,1122 +373,481 @@
     },
     "routers": {
       "edge1": {
-        "role": "provider_edge",
-        "hostname": "edge1",
-        "config_file": "configs/uSID/edge1.conf",
-        "provisioning_script": "deployment/usid/edge1.sh",
         "isis_net": "49.0001.0000.0000.0011.00",
         "loopback": "fc00:1000:11::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:c111::1/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f2a1::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2"
+        ],
         "locator": {
           "prefix": "fcbb:3000:11::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "ce1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "ids1",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth1"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:11:100::",
-            "behavior": "End.DX6",
-            "interface": "eth1",
-            "install": "required",
-            "nh6": "fc00:1000:c111::2"
-          }
-        ],
-        "sr_policies": [
-          {
-            "name": "BASIC",
-            "prefix": "fc00:1000:1213::/64",
-            "mode": "encap",
-            "segments": [
-              "fcbb:3000:7:6:77:10:300::"
-            ],
-            "dev": "eth2"
-          }
-        ],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "edge4": {
-        "role": "provider_edge",
-        "hostname": "edge4",
-        "config_file": "configs/uSID/edge4.conf",
-        "provisioning_script": "deployment/usid/edge4.sh",
         "isis_net": "49.0001.0000.0000.0010.00",
         "loopback": "fc00:1000:10::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f1a3::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:c210::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2"
+        ],
         "locator": {
           "prefix": "fcbb:3000:10::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "ce2",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "firewall",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth3"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:10:300::/64",
-            "behavior": "End.DX6",
-            "interface": "eth2",
-            "install": "required",
-            "nh6": "fc00:1000:c210::2"
-          }
-        ],
-        "sr_policies": [
-          {
-            "name": "BASIC",
-            "prefix": "fc00:1000:1101::/64",
-            "mode": "encap",
-            "segments": [
-              "fcbb:3000:77:6:7:4:11:100"
-            ],
-            "dev": "eth1"
-          }
-        ],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R2": {
-        "role": "spine",
-        "hostname": "R2",
-        "config_file": "configs/uSID/R2.conf",
-        "provisioning_script": "deployment/usid/R2.sh",
         "isis_net": "49.0001.0000.0000.0002.00",
         "loopback": "fc00:1000:2::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:203::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:503::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:306::1/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:307::1/64"
-          },
-          "eth5": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:309::1/64"
-          },
-          "eth6": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:310::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4",
+          "eth5",
+          "eth6"
+        ],
         "locator": {
           "prefix": "fcbb:3000:2::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R4",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R5",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "R6",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "R8",
-            "local_interface": "eth5",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "R9",
-            "local_interface": "eth6",
-            "neighbor_interface": "eth1"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:2::/48",
-            "behavior": "uN",
-            "interface": "eth1",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R3": {
-        "role": "spine",
-        "hostname": "R3",
-        "config_file": "configs/uSID/R3.conf",
-        "provisioning_script": "deployment/usid/R3.sh",
         "isis_net": "49.0001.0000.0000.0003.00",
         "loopback": "fc00:1000:3::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:204::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:504::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:406::1/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:407::1/64"
-          },
-          "eth5": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:409::1/64"
-          },
-          "eth6": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:410::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4",
+          "eth5",
+          "eth6"
+        ],
         "locator": {
           "prefix": "fcbb:3000:3::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R4",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R5",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R6",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R8",
-            "local_interface": "eth5",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R9",
-            "local_interface": "eth6",
-            "neighbor_interface": "eth2"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:3::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R7": {
-        "role": "spine",
-        "hostname": "R7",
-        "config_file": "configs/uSID/R7.conf",
-        "provisioning_script": "deployment/usid/R7.sh",
         "isis_net": "49.0001.0000.0000.0007.00",
         "loopback": "fc00:1000:7::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:208::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:508::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:806::1/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:807::1/64"
-          },
-          "eth5": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:809::1/64"
-          },
-          "eth6": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:810::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4",
+          "eth5",
+          "eth6"
+        ],
         "locator": {
           "prefix": "fcbb:3000:7::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "R4",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "R5",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R6",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R8",
-            "local_interface": "eth5",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R9",
-            "local_interface": "eth6",
-            "neighbor_interface": "eth3"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:7::/48",
-            "behavior": "uN",
-            "interface": "eth4",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R1": {
-        "role": "leaf",
-        "hostname": "R1",
-        "config_file": "configs/uSID/R1.conf",
-        "provisioning_script": "deployment/usid/R1.sh",
         "isis_net": "49.0001.0000.0000.0001.00",
         "loopback": "fc00:1000:1::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f2a2::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:203::1/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:204::1/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:208::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4"
+        ],
         "locator": {
           "prefix": "fcbb:3000:1::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R2",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "R3",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "R7",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "ids1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth2"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:1::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R4": {
-        "role": "leaf",
-        "hostname": "R4",
-        "config_file": "configs/uSID/R4.conf",
-        "provisioning_script": "deployment/usid/R4.sh",
         "isis_net": "49.0001.0000.0000.0004.00",
         "loopback": "fc00:1000:4::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f2a3::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:503::1/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:504::1/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:508::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4"
+        ],
         "locator": {
           "prefix": "fcbb:3000:4::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R2",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R3",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "R7",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth2"
-          },
-          {
-            "neighbor": "ids1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth3"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:4::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R5": {
-        "role": "leaf",
-        "hostname": "R5",
-        "config_file": "configs/uSID/R5.conf",
-        "provisioning_script": "deployment/usid/R5.sh",
         "isis_net": "49.0001.0000.0000.0005.00",
         "loopback": "fc00:1000:5::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:306::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:406::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:806::2/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3"
+        ],
         "locator": {
           "prefix": "fcbb:3000:5::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R2",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R3",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth3"
-          },
-          {
-            "neighbor": "R7",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth3"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:5::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R6": {
-        "role": "leaf",
-        "hostname": "R6",
-        "config_file": "configs/uSID/R6.conf",
-        "provisioning_script": "deployment/usid/R6.sh",
         "isis_net": "49.0001.0000.0000.0006.00",
         "loopback": "fc00:1000:6::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:307::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:407::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:807::2/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f1a1::2/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4"
+        ],
         "locator": {
           "prefix": "fcbb:3000:6::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R2",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "R3",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "R7",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "firewall",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth1"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:6::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R8": {
-        "role": "leaf",
-        "hostname": "R8",
-        "config_file": "configs/uSID/R8.conf",
-        "provisioning_script": "deployment/usid/R8.sh",
         "isis_net": "49.0001.0000.0000.0008.00",
         "loopback": "fc00:1000:8::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:309::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:409::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:809::2/64"
-          },
-          "eth4": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f1a2::2/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3",
+          "eth4"
+        ],
         "locator": {
           "prefix": "fcbb:3000:8::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R2",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth5"
-          },
-          {
-            "neighbor": "R3",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth5"
-          },
-          {
-            "neighbor": "R7",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth5"
-          },
-          {
-            "neighbor": "firewall",
-            "local_interface": "eth4",
-            "neighbor_interface": "eth2"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:8::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "R9": {
-        "role": "leaf",
-        "hostname": "R9",
-        "config_file": "configs/uSID/R9.conf",
-        "provisioning_script": "deployment/usid/R9.sh",
         "isis_net": "49.0001.0000.0000.0009.00",
         "loopback": "fc00:1000:9::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:310::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:410::2/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:810::2/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3"
+        ],
         "locator": {
           "prefix": "fcbb:3000:9::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R2",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth6"
-          },
-          {
-            "neighbor": "R3",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth6"
-          },
-          {
-            "neighbor": "R7",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth6"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:9::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "required",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "firewall": {
-        "role": "firewall",
-        "hostname": "fw1",
-        "config_file": "configs/uSID/firewall.conf",
-        "provisioning_script": "deployment/usid/fw1.sh",
         "isis_net": "49.0001.0000.0000.0099.00",
         "loopback": "fc00:1000:99::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f1a1::1/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f1a2::1/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f1a3::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3"
+        ],
         "locator": {
           "prefix": "fcbb:3000:77::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R6",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "R8",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth4"
-          },
-          {
-            "neighbor": "edge4",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth1"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:77::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "conditional",
-            "lblen": 32,
-            "nflen": 16
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "ids1": {
-        "role": "ids",
-        "hostname": "ids1",
-        "config_file": "configs/uSID/ids1.conf",
-        "provisioning_script": "deployment/usid/ids1.sh",
         "isis_net": "49.0001.0000.0000.0082.00",
         "loopback": "fc00:1000:82::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f2a1::2/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f2a2::1/64"
-          },
-          "eth3": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:f2a3::1/64"
-          }
-        },
+        "srv6": true,
+        "isis_interfaces": [
+          "eth1",
+          "eth2",
+          "eth3"
+        ],
         "locator": {
           "prefix": "fcbb:3000:82::/48",
           "block_len": 32,
           "node_len": 16,
           "behavior": "usid"
-        },
-        "isis_neighbors": [
-          {
-            "neighbor": "R1",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "R4",
-            "local_interface": "eth3",
-            "neighbor_interface": "eth1"
-          },
-          {
-            "neighbor": "edge1",
-            "local_interface": "eth1",
-            "neighbor_interface": "eth2"
-          }
-        ],
-        "localsids": [
-          {
-            "sid": "fcbb:3000:82::/48",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "conditional",
-            "lblen": 32,
-            "nflen": 16
-          },
-          {
-            "sid": "fcbb:3000:82:1::/64",
-            "behavior": "uN",
-            "interface": "eth0",
-            "install": "conditional",
-            "lblen": 32,
-            "nflen": 16,
-            "metric": 1
-          }
-        ],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
         }
       },
       "ce1": {
-        "role": "customer_edge",
-        "hostname": "ce1",
-        "config_file": "configs/uSID/ce1.conf",
-        "provisioning_script": null,
         "isis_net": "49.0001.0000.0000.00c1.00",
         "loopback": "fc00:1000:c1::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": true,
-            "ipv6": "fc00:1000:1101::1/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:c111::2/64"
-          }
-        },
-        "locator": null,
-        "isis_neighbors": [
-          {
-            "neighbor": "edge1",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth1"
-          }
-        ],
-        "localsids": [],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
-        }
+        "srv6": false,
+        "isis_interfaces": [
+          "eth2"
+        ]
       },
       "ce2": {
-        "role": "customer_edge",
-        "hostname": "ce2",
-        "config_file": "configs/uSID/ce2.conf",
-        "provisioning_script": null,
         "isis_net": "49.0001.0000.0000.00c2.00",
         "loopback": "fc00:1000:c2::1/128",
-        "interfaces": {
-          "eth1": {
-            "isis": true,
-            "isis_passive": true,
-            "ipv6": "fc00:1000:1213::1/64"
-          },
-          "eth2": {
-            "isis": true,
-            "isis_passive": false,
-            "ipv6": "fc00:1000:c210::2/64"
-          }
-        },
-        "locator": null,
-        "isis_neighbors": [
-          {
-            "neighbor": "edge4",
-            "local_interface": "eth2",
-            "neighbor_interface": "eth2"
-          }
-        ],
-        "localsids": [],
-        "sr_policies": [],
-        "sysctls": {
-          "net.ipv6.conf.all.forwarding": "1",
-          "net.ipv6.conf.all.seg6_enabled": "1",
-          "net.ipv6.conf.default.seg6_enabled": "1",
-          "net.ipv6.conf.all.seg6_require_hmac": "0",
-          "net.ipv6.conf.lo.seg6_enabled": "1"
-        }
+        "srv6": false,
+        "isis_interfaces": [
+          "eth2"
+        ]
       }
     },
     "hosts": {
       "client1": {
         "ipv6": "fc00:1000:1101::10/64",
-        "interface": "eth1",
-        "gateway": "fc00:1000:1101::1"
+        "interface": "eth1"
       },
       "client2": {
         "ipv6": "fc00:1000:1101::20/64",
-        "interface": "eth1",
-        "gateway": "fc00:1000:1101::1"
+        "interface": "eth1"
       },
       "client3": {
         "ipv6": "fc00:1000:1101::30/64",
-        "interface": "eth1",
-        "gateway": "fc00:1000:1101::1"
+        "interface": "eth1"
       },
       "webserver": {
         "ipv6": "fc00:1000:1213::10/64",
-        "interface": "eth1",
-        "gateway": "fc00:1000:1213::1"
+        "interface": "eth1"
       },
       "backup-server": {
         "ipv6": "fc00:1000:1213::20/64",
-        "interface": "eth1",
-        "gateway": "fc00:1000:1213::1"
+        "interface": "eth1"
       },
       "cloudserver": {
         "ipv6": "fc00:1000:1213::30/64",
-        "interface": "eth1",
-        "gateway": "fc00:1000:1213::1"
+        "interface": "eth1"
       }
     },
     "bridges": {
       "sw1": {
-        "bridge": "br0",
         "members": [
-          "eth1",
-          "eth2",
-          "eth3",
-          "eth4"
+          "ce1",
+          "client1",
+          "client2",
+          "client3"
         ]
       },
       "sw2": {
-        "bridge": "br0",
         "members": [
-          "eth1",
-          "eth2",
-          "eth3",
-          "eth4"
+          "backup-server",
+          "ce2",
+          "cloudserver",
+          "webserver"
+        ]
+      }
+    },
+    "localsids": {
+      "edge1": {
+        "source": "deployment/usid/edge1.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:11:100::/128",
+            "behavior": "End.DX6",
+            "interface": "eth1"
+          }
+        ]
+      },
+      "edge4": {
+        "source": "deployment/usid/edge4.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:10:300::/128",
+            "behavior": "End.DX6",
+            "interface": "eth2"
+          }
+        ]
+      },
+      "R2": {
+        "source": "deployment/usid/R2.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:2::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R3": {
+        "source": "deployment/usid/R3.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:3::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R7": {
+        "source": "deployment/usid/R7.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:7::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R1": {
+        "source": "deployment/usid/R1.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:1::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R4": {
+        "source": "deployment/usid/R4.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:4::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R5": {
+        "source": "deployment/usid/R5.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:5::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R6": {
+        "source": "deployment/usid/R6.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:6::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R8": {
+        "source": "deployment/usid/R8.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:8::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "R9": {
+        "source": "deployment/usid/R9.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:9::/48",
+            "behavior": "uN"
+          }
+        ]
+      },
+      "firewall": {
+        "source": "deployment/usid/fw1.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:77::/48",
+            "behavior": "uN",
+            "method": "fallback"
+          }
+        ]
+      },
+      "ids1": {
+        "source": "deployment/usid/ids1.sh",
+        "localsids": [
+          {
+            "sid": "fcbb:3000:82::/48",
+            "behavior": "uN",
+            "method": "fallback"
+          }
+        ]
+      }
+    },
+    "policies": {
+      "edge1": {
+        "source": "deployment/usid/edge1.sh",
+        "policies": [
+          {
+            "name": "BASIC",
+            "destination": "fc00:1000:1213::10/128",
+            "mode": "encap",
+            "segments": [
+              "fcbb:3000:7:6:10:300::"
+            ],
+            "interface": "eth2",
+            "usid_path": [
+              {
+                "usid": "0007",
+                "address": "fcbb:3000:7:6:10:300::",
+                "node": "R7",
+                "behavior": "uN"
+              },
+              {
+                "usid": "0006",
+                "address": "fcbb:3000:6:10:300::",
+                "node": "R6",
+                "behavior": "uN"
+              },
+              {
+                "usid": "0010",
+                "address": "fcbb:3000:10:300::",
+                "node": "edge4",
+                "behavior": "End.DX6"
+              }
+            ],
+            "usid_count": 3,
+            "resolved": true,
+            "egress": "edge4"
+          }
+        ]
+      },
+      "edge4": {
+        "source": "deployment/usid/edge4.sh",
+        "policies": [
+          {
+            "name": "BASIC",
+            "destination": "fc00:1000:1101::/64",
+            "mode": "encap",
+            "segments": [
+              "fcbb:3000:6:7:11:100::"
+            ],
+            "interface": "eth1",
+            "usid_path": [
+              {
+                "usid": "0006",
+                "address": "fcbb:3000:6:7:11:100::",
+                "node": "R6",
+                "behavior": "uN"
+              },
+              {
+                "usid": "0007",
+                "address": "fcbb:3000:7:11:100::",
+                "node": "R7",
+                "behavior": "uN"
+              },
+              {
+                "usid": "0011",
+                "address": "fcbb:3000:11:100::",
+                "node": "edge1",
+                "behavior": "End.DX6"
+              }
+            ],
+            "usid_count": 3,
+            "resolved": true,
+            "egress": "edge1"
+          }
         ]
       }
     },
@@ -1518,16 +855,15 @@
       "edge1-BASIC": {
         "policy": "BASIC",
         "headend": "edge1",
-        "steered_prefix": "fc00:1000:1213::/64",
+        "steered_prefix": "fc00:1000:1213::10/128",
         "mode": "encap",
         "segments": [
-          "fcbb:3000:7:6:77:10:300::"
+          "fcbb:3000:7:6:10:300::"
         ],
-        "container": "fcbb:3000:7:6:77:10:300::",
+        "container": "fcbb:3000:7:6:10:300::",
         "usids": [
           "0007",
           "0006",
-          "0077",
           "0010",
           "0300"
         ],
@@ -1536,41 +872,29 @@
           {
             "node": "edge1",
             "behavior": "H.Encaps",
-            "da_in": "fc00:1000:1213::20",
-            "da_out": "fcbb:3000:7:6:77:10:300::"
+            "da_in": "fc00:1000:1213::10",
+            "da_out": "fcbb:3000:7:6:10:300::"
           },
           {
             "node": "R7",
             "behavior": "uN",
             "matched_sid": "fcbb:3000:7::/48",
-            "install": "required",
-            "da_in": "fcbb:3000:7:6:77:10:300::",
-            "da_out": "fcbb:3000:6:77:10:300::"
+            "da_in": "fcbb:3000:7:6:10:300::",
+            "da_out": "fcbb:3000:6:10:300::"
           },
           {
             "node": "R6",
             "behavior": "uN",
             "matched_sid": "fcbb:3000:6::/48",
-            "install": "required",
-            "da_in": "fcbb:3000:6:77:10:300::",
-            "da_out": "fcbb:3000:77:10:300::"
-          },
-          {
-            "node": "firewall",
-            "behavior": "uN",
-            "matched_sid": "fcbb:3000:77::/48",
-            "install": "conditional",
-            "da_in": "fcbb:3000:77:10:300::",
+            "da_in": "fcbb:3000:6:10:300::",
             "da_out": "fcbb:3000:10:300::"
           },
           {
             "node": "edge4",
             "behavior": "End.DX6",
-            "matched_sid": "fcbb:3000:10:300::/64",
-            "install": "required",
+            "matched_sid": "fcbb:3000:10:300::/128",
             "da_in": "fcbb:3000:10:300::",
-            "da_out": null,
-            "nh6": "fc00:1000:c210::2"
+            "da_out": null
           }
         ],
         "transit_legs": [
@@ -1580,11 +904,11 @@
             "paths": [
               [
                 "ids1",
-                "R1"
+                "R4"
               ],
               [
                 "ids1",
-                "R4"
+                "R1"
               ]
             ]
           },
@@ -1597,16 +921,11 @@
           },
           {
             "from": "R6",
-            "to": "firewall",
-            "paths": [
-              []
-            ]
-          },
-          {
-            "from": "firewall",
             "to": "edge4",
             "paths": [
-              []
+              [
+                "firewall"
+              ]
             ]
           }
         ],
@@ -1616,7 +935,21 @@
           "paths": [
             [
               "ids1",
-              "R1",
+              "R4",
+              "R3",
+              "R6",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R3",
+              "R8",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
               "R2",
               "R6",
               "firewall"
@@ -1625,7 +958,21 @@
               "ids1",
               "R4",
               "R2",
+              "R8",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R7",
               "R6",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R7",
+              "R8",
               "firewall"
             ],
             [
@@ -1637,22 +984,15 @@
             ],
             [
               "ids1",
-              "R4",
+              "R1",
               "R3",
-              "R6",
+              "R8",
               "firewall"
             ],
             [
               "ids1",
               "R1",
-              "R7",
-              "R6",
-              "firewall"
-            ],
-            [
-              "ids1",
-              "R4",
-              "R7",
+              "R2",
               "R6",
               "firewall"
             ],
@@ -1665,8 +1005,15 @@
             ],
             [
               "ids1",
-              "R4",
-              "R2",
+              "R1",
+              "R7",
+              "R6",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R1",
+              "R7",
               "R8",
               "firewall"
             ]
@@ -1676,8 +1023,8 @@
         "traffic": {
           "src_host": "client1",
           "src_addr": "fc00:1000:1101::10",
-          "dst_host": "backup-server",
-          "dst_addr": "fc00:1000:1213::20"
+          "dst_host": "webserver",
+          "dst_addr": "fc00:1000:1213::10"
         },
         "capture_nodes": [
           "R1",
@@ -1693,9 +1040,9 @@
           "encap_bytes": 64,
           "srh_bytes": 24,
           "srh_segments": 1,
-          "usid_shifts": 3,
-          "behaviors_executed": 5,
-          "uncompressed_equivalent_srh_bytes": 72
+          "usid_shifts": 2,
+          "behaviors_executed": 4,
+          "uncompressed_equivalent_srh_bytes": 56
         }
       },
       "edge4-BASIC": {
@@ -1704,14 +1051,12 @@
         "steered_prefix": "fc00:1000:1101::/64",
         "mode": "encap",
         "segments": [
-          "fcbb:3000:77:6:7:4:11:100"
+          "fcbb:3000:6:7:11:100::"
         ],
-        "container": "fcbb:3000:77:6:7:4:11:100",
+        "container": "fcbb:3000:6:7:11:100::",
         "usids": [
-          "0077",
           "0006",
           "0007",
-          "0004",
           "0011",
           "0100"
         ],
@@ -1721,63 +1066,38 @@
             "node": "edge4",
             "behavior": "H.Encaps",
             "da_in": "fc00:1000:1101::10",
-            "da_out": "fcbb:3000:77:6:7:4:11:100"
-          },
-          {
-            "node": "firewall",
-            "behavior": "uN",
-            "matched_sid": "fcbb:3000:77::/48",
-            "install": "conditional",
-            "da_in": "fcbb:3000:77:6:7:4:11:100",
-            "da_out": "fcbb:3000:6:7:4:11:100:0"
+            "da_out": "fcbb:3000:6:7:11:100::"
           },
           {
             "node": "R6",
             "behavior": "uN",
             "matched_sid": "fcbb:3000:6::/48",
-            "install": "required",
-            "da_in": "fcbb:3000:6:7:4:11:100:0",
-            "da_out": "fcbb:3000:7:4:11:100::"
+            "da_in": "fcbb:3000:6:7:11:100::",
+            "da_out": "fcbb:3000:7:11:100::"
           },
           {
             "node": "R7",
             "behavior": "uN",
             "matched_sid": "fcbb:3000:7::/48",
-            "install": "required",
-            "da_in": "fcbb:3000:7:4:11:100::",
-            "da_out": "fcbb:3000:4:11:100::"
-          },
-          {
-            "node": "R4",
-            "behavior": "uN",
-            "matched_sid": "fcbb:3000:4::/48",
-            "install": "required",
-            "da_in": "fcbb:3000:4:11:100::",
+            "da_in": "fcbb:3000:7:11:100::",
             "da_out": "fcbb:3000:11:100::"
           },
           {
             "node": "edge1",
             "behavior": "End.DX6",
-            "matched_sid": "fcbb:3000:11:100::",
-            "install": "required",
+            "matched_sid": "fcbb:3000:11:100::/128",
             "da_in": "fcbb:3000:11:100::",
-            "da_out": null,
-            "nh6": "fc00:1000:c111::2"
+            "da_out": null
           }
         ],
         "transit_legs": [
           {
             "from": "edge4",
-            "to": "firewall",
-            "paths": [
-              []
-            ]
-          },
-          {
-            "from": "firewall",
             "to": "R6",
             "paths": [
-              []
+              [
+                "firewall"
+              ]
             ]
           },
           {
@@ -1789,16 +1109,14 @@
           },
           {
             "from": "R7",
-            "to": "R4",
-            "paths": [
-              []
-            ]
-          },
-          {
-            "from": "R4",
             "to": "edge1",
             "paths": [
               [
+                "R4",
+                "ids1"
+              ],
+              [
+                "R1",
                 "ids1"
               ]
             ]
@@ -1810,23 +1128,9 @@
           "paths": [
             [
               "firewall",
-              "R6",
-              "R2",
-              "R1",
-              "ids1"
-            ],
-            [
-              "firewall",
               "R8",
-              "R2",
-              "R1",
-              "ids1"
-            ],
-            [
-              "firewall",
-              "R6",
               "R3",
-              "R1",
+              "R4",
               "ids1"
             ],
             [
@@ -1838,8 +1142,15 @@
             ],
             [
               "firewall",
-              "R6",
-              "R7",
+              "R8",
+              "R2",
+              "R4",
+              "ids1"
+            ],
+            [
+              "firewall",
+              "R8",
+              "R2",
               "R1",
               "ids1"
             ],
@@ -1847,6 +1158,27 @@
               "firewall",
               "R8",
               "R7",
+              "R4",
+              "ids1"
+            ],
+            [
+              "firewall",
+              "R8",
+              "R7",
+              "R1",
+              "ids1"
+            ],
+            [
+              "firewall",
+              "R6",
+              "R3",
+              "R4",
+              "ids1"
+            ],
+            [
+              "firewall",
+              "R6",
+              "R3",
               "R1",
               "ids1"
             ],
@@ -1859,21 +1191,36 @@
             ],
             [
               "firewall",
-              "R8",
+              "R6",
               "R2",
+              "R1",
+              "ids1"
+            ],
+            [
+              "firewall",
+              "R6",
+              "R7",
               "R4",
+              "ids1"
+            ],
+            [
+              "firewall",
+              "R6",
+              "R7",
+              "R1",
               "ids1"
             ]
           ],
           "hops": 7
         },
         "traffic": {
-          "src_host": "backup-server",
-          "src_addr": "fc00:1000:1213::20",
+          "src_host": "webserver",
+          "src_addr": "fc00:1000:1213::10",
           "dst_host": "client1",
           "dst_addr": "fc00:1000:1101::10"
         },
         "capture_nodes": [
+          "R1",
           "R4",
           "R6",
           "R7",
@@ -1886,9 +1233,9 @@
           "encap_bytes": 64,
           "srh_bytes": 24,
           "srh_segments": 1,
-          "usid_shifts": 4,
-          "behaviors_executed": 6,
-          "uncompressed_equivalent_srh_bytes": 88
+          "usid_shifts": 2,
+          "behaviors_executed": 4,
+          "uncompressed_equivalent_srh_bytes": 56
         }
       }
     }

@@ -49,7 +49,7 @@ def write_report(ctx: dict, cat: dict) -> Path:
         "execution; previous outputs are overwritten)",
         f"- **Knowledge source:** `{state['sources']['topology']}` @ git "
         f"`{state['sources']['git_revision'][:12]}` (via Phase 1 "
-        "expected_state.json)",
+        "collected/ section files)",
         "",
         "Pipeline: knowledge → collect → observe → validate → analyze "
         "→ aggregate → report. Every stage boundary is a JSON artifact in "

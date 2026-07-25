@@ -1,0 +1,117 @@
+{
+  "provenance": {
+    "generated_by": "reporting/exports.py",
+    "generated_at": "2026-07-25T09:59:31.011218Z",
+    "git_revision": "5766087ffcc15457a40c37dd481a1f3e5a01d1ab"
+  },
+  "metric": "Overall Network Performance (composite)",
+  "framing": "Execution Cost is a composite indicator proposed in this thesis and is computed as the equal-weighted mean of normalized execution metrics (Behavior Count, SID Shift Count, Header Overhead, Relative Forwarding Latency, Execution Complexity \u2014 each normalized to [0,1]). Overall Network Performance is likewise a composite indicator proposed in this thesis. Neither is a standard SRv6 metric; read them together with their components, never alone.",
+  "journeys": {
+    "edge1-BASIC": {
+      "value": 1.0,
+      "components": {
+        "rtt_score": {
+          "raw": 0.271,
+          "normalized": null,
+          "weight": 1.0,
+          "reference": "IGP baseline RTT (headend to egress-PE loopback, unsteered) / steered RTT, capped at 1"
+        },
+        "jitter_score": {
+          "raw": 0.079,
+          "normalized": null,
+          "weight": 1.0,
+          "reference": "IGP baseline RTT mdev / steered RTT mdev, capped at 1"
+        },
+        "loss_score": {
+          "raw": 0.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "1 - packet loss fraction"
+        },
+        "hop_efficiency": {
+          "raw": 7,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "IGP shortest router hops / observed router hops, capped at 1"
+        },
+        "determinism": {
+          "raw": 1.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "share of probes on the modal path"
+        },
+        "path_stability": {
+          "raw": 1.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "share of probe windows whose modal path equals the run modal path"
+        },
+        "forwarding_consistency": {
+          "raw": 1.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "share of probes whose path is an acceptable expected path"
+        },
+        "throughput_score": {
+          "raw": null,
+          "normalized": null,
+          "weight": 1.0,
+          "reference": "iperf3 bits/s / throughput_reference_bps, capped at 1; excluded when iperf3 was not run"
+        }
+      }
+    },
+    "edge4-BASIC": {
+      "value": 1.0,
+      "components": {
+        "rtt_score": {
+          "raw": 0.373,
+          "normalized": null,
+          "weight": 1.0,
+          "reference": "IGP baseline RTT (headend to egress-PE loopback, unsteered) / steered RTT, capped at 1"
+        },
+        "jitter_score": {
+          "raw": 0.058,
+          "normalized": null,
+          "weight": 1.0,
+          "reference": "IGP baseline RTT mdev / steered RTT mdev, capped at 1"
+        },
+        "loss_score": {
+          "raw": 0.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "1 - packet loss fraction"
+        },
+        "hop_efficiency": {
+          "raw": 7,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "IGP shortest router hops / observed router hops, capped at 1"
+        },
+        "determinism": {
+          "raw": 1.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "share of probes on the modal path"
+        },
+        "path_stability": {
+          "raw": 1.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "share of probe windows whose modal path equals the run modal path"
+        },
+        "forwarding_consistency": {
+          "raw": 1.0,
+          "normalized": 1.0,
+          "weight": 1.0,
+          "reference": "share of probes whose path is an acceptable expected path"
+        },
+        "throughput_score": {
+          "raw": null,
+          "normalized": null,
+          "weight": 1.0,
+          "reference": "iperf3 bits/s / throughput_reference_bps, capped at 1; excluded when iperf3 was not run"
+        }
+      }
+    }
+  }
+}
