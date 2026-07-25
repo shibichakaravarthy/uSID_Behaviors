@@ -266,6 +266,7 @@ def load_config(config_dir):
     scripts_dir = Path(__file__).resolve().parents[1]
     if str(scripts_dir / "final") not in sys.path:
         sys.path.insert(0, str(scripts_dir / "final"))
+    # pyrefly: ignore [missing-import]
     from packet_capture import generate_journeys
 
     configs = {
