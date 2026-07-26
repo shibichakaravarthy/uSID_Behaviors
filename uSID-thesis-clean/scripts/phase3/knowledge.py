@@ -1,15 +1,3 @@
-"""knowledge.py — Knowledge Loader: the single gateway to Phase 1 knowledge.
-
-Deliberately dumb. Phase 1 parsed the topology, the FRR configs and the
-uSID provisioning scripts into per-section JSON files under
-scripts/phase1/collected/. This module assembles those files into the
-`state` dict Phase 3 depends on — synthesizing the per-policy
-expected_journeys from the current policies (see synthesize.py) — checks it
-carries everything downstream needs, and hands it on unchanged. No other
-Phase 3 module opens the Phase 1 files, and the journeys re-derive
-themselves from whatever policy is deployed now.
-"""
-
 from pathlib import Path
 
 from common import PHASE1_COLLECTED_DIR, log

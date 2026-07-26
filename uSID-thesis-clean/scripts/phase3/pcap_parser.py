@@ -1,25 +1,4 @@
-"""pcap_parser.py — scapy SRv6/ICMPv6 pcap dissector for Phase 3.
 
-`observe.py` reconstructs each probe from per-interface captures via a single
-`parse_pcap(path)` generator. It yields one record per ICMPv6-carrying IPv6
-frame, splitting the outer (transport / encapsulation) header from the inner
-(original) header so the observer can tell an encapsulated sighting from a
-bare one and pair packets across hops by their ICMPv6 (id, seq).
-
-Record shape (only what observe.py reads):
-    {
-      "time":   float,                 # capture timestamp (host clock)
-      "length": int,                   # frame bytes on the wire
-      "outer":  {"src", "dst", "hop_limit"},
-      "srh":    {"segments": [...], "segments_left": int} | None,
-      "inner":  {"icmpv6_type": int, "icmp_id": int, "icmp_seq": int,
-                 # "src"/"dst" present ONLY when an inner IPv6 header exists
-                 ["src", "dst"]},
-    }
-
-Same scapy layers overhead.py uses — one dissection implementation for the
-project.
-"""
 
 from scapy.all import rdpcap
 from scapy.layers.inet6 import (ICMPv6EchoReply, ICMPv6EchoRequest, IPv6,

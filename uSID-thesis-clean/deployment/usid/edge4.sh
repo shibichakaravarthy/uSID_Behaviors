@@ -10,7 +10,4 @@ ip -6 route add fcbb:3000:10:300:: encap seg6local action End.DX6 nh6 fc00:1000:
 # uSID: fcbb:3000 | 0006 | 0007 | 0004 | 0011 | 0100
 # WAN leg: FW→R6 (200 km, degraded)
 ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-ip -6 route add fc00:1000:1101::/64 \
-  encap seg6 mode encap \
-  segs fcbb:3000:6:7:11:100:: \
-  dev eth1
+ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:6:7:11:100:: dev eth1

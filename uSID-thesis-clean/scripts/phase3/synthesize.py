@@ -1,29 +1,16 @@
-"""synthesize.py — assemble Phase 3's `state` from Phase 1's JSON outputs.
-
-Phase 1 (`scripts/phase1/info_collector.py`) writes one JSON file per
-section into `scripts/phase1/collected/` — experiment, topology, routers,
-hosts, localsids, policies. Phase 3 used to consume a single pre-assembled
-`expected_state.json` (with a synthesized `expected_journeys` section) that
-Phase 1 no longer produces. This module rebuilds that same `state`
-structure directly from the collected section files, deriving
-`expected_journeys` from the policies as they stand right now — so the
-model self-corrects whenever the deployed policy changes.
-
-Nothing here re-reads configs or touches the lab: it is pure knowledge
-assembly over Phase 1's outputs, using the shared uSID arithmetic
-(`usid_math`) for the per-hop destination evolution and a bridge-transparent
-topology graph for the equal-cost transit legs and the IGP baseline.
-"""
-
 from collections import deque
-from ipaddress import IPv6Interface, IPv6Network
 from pathlib import Path
 
 import usid_math
-from common import PHASE1_COLLECTED_DIR, git_revision, read_json
+from common import PHASE1_COLLECTED_DIR, REPO_ROOT, read_json
 
 SECTION_FILES = ("experiment", "topology", "routers", "hosts",
                  "localsids", "policies")
+
+# Phase 2's execution records: the authoritative source of program identity
+# and traffic endpoints.
+PHASE2_EXECUTION_DIR = (REPO_ROOT / "scripts" / "phase2" / "results"
+                        / "execution")
 
 # Sensible defaults for the descriptive experiment fields Phase 1's
 # experiment.json does not carry (only `scenario` is consumed downstream).
@@ -96,36 +83,42 @@ def _shortest_intermediates(adj: dict, src: str, dst: str) -> list[list[str]]:
     return paths
 
 
-# ── host resolution ──────────────────────────────────────────────────────
+# ── program identity and traffic (produced by Phase 2) ───────────────────
 
-def _host_for_destination(destination: str, hosts: dict) -> tuple:
-    """The (host, address) a policy's steered prefix delivers to: an exact
-    /128 endpoint if named, otherwise the first host inside the subnet."""
-    network = IPv6Network(destination, strict=False)
-    exact = network.prefixlen == 128
-    for name, info in hosts.items():
-        addr = IPv6Interface(info["ipv6"]).ip
-        if exact and addr == network.network_address:
-            return name, str(addr)
-        if not exact and addr in network:
-            return name, str(addr)
-    return None, None
+def _load_programs(execution_dir: Path | None = None) -> dict:
+    """Phase 2's program definitions, keyed by (headend, policy name).
 
-
-def _source_host(headend: str, dst_host: str, hosts: dict,
-                 adj: dict) -> tuple:
-    """The first host whose shortest path to the destination is steered
-    through this headend (so its traffic actually exercises the policy)."""
-    for name, info in hosts.items():
-        if name == dst_host:
+    Reads the execution records as an artefact; nothing is imported from
+    Phase 2, so the phases share an interface rather than an implementation.
+    """
+    directory = Path(execution_dir) if execution_dir else PHASE2_EXECUTION_DIR
+    programs = {}
+    if not directory.is_dir():
+        return programs
+    for path in sorted(directory.glob("*.json")):
+        if path.name == "summary.json":
             continue
-        for path in _shortest_intermediates(adj, name, dst_host):
-            if headend in ([name] + path + [dst_host]):
-                return name, str(IPv6Interface(info["ipv6"]).ip)
-    for name, info in hosts.items():             # fallback: any other host
-        if name != dst_host:
-            return name, str(IPv6Interface(info["ipv6"]).ip)
-    return None, None
+        try:
+            program = read_json(path).get("program") or {}
+        except (OSError, ValueError):
+            continue
+        if program.get("program_id") and program.get("headend"):
+            programs[(program["headend"], program.get("policy_name"))] = program
+    return programs
+
+
+def _traffic_of(program: dict) -> dict:
+    """Phase 2's traffic block in the key names Phase 3's consumers expect.
+
+    A mapping, not a re-derivation: observe.py and collect.py read
+    src_host/src_addr/dst_host/dst_addr, so the names are translated while
+    the values stay Phase 2's.
+    """
+    traffic = program.get("traffic") or {}
+    return {"src_host": traffic.get("source"),
+            "src_addr": traffic.get("source_address"),
+            "dst_host": traffic.get("destination"),
+            "dst_addr": traffic.get("destination_address")}
 
 
 # ── per-policy journey synthesis ─────────────────────────────────────────
@@ -181,14 +174,13 @@ def _overhead(segments: list, waypoints: list) -> dict:
     }
 
 
-def _journey(headend: str, policy: dict, hosts: dict, routers: dict,
+def _journey(headend: str, policy: dict, program: dict, routers: dict,
              localsids: dict, adj: dict) -> tuple:
     container = policy["segments"][0]
-    dst_host, dst_addr = _host_for_destination(policy["destination"], hosts)
-    src_host, src_addr = _source_host(headend, dst_host, hosts, adj)
+    traffic = _traffic_of(program)
 
     waypoints = _waypoints(headend, container, policy["usid_path"],
-                           dst_addr, routers, localsids)
+                           traffic["dst_addr"], routers, localsids)
     waypoint_nodes = [w["node"] for w in waypoints]
 
     transit_legs = []
@@ -217,12 +209,13 @@ def _journey(headend: str, policy: dict, hosts: dict, routers: dict,
         "transit_legs": transit_legs,
         "igp_shortest": {"from": headend, "to": egress, "paths": igp,
                          "hops": igp_hops},
-        "traffic": {"src_host": src_host, "src_addr": src_addr,
-                    "dst_host": dst_host, "dst_addr": dst_addr},
+        "traffic": traffic,
         "capture_nodes": capture_nodes,
         "expected_overhead": _overhead(policy["segments"], waypoints),
     }
-    return f"{headend}-{policy['name']}", journey
+    # Phase 2's program identifier, so the two phases key the same program
+    # by construction rather than by two derivations happening to agree.
+    return program["program_id"], journey
 
 
 # ── state assembly ───────────────────────────────────────────────────────
@@ -258,17 +251,30 @@ def build_state(collected_dir: Path | None = None) -> dict:
     localsids = sections["localsids"]
     adj = _build_graph(topology)
 
+    programs = _load_programs()
+    if not programs:
+        raise SystemExit(
+            f"no Phase 2 execution records under {PHASE2_EXECUTION_DIR} — "
+            "Phase 3 observes an execution, and takes each program's "
+            "identity and traffic endpoints from Phase 2 rather than "
+            "re-deriving them. Run scripts/phase2/run.py first.")
+
     expected_journeys: dict[str, dict] = {}
     for headend, entry in sections["policies"].items():
         for policy in entry.get("policies", []):
-            journey_id, journey = _journey(headend, policy, hosts, routers,
+            program = programs.get((headend, policy.get("name")))
+            if program is None:
+                raise SystemExit(
+                    f"policy {policy.get('name')!r} on {headend} has no "
+                    f"Phase 2 execution record under {PHASE2_EXECUTION_DIR} "
+                    "— regenerate it with scripts/phase2/run.py")
+            journey_id, journey = _journey(headend, policy, program, routers,
                                            localsids, adj)
             expected_journeys[journey_id] = journey
 
     return {
         "experiment": {**EXPERIMENT_DEFAULTS, **sections["experiment"]},
-        "sources": {"topology": topology.get("source"),
-                    "git_revision": git_revision()},
+        "sources": {"topology": topology.get("source")},
         "topology": topology,
         "routers": routers,
         "hosts": hosts,

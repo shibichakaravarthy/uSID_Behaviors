@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""
-Packet Observation Engine (overhead.py)
-
-Reads SRv6 lab captures based on an observation plan, dumps raw immutable
-records to CSV and TXT, and reconstructs the Packet Evolution Trace.
-"""
 
 import csv
 import json
@@ -29,8 +23,14 @@ except ImportError as e:
 SCRIPT_DIR = Path(__file__).resolve().parent
 PHASE1_DIR = SCRIPT_DIR.parent / "phase1"
 DEFAULT_PLAN_PATH = PHASE1_DIR / "observation_plan.json"
+DEFAULT_CONFIG_DIR = PHASE1_DIR / "collected"
 DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "outputs"
 DEFAULT_CAPTURE_DIR = PHASE1_DIR / "results" / "observation_packets" / "pcaps"
+
+# packet_capture.py sits beside this file; keep it importable however the
+# script is launched.
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
 
 # ==========================================
@@ -40,6 +40,18 @@ def load_observation_plan(plan_path):
     """Loads the observation plan containing all configured journeys."""
     with open(plan_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def derive_journeys_from_configs(config_dir=DEFAULT_CONFIG_DIR):
+    try:
+        # pyrefly: ignore [missing-import]
+        from packet_capture import generate_journeys, load_configs
+    except ImportError as e:
+        raise RuntimeError(
+            f"cannot import the journey planner from {SCRIPT_DIR}: {e}"
+        ) from e
+
+    return generate_journeys(load_configs(config_dir))
 
 
 def iter_journeys(plan):
@@ -88,11 +100,20 @@ def expand_capture_points(journey_plan):
     return nodes
 
 
+def normalize_node_entry(node):
+    entry = dict(node)
+    name = entry["name"]
+    interface = entry["interface"]
+    entry.setdefault("direction", "BOTH")
+    entry.setdefault("pcap", str(DEFAULT_CAPTURE_DIR / f"{name}_{interface}.pcap"))
+    return entry
+
+
 def journey_nodes(journey_plan):
     """Return the capture entries regardless of which plan schema is present."""
     nodes = journey_plan.get("nodes")
     if nodes:
-        return nodes
+        return [normalize_node_entry(node) for node in nodes]
     return expand_capture_points(journey_plan)
 
 
@@ -336,15 +357,18 @@ def save_packet_trace(packet_trace, journey_id, output_path):
 def main():
     plan_file = DEFAULT_PLAN_PATH
 
-    if not plan_file.exists():
-        print(f"Error: {plan_file} not found. Run Info_collector.py first.")
-        return 1
-
-    plan = load_observation_plan(plan_file)
-
     try:
-        journeys = iter_journeys(plan)
-    except TypeError as e:
+        if plan_file.exists():
+            journeys = iter_journeys(load_observation_plan(plan_file))
+        else:
+            if not DEFAULT_CONFIG_DIR.is_dir():
+                print(
+                    f"Error: {DEFAULT_CONFIG_DIR} not found. "
+                    "Run info_collector.py first."
+                )
+                return 1
+            journeys = derive_journeys_from_configs()
+    except (TypeError, RuntimeError, OSError, json.JSONDecodeError) as e:
         print(f"Error: {e}")
         return 1
 

@@ -1,0 +1,323 @@
+{
+  "phase": "Phase 6 \u2014 Behaviour Interpretation",
+  "question": "Why did the verified behaviour occur, and what operational behaviour does it reveal about the executed SRv6 network program?",
+  "generated_utc": "2026-07-26T13:45:06.355575+00:00",
+  "note": "interpretations explain verified behaviour; they contain no evaluative judgement, which belongs to Phase 7",
+  "inputs": {
+    "programs": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/phase2/results/execution",
+    "verification": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/phase5/results/verification.json",
+    "evidence_summary": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/phase4/results/evidence/evidence_summary.json"
+  },
+  "programs": {
+    "edge1-BASIC": {
+      "program_id": "edge1-BASIC",
+      "objective": {
+        "source": "declared",
+        "statement": "client \u2192 Site B servers"
+      },
+      "total_probes": 180,
+      "narratives": [
+        {
+          "narrative_id": "path-steering",
+          "title": "Explicit path steering",
+          "verified_behaviour": {
+            "properties": [
+              "Forwarding Path"
+            ],
+            "verification_ratio": 1.0,
+            "waypoint_chain": [
+              "edge1",
+              "R7",
+              "R6",
+              "edge4"
+            ],
+            "observed_router_path": [
+              "edge1",
+              "ids1",
+              "R1",
+              "R7",
+              "R6",
+              "firewall",
+              "edge4"
+            ]
+          },
+          "operational_consequences": {
+            "programmed_waypoints": [
+              "edge1",
+              "R7",
+              "R6",
+              "edge4"
+            ],
+            "transit_nodes": [
+              "ids1",
+              "R1",
+              "firewall"
+            ],
+            "observed_router_hops": 7,
+            "unsteered_shortest_hops": 7,
+            "hop_count_delta": 0,
+            "unsteered_equal_cost_alternatives": 12,
+            "observed_distinct_paths": 1,
+            "nodes_not_traversed": [
+              "R2",
+              "R3",
+              "R4",
+              "R8"
+            ]
+          },
+          "interpretation": "The packet traversed edge1, R7, R6, edge4 because the segment list named those nodes as waypoints, so the path was determined by the program rather than by destination-based forwarding; the remaining nodes (ids1, R1, firewall) were traversed as transit between consecutive waypoints. As a consequence the router hop count was 7, the same as the shortest unsteered path \u2014 the program selected one of 12 equal-cost paths rather than lengthening the route, and R2, R3, R4, R8 were not traversed despite appearing in an equal-cost alternative. What the program removed is the forwarding system's freedom to choose among those alternatives: 1 distinct path(s) were observed across 180 executions. This held in all 180 observed executions."
+        },
+        {
+          "narrative_id": "usid-advancement",
+          "title": "uSID advancement",
+          "verified_behaviour": {
+            "properties": [
+              "SID Order",
+              "SID Transition Count",
+              "Destination Evolution"
+            ],
+            "verification_ratio": 1.0,
+            "expected_sid_order": [
+              "0007",
+              "0006"
+            ],
+            "expected_transitions": 2
+          },
+          "operational_consequences": {
+            "transitions_observed": [
+              "R7 (0006)",
+              "R6 (0010)"
+            ],
+            "destination_evolution": [
+              {
+                "node": "edge1",
+                "destination": "fcbb:3000:7:6:10:300::",
+                "active_sid": "0007"
+              },
+              {
+                "node": "ids1",
+                "destination": "fcbb:3000:7:6:10:300::",
+                "active_sid": "0007"
+              },
+              {
+                "node": "R1",
+                "destination": "fcbb:3000:7:6:10:300::",
+                "active_sid": "0007"
+              },
+              {
+                "node": "R7",
+                "destination": "fcbb:3000:6:10:300::",
+                "active_sid": "0006"
+              },
+              {
+                "node": "R6",
+                "destination": "fcbb:3000:10:300::",
+                "active_sid": "0010"
+              },
+              {
+                "node": "firewall",
+                "destination": "fcbb:3000:10:300::",
+                "active_sid": "0010"
+              }
+            ]
+          },
+          "interpretation": "The outer destination address changed 2 times because each uN function consumed the active micro-SID and advanced the container by one position, producing the SID sequence 0007 \u2192 0006. The destination address therefore carried the remaining program at every hop, and each router read its own instruction from the address it received. This held in all 180 observed executions."
+        },
+        {
+          "narrative_id": "srh-invariance",
+          "title": "Segment Routing Header invariance",
+          "verified_behaviour": {
+            "properties": [
+              "Destination Evolution"
+            ],
+            "verification_ratio": 1.0,
+            "segment_list_length": 1
+          },
+          "operational_consequences": {
+            "segments_left_values_observed": [
+              0
+            ],
+            "encapsulated_hops": 6
+          },
+          "interpretation": "Segments Left remained 0 at every one of the 6 encapsulated hops because the program was carried as a single segment rather than as a list of 6 of them: with one entry in the Segment Routing Header there is nothing further for the pointer to advance to. The program instead advanced in the destination address, which is why the header stayed constant while the destination changed. This held in all 180 observed executions."
+        },
+        {
+          "narrative_id": "encapsulation-lifecycle",
+          "title": "Encapsulation lifecycle",
+          "verified_behaviour": {
+            "properties": [
+              "Encapsulation",
+              "Decapsulation",
+              "Final Delivery"
+            ],
+            "verification_ratio": 1.0,
+            "headend": "edge1",
+            "egress": "edge4",
+            "terminal_behavior": "End.DX6"
+          },
+          "operational_consequences": {
+            "bytes_added_at_headend": 64,
+            "hops_carrying_encapsulation": 6,
+            "delivered_to": "webserver"
+          },
+          "interpretation": "The original packet was carried inside an outer IPv6 header for 6 hops, adding 64 bytes at edge1, because the program is expressed in the outer header and the inner packet is not modified while it travels. At edge4 the End.DX6 behaviour removed that outer header, so the packet delivered to webserver was the original IPv6 packet and the steering was not visible to the endpoint. This held in all 180 observed executions."
+        }
+      ]
+    },
+    "edge4-BASIC": {
+      "program_id": "edge4-BASIC",
+      "objective": {
+        "source": "declared",
+        "statement": "server \u2192 Site A clients"
+      },
+      "total_probes": 180,
+      "narratives": [
+        {
+          "narrative_id": "path-steering",
+          "title": "Explicit path steering",
+          "verified_behaviour": {
+            "properties": [
+              "Forwarding Path"
+            ],
+            "verification_ratio": 1.0,
+            "waypoint_chain": [
+              "edge4",
+              "R6",
+              "R7",
+              "edge1"
+            ],
+            "observed_router_path": [
+              "edge4",
+              "firewall",
+              "R6",
+              "R7",
+              "R4",
+              "ids1",
+              "edge1"
+            ]
+          },
+          "operational_consequences": {
+            "programmed_waypoints": [
+              "edge4",
+              "R6",
+              "R7",
+              "edge1"
+            ],
+            "transit_nodes": [
+              "firewall",
+              "R4",
+              "ids1"
+            ],
+            "observed_router_hops": 7,
+            "unsteered_shortest_hops": 7,
+            "hop_count_delta": 0,
+            "unsteered_equal_cost_alternatives": 12,
+            "observed_distinct_paths": 1,
+            "nodes_not_traversed": [
+              "R1",
+              "R2",
+              "R3",
+              "R8"
+            ]
+          },
+          "interpretation": "The packet traversed edge4, R6, R7, edge1 because the segment list named those nodes as waypoints, so the path was determined by the program rather than by destination-based forwarding; the remaining nodes (firewall, R4, ids1) were traversed as transit between consecutive waypoints. As a consequence the router hop count was 7, the same as the shortest unsteered path \u2014 the program selected one of 12 equal-cost paths rather than lengthening the route, and R1, R2, R3, R8 were not traversed despite appearing in an equal-cost alternative. What the program removed is the forwarding system's freedom to choose among those alternatives: 1 distinct path(s) were observed across 180 executions. This held in all 180 observed executions."
+        },
+        {
+          "narrative_id": "usid-advancement",
+          "title": "uSID advancement",
+          "verified_behaviour": {
+            "properties": [
+              "SID Order",
+              "SID Transition Count",
+              "Destination Evolution"
+            ],
+            "verification_ratio": 1.0,
+            "expected_sid_order": [
+              "0006",
+              "0007"
+            ],
+            "expected_transitions": 2
+          },
+          "operational_consequences": {
+            "transitions_observed": [
+              "R6 (0007)",
+              "R7 (0011)"
+            ],
+            "destination_evolution": [
+              {
+                "node": "edge4",
+                "destination": "fcbb:3000:6:7:11:100::",
+                "active_sid": "0006"
+              },
+              {
+                "node": "firewall",
+                "destination": "fcbb:3000:6:7:11:100::",
+                "active_sid": "0006"
+              },
+              {
+                "node": "R6",
+                "destination": "fcbb:3000:7:11:100::",
+                "active_sid": "0007"
+              },
+              {
+                "node": "R7",
+                "destination": "fcbb:3000:11:100::",
+                "active_sid": "0011"
+              },
+              {
+                "node": "R4",
+                "destination": "fcbb:3000:11:100::",
+                "active_sid": "0011"
+              },
+              {
+                "node": "ids1",
+                "destination": "fcbb:3000:11:100::",
+                "active_sid": "0011"
+              }
+            ]
+          },
+          "interpretation": "The outer destination address changed 2 times because each uN function consumed the active micro-SID and advanced the container by one position, producing the SID sequence 0006 \u2192 0007. The destination address therefore carried the remaining program at every hop, and each router read its own instruction from the address it received. This held in all 180 observed executions."
+        },
+        {
+          "narrative_id": "srh-invariance",
+          "title": "Segment Routing Header invariance",
+          "verified_behaviour": {
+            "properties": [
+              "Destination Evolution"
+            ],
+            "verification_ratio": 1.0,
+            "segment_list_length": 1
+          },
+          "operational_consequences": {
+            "segments_left_values_observed": [
+              0
+            ],
+            "encapsulated_hops": 6
+          },
+          "interpretation": "Segments Left remained 0 at every one of the 6 encapsulated hops because the program was carried as a single segment rather than as a list of 6 of them: with one entry in the Segment Routing Header there is nothing further for the pointer to advance to. The program instead advanced in the destination address, which is why the header stayed constant while the destination changed. This held in all 180 observed executions."
+        },
+        {
+          "narrative_id": "encapsulation-lifecycle",
+          "title": "Encapsulation lifecycle",
+          "verified_behaviour": {
+            "properties": [
+              "Encapsulation",
+              "Decapsulation",
+              "Final Delivery"
+            ],
+            "verification_ratio": 1.0,
+            "headend": "edge4",
+            "egress": "edge1",
+            "terminal_behavior": "End.DX6"
+          },
+          "operational_consequences": {
+            "bytes_added_at_headend": 64,
+            "hops_carrying_encapsulation": 6,
+            "delivered_to": "client1"
+          },
+          "interpretation": "The original packet was carried inside an outer IPv6 header for 6 hops, adding 64 bytes at edge4, because the program is expressed in the outer header and the inner packet is not modified while it travels. At edge1 the End.DX6 behaviour removed that outer header, so the packet delivered to client1 was the original IPv6 packet and the steering was not visible to the endpoint. This held in all 180 observed executions."
+        }
+      ]
+    }
+  }
+}

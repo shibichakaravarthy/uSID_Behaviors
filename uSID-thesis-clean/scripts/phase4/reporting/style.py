@@ -1,22 +1,4 @@
-"""reporting/style.py — one figure style for every Phase 3 thesis figure.
 
-Publication conventions (IEEE/ACM-style measurement figures):
-  white surface, 300 DPI, hairline solid grid, thin marks, one axis per
-  plot (never dual axes), a legend whenever two or more series share a
-  plot, selective direct labels, and units in every axis label.
-
-Color rules:
-  one journey = one fixed categorical color, assigned in sorted-journey
-  order and never re-assigned by any figure (color follows the entity);
-  gray is reserved for references — expected values, baselines, classic
-  uncompressed SRv6 equivalents, transit hops.
-
-The four categorical slots were validated with the dataviz six-checks
-script against the white surface (worst adjacent CVD ΔE 24.2, ≥12
-target). Aqua/yellow sit below 3:1 contrast on white, so every figure
-ships with its CSV table twin and a legend — identity is never
-color-alone.
-"""
 
 from pathlib import Path
 

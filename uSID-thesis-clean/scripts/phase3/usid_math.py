@@ -1,15 +1,3 @@
-"""usid_math.py — pure functions for uSID (NEXT-C-SID) address arithmetic.
-
-A uSID *container* is one 128-bit IPv6 address that carries an entire
-micro-program (RFC 9800): a 32-bit locator block followed by consecutive
-16-bit micro-SIDs, zero-padded at the tail. Consuming the *active* uSID
-(the one immediately after the block) is a 16-bit left shift of everything
-after the block, with zero fill — the End.uN forwarding primitive.
-
-This lab's geometry (from the behavior registry): block fcbb:3000::/32,
-lblen 32, nflen 16.
-"""
-
 import ipaddress
 
 BLOCK_BITS = 32          # locator-block length (lblen)

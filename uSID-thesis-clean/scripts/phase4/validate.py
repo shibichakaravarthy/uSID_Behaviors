@@ -1,46 +1,8 @@
-"""validate.py — Observation Validation: expected journey vs observed journey.
 
-The explicit comparison stage between facts and expectation. observe.py is
-expectation-blind; this module aligns each reconstructed probe against the
-Phase 1 expected journey and records, per probe:
-
-  behavior_match  — the observed (node, behavior) sequence equals the
-                    expected waypoint chain (execution order included);
-  path_match      — the observed router path equals one acceptable
-                    expected path (waypoints joined by any enumerated
-                    equal-cost IGP transit alternative — ECMP legs make
-                    several paths acceptable, and which one the kernel
-                    picked is an observation, not an error);
-  da_match        — at every behavior waypoint the observed outer
-                    destination equals the arithmetically expected one;
-  shift_match     — the observed number of uN operations equals the
-                    expected uSID shift count;
-  deviations      — human-readable list of every disagreement.
-
-This is the framework's single comparison engine: no other module compares
-expected against observed. It also publishes the `expected` block (the
-programmed policy's descriptors) so the analysis stage reads only observed
-data plus this artifact, never the Phase 1 model directly.
-
-validation.json record layout:
-{ "journeys": { "<journey_id>": {
-      "expected_behaviors": [[node, behavior], ...],
-      "expected": {behaviors, shifts, encap_bytes,
-                   uncompressed_equivalent_srh_bytes, srh_segments,
-                   srh_bytes, micro_sids},
-      "acceptable_paths": [[router, ...], ...],
-      "probes": [ {probe_id, behavior_match, path_match, da_match,
-                   shift_match, observed_behaviors, observed_shifts,
-                   observed_path, matched_path, deviations: [str, ...]}, ...],
-      "summary": {probes, completed, behavior_match, path_match, da_match,
-                  shift_match, observed_path_counts} } } }
-
-The analyzers consume these ratios and expected values instead of
-re-deriving them.
-"""
 
 from itertools import product
 
+# pyrefly: ignore [missing-import]
 from common import log, provenance, write_json
 
 # wire operations that are SRv6 behaviors (order is the executed program)

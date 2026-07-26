@@ -1,27 +1,3 @@
-"""collect.py — Traffic Generation + Runtime Data Collection.
-
-For every expected journey this module (a) arms tcpdump sidecars on every
-data interface of every capture node named by the journey plus the two
-traffic endpoints, (b) snapshots read-only router state as run evidence
-(never verification), (c) drives ordinary ICMPv6 probe traffic from the
-journey's source host — the uSID program is exercised by the network
-itself, Phase 3 never crafts SRv6 headers — plus repeated traceroutes,
-an optional iperf3 run, and an IGP baseline ping (headend router →
-egress-PE loopback, a destination no policy steers, so it measures the
-plain IS-IS path the SR-TE policy is compared against), and (d) collects
-the pcaps and writes a collection manifest.
-
-Everything downstream of this module works offline from raw/ — reruns and
-figure tweaks never need the lab again.
-
-Traffic and capture are one module because they must be temporally
-coordinated: the captures bracket the probe window.
-
-Fail-soft rule: a capture point or optional tool that fails is recorded in
-the manifest and skipped; only a probe that produces no traffic at all is
-fatal (there would be nothing to observe).
-"""
-
 import json
 import re
 import subprocess

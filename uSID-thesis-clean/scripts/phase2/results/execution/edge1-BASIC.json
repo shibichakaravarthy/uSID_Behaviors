@@ -1,0 +1,119 @@
+{
+  "phase": "Phase 2 \u2014 Network Program Execution",
+  "question": "Was the intended network program successfully executed?",
+  "program": {
+    "program_id": "edge1-BASIC",
+    "policy_name": "BASIC",
+    "objective": "client \u2192 Site B servers",
+    "headend": "edge1",
+    "ingress_node": "edge1",
+    "egress_node": "edge4",
+    "steered_destination": "fc00:1000:1213::10/128",
+    "encapsulation_mode": "encap",
+    "segment_list": [
+      "fcbb:3000:7:6:10:300::"
+    ],
+    "output_interface": "eth2",
+    "usid_path": [
+      {
+        "usid": "0007",
+        "address": "fcbb:3000:7:6:10:300::",
+        "node": "R7",
+        "behavior": "uN"
+      },
+      {
+        "usid": "0006",
+        "address": "fcbb:3000:6:10:300::",
+        "node": "R6",
+        "behavior": "uN"
+      },
+      {
+        "usid": "0010",
+        "address": "fcbb:3000:10:300::",
+        "node": "edge4",
+        "behavior": "End.DX6"
+      }
+    ],
+    "usid_count": 3,
+    "resolved": true,
+    "declared_in": "deployment/usid/edge1.sh",
+    "traffic": {
+      "source": "client1",
+      "source_address": "fc00:1000:1101::10",
+      "source_interface": "eth1",
+      "destination": "webserver",
+      "destination_address": "fc00:1000:1213::10",
+      "destination_candidates": [
+        "webserver"
+      ],
+      "path": [
+        "client1",
+        "sw1",
+        "ce1",
+        "edge1",
+        "ids1",
+        "R1",
+        "R2",
+        "R6",
+        "firewall",
+        "edge4",
+        "ce2",
+        "sw2",
+        "webserver"
+      ]
+    },
+    "definition_problem": null,
+    "executable": true
+  },
+  "policy_configuration": {
+    "configured": true,
+    "checks": [
+      {
+        "check": "headend-reachable",
+        "ok": true,
+        "expected": "edge1 container running",
+        "observed": "running"
+      },
+      {
+        "check": "steering-policy-present",
+        "ok": true,
+        "expected": "encap seg6 route for fc00:1000:1213::10/128",
+        "observed": "installed"
+      },
+      {
+        "check": "segment-list-matches",
+        "ok": true,
+        "expected": "['fcbb:3000:7:6:10:300::']",
+        "observed": "['fcbb:3000:7:6:10:300::']"
+      },
+      {
+        "check": "output-interface-matches",
+        "ok": true,
+        "expected": "dev eth2",
+        "observed": "dev eth2"
+      },
+      {
+        "check": "encap-mode-matches",
+        "ok": true,
+        "expected": "mode encap",
+        "observed": "mode encap"
+      }
+    ],
+    "route": "fc00:1000:1213::10  encap seg6 mode encap segs 1 [ fcbb:3000:7:6:10:300:: ] dev eth2 metric 1024 pref medium"
+  },
+  "execution": {
+    "status": "EXECUTED",
+    "started_utc": "2026-07-26T08:18:42.224556+00:00",
+    "duration_s": 4.04,
+    "source": "client1",
+    "destination": "webserver",
+    "destination_address": "fc00:1000:1213::10",
+    "traffic_type": "ICMPv6 echo",
+    "packets_sent": 20,
+    "packets_received": 20,
+    "loss_percent": 0.0,
+    "exit_code": 0,
+    "errors": []
+  },
+  "recorded_utc": "2026-07-26T08:18:46.260305+00:00"
+}

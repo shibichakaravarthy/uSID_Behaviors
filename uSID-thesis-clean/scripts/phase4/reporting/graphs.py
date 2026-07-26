@@ -14,6 +14,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
+# pyrefly: ignore [missing-import]
 from common import log
 from reporting import style
 from reporting.exports import (encapsulated_nodes, forwarding_latency_samples,

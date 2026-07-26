@@ -32,19 +32,11 @@ set -e
 # End.uN, but all basic paths (ids1 is inline but not in the SID container)
 # continue to function normally.
 ip -6 route del fcbb:3000:82::/48 2>/dev/null || true
-if ip -6 route add fcbb:3000:82::/48 \
-    encap seg6local action End flavors next-csid lblen 32 nflen 16 \
-    dev eth0 2>/dev/null; then
+if ip -6 route add fcbb:3000:82::/48 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 2>/dev/null; then
     echo "[ids1] End.uN installed via seg6local (iproute2 next-csid)"
 else
     echo "[ids1] WARNING: seg6local next-csid unsupported — node acts as plain IPv6 transit"
 fi
-
-# IS-IS End.X conflict workaround (also requires next-csid; skip gracefully).
-ip -6 route del fcbb:3000:82:1::/64 metric 1 2>/dev/null || true
-ip -6 route add fcbb:3000:82:1::/64 \
-    encap seg6local action End flavors next-csid lblen 32 nflen 16 \
-    dev eth0 metric 1 2>/dev/null || true
 
 # ── Enable IPv6 forwarding ────────────────────────────────────────────────────
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null

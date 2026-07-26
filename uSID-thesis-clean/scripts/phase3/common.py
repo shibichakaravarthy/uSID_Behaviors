@@ -1,22 +1,3 @@
-"""common.py — shared plumbing for the SRv6 Observation framework.
-
-Imported by both phases (Phase 4 adds this directory to sys.path):
-
-  Phase 3 (evidence): loads the Phase 1 collected/ section files (the only
-  knowledge source), assembles them — synthesizing the expected journeys
-  from the current policies — into its `state`, generates ordinary probe
-  traffic through the already-deployed lab, captures the packets at every
-  expected hop, and reconstructs the observed facts. It never parses
-  configs, never verifies deployment, and never modifies routing.
-
-  Phase 4 (interpretation): reads Phase 3's stored evidence and turns it
-  into validation, metrics, composite indicators, and thesis figures.
-
-Toolchain: Python stdlib, plus scapy for pcap dissection (pcap_parser.py)
-and matplotlib in Phase 4 reporting only. The FRR images carry no tcpdump,
-so captures run in nicolaka/netshoot sidecars attached to each node's
-network namespace.
-"""
 
 import hashlib
 import json
@@ -37,8 +18,27 @@ PHASE1_COLLECTED_DIR = REPO_ROOT / "scripts" / "phase1" / "collected"
 
 RESULTS_ROOT = FRAMEWORK_ROOT / "results"
 
-LAB_NAME = "uSID-lab"
-LAB_PREFIX = f"clab-{LAB_NAME}-"                            # containerlab names
+
+def _lab_prefix() -> str:
+    """Containerlab name prefix, taken from the topology's own name.
+
+    Read from Phase 1's collected topology rather than written here, so the
+    phase follows whichever lab it was given. An absent artefact yields an
+    empty prefix; knowledge.load() reads the same file moments later and
+    reports the missing Phase 1 output properly, so this never surfaces as a
+    confusing docker error.
+
+    Derived once at import because collect.py binds LAB_PREFIX by value via
+    a from-import; a later reassignment would not reach it.
+    """
+    try:
+        topology = json.loads((PHASE1_COLLECTED_DIR / "topology.json").read_text())
+        return f"clab-{topology['name']}-"
+    except (OSError, KeyError, json.JSONDecodeError):
+        return ""
+
+
+LAB_PREFIX = _lab_prefix()                                  # containerlab names
 SIDECAR_IMAGE = "nicolaka/netshoot"
 SIDECAR_PREFIX = "p3cap-"
 
@@ -111,11 +111,6 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def git_revision() -> str:
-    rc, out = try_run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"])
-    return out.strip() if rc == 0 else "unknown"
-
-
 def stamp(node: str | None = None) -> dict:
     """Observation timestamp convention (same contract as Phases 1-2):
     every collected artifact carries this stamp."""
@@ -128,8 +123,7 @@ def stamp(node: str | None = None) -> dict:
 def provenance(generator: str, **extra) -> dict:
     """Every generated artifact records how it was produced (generated
     artifacts, never hand-edited)."""
-    return {"generated_by": generator, "generated_at": utc_now(),
-            "git_revision": git_revision(), **extra}
+    return {"generated_by": generator, "generated_at": utc_now(), **extra}
 
 
 def load_pcap_parser():

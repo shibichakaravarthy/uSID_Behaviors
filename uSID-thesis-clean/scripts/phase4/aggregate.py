@@ -15,6 +15,7 @@ components are the result, the composite is the abstract of it.
 
 from pathlib import Path
 
+# pyrefly: ignore [missing-import]
 from common import log, provenance, read_json, write_json
 
 # analysis weights live with Phase 4 (this directory)

@@ -1,0 +1,121 @@
+{
+  "phase": "Phase 2 \u2014 Network Program Execution",
+  "question": "Was the intended network program successfully executed?",
+  "program": {
+    "program_id": "edge4-BASIC",
+    "policy_name": "BASIC",
+    "objective": "server \u2192 Site A clients",
+    "headend": "edge4",
+    "ingress_node": "edge4",
+    "egress_node": "edge1",
+    "steered_destination": "fc00:1000:1101::/64",
+    "encapsulation_mode": "encap",
+    "segment_list": [
+      "fcbb:3000:6:7:11:100::"
+    ],
+    "output_interface": "eth1",
+    "usid_path": [
+      {
+        "usid": "0006",
+        "address": "fcbb:3000:6:7:11:100::",
+        "node": "R6",
+        "behavior": "uN"
+      },
+      {
+        "usid": "0007",
+        "address": "fcbb:3000:7:11:100::",
+        "node": "R7",
+        "behavior": "uN"
+      },
+      {
+        "usid": "0011",
+        "address": "fcbb:3000:11:100::",
+        "node": "edge1",
+        "behavior": "End.DX6"
+      }
+    ],
+    "usid_count": 3,
+    "resolved": true,
+    "declared_in": "deployment/usid/edge4.sh",
+    "traffic": {
+      "source": "backup-server",
+      "source_address": "fc00:1000:1213::20",
+      "source_interface": "eth1",
+      "destination": "client1",
+      "destination_address": "fc00:1000:1101::10",
+      "destination_candidates": [
+        "client1",
+        "client2",
+        "client3"
+      ],
+      "path": [
+        "backup-server",
+        "sw2",
+        "ce2",
+        "edge4",
+        "firewall",
+        "R6",
+        "R2",
+        "R1",
+        "ids1",
+        "edge1",
+        "ce1",
+        "sw1",
+        "client1"
+      ]
+    },
+    "definition_problem": null,
+    "executable": true
+  },
+  "policy_configuration": {
+    "configured": true,
+    "checks": [
+      {
+        "check": "headend-reachable",
+        "ok": true,
+        "expected": "edge4 container running",
+        "observed": "running"
+      },
+      {
+        "check": "steering-policy-present",
+        "ok": true,
+        "expected": "encap seg6 route for fc00:1000:1101::/64",
+        "observed": "installed"
+      },
+      {
+        "check": "segment-list-matches",
+        "ok": true,
+        "expected": "['fcbb:3000:6:7:11:100::']",
+        "observed": "['fcbb:3000:6:7:11:100::']"
+      },
+      {
+        "check": "output-interface-matches",
+        "ok": true,
+        "expected": "dev eth1",
+        "observed": "dev eth1"
+      },
+      {
+        "check": "encap-mode-matches",
+        "ok": true,
+        "expected": "mode encap",
+        "observed": "mode encap"
+      }
+    ],
+    "route": "fc00:1000:1101::/64  encap seg6 mode encap segs 1 [ fcbb:3000:6:7:11:100:: ] dev eth1 metric 1024 pref medium"
+  },
+  "execution": {
+    "status": "EXECUTED",
+    "started_utc": "2026-07-26T08:18:46.409469+00:00",
+    "duration_s": 4.03,
+    "source": "backup-server",
+    "destination": "client1",
+    "destination_address": "fc00:1000:1101::10",
+    "traffic_type": "ICMPv6 echo",
+    "packets_sent": 20,
+    "packets_received": 20,
+    "loss_percent": 0.0,
+    "exit_code": 0,
+    "errors": []
+  },
+  "recorded_utc": "2026-07-26T08:18:50.437751+00:00"
+}

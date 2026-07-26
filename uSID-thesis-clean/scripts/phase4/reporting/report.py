@@ -13,6 +13,7 @@ documentation cannot drift from what was produced.
 
 from pathlib import Path
 
+# pyrefly: ignore [missing-import]
 from common import log, utc_now
 from reporting.catalog import DIMENSION_DIRS
 
@@ -194,15 +195,20 @@ def write_report(ctx: dict, cat: dict) -> Path:
               "references and weights live in `weights.json`.", ""]
 
     lines += ["## Appendix — artifact map", "",
-              "- `observations/` — knowledge snapshot, per-probe journey "
-              "records, expected-vs-observed validation (+ CSV twins)",
+              "- `observations/` — expected-vs-observed validation "
+              "(+ CSV twins)",
               "- `observations/observations_summary.csv` — the master "
               "observation table: one row per captured hop of every probe "
               "(journey, probe, hop, router, behavior, DA, Segments Left, "
               "timestamps, SRH presence, active SID, remaining container) "
               "— every metric traces back to these rows",
-              "- `raw/<journey>/` — pcaps, ping/traceroute output, router "
-              "snapshots, collection manifest",
+              "- `evidence/` — the per-event evidence records and their "
+              "derived per-program summary",
+              "- `../phase3/results/observations/` — the Phase 3 evidence "
+              "this report is derived from: knowledge snapshot and "
+              "per-probe journey records (read-only input)",
+              "- `../phase3/results/raw/<journey>/` — pcaps, ping/traceroute "
+              "output, router snapshots, collection manifest",
               "- `analysis/` — the four dimension artifacts and merged "
               "`metrics.json` (stage boundaries)",
               "- `summary.json` / `metrics.json` — composite indicators / "
@@ -223,13 +229,17 @@ def write_report(ctx: dict, cat: dict) -> Path:
 def write_readme(ctx: dict, cat: dict) -> Path:
     root = ctx["root"]
     lines = [
-        "# Phase 3 results — latest execution",
+        "# Phase 4 results — latest interpretation",
         "",
         f"Generated {utc_now()}. **This directory always holds the latest "
         "framework execution**: every run regenerates and overwrites all "
         "JSON artifacts, CSV tables, figures, and the report. Create a "
         "manual backup of this directory before re-running if an "
         "experiment must be preserved.",
+        "",
+        "Everything here is derived. The evidence it is derived from lives "
+        "in `scripts/phase3/results/` (`observations/`, `raw/`) and is "
+        "never written to by Phase 4.",
         "",
         "## Layout",
         "",
@@ -239,15 +249,23 @@ def write_readme(ctx: dict, cat: dict) -> Path:
     for dim in DIMENSION_DIRS.values():
         lines.append(f"├── {dim}/".ljust(38) + "json/  tables/  graphs/")
     lines += [
-        "├── observations/" .ljust(38) + "knowledge, per-probe records, "
-        "validation, observations_summary.csv (master table)",
-        "├── raw/".ljust(38) + "pcaps, ping/traceroute, manifests",
+        "├── observations/" .ljust(38) + "validation.json + CSV tables, "
+        "observations_summary.csv (master table)",
+        "├── evidence/".ljust(38) + "per-event records + derived summary",
         "├── analysis/".ljust(38) + "stage artifacts (4 dimensions + "
         "metrics.json)",
         "├── report/report.md".ljust(38) + "the narrative report",
         "├── metrics.json · summary.json".ljust(38) + "merged metrics · "
         "composite indicators",
         "└── README.md".ljust(38) + "this catalog (generated)",
+        "```",
+        "",
+        "Input evidence (read-only, produced by `scripts/phase3/run.py`):",
+        "",
+        "```",
+        "../phase3/results/",
+        "├── observations/".ljust(38) + "knowledge.json, observations.json",
+        "└── raw/".ljust(38) + "pcaps, ping/traceroute, manifests",
         "```",
         "",
         "Every metric is published three ways in its dimension directory: "

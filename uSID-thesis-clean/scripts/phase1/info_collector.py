@@ -1,28 +1,9 @@
 #!/usr/bin/env python3
-"""Phase 1 - Information Collector.
-
-Reads the static configuration of the uSID lab (Containerlab topology YAML,
-FRR configs, uSID provisioning scripts) and writes JSON files describing the
-*declared* network state. It answers only "what was configured?" - what
-actually happens at runtime is Phase 2's concern.
-
-Scope is the uSID scenario only, so the topology file is fixed rather than
-selectable: the other scenarios in topology/ describe different experiments
-and would produce a differently-shaped state.
-
-Collectors are independent - each reads its own sources and returns its own
-structure:
-
-    collect_topology()   - nodes and links, from the YAML
-    collect_routers()    - identity, locator, IS-IS interfaces, from frr.conf
-    collect_localsids()  - declared LocalSIDs, from the provisioning scripts
-    collect_policies()   - declared steering policies, from the same scripts
-    collect_hosts()      - endpoint addressing, from the YAML exec commands
-"""
 
 import argparse
 import ipaddress
 import json
+import platform
 import re
 import sys
 from pathlib import Path
@@ -36,10 +17,14 @@ TOPOLOGY_FILE = REPOSITORY_ROOT / "topology" / "uSID.yml"
 FRR_CONFIG_MARKER = "/etc/frr/frr.conf"
 PROVISIONING_MARKER = "/deployment/usid/"
 
+# The kernel release of the machine this runs on. Containerlab nodes are
+# containers, so they execute this kernel rather than one of their own.
+KERNEL_RELEASE_FILE = Path("/proc/sys/kernel/osrelease")
+
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
 
-def classify_node_role(node_name, node_spec):
+def classify_node_role(node_spec):
     """Human-readable label only. Nothing downstream branches on this value."""
     if "labels" in node_spec and "role" in node_spec["labels"]:
         return node_spec["labels"]["role"]
@@ -90,52 +75,55 @@ def find_bind(node_spec, marker):
     return None
 
 
-def split_usid_carrier(segment, block_len, node_len):
-    """The uSIDs packed into one segment, most significant first.
+def walk_usid_carrier(segment, block_len, node_len):
+    """Yield (uSID, destination address) for each hop a carrier encodes.
 
     A uSID carrier is one IPv6 address holding a block prefix followed by a
     list of fixed-width uSIDs. The list ends at the first all-zero uSID (the
     End-of-Carrier marker), so trailing zeros are not hops.
 
+    Each uN hop shifts the carrier left by one uSID, so the address yielded
+    with hop N is the block prefix followed by the uSIDs still pending - the
+    destination that hop actually sees.
+
     The split is purely positional: it cannot tell a node uSID from the
     function bits of a terminating SID, so a carrier ending in an End.DX6
     SID yields one entry too many. resolve_usid_path() is what resolves
-    this - it stops at the first non-uN behavior, which consumes those bits
-    as part of the matched LocalSID rather than reading them as a hop.
+    this - it stops at the first terminating behavior, which consumes those
+    bits as part of the matched LocalSID rather than reading them as a hop.
     """
     try:
         value = int(ipaddress.IPv6Address(segment))
     except ValueError:
-        return []
+        return
+    block = (value >> (128 - block_len)) << (128 - block_len)
+    tail_mask = (1 << (128 - block_len)) - 1
+
+    # Read the uSIDs out of the carrier and repack them on their own, so the
+    # bits past the End-of-Carrier marker cannot ride along in the shift.
     usids = []
-    for offset in range(block_len, 128, node_len):
-        shift = 128 - offset - node_len
-        if shift < 0:
-            break
-        usid = (value >> shift) & ((1 << node_len) - 1)
+    pending = 0
+    for position, offset in enumerate(range(block_len, 128 - node_len + 1, node_len)):
+        usid = (value >> (128 - offset - node_len)) & ((1 << node_len) - 1)
         if usid == 0:
             break
         usids.append(usid)
-    return usids
+        pending |= usid << (128 - block_len - (position + 1) * node_len)
+
+    for usid in usids:
+        yield usid, ipaddress.IPv6Address(block | pending)
+        pending = (pending << node_len) & tail_mask
 
 
-def shift_usid_carrier(segment, usids, consumed, block_len, node_len):
-    """The destination address a carrier presents after `consumed` uSID hops.
+def is_terminating_behavior(behavior):
+    """Whether a behavior consumes the carrier rather than forwarding it on.
 
-    Each uN hop shifts the carrier left by one uSID, so the address seen by
-    hop N is the block prefix followed by the uSIDs still pending.
+    uN shifts the carrier and hands the packet to the next hop; anything else
+    declared here (End.DX6 today, End.DT4/End.DX4/End.B6 if the lab grows)
+    ends the SRv6 path. Both the uSID walk and the policy's `resolved` flag
+    ask this question, so the rule lives in one place.
     """
-    try:
-        block = int(ipaddress.IPv6Address(segment)) >> (128 - block_len)
-    except ValueError:
-        return None
-    value = block << (128 - block_len)
-    for position, usid in enumerate(usids[consumed:]):
-        shift = 128 - block_len - (position + 1) * node_len
-        if shift < 0:
-            break
-        value |= usid << shift
-    return ipaddress.IPv6Address(value)
+    return bool(behavior) and behavior != "uN"
 
 
 def drop_covered_localsids(localsids):
@@ -391,6 +379,11 @@ def parse_policy_script(script_path):
         destination, mode, segments, device = match.groups()
         policy = {
             "name": pending_name,
+            # The rest of the label comment: the intent the experimenter
+            # recorded for this policy. Retained rather than consumed, because
+            # impact assessment can only judge a measured effect against a
+            # declared objective, and this is where one is declared.
+            "description": pending_description,
             "destination": destination,
             "mode": mode,
             # iproute2 takes a comma-separated segment list; a uSID policy
@@ -432,6 +425,53 @@ def describe_destination_mismatch(destination, description):
             f"/{declared}; the route is authoritative")
 
 
+# The Dockerfile is where the FRR version is actually decided: the branch it
+# clones, the extra-version string the build stamps onto it, and the patch it
+# applies. The image tag only names the result.
+FRR_BRANCH_REGEX = re.compile(r"--branch\s+frr-(\S+)")
+FRR_EXTRA_VERSION_REGEX = re.compile(r"--with-pkg-extra-version=(\S+)")
+FRR_PATCH_REGEX = re.compile(r"git apply\b[^\n]*?(\S+\.patch)")
+
+
+def read_kernel_release():
+    """Kernel release of the host, or None if it cannot be read.
+
+    Containerlab nodes are containers, so every node's SRv6 data plane is this
+    one kernel - which behaviors exist at all (End flavors next-csid, End.DX6)
+    is a property of it, not of anything the topology declares. Nothing in the
+    repository records it, so unlike every other field here it is read from the
+    running host, and it describes the machine the collector runs on rather
+    than the lab.
+    """
+    try:
+        return KERNEL_RELEASE_FILE.read_text().strip() or None
+    except OSError:
+        return platform.release() or None
+
+
+def parse_dockerfile(dockerfile_path):
+    """Extract the FRR version and applied patches from an image Dockerfile."""
+    parsed = {"base_version": None, "extra_version": None, "patches": []}
+    try:
+        text = dockerfile_path.read_text()
+    except OSError:
+        return parsed
+
+    lines = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+    body = "\n".join(lines)
+
+    match = FRR_BRANCH_REGEX.search(body)
+    if match:
+        parsed["base_version"] = match.group(1)
+    match = FRR_EXTRA_VERSION_REGEX.search(body)
+    if match:
+        parsed["extra_version"] = match.group(1)
+    parsed["patches"] = sorted({
+        Path(name).name for name in FRR_PATCH_REGEX.findall(body)
+    })
+    return parsed
+
+
 def parse_host_exec(execution_commands):
     """Extract a host's IPv6 address and the interface it is assigned to."""
     host = {}
@@ -465,7 +505,7 @@ def collect_topology(topology_data, topology_file):
         node_spec = node_spec or {}
         collected_nodes[node_name] = {
             "kind": node_spec.get("kind", "linux"),
-            "role": classify_node_role(node_name, node_spec),
+            "role": classify_node_role(node_spec),
             "interfaces": sorted(node_interfaces.get(node_name, ())),
         }
 
@@ -538,15 +578,12 @@ def resolve_usid_path(policy, locator, routers, localsids):
     block_len = locator.get("block_len", 32)
     node_len = locator.get("node_len", 16)
 
+    width = node_len // 4
+
     hops = []
     for segment in policy["segments"]:
-        usids = split_usid_carrier(segment, block_len, node_len)
-        for index in range(len(usids)):
-            address = shift_usid_carrier(segment, usids, index, block_len, node_len)
-            if address is None:
-                break
-            width = node_len // 4
-            hop = {"usid": f"{usids[index]:0{width}x}", "address": str(address),
+        for usid, address in walk_usid_carrier(segment, block_len, node_len):
+            hop = {"usid": f"{usid:0{width}x}", "address": str(address),
                    "node": None, "behavior": None}
             found = match_localsid(address, localsids)
             if found:
@@ -555,8 +592,7 @@ def resolve_usid_path(policy, locator, routers, localsids):
             else:
                 hop["node"] = match_locator(address, routers)
             hops.append(hop)
-            # Anything other than a transit uN consumes the carrier.
-            if hop["behavior"] and hop["behavior"] != "uN":
+            if is_terminating_behavior(hop["behavior"]):
                 return hops
     return hops
 
@@ -589,8 +625,7 @@ def collect_policies(topology_data, config_dir, routers, localsids):
             policy["usid_count"] = len(hops)
             # Resolved means the walk reached a terminating behavior, i.e. an
             # egress was identified rather than the path running out of uSIDs.
-            policy["resolved"] = bool(last and last["behavior"]
-                                      and last["behavior"] != "uN")
+            policy["resolved"] = bool(last and is_terminating_behavior(last["behavior"]))
             policy["egress"] = last["node"] if policy["resolved"] else None
 
         policies[node_name] = {
@@ -600,6 +635,63 @@ def collect_policies(topology_data, config_dir, routers, localsids):
     return policies
 
 
+def collect_frr(topology_data):
+    """FRR version and build provenance of the routers, from the Dockerfile.
+
+    The routers run locally built images, named by their tags in the topology
+    and defined by `docker/<repository>/Dockerfile`. The version is taken from
+    that Dockerfile rather than from the tag, because it is the build that
+    decides it: an upstream branch plus the extra-version suffix the configure
+    step stamps on, which is what `show version` reports.
+
+    Only the image that builds FRR carries these markers; the service images
+    (usid-fw, usid-ids) derive FROM it and so run the same FRR, which is why
+    every router image is listed but one supplies the version.
+    """
+    images = sorted({
+        node_spec.get("image") for node_spec in
+        (spec or {} for spec in topology_data["topology"]["nodes"].values())
+        if find_bind(node_spec, FRR_CONFIG_MARKER) and node_spec.get("image")
+    })
+    frr = {"images": images}
+
+    for image in images:
+        repository, _, tag = image.partition(":")
+        dockerfile = REPOSITORY_ROOT / "docker" / repository / "Dockerfile"
+        build = parse_dockerfile(dockerfile) if dockerfile.exists() else None
+        if not build or not build["base_version"]:
+            continue
+        frr.update({
+            "image": image,
+            "source": relative_to_root(dockerfile),
+            "version": build["base_version"] + (build["extra_version"] or ""),
+            "base_version": build["base_version"],
+            "extra_version": build["extra_version"],
+            "patches": build["patches"],
+        })
+        # The tag is a label the build was given, not something the build
+        # enforces; where the two disagree the Dockerfile is authoritative.
+        if tag and tag not in ("latest", build["base_version"]):
+            frr["image_note"] = (f"image tagged {tag} but the Dockerfile builds "
+                                 f"{build['base_version']}; the Dockerfile is "
+                                 f"authoritative")
+        break
+    return frr
+
+
+def collect_platform(topology_data):
+    """The kernel and FRR versions the declared behaviors actually run on."""
+    return {
+        "kernel": {
+            "release": read_kernel_release(),
+            # Recorded so a reader can tell this apart from the fields that
+            # come out of the repository: it is the host at collection time.
+            "source": "collection host",
+        },
+        "frr": collect_frr(topology_data),
+    }
+
+
 def collect_hosts(topology_data):
     """Endpoint addressing for every non-router, non-bridge node."""
     hosts = {}
@@ -607,7 +699,7 @@ def collect_hosts(topology_data):
         node_spec = node_spec or {}
         if find_bind(node_spec, FRR_CONFIG_MARKER):
             continue
-        if classify_node_role(node_name, node_spec) == "bridge":
+        if classify_node_role(node_spec) == "bridge":
             continue
         host = parse_host_exec(node_spec.get("exec", []) or [])
         if host:
@@ -627,12 +719,14 @@ def collect(topology_file=TOPOLOGY_FILE):
     # nodes, so they must be collected after both.
     policies = collect_policies(topology_data, config_dir, routers, localsids)
     hosts = collect_hosts(topology_data)
+    platform_versions = collect_platform(topology_data)
 
     return {
         "experiment": {
             "routing_protocol": "ISIS",
             "locator_block": derive_locator_block(routers),
         },
+        "platform": platform_versions,
         "topology": topology,
         "routers": routers,
         "localsids": localsids,
@@ -668,6 +762,10 @@ def print_summary(state, written):
     print(f"  policies: {len(policies)} on {len(state['policies'])} nodes "
           f"({sum(1 for p in policies if p['resolved'])} resolved to an egress)")
     print(f"  locator block: {state['experiment']['locator_block']}")
+    frr = state["platform"]["frr"]
+    print(f"  kernel: {state['platform']['kernel']['release'] or 'unknown'}")
+    print(f"  FRR: {frr.get('version') or 'unknown'} "
+          f"(image {frr.get('image') or 'none'})")
     for path in written:
         print(f"  wrote {path}")
 
@@ -676,8 +774,9 @@ def print_summary(state, written):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Phase 1 information collector (uSID scenario, "
-                    f"{relative_to_root(TOPOLOGY_FILE)})")
+        description="Phase 1, Environment Characterization: describe the "
+                    "prepared uSID environment from its static configuration "
+                    f"({relative_to_root(TOPOLOGY_FILE)})")
     parser.add_argument(
         "-o", "--outdir", default=str(Path(__file__).parent / "collected"),
         help="directory for the generated JSON files")
