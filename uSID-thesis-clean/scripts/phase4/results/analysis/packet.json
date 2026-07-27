@@ -1,20 +1,19 @@
 {
   "provenance": {
     "generated_by": "analysis/packet.py",
-    "generated_at": "2026-07-26T13:44:06.802737Z",
-    "git_revision": "fc057e6228cb06ccd9bc588b457fbc45cb435f8b"
+    "generated_at": "2026-07-27T00:54:45.389949Z"
   },
   "journeys": {
-    "edge1-BASIC": {
+    "edge1-Explicit": {
       "srh_lifetime": {
         "hops_modal": 6,
         "microseconds": {
-          "median": 123.50082397460938,
-          "q1": 113.96408081054688,
-          "q3": 131.07061386108398,
+          "median": 2012.014389038086,
+          "q1": 1962.602138519287,
+          "q3": 2086.6990089416504,
           "n": 180,
-          "min": 79.87022399902344,
-          "max": 193.8343048095703
+          "min": 1835.1078033447266,
+          "max": 2281.9042205810547
         },
         "presence": [
           {
@@ -38,7 +37,7 @@
             "srh_present": true
           },
           {
-            "node": "R6",
+            "node": "R8",
             "srh_present": true
           },
           {
@@ -63,27 +62,27 @@
         },
         {
           "node": "edge1",
-          "da_out": "fcbb:3000:7:6:10:300::"
+          "da_out": "fcbb:3000:1:7:8:10:100:0"
         },
         {
           "node": "ids1",
-          "da_out": "fcbb:3000:7:6:10:300::"
+          "da_out": "fcbb:3000:1:7:8:10:100:0"
         },
         {
           "node": "R1",
-          "da_out": "fcbb:3000:7:6:10:300::"
+          "da_out": "fcbb:3000:7:8:10:100::"
         },
         {
           "node": "R7",
-          "da_out": "fcbb:3000:6:10:300::"
+          "da_out": "fcbb:3000:8:10:100::"
         },
         {
-          "node": "R6",
-          "da_out": "fcbb:3000:10:300::"
+          "node": "R8",
+          "da_out": "fcbb:3000:10:100::"
         },
         {
           "node": "firewall",
-          "da_out": "fcbb:3000:10:300::"
+          "da_out": "fcbb:3000:10:100::"
         },
         {
           "node": "edge4",
@@ -97,22 +96,24 @@
       "sid_evolution": [
         {
           "node": "edge1",
-          "active_sid": "0007",
+          "active_sid": "0001",
           "remaining_usids": [
+            "0001",
             "0007",
-            "0006",
+            "0008",
             "0010",
-            "0300"
+            "0100"
           ]
         },
         {
           "node": "ids1",
-          "active_sid": "0007",
+          "active_sid": "0001",
           "remaining_usids": [
+            "0001",
             "0007",
-            "0006",
+            "0008",
             "0010",
-            "0300"
+            "0100"
           ]
         },
         {
@@ -120,26 +121,26 @@
           "active_sid": "0007",
           "remaining_usids": [
             "0007",
-            "0006",
+            "0008",
             "0010",
-            "0300"
+            "0100"
           ]
         },
         {
           "node": "R7",
-          "active_sid": "0006",
+          "active_sid": "0008",
           "remaining_usids": [
-            "0006",
+            "0008",
             "0010",
-            "0300"
+            "0100"
           ]
         },
         {
-          "node": "R6",
+          "node": "R8",
           "active_sid": "0010",
           "remaining_usids": [
             "0010",
-            "0300"
+            "0100"
           ]
         },
         {
@@ -147,7 +148,7 @@
           "active_sid": "0010",
           "remaining_usids": [
             "0010",
-            "0300"
+            "0100"
           ]
         }
       ],
@@ -170,7 +171,7 @@
             "segments_left": 0
           },
           {
-            "node": "R6",
+            "node": "R8",
             "segments_left": 0
           },
           {
@@ -182,16 +183,16 @@
         "note": "a one-segment uSID container never moves Segments Left \u2014 the program advances in the DA, not the SRH"
       }
     },
-    "edge4-BASIC": {
+    "edge4-Explicit": {
       "srh_lifetime": {
-        "hops_modal": 6,
+        "hops_modal": 11,
         "microseconds": {
-          "median": 126.00421905517578,
-          "q1": 110.86463928222656,
-          "q3": 133.99124145507812,
+          "median": 5562.067031860352,
+          "q1": 5429.02946472168,
+          "q3": 5712.747573852539,
           "n": 180,
-          "min": 47.92213439941406,
-          "max": 200.03318786621094
+          "min": 5068.063735961914,
+          "max": 6130.218505859375
         },
         "presence": [
           {
@@ -207,7 +208,11 @@
             "srh_present": true
           },
           {
-            "node": "R6",
+            "node": "R8",
+            "srh_present": true
+          },
+          {
+            "node": "firewall",
             "srh_present": true
           },
           {
@@ -215,7 +220,23 @@
             "srh_present": true
           },
           {
-            "node": "R4",
+            "node": "R8",
+            "srh_present": true
+          },
+          {
+            "node": "R7",
+            "srh_present": true
+          },
+          {
+            "node": "R1",
+            "srh_present": true
+          },
+          {
+            "node": "R7",
+            "srh_present": true
+          },
+          {
+            "node": "R1",
             "srh_present": true
           },
           {
@@ -240,22 +261,42 @@
         },
         {
           "node": "edge4",
-          "da_out": "fcbb:3000:6:7:11:100::"
+          "da_out": "fcbb:3000:8:7:1:11:100:0"
         },
         {
           "node": "firewall",
-          "da_out": "fcbb:3000:6:7:11:100::"
+          "da_out": "fcbb:3000:8:7:1:11:100:0"
         },
         {
-          "node": "R6",
-          "da_out": "fcbb:3000:7:11:100::"
+          "node": "R8",
+          "da_out": "fcbb:3000:7:1:11:100::"
+        },
+        {
+          "node": "firewall",
+          "da_out": "fcbb:3000:7:1:11:100::"
+        },
+        {
+          "node": "R7",
+          "da_out": "fcbb:3000:1:11:100::"
+        },
+        {
+          "node": "R8",
+          "da_out": "fcbb:3000:1:11:100::"
+        },
+        {
+          "node": "R7",
+          "da_out": "fcbb:3000:1:11:100::"
+        },
+        {
+          "node": "R1",
+          "da_out": "fcbb:3000:11:100::"
         },
         {
           "node": "R7",
           "da_out": "fcbb:3000:11:100::"
         },
         {
-          "node": "R4",
+          "node": "R1",
           "da_out": "fcbb:3000:11:100::"
         },
         {
@@ -274,29 +315,77 @@
       "sid_evolution": [
         {
           "node": "edge4",
-          "active_sid": "0006",
+          "active_sid": "0008",
           "remaining_usids": [
-            "0006",
+            "0008",
             "0007",
+            "0001",
             "0011",
             "0100"
           ]
         },
         {
           "node": "firewall",
-          "active_sid": "0006",
+          "active_sid": "0008",
           "remaining_usids": [
-            "0006",
+            "0008",
             "0007",
+            "0001",
             "0011",
             "0100"
           ]
         },
         {
-          "node": "R6",
+          "node": "R8",
           "active_sid": "0007",
           "remaining_usids": [
             "0007",
+            "0001",
+            "0011",
+            "0100"
+          ]
+        },
+        {
+          "node": "firewall",
+          "active_sid": "0007",
+          "remaining_usids": [
+            "0007",
+            "0001",
+            "0011",
+            "0100"
+          ]
+        },
+        {
+          "node": "R7",
+          "active_sid": "0001",
+          "remaining_usids": [
+            "0001",
+            "0011",
+            "0100"
+          ]
+        },
+        {
+          "node": "R8",
+          "active_sid": "0001",
+          "remaining_usids": [
+            "0001",
+            "0011",
+            "0100"
+          ]
+        },
+        {
+          "node": "R7",
+          "active_sid": "0001",
+          "remaining_usids": [
+            "0001",
+            "0011",
+            "0100"
+          ]
+        },
+        {
+          "node": "R1",
+          "active_sid": "0011",
+          "remaining_usids": [
             "0011",
             "0100"
           ]
@@ -310,7 +399,7 @@
           ]
         },
         {
-          "node": "R4",
+          "node": "R1",
           "active_sid": "0011",
           "remaining_usids": [
             "0011",
@@ -337,7 +426,11 @@
             "segments_left": 0
           },
           {
-            "node": "R6",
+            "node": "R8",
+            "segments_left": 0
+          },
+          {
+            "node": "firewall",
             "segments_left": 0
           },
           {
@@ -345,7 +438,23 @@
             "segments_left": 0
           },
           {
-            "node": "R4",
+            "node": "R8",
+            "segments_left": 0
+          },
+          {
+            "node": "R7",
+            "segments_left": 0
+          },
+          {
+            "node": "R1",
+            "segments_left": 0
+          },
+          {
+            "node": "R7",
+            "segments_left": 0
+          },
+          {
+            "node": "R1",
             "segments_left": 0
           },
           {

@@ -3,35 +3,41 @@
     "source": "deployment/usid/edge1.sh",
     "policies": [
       {
-        "name": "BASIC",
+        "name": "Explicit",
         "description": "client \u2192 Site B servers",
         "destination": "fc00:1000:1213::10/128",
         "mode": "encap",
         "segments": [
-          "fcbb:3000:7:6:10:300::"
+          "fcbb:3000:1:7:8:10:100::"
         ],
         "interface": "eth2",
         "usid_path": [
           {
-            "usid": "0007",
-            "address": "fcbb:3000:7:6:10:300::",
-            "node": "R7",
-            "behavior": "uN"
+            "usid": "0001",
+            "address": "fcbb:3000:1:7:8:10:100:0",
+            "node": "R1",
+            "behavior": "uA"
           },
           {
-            "usid": "0006",
-            "address": "fcbb:3000:6:10:300::",
-            "node": "R6",
-            "behavior": "uN"
+            "usid": "0007",
+            "address": "fcbb:3000:7:8:10:100::",
+            "node": "R7",
+            "behavior": "uA"
+          },
+          {
+            "usid": "0008",
+            "address": "fcbb:3000:8:10:100::",
+            "node": "R8",
+            "behavior": "uA"
           },
           {
             "usid": "0010",
-            "address": "fcbb:3000:10:300::",
+            "address": "fcbb:3000:10:100::",
             "node": "edge4",
             "behavior": "End.DX6"
           }
         ],
-        "usid_count": 3,
+        "usid_count": 4,
         "resolved": true,
         "egress": "edge4"
       }
@@ -41,26 +47,32 @@
     "source": "deployment/usid/edge4.sh",
     "policies": [
       {
-        "name": "BASIC",
+        "name": "Explicit",
         "description": "server \u2192 Site A clients",
         "destination": "fc00:1000:1101::/64",
         "mode": "encap",
         "segments": [
-          "fcbb:3000:6:7:11:100::"
+          "fcbb:3000:8:7:1:11:100::"
         ],
         "interface": "eth1",
         "usid_path": [
           {
-            "usid": "0006",
-            "address": "fcbb:3000:6:7:11:100::",
-            "node": "R6",
-            "behavior": "uN"
+            "usid": "0008",
+            "address": "fcbb:3000:8:7:1:11:100:0",
+            "node": "R8",
+            "behavior": "uA"
           },
           {
             "usid": "0007",
-            "address": "fcbb:3000:7:11:100::",
+            "address": "fcbb:3000:7:1:11:100::",
             "node": "R7",
-            "behavior": "uN"
+            "behavior": "uA"
+          },
+          {
+            "usid": "0001",
+            "address": "fcbb:3000:1:11:100::",
+            "node": "R1",
+            "behavior": "uA"
           },
           {
             "usid": "0011",
@@ -69,7 +81,7 @@
             "behavior": "End.DX6"
           }
         ],
-        "usid_count": 3,
+        "usid_count": 4,
         "resolved": true,
         "egress": "edge1"
       }

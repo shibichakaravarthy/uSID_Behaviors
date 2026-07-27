@@ -115,15 +115,71 @@ def walk_usid_carrier(segment, block_len, node_len):
         pending = (pending << node_len) & tail_mask
 
 
+# ── SRv6 endpoint behaviors ─────────────────────────────────────────────────
+# Every seg6local behavior the collector understands, with the two properties
+# downstream code needs. Recognising a new behavior is a single row here;
+# nothing else special-cases a behavior name.
+#
+#   forwarding : shifts/forwards the carrier on. False means it terminates the
+#                encapsulation (decap or egress), which ends the uSID walk.
+#   bound      : its `dev`/`nh6` is the forwarding decision, so the SID is
+#                recorded as bound to that interface. FIB- and table-driven
+#                behaviors take a `dev` argument iproute2 does not forward on,
+#                so it is not part of the SID.
+#
+# `End` with the next-csid flavor is the uSID End (reported as uN) and `End.X`
+# with next-csid is the uSID End.X (reported as uA); either keyword without the
+# flavor is the uncompressed behavior. Keys are the names the collector reports,
+# which for every behavior but uN/uA are also the token the kernel route carries.
+SEG6LOCAL_BEHAVIORS = {
+    "uN":      {"forwarding": True,  "bound": False},
+    "uA":      {"forwarding": True,  "bound": True},
+    "End":     {"forwarding": True,  "bound": False},
+    "End.X":   {"forwarding": True,  "bound": True},
+    "End.T":   {"forwarding": True,  "bound": False},
+    "End.DX6": {"forwarding": False, "bound": True},
+    "End.DX4": {"forwarding": False, "bound": True},
+    "End.DT6": {"forwarding": False, "bound": False},
+    "End.DT4": {"forwarding": False, "bound": False},
+    "End.DX2": {"forwarding": False, "bound": True},
+}
+
+# A behavior not in the table: assume it terminates the carrier (so the uSID
+# walk stops rather than reading past a real egress) and that its dev matters.
+UNKNOWN_BEHAVIOR = {"forwarding": False, "bound": True}
+
+
+def behavior_properties(behavior):
+    """The forwarding/bound properties of a behavior, or the safe default."""
+    return SEG6LOCAL_BEHAVIORS.get(behavior, UNKNOWN_BEHAVIOR)
+
+
+def canonical_behavior(action, has_next_csid):
+    """Map a seg6local `action` keyword to the behavior name we report.
+
+    The next-csid flavor turns the two forwarding endpoints into their uSID
+    (carrier-shifting) forms: `End` becomes uN and `End.X` becomes uA. Without
+    the flavor each keyword is the uncompressed behavior (End, End.X), reported
+    under its own name — the token that also appears in the kernel route the
+    validator reads back. Every other keyword (End.DX6, ...) is unaffected.
+    """
+    if has_next_csid:
+        if action == "End":
+            return "uN"
+        if action == "End.X":
+            return "uA"
+    return action
+
+
 def is_terminating_behavior(behavior):
     """Whether a behavior consumes the carrier rather than forwarding it on.
 
-    uN shifts the carrier and hands the packet to the next hop; anything else
-    declared here (End.DX6 today, End.DT4/End.DX4/End.B6 if the lab grows)
-    ends the SRv6 path. Both the uSID walk and the policy's `resolved` flag
-    ask this question, so the rule lives in one place.
+    A forwarding behavior (uN, End.X, End.T, ...) shifts the carrier and hands
+    the packet on; a terminating one (End.DX6, End.DT6, ...) ends the SRv6
+    path. The rule is data in SEG6LOCAL_BEHAVIORS so it lives in one place, and
+    both the uSID walk and the policy's `resolved` flag ask it here.
     """
-    return bool(behavior) and behavior != "uN"
+    return bool(behavior) and not behavior_properties(behavior)["forwarding"]
 
 
 def drop_covered_localsids(localsids):
@@ -284,11 +340,13 @@ def parse_frr_config(config_path):
     return parsed
 
 
+# The action keyword and the output interface are the two fixed points of a
+# seg6local route; between them iproute2 accepts the behavior's arguments
+# (nh6, flavors, lblen, nflen, ...) in any order and any combination, so the
+# middle is captured whole rather than enumerated. The behavior itself decides
+# what that middle means - see SEG6LOCAL_BEHAVIORS.
 SEG6LOCAL_ROUTE_REGEX = re.compile(
-    r"ip -6 route add (\S+)\s+encap seg6local action "
-    r"(End\.DX6|End flavors next-csid)"
-    r"(?:\s+lblen \d+)?(?:\s+nflen \d+)?"
-    r"(?:\s+nh6 \S+)?\s+dev (\S+)"
+    r"ip -6 route add (\S+)\s+encap seg6local action (\S+)(.*?)\s+dev (\S+)"
 )
 
 SEG6_ENCAP_ROUTE_REGEX = re.compile(
@@ -316,8 +374,8 @@ def parse_provisioning_script(script_path):
         match = SEG6LOCAL_ROUTE_REGEX.search(line)
         if not match:
             continue
-        sid, action, device = match.groups()
-        behavior = "uN" if action.startswith("End flavors") else "End.DX6"
+        sid, action, options, device = match.groups()
+        behavior = canonical_behavior(action, "next-csid" in options)
         # iproute2 accepts a bare address for a host route; record it as an
         # explicit /128 so every SID in the output carries a prefix length.
         if "/" not in sid:
@@ -327,10 +385,10 @@ def parse_provisioning_script(script_path):
             continue
         seen.add(key)
         entry = {"sid": sid, "behavior": behavior}
-        # uN forwards by FIB lookup on the shifted address, so the `dev`
-        # argument iproute2 requires is not a forwarding decision. Only the
-        # decapsulating behaviors are genuinely bound to an interface.
-        if behavior != "uN":
+        # The interface is part of the SID only for behaviors that forward on
+        # it (End.X, End.DX6, ...); for FIB- and table-driven behaviors (uN,
+        # End.DT6) the `dev` argument is not a forwarding decision.
+        if behavior_properties(behavior)["bound"]:
             entry["interface"] = device
         # A hedged install (`if ip -6 route add ...; then` or a trailing
         # `|| true`) means the script itself treats the kernel route as

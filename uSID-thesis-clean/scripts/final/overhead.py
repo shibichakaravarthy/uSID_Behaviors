@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import csv
+import ipaddress
 import json
 import sys
 from pathlib import Path
@@ -31,6 +32,56 @@ DEFAULT_CAPTURE_DIR = PHASE1_DIR / "results" / "observation_packets" / "pcaps"
 # script is launched.
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
+
+
+# ==========================================
+# uSID decoding
+# ==========================================
+def load_usid_locator(config_dir=DEFAULT_CONFIG_DIR):
+    """(block_network, node_len) for decoding the active uSID from a DA.
+
+    The carrier is the locator block followed by fixed-width uSIDs; the active
+    one is the first uSID after the block. Read from the Phase 1 collected
+    config so it stays in step with the deployed locator.
+    """
+    block, node_len = None, 16
+    try:
+        experiment = json.loads((config_dir / "experiment.json").read_text(encoding="utf-8"))
+        if experiment.get("locator_block"):
+            block = ipaddress.IPv6Network(experiment["locator_block"], strict=False)
+    except (OSError, json.JSONDecodeError, ValueError):
+        pass
+    try:
+        routers = json.loads((config_dir / "routers.json").read_text(encoding="utf-8"))
+        for router in routers.values():
+            locator = router.get("locator") or {}
+            if locator.get("node_len"):
+                node_len = locator["node_len"]
+                break
+    except (OSError, json.JSONDecodeError):
+        pass
+    return block, node_len
+
+
+def active_usid(dst_addr, block, node_len):
+    """The leading uSID a carrier DA is steering on (e.g. '0007').
+
+    Returns None for a non-carrier address (a decapsulated native packet), so
+    the trace renders '-' there rather than a bogus uSID.
+    """
+    if not dst_addr or block is None:
+        return None
+    try:
+        addr = ipaddress.IPv6Address(dst_addr)
+    except ValueError:
+        return None
+    if addr not in block:
+        return None
+    shift = 128 - block.prefixlen - node_len
+    if shift < 0:
+        return None
+    usid = (int(addr) >> shift) & ((1 << node_len) - 1)
+    return f"{usid:0{node_len // 4}x}"
 
 
 # ==========================================
@@ -271,16 +322,18 @@ def save_raw_txt(observations, output_path):
         f.write("RAW PACKET OBSERVATIONS\n")
         f.write("===========================================================\n\n")
 
-        current_node = None
-        current_dir = None
+        current_section = None
 
         for obs in observations:
-            if obs["node"] != current_node or obs["direction"] != current_dir:
-                current_node = obs["node"]
-                current_dir = obs["direction"]
+            # Section per (node, interface, direction) - a node has several
+            # interfaces (e.g. edge1 eth1 native, eth2 encapsulated), so the
+            # interface must be part of the key or their packets run together.
+            section = (obs["node"], obs["interface"], obs["direction"])
+            if section != current_section:
+                current_section = section
                 f.write("\n-----------------------------------------------------------\n")
                 f.write(
-                    f"Node: {current_node} | Interface: {obs['interface']} | Direction: {current_dir}\n"
+                    f"Node: {obs['node']} | Interface: {obs['interface']} | Direction: {obs['direction']}\n"
                 )
                 f.write("-----------------------------------------------------------\n")
 
@@ -321,22 +374,26 @@ def correlate_packets(raw_observations):
     return grouped_traces
 
 
-def save_packet_trace(packet_trace, journey_id, output_path):
+def save_packet_trace(packet_trace, journey_id, output_path, locator=(None, 16)):
     """
     Writes the chronologically ordered packet evolution trace.
     """
+    block, node_len = locator
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("===========================================================\n")
         f.write(f"PACKET EVOLUTION TRACE : {journey_id}\n")
         f.write("===========================================================\n\n")
+        f.write("Note: uSID keeps Segments Left = 0 throughout; the carrier\n")
+        f.write("advances in the Destination Address. The 'uSID' column is the\n")
+        f.write("active (leading) uSID being consumed at each hop.\n\n")
 
         sorted_items = sorted(packet_trace.items(), key=lambda item: item[0][1])
 
         for (icmp_id, icmp_seq), hops in sorted_items:
             f.write(f"ICMP Sequence : {icmp_seq}  (ID: {icmp_id})\n")
-            f.write("-" * 84 + "\n")
-            f.write(f"{'Node':<12} {'Dir':<5} {'HL':<4} {'Size':<6} {'SegLeft':<8} {'Destination Address'}\n")
-            f.write("-" * 84 + "\n")
+            f.write("-" * 92 + "\n")
+            f.write(f"{'Node':<12} {'Dir':<5} {'HL':<4} {'Size':<6} {'SegLeft':<8} {'uSID':<6} {'Destination Address'}\n")
+            f.write("-" * 92 + "\n")
 
             for hop in hops:
                 node = hop["node"]
@@ -345,8 +402,9 @@ def save_packet_trace(packet_trace, journey_id, output_path):
                 size = hop["frame_bytes"]
                 seg_left = hop["segments_left"] if hop["segments_left"] is not None else "-"
                 dst = hop["ipv6_dst"]
+                usid = active_usid(dst, block, node_len) or "-"
 
-                f.write(f"{node:<12} {direction:<5} {hl:<4} {size:<6} {seg_left:<8} {dst}\n")
+                f.write(f"{node:<12} {direction:<5} {hl:<4} {size:<6} {seg_left:<8} {usid:<6} {dst}\n")
 
             f.write("\n")
 
@@ -376,8 +434,14 @@ def main():
         print("Error: No 'journeys' found in observation plan.")
         return 1
 
-    # Ensure output directory exists before saving files
+    # Fresh outputs each run: clear artifacts from earlier policies/journeys so
+    # a stale file from a since-removed journey can't linger as "unchanged".
     DEFAULT_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    for stale in DEFAULT_OUTPUT_DIR.glob("*"):
+        if stale.is_file():
+            stale.unlink()
+
+    locator = load_usid_locator()
 
     for journey_plan in journeys:
         journey_id = journey_plan["id"]
@@ -390,7 +454,7 @@ def main():
         print(f"  -> Extracted {len(raw_observations)} raw observations.")
 
         packet_trace = correlate_packets(raw_observations)
-        save_packet_trace(packet_trace, journey_id, DEFAULT_OUTPUT_DIR / f"{journey_id}_trace.txt")
+        save_packet_trace(packet_trace, journey_id, DEFAULT_OUTPUT_DIR / f"{journey_id}_trace.txt", locator)
         print(f"  -> Successfully generated trace for {len(packet_trace)} distinct packets.")
         print("-" * 50)
 

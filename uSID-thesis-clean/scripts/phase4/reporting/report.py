@@ -40,16 +40,19 @@ def write_report(ctx: dict, cat: dict) -> Path:
         ctx["state"], ctx["metrics"], ctx["validation"], ctx["summary"],
         ctx["root"])
     experiment = state["experiment"]
+    git_revision = state["sources"].get("git_revision")
+    knowledge_source = f"`{state['sources']['topology']}`"
+    if git_revision:
+        knowledge_source += f" @ git `{git_revision[:12]}`"
     lines = [
-        "# Phase 3 — SRv6 Observation & Analysis Report",
+        "# Phase 4 — SRv6 Observation & Analysis Report",
         "",
         f"- **Scenario:** {experiment['scenario']} "
         f"({experiment['srv6_mode']}, {experiment['routing_protocol']})",
         f"- **Locator block:** {experiment['locator_block']}",
         f"- **Generated:** {utc_now()} (results/ always holds the latest "
         "execution; previous outputs are overwritten)",
-        f"- **Knowledge source:** `{state['sources']['topology']}` @ git "
-        f"`{state['sources']['git_revision'][:12]}` (via Phase 1 "
+        f"- **Knowledge source:** {knowledge_source} (via Phase 1 "
         "collected/ section files)",
         "",
         "Pipeline: knowledge → collect → observe → validate → analyze "

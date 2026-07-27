@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""SRv6 packet generation and capture only.
-
-This module reads the Phase 1 observation plan, derives the required
-capture interfaces, generates ICMPv6 traffic for each journey, captures
-packets on the planned interfaces, and stores one Wireshark-compatible
-PCAP per unique interface.
-
-Start packet capture before traffic generation. Generate ICMPv6 traffic 
-continuously until 20 successful Echo Replies are received. Once the traffic 
-generation objective has been achieved, gracefully stop packet capture and 
-save the resulting PCAP files.
-"""
 
 from __future__ import annotations
 
@@ -18,10 +6,11 @@ import argparse
 import ipaddress
 import json
 import logging
+import struct
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -30,9 +19,85 @@ DEFAULT_PING_INTERVAL = 0.2
 SIDECAR_IMAGE = "nicolaka/netshoot"
 SIDECAR_PREFIX = "obscap-"
 
-# BPF Filter to capture SRv6 encapsulated traffic (Routing Header = 43) 
+# BPF Filter to capture SRv6 encapsulated traffic (Routing Header = 43)
 # OR raw ICMPv6 data traffic (ignoring ND 135/136 and RAs/RSs 133/134).
 DATA_TRAFFIC_FILTER = "ip6 proto 43 or (icmp6 and ip6[40] != 133 and ip6[40] != 134 and ip6[40] != 135 and ip6[40] != 136)"
+
+# seg6local behaviors that forward the carrier on rather than terminating it.
+# Everything else (End.DX6, End.DT6, ...) decapsulates, ending the SRv6 path.
+FORWARDING_BEHAVIORS = frozenset({"uN", "End", "End.X", "End.T"})
+
+
+def is_terminating_behavior(behavior: str | None) -> bool:
+    """Whether a local-SID behavior decapsulates (ends the path) vs forwards."""
+    return bool(behavior) and behavior not in FORWARDING_BEHAVIORS
+
+
+def normalize_addr(addr: str | None) -> str | None:
+    """Canonical IPv6 string, so a full-form and a compressed DA compare equal."""
+    if not addr:
+        return None
+    try:
+        return str(ipaddress.IPv6Address(addr))
+    except ValueError:
+        return addr
+
+
+# Classic-pcap link-layer types we may capture on, each mapped to
+# (IPv6-payload offset, EtherType/protocol-field offset) within a frame:
+#   1 = Ethernet, 113 = Linux cooked (SLL), 276 = Linux cooked v2 (SLL2).
+PCAP_LINKLAYER = {1: (14, 12), 113: (16, 14), 276: (20, 0)}
+PCAP_LE_MAGICS = (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1")
+PCAP_BE_MAGICS = (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d")
+ETHERTYPE_IPV6 = b"\x86\xdd"
+IP6_HEADER_LEN = 40
+IP6_DST_OFFSET = 24  # start of the 16-byte destination within the IPv6 header
+
+
+def pcap_dst_addresses(path: Path) -> dict[str, int]:
+    """Outer IPv6 destination-address histogram of a capture file.
+
+    A classic pcap is a 24-byte global header followed by 16-byte-prefixed
+    records; each Ethernet/SLL frame carrying IPv6 has its 16-byte destination
+    at a fixed offset. For an SRv6 packet that destination is the uSID carrier,
+    so the shift a node performs shows up as different DAs on its ingress and
+    egress. Parsed directly here to avoid a scapy/tshark dependency.
+    """
+    counts: dict[str, int] = {}
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return counts
+    if len(raw) < 24:
+        return counts
+
+    magic = raw[:4]
+    if magic in PCAP_LE_MAGICS:
+        endian = "<"
+    elif magic in PCAP_BE_MAGICS:
+        endian = ">"
+    else:
+        return counts  # pcapng or unknown; leave empty so callers fall back
+
+    linktype = struct.unpack(endian + "I", raw[20:24])[0]
+    if linktype not in PCAP_LINKLAYER:
+        return counts
+    l2_len, ethertype_at = PCAP_LINKLAYER[linktype]
+
+    offset, end = 24, len(raw)
+    while offset + 16 <= end:
+        incl_len = struct.unpack(endian + "I", raw[offset + 8: offset + 12])[0]
+        offset += 16
+        frame = raw[offset: offset + incl_len]
+        offset += incl_len
+        if len(frame) < l2_len + IP6_HEADER_LEN:
+            continue
+        if frame[ethertype_at: ethertype_at + 2] != ETHERTYPE_IPV6 or (frame[l2_len] >> 4) != 6:
+            continue
+        dst = frame[l2_len + IP6_DST_OFFSET: l2_len + IP6_DST_OFFSET + 16]
+        addr = str(ipaddress.IPv6Address(dst))
+        counts[addr] = counts.get(addr, 0) + 1
+    return counts
 
 
 class CaptureError(RuntimeError):
@@ -89,6 +154,7 @@ class CaptureRecord:
     file_created: bool = False
     valid_packets: bool = False
     packet_count: int = 0
+    dst_addrs: dict[str, int] = field(default_factory=dict)
     error: str | None = None
 
 
@@ -142,6 +208,46 @@ def load_configs(config_dir: Path) -> dict:
     return configs
 
 
+def build_hop_model(headend: str, usid_path: list[dict], dst_host: str | None) -> list[dict]:
+    """The logical observation path of one policy: its ordered SRv6 hops.
+
+    uSID compresses the segment list into the destination address, so the
+    per-hop change is the DA carrier shift - the active uSID advancing - not a
+    Segments-Left decrement (the SRH carries one segment, SL stays 0). Each hop
+    records the active uSID and DA it forwards on, and what they become after
+    its behavior runs; a terminating behavior (End.DX6) decapsulates instead.
+    """
+    hops: list[dict] = []
+    if not usid_path:
+        return hops
+
+    hops.append({
+        "node": headend,
+        "role": "encap",
+        "behavior": "H.Encaps",
+        "active_usid_in": None,
+        "active_usid_out": usid_path[0].get("usid"),
+        "da_in": None,
+        "da_out": usid_path[0].get("address"),
+        "next_node": usid_path[0].get("node"),
+    })
+
+    for index, seg in enumerate(usid_path):
+        nxt = usid_path[index + 1] if index + 1 < len(usid_path) else None
+        terminating = is_terminating_behavior(seg.get("behavior"))
+        hops.append({
+            "node": seg.get("node"),
+            "role": "decap" if terminating else "transit",
+            "behavior": seg.get("behavior"),
+            "active_usid_in": seg.get("usid"),
+            "active_usid_out": None if terminating else (nxt.get("usid") if nxt else None),
+            "da_in": seg.get("address"),
+            "da_out": None if terminating else (nxt.get("address") if nxt else None),
+            "next_node": dst_host if terminating else (nxt.get("node") if nxt else None),
+        })
+    return hops
+
+
 def generate_journeys(configs: dict) -> list[dict]:
     policies = configs["policies"]
     hosts = configs["hosts"]
@@ -154,21 +260,46 @@ def generate_journeys(configs: dict) -> list[dict]:
         adj.setdefault(node_a, {})[node_b] = (iface_a, iface_b)
         adj.setdefault(node_b, {})[node_a] = (iface_b, iface_a)
 
-    def shortest_path(src: str, dst: str) -> list[str]:
+    def all_shortest_paths(src: str, dst: str) -> list[list[str]]:
+        """Every equal-cost (minimum-hop) path from `src` to `dst`.
+
+        IS-IS carries no per-link metric in this lab, so all links cost the
+        same and a FIB leg with several minimum-hop paths is true ECMP: the
+        kernel picks one by flow-hash, unknowable from the static config. The
+        capture plans for all of them and validation accepts whichever the
+        kernel used.
+        """
         if src == dst:
-            return [src]
-        queue = [[src]]
-        seen = {src}
+            return [[src]]
+        dist = {src: 0}
+        preds: dict[str, list[str]] = {}
+        queue = [src]
         while queue:
-            path = queue.pop(0)
-            node = path[-1]
+            node = queue.pop(0)
             for neighbor in adj.get(node, {}):
-                if neighbor == dst:
-                    return path + [neighbor]
-                if neighbor not in seen:
-                    seen.add(neighbor)
-                    queue.append(path + [neighbor])
-        raise PlanError(f"No path found between {src} and {dst}")
+                if neighbor not in dist:
+                    dist[neighbor] = dist[node] + 1
+                    preds[neighbor] = [node]
+                    queue.append(neighbor)
+                elif dist[neighbor] == dist[node] + 1:
+                    preds[neighbor].append(node)
+        if dst not in dist:
+            raise PlanError(f"No path found between {src} and {dst}")
+        paths: list[list[str]] = []
+
+        def build(node: str, tail: list[str]) -> None:
+            if node == src:
+                paths.append([src, *tail])
+                return
+            for pred in preds.get(node, []):
+                build(pred, [node, *tail])
+
+        build(dst, [])
+        return paths
+
+    def shortest_path(src: str, dst: str) -> list[str]:
+        """One minimum-hop path; any of the equal-cost options will do."""
+        return all_shortest_paths(src, dst)[0]
 
     def find_host_in_subnet(subnet_str: str) -> tuple[str | None, str | None]:
         subnet = ipaddress.IPv6Network(subnet_str, strict=False)
@@ -195,6 +326,31 @@ def generate_journeys(configs: dict) -> list[dict]:
                 return hname
         return None
 
+    # Interface -> neighbouring node, so a pinned egress (a headend policy dev,
+    # or an End.X local-SID dev) can be followed to the next physical node.
+    iface_neighbor: dict[tuple[str, str], str] = {}
+    for endpoint_a, endpoint_b in topology.get("links", []):
+        na, ia = endpoint_a.split(":")
+        nb, ib = endpoint_b.split(":")
+        iface_neighbor[(na, ia)] = nb
+        iface_neighbor[(nb, ib)] = na
+
+    localsids = configs["localsids"]
+
+    def forwarding_interface(node: str) -> str | None:
+        """Interface an End.X local-SID pins this node's egress to, else None."""
+        for entry in localsids.get(node, {}).get("localsids", []):
+            if entry.get("behavior") == "End.X" and entry.get("interface"):
+                return entry["interface"]
+        return None
+
+    def terminating_interface(node: str) -> str | None:
+        """Interface a decap local-SID (End.DX6, ...) hands the packet out on."""
+        for entry in localsids.get(node, {}).get("localsids", []):
+            if is_terminating_behavior(entry.get("behavior")) and entry.get("interface"):
+                return entry["interface"]
+        return None
+
     journeys = []
     for headend, data in policies.items():
         for pol in data.get("policies", []):
@@ -204,39 +360,50 @@ def generate_journeys(configs: dict) -> list[dict]:
                 continue
             
             src_host = find_src_host(headend, dst_host)
-            policy_nodes = [headend]
-            for segment in pol.get("usid_path", []):
-                policy_nodes.append(segment["node"])
-                
+            anchors = [headend] + [seg["node"] for seg in pol.get("usid_path", [])]
+
             nodes_capture = []
-            
+            transit_legs = []
+
+            # Pre-encap ingress at the headend, from the source-host side.
             if src_host:
                 try:
                     src_path = shortest_path(src_host, headend)
-                    headend_ingress = adj[headend][src_path[-2]][0]
-                    nodes_capture.append({"name": headend, "interface": headend_ingress})
+                    nodes_capture.append({"name": headend, "interface": adj[headend][src_path[-2]][0]})
                 except Exception:
                     pass
-            
-            for i in range(len(policy_nodes) - 1):
-                start = policy_nodes[i]
-                end = policy_nodes[i+1]
-                path = shortest_path(start, end)
-                
-                egress_iface = adj[start][path[1]][0]
-                nodes_capture.append({"name": start, "interface": egress_iface})
-                
-                ingress_iface = adj[end][path[-2]][0]
-                nodes_capture.append({"name": end, "interface": ingress_iface})
-                
-            if dst_host:
-                try:
-                    dst_path = shortest_path(policy_nodes[-1], dst_host)
-                    egress_egress_iface = adj[policy_nodes[-1]][dst_path[1]][0]
-                    nodes_capture.append({"name": policy_nodes[-1], "interface": egress_egress_iface})
-                except Exception:
-                    pass
-            
+
+            # Walk each policy leg. The headend leaves on the policy dev and each
+            # uSID hop on its own forwarding interface (End.X pins its dev), which
+            # fixes the first hop; the rest of the leg is FIB, so every equal-cost
+            # path is a candidate. Emit each leg's options as a transit_leg so the
+            # validator makes the shared (pinned) hops mandatory and the divergent
+            # ECMP interfaces alternatives - pass if any one full path carried it.
+            for i in range(len(anchors) - 1):
+                start, end = anchors[i], anchors[i + 1]
+                first_iface = pol.get("interface") if i == 0 else forwarding_interface(start)
+
+                if first_iface and (start, first_iface) in iface_neighbor:
+                    neighbor = iface_neighbor[(start, first_iface)]
+                    options = [sp[:-1] for sp in all_shortest_paths(neighbor, end)]
+                else:
+                    options = [sp[1:-1] for sp in all_shortest_paths(start, end)]
+
+                transit_legs.append({"from": start, "to": end, "paths": options})
+
+                # Capture every interface any equal-cost option crosses.
+                for path in options:
+                    chain = [start, *path, end]
+                    for u, v in zip(chain, chain[1:]):
+                        out_iface, in_iface = adj[u][v]
+                        nodes_capture.append({"name": u, "interface": out_iface})
+                        nodes_capture.append({"name": v, "interface": in_iface})
+
+            # Decap egress at the terminating node, toward the destination host.
+            term_iface = terminating_interface(anchors[-1])
+            if term_iface:
+                nodes_capture.append({"name": anchors[-1], "interface": term_iface})
+
             seen_n = set()
             unique_nc = []
             for nc in nodes_capture:
@@ -244,11 +411,13 @@ def generate_journeys(configs: dict) -> list[dict]:
                 if key not in seen_n:
                     seen_n.add(key)
                     unique_nc.append(nc)
-                    
+
             journeys.append({
                 "id": f"{headend}-{pol.get('name', 'POL')}",
-                "traffic": {"src_host": src_host, "dst_addr": dst_addr},
-                "nodes": unique_nc
+                "traffic": {"src_host": src_host, "dst_host": dst_host, "dst_addr": dst_addr},
+                "nodes": unique_nc,
+                "transit_legs": transit_legs,
+                "hops": build_hop_model(headend, pol.get("usid_path", []), dst_host),
             })
             
     return journeys
@@ -517,33 +686,21 @@ class CaptureSession:
             run_command(["docker", "rm", "-f", record.container_name], timeout=30, check=False)
 
     def inspect_pcaps(self) -> None:
-        """Inspect each PCAP and record how many captured packets it contains."""
+        """Parse each PCAP once for its packet count and destination histogram.
+
+        A single in-process pass yields both the count (the validity signal) and
+        the outer-IPv6 DAs the observation report verifies hops against - no
+        second read of the file, and no per-file tcpdump container.
+        """
         for record in self.records.values():
             if not record.file_created:
                 continue
-
-            try:
-                with open(record.output_path, "rb") as f:
-                    proc = subprocess.run(
-                        [
-                            "docker", "run", "--rm", "-i",
-                            SIDECAR_IMAGE, "tcpdump", "-r", "-", "-n",
-                        ],
-                        stdin=f,
-                        capture_output=True,
-                        text=True,
-                        timeout=30,
-                    )
-
-                packets_found = [line for line in proc.stdout.splitlines() if line.strip()]
-                if packets_found:
-                    record.valid_packets = True
-                    record.packet_count = len(packets_found)
-                else:
-                    record.error = "No captured packets found in PCAP"
-
-            except Exception as exc:
-                record.error = f"Validation error: {exc}"
+            record.dst_addrs = pcap_dst_addresses(record.output_path)
+            record.packet_count = sum(record.dst_addrs.values())
+            if record.packet_count:
+                record.valid_packets = True
+            else:
+                record.error = "No captured packets found in PCAP"
 
     def validate_pcaps(self, journeys: list[JourneyValidation]) -> None:
         failures = []
@@ -653,6 +810,156 @@ def print_summary(
     print("=" * 52)
 
 
+# Hop-verification states, best to worst: (marker, description). Single source
+# for both the per-hop mark and the report legend.
+VERIFICATION_STATES = {
+    "shift-verified": ("🟢", "both DAs seen — the carrier shift is proven"),
+    "endpoint-verified": ("🟢", "the one relevant DA seen (encap / decap)"),
+    "partial": ("🟡", "only one of the two expected DAs seen"),
+    "packets-only": ("🔵", "DA parsing unavailable; node carried traffic"),
+    "not-observed": ("🔴", "neither expected DA seen"),
+}
+
+
+def build_observation(
+    journey: dict,
+    records: dict[str, CaptureRecord],
+    da_by_point: dict[str, dict[str, int]],
+) -> dict:
+    """Fold capture results into one journey's logical hop model.
+
+    Each hop is verified against the packets themselves: its expected carrier
+    DA on ingress (`da_in`) and the shifted DA it emits (`da_out`) are matched
+    against the destination addresses actually seen on that node's interfaces.
+    This is per-journey precise - the two journeys carry different uSID carriers
+    - and a transit hop counts as observed only when both DAs appear, proving
+    the behavior ran. If no capture could be parsed, it falls back to the weaker
+    node-carried-traffic signal.
+    """
+    da_available = any(da_by_point.values())
+    records_by_node: dict[str, dict[str, CaptureRecord]] = {}
+    for point, record in records.items():
+        records_by_node.setdefault(record.interface.node, {})[point] = record
+
+    hops = []
+    for hop in journey.get("hops", []):
+        node_points = records_by_node.get(hop["node"], {})
+        node_das: dict[str, int] = {}
+        for point in node_points:
+            for addr, count in da_by_point.get(point, {}).items():
+                node_das[addr] = node_das.get(addr, 0) + count
+
+        # The DAs a hop should show: its incoming carrier and the one it emits.
+        expected = [a for a in (normalize_addr(hop.get("da_in")), normalize_addr(hop.get("da_out"))) if a]
+        present = [a for a in expected if a in node_das]
+
+        if not da_available:
+            observed = any(r.valid_packets for r in node_points.values())
+            shift_verified = False
+            verification = "packets-only" if observed else "not-observed"
+        elif expected and len(present) == len(expected):
+            observed = True
+            shift_verified = len(expected) == 2  # both da_in and da_out proven
+            verification = "shift-verified" if shift_verified else "endpoint-verified"
+        else:
+            observed = False
+            shift_verified = False
+            verification = "partial" if present else "not-observed"
+
+        hops.append({
+            **hop,
+            "observed": observed,
+            "verification": verification,
+            "shift_verified": shift_verified,
+            "interfaces": {p: r.packet_count for p, r in node_points.items() if r.valid_packets},
+        })
+
+    traffic = journey.get("traffic", {})
+    return {
+        "journey": journey.get("id", "<unknown>"),
+        "src_host": traffic.get("src_host"),
+        "dst_host": traffic.get("dst_host"),
+        "dst_addr": traffic.get("dst_addr"),
+        "hop_count": len(hops),
+        "observed_count": sum(1 for hop in hops if hop["observed"]),
+        "shift_verified_count": sum(1 for hop in hops if hop["shift_verified"]),
+        "traversal_completed": bool(hops) and all(hop["observed"] for hop in hops),
+        "hops": hops,
+    }
+
+
+def render_observation_mermaid(observation: dict) -> str:
+    """A left-to-right flow graph of the policy path, nodes coloured by status."""
+    lines = ["flowchart LR", f'    src(["{observation.get("src_host") or "source"}"])']
+    prev_id = "src"
+    groups: dict[str, list[str]] = {"observed": [], "partial": [], "missing": []}
+
+    for index, hop in enumerate(observation["hops"]):
+        node_id = f"h{index}"
+        lines.append(f'    {node_id}["{hop["node"]}<br/>{hop["behavior"]}"]')
+        edge = hop.get("active_usid_in")  # the uSID carried into this node
+        lines.append(f'    {prev_id} -->|{edge}| {node_id}' if edge else f'    {prev_id} --> {node_id}')
+        css = "observed" if hop["observed"] else "partial" if hop.get("verification") == "partial" else "missing"
+        groups[css].append(node_id)
+        prev_id = node_id
+
+    lines.append(f'    dst(["{observation.get("dst_addr") or "dest"}"])')
+    lines.append(f'    {prev_id} --> dst')
+    lines.append("    classDef observed fill:#c6f6d5,stroke:#2f855a,color:#22543d;")
+    lines.append("    classDef partial fill:#fefcbf,stroke:#b7791f,color:#744210;")
+    lines.append("    classDef missing fill:#fed7d7,stroke:#c53030,color:#742a2a;")
+    for css, node_ids in groups.items():
+        if node_ids:
+            lines.append(f'    class {",".join(node_ids)} {css}')
+    return "\n".join(lines)
+
+
+def render_observation_markdown(observations: list[dict]) -> str:
+    out = ["# SRv6 uSID Observation Report", ""]
+    for obs in observations:
+        status = "completed" if obs["traversal_completed"] else "incomplete"
+        out += [
+            f"## Journey `{obs['journey']}`",
+            "",
+            f"- Source `{obs['src_host']}` -> destination `{obs['dst_addr']}`",
+            f"- Hops observed: {obs['observed_count']}/{obs['hop_count']} "
+            f"({obs.get('shift_verified_count', 0)} DA-shifts verified from packets)",
+            f"- Traversal: **{status}**",
+            "",
+            "| # | Node | Behavior | active uSID (in->out) | DA (in->out) | next | verified |",
+            "|---|------|----------|-----------------------|--------------|------|:--------:|",
+        ]
+        for index, hop in enumerate(obs["hops"]):
+            usid = f'{hop.get("active_usid_in") or "—"} -> {hop.get("active_usid_out") or "decap"}'
+            da = f'`{hop.get("da_in") or "—"}` -> `{hop.get("da_out") or "decap"}`'
+            verification = hop.get("verification", "not-observed")
+            mark = VERIFICATION_STATES.get(verification, ("🔴", ""))[0]
+            out.append(
+                f'| {index} | {hop["node"]} | {hop["behavior"]} | {usid} | {da} '
+                f'| {hop.get("next_node") or "—"} | {mark} {verification} |'
+            )
+        out += ["", "```mermaid", render_observation_mermaid(obs), "```", ""]
+    out.append("---")
+    out += [f"{mark} `{state}` — {desc}" for state, (mark, desc) in VERIFICATION_STATES.items()]
+    out.append("")
+    return "\n".join(out)
+
+
+def write_observation_report(
+    journeys: list[dict], records: dict[str, CaptureRecord], output_dir: Path
+) -> tuple[list[dict], Path, Path]:
+    """Write observation_report.json and .md alongside the pcaps/ directory."""
+    da_by_point = {point: rec.dst_addrs for point, rec in records.items() if rec.file_created}
+    observations = [build_observation(journey, records, da_by_point) for journey in journeys]
+    report_dir = output_dir.parent
+    report_dir.mkdir(parents=True, exist_ok=True)
+    json_path = report_dir / "observation_report.json"
+    md_path = report_dir / "observation_report.md"
+    json_path.write_text(json.dumps(observations, indent=2) + "\n", encoding="utf-8")
+    md_path.write_text(render_observation_markdown(observations) + "\n", encoding="utf-8")
+    return observations, json_path, md_path
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate ICMPv6 traffic dynamically and capture SRv6 observation PCAPs.")
     parser.add_argument("--config-dir", help="Override the configuration directory path.")
@@ -703,6 +1010,13 @@ def main() -> int:
         generate_traffic(lab_prefix, traffic_matrix, args.target_count, args.interval)
         capture_session.stop_and_collect()
         capture_session.inspect_pcaps()
+
+        # Observation-centric output, written before validation so it exists
+        # even when a mandatory hop is missing (the report then shows it red).
+        observations, obs_json, obs_md = write_observation_report(
+            journeys, capture_session.records, paths.output_dir
+        )
+
         capture_session.validate_pcaps(validation_rules)
         print_summary(
             paths.output_dir,
@@ -711,6 +1025,11 @@ def main() -> int:
             args.target_count,
             optional_points,
         )
+        for obs in observations:
+            state = "completed" if obs["traversal_completed"] else "INCOMPLETE"
+            print(f"Observation {obs['journey']:<20} {obs['observed_count']}/{obs['hop_count']} hops  [{state}]")
+        print(f"Observation report     : {obs_md}")
+        print(f"Observation data       : {obs_json}")
         return 0
     except (CaptureError, PlanError, OSError, subprocess.SubprocessError, TimeoutError) as exc:
         logging.error("%s", exc)

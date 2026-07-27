@@ -3,12 +3,12 @@
   "activity": "Observation Qualification",
   "question": "Can the observation infrastructure be trusted?",
   "objective": "Observation infrastructure produces trustworthy evidence",
-  "executed_utc": "2026-07-26T14:49:55.147903+00:00",
+  "executed_utc": "2026-07-26T21:54:31.747875+00:00",
   "observation_points": 8,
   "summary": {
-    "PASS": 52,
+    "PASS": 43,
     "FAIL": 0,
-    "SKIP": 0,
+    "SKIP": 6,
     "ERROR": 0
   },
   "accepted": true,
@@ -17,10 +17,10 @@
       "stage": "O",
       "check": "O.1-probes-present",
       "node": "R6:eth3",
-      "description": "probe packets captured",
+      "description": "probe packets captured (ECMP branch, may be unused)",
       "expected": ">= 20",
-      "observed": "80",
-      "result": "PASS"
+      "observed": "0 (branch not selected)",
+      "result": "SKIP"
     },
     {
       "stage": "O",
@@ -44,10 +44,10 @@
       "stage": "O",
       "check": "O.3-srh-present",
       "node": "R6:eth3",
-      "description": "SRv6 packets seen",
+      "description": "SRv6 packets seen (ECMP branch, may be unused)",
       "expected": ">= 20",
-      "observed": "80",
-      "result": "PASS"
+      "observed": "0 (branch not selected)",
+      "result": "SKIP"
     },
     {
       "stage": "O",
@@ -60,18 +60,9 @@
     },
     {
       "stage": "O",
-      "check": "O.3-segments-in-block",
-      "node": "R6:eth3",
-      "description": "segments lie inside the locator block",
-      "expected": "fcbb:3000::/32",
-      "observed": "all inside",
-      "result": "PASS"
-    },
-    {
-      "stage": "O",
       "check": "O.4-tools-agree",
       "node": "R6:eth3",
-      "description": "python parser vs tshark over 80 packets",
+      "description": "python parser vs tshark over 40 packets",
       "expected": "identical",
       "observed": "identical",
       "result": "PASS"
@@ -80,10 +71,10 @@
       "stage": "O",
       "check": "O.1-probes-present",
       "node": "R6:eth4",
-      "description": "probe packets captured",
+      "description": "probe packets captured (ECMP branch, may be unused)",
       "expected": ">= 20",
-      "observed": "80",
-      "result": "PASS"
+      "observed": "0 (branch not selected)",
+      "result": "SKIP"
     },
     {
       "stage": "O",
@@ -107,10 +98,10 @@
       "stage": "O",
       "check": "O.3-srh-present",
       "node": "R6:eth4",
-      "description": "SRv6 packets seen",
+      "description": "SRv6 packets seen (ECMP branch, may be unused)",
       "expected": ">= 20",
-      "observed": "80",
-      "result": "PASS"
+      "observed": "0 (branch not selected)",
+      "result": "SKIP"
     },
     {
       "stage": "O",
@@ -123,18 +114,9 @@
     },
     {
       "stage": "O",
-      "check": "O.3-segments-in-block",
-      "node": "R6:eth4",
-      "description": "segments lie inside the locator block",
-      "expected": "fcbb:3000::/32",
-      "observed": "all inside",
-      "result": "PASS"
-    },
-    {
-      "stage": "O",
       "check": "O.4-tools-agree",
       "node": "R6:eth4",
-      "description": "python parser vs tshark over 80 packets",
+      "description": "python parser vs tshark over 40 packets",
       "expected": "identical",
       "observed": "identical",
       "result": "PASS"
@@ -145,7 +127,7 @@
       "node": "R7:eth1",
       "description": "probe packets captured",
       "expected": ">= 20",
-      "observed": "60",
+      "observed": "100",
       "result": "PASS"
     },
     {
@@ -172,7 +154,7 @@
       "node": "R7:eth1",
       "description": "SRv6 packets seen",
       "expected": ">= 20",
-      "observed": "60",
+      "observed": "100",
       "result": "PASS"
     },
     {
@@ -197,7 +179,7 @@
       "stage": "O",
       "check": "O.4-tools-agree",
       "node": "R7:eth1",
-      "description": "python parser vs tshark over 60 packets",
+      "description": "python parser vs tshark over 100 packets",
       "expected": "identical",
       "observed": "identical",
       "result": "PASS"
@@ -206,10 +188,10 @@
       "stage": "O",
       "check": "O.1-probes-present",
       "node": "R7:eth4",
-      "description": "probe packets captured",
+      "description": "probe packets captured (ECMP branch, may be unused)",
       "expected": ">= 20",
-      "observed": "80",
-      "result": "PASS"
+      "observed": "0 (branch not selected)",
+      "result": "SKIP"
     },
     {
       "stage": "O",
@@ -233,10 +215,10 @@
       "stage": "O",
       "check": "O.3-srh-present",
       "node": "R7:eth4",
-      "description": "SRv6 packets seen",
+      "description": "SRv6 packets seen (ECMP branch, may be unused)",
       "expected": ">= 20",
-      "observed": "80",
-      "result": "PASS"
+      "observed": "0 (branch not selected)",
+      "result": "SKIP"
     },
     {
       "stage": "O",
@@ -249,18 +231,9 @@
     },
     {
       "stage": "O",
-      "check": "O.3-segments-in-block",
-      "node": "R7:eth4",
-      "description": "segments lie inside the locator block",
-      "expected": "fcbb:3000::/32",
-      "observed": "all inside",
-      "result": "PASS"
-    },
-    {
-      "stage": "O",
       "check": "O.4-tools-agree",
       "node": "R7:eth4",
-      "description": "python parser vs tshark over 80 packets",
+      "description": "python parser vs tshark over 40 packets",
       "expected": "identical",
       "observed": "identical",
       "result": "PASS"

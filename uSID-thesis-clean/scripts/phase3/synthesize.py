@@ -127,16 +127,17 @@ def _waypoints(headend: str, container: str, usid_path: list,
                dst_addr: str, routers: dict, localsids: dict) -> list[dict]:
     """The executed uSID program: the headend's H.Encaps followed by every
     segment endpoint, with the outer destination evolving by one uSID shift
-    per uN and terminating at the decapsulating behavior."""
+    per carrier-shift behavior (uN/uA) and terminating at the decapsulating
+    behavior."""
     waypoints = [{"node": headend, "behavior": "H.Encaps",
                   "da_in": dst_addr, "da_out": container}]
     da = container
     for entry in usid_path:
         node = entry["node"]
         behavior = entry["behavior"]
-        if behavior.startswith("uN"):
+        if behavior in ("uN", "uA"):             # uSID carrier-shift behaviors
             da_out = usid_math.shift(da)
-            waypoint = {"node": node, "behavior": "uN",
+            waypoint = {"node": node, "behavior": behavior,
                         "matched_sid": _locator_of(node, routers),
                         "da_in": da, "da_out": da_out}
             da = da_out
@@ -168,7 +169,7 @@ def _overhead(segments: list, waypoints: list) -> dict:
         "encap_bytes": 40 + srh_bytes,                # outer IPv6 + SRH
         "srh_bytes": srh_bytes,
         "srh_segments": srh_segments,
-        "usid_shifts": sum(w["behavior"] == "uN" for w in waypoints),
+        "usid_shifts": sum(w["behavior"] in ("uN", "uA") for w in waypoints),
         "behaviors_executed": len(waypoints),
         "uncompressed_equivalent_srh_bytes": 8 + non_headend * 16,
     }

@@ -4,10 +4,10 @@
   "stage": "C",
   "title": "SRv6 data-plane validation",
   "objective": "SRv6 data plane conforms to the described design",
-  "executed_utc": "2026-07-26T08:16:37.386933+00:00",
-  "duration_s": 1.3,
+  "executed_utc": "2026-07-26T23:35:04.758662+00:00",
+  "duration_s": 1.2,
   "summary": {
-    "PASS": 209,
+    "PASS": 208,
     "FAIL": 0,
     "SKIP": 3,
     "ERROR": 0
@@ -27,7 +27,7 @@
       "stage": "C",
       "check": "C.1-localsid",
       "node": "edge4",
-      "description": "fcbb:3000:10:300::/128 (End.DX6) attributes match",
+      "description": "fcbb:3000:10:100::/128 (End.DX6) attributes match",
       "expected": "End.DX6 dev eth2",
       "observed": "match",
       "result": "PASS"
@@ -54,8 +54,8 @@
       "stage": "C",
       "check": "C.1-localsid",
       "node": "R7",
-      "description": "fcbb:3000:7::/48 (uN) attributes match",
-      "expected": "uN",
+      "description": "fcbb:3000:7::/48 (End.X) attributes match",
+      "expected": "End.X dev eth5",
       "observed": "match",
       "result": "PASS"
     },
@@ -63,17 +63,8 @@
       "stage": "C",
       "check": "C.1-localsid",
       "node": "R1",
-      "description": "fcbb:3000:1::/48 (uN) attributes match",
-      "expected": "uN",
-      "observed": "match",
-      "result": "PASS"
-    },
-    {
-      "stage": "C",
-      "check": "C.1-localsid",
-      "node": "R4",
-      "description": "fcbb:3000:4::/48 (uN) attributes match",
-      "expected": "uN",
+      "description": "fcbb:3000:1::/48 (End.X) attributes match",
+      "expected": "End.X dev eth4",
       "observed": "match",
       "result": "PASS"
     },
@@ -99,8 +90,8 @@
       "stage": "C",
       "check": "C.1-localsid",
       "node": "R8",
-      "description": "fcbb:3000:8::/48 (uN) attributes match",
-      "expected": "uN",
+      "description": "fcbb:3000:8::/48 (End.X) attributes match",
+      "expected": "End.X dev eth4",
       "observed": "match",
       "result": "PASS"
     },
@@ -128,7 +119,7 @@
       "node": "ids1",
       "description": "fcbb:3000:82::/48 (uN) seg6local or nftables fallback",
       "expected": "seg6local route or nftables SID-shift",
-      "observed": "neither present (non-fatal: script marks this install optional)",
+      "observed": "neither present (non-fatal)",
       "result": "SKIP"
     },
     {

@@ -1,12 +1,38 @@
 
 
+from ipaddress import AddressValueError, IPv6Address
 from itertools import product
 
 # pyrefly: ignore [missing-import]
 from common import log, provenance, write_json
 
 # wire operations that are SRv6 behaviors (order is the executed program)
-BEHAVIOR_OPS = ("H.Encaps", "uN", "End.DX6", "unknown-rewrite")
+BEHAVIOR_OPS = ("H.Encaps", "uN", "uA", "End.DX6", "unknown-rewrite")
+
+# uSID carrier-shift behaviors. On the wire a uN (shift + FIB lookup) and a uA
+# (shift + cross-connect) are indistinguishable — both advance the active uSID
+# by one — so observe.py reports every shift as "uN". Comparison therefore
+# canonicalizes both to a single shift token, letting a wire-observed uN
+# satisfy a configured uA.
+SHIFT_BEHAVIORS = frozenset({"uN", "uA"})
+
+
+def canon_behavior(op: str) -> str:
+    """Collapse the uSID carrier-shift behaviors to one comparison token."""
+    return "uN" if op in SHIFT_BEHAVIORS else op
+
+
+def same_addr(a, b) -> bool:
+    """True when two IPv6 destination-address strings denote the same
+    address. The pcap dissector and the Phase 1 model can render the same
+    uSID container in different textual forms (e.g. a trailing ``:0`` group
+    vs. a ``::`` fill), so raw string comparison yields false mismatches."""
+    if a == b:
+        return True
+    try:
+        return IPv6Address(a) == IPv6Address(b)
+    except (AddressValueError, ValueError, TypeError):
+        return False
 
 
 def acceptable_paths(journey: dict) -> list[list[str]]:
@@ -26,10 +52,11 @@ def acceptable_paths(journey: dict) -> list[list[str]]:
 def validate_probe(probe: dict, journey: dict,
                    paths: list[list[str]]) -> dict:
     traffic = journey["traffic"]
-    expected_behaviors = [(w["node"], w["behavior"])
+    expected_behaviors = [(w["node"], canon_behavior(w["behavior"]))
                           for w in journey["waypoints"]]
 
-    observed_behaviors = [(h["node"], h["operation"]) for h in probe["hops"]
+    observed_behaviors = [(h["node"], canon_behavior(h["operation"]))
+                          for h in probe["hops"]
                           if h["operation"] in BEHAVIOR_OPS]
     observed_path = [n for n in probe["path"]
                      if n not in (traffic["src_host"], traffic["dst_host"])]
@@ -73,7 +100,7 @@ def validate_probe(probe: dict, journey: dict,
             expected_da = waypoint.get(key)
             if waypoint["behavior"] == "H.Encaps" and key == "da_in":
                 continue
-            if expected_da and hop[key] != expected_da:
+            if expected_da and not same_addr(hop[key], expected_da):
                 da_match = False
                 deviations.append(
                     f"{waypoint['node']}: {key} {hop[key]} != expected "

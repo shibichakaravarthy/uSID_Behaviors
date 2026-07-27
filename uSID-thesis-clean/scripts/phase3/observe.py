@@ -127,19 +127,30 @@ def observe_journey(journey_id: str, journey: dict, raw_dir: Path,
 
     probes = []
     for (icmp_id, icmp_seq), sightings in sorted(by_probe.items()):
-        by_node: dict[str, list] = {}
-        for event in sorted(sightings, key=lambda e: e["time"]):
-            by_node.setdefault(event["node"], []).append(event)
+        # Order every sighting by time, then segment into *passes*: one hop per
+        # contiguous run at the same node. A node the packet crosses more than
+        # once — its uSID-endpoint pass, then a later transit pass on a shared
+        # leg (e.g. R8 also sits on the R7→R1 path) — yields one hop per pass.
+        # Collapsing all of a node's sightings into a single hop instead fuses
+        # the endpoint's ingress with an unrelated later egress and fabricates
+        # a multi-uSID "unknown-rewrite" that never happened on the wire.
+        ordered = sorted(sightings, key=lambda e: e["time"])
+        passes: list[list[dict]] = []
+        for event in ordered:
+            if passes and passes[-1][-1]["node"] == event["node"]:
+                passes[-1].append(event)
+            else:
+                passes.append([event])
 
         hops = []
-        for node, node_events in by_node.items():
+        for node_events in passes:
             first, last = node_events[0], node_events[-1]
             # Per-hop record. Fields consumed by Phase 4: node, operation,
             # da_in/da_out, encap_out, srh_out.segments_left, t_in/t_out,
             # len_in/len_out. The rest (iface_in/out, encap_in, srh_in,
             # hl_in/out) are raw wire evidence kept for the thesis appendix
             # and debugging — not analysed downstream.
-            hop = {"node": node,
+            hop = {"node": first["node"],
                    "iface_in": first["iface"], "iface_out": last["iface"],
                    "t_in": first["time"], "t_out": last["time"],
                    "da_in": first["da"], "da_out": last["da"],
@@ -150,7 +161,7 @@ def observe_journey(journey_id: str, journey: dict, raw_dir: Path,
             hop["operation"] = _classify(hop, traffic["src_host"],
                                          traffic["dst_host"])
             hops.append(hop)
-        hops.sort(key=lambda h: h["t_in"])
+        # passes are already in temporal order, so hops are too
 
         operations = {hop["operation"] for hop in hops}
         probes.append({

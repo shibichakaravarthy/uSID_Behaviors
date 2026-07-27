@@ -1,31 +1,4 @@
 #!/usr/bin/env python3
-"""run.py — Phase 3 Controller: EVIDENCE COLLECTION only.
-
-Phase 3 has one responsibility — collect the raw observation data Phase 4
-will interpret. It ends at facts; it performs no validation, analysis,
-scoring, graphing, or reporting.
-
-    phase1/collected/ ─ knowledge → collect → observe → store
-
-Outputs (the handoff to Phase 4):
-    results/observations/knowledge.json      the expected-model snapshot
-    results/observations/observations.json   reconstructed facts
-    results/raw/<journey>/                    pcaps, manifest, snapshots
-
-The expected journey model (knowledge → synthesize) is used only to aim
-the probes and captures and to select the observed flow — never to
-reconstruct behaviour, which comes from the packet captures alone.
-
-results/observations and results/raw always represent the LATEST
-collection; each run overwrites them in place. Run Phase 4 (scripts/
-phase4/run.py) afterwards to produce validation, metrics, and the report.
-
-Usage:
-    python3 run.py                        # collect all journeys
-    python3 run.py --journey edge1-BASIC  # one journey only
-    python3 run.py --count 50 --iperf     # more probes, add throughput
-    python3 run.py --offline              # reuse results/raw, re-observe only
-"""
 
 import argparse
 import shutil

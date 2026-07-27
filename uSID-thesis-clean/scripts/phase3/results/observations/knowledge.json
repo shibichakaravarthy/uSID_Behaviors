@@ -1,11 +1,10 @@
 {
   "provenance": {
     "generated_by": "run.py",
-    "generated_at": "2026-07-26T08:19:26.935312Z",
-    "git_revision": "fc057e6228cb06ccd9bc588b457fbc45cb435f8b"
+    "generated_at": "2026-07-27T00:54:32.825310Z"
   },
   "source": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/phase1/collected",
-  "sha256": "9b9cecf8d017de88c9ea6057b136777bdc9869630b10659899a233a12a07769c",
+  "sha256": "4c6d2a548bbab1e4532bdd7bbcc48143d0853730b8d5b0190fb06679b8af938d",
   "expected_state": {
     "experiment": {
       "scenario": "uSID Basic",
@@ -16,8 +15,7 @@
       "locator_block": "fcbb:3000::/32"
     },
     "sources": {
-      "topology": "topology/uSID.yml",
-      "git_revision": "fc057e6228cb06ccd9bc588b457fbc45cb435f8b"
+      "topology": "topology/uSID.yml"
     },
     "topology": {
       "name": "uSID-lab",
@@ -667,7 +665,7 @@
         "source": "deployment/usid/edge4.sh",
         "localsids": [
           {
-            "sid": "fcbb:3000:10:300::/128",
+            "sid": "fcbb:3000:10:100::/128",
             "behavior": "End.DX6",
             "interface": "eth2"
           }
@@ -696,7 +694,8 @@
         "localsids": [
           {
             "sid": "fcbb:3000:7::/48",
-            "behavior": "uN"
+            "behavior": "uA",
+            "interface": "eth5"
           }
         ]
       },
@@ -705,18 +704,14 @@
         "localsids": [
           {
             "sid": "fcbb:3000:1::/48",
-            "behavior": "uN"
+            "behavior": "uA",
+            "interface": "eth4"
           }
         ]
       },
       "R4": {
         "source": "deployment/usid/R4.sh",
-        "localsids": [
-          {
-            "sid": "fcbb:3000:4::/48",
-            "behavior": "uN"
-          }
-        ]
+        "localsids": []
       },
       "R5": {
         "source": "deployment/usid/R5.sh",
@@ -741,7 +736,8 @@
         "localsids": [
           {
             "sid": "fcbb:3000:8::/48",
-            "behavior": "uN"
+            "behavior": "uA",
+            "interface": "eth4"
           }
         ]
       },
@@ -780,35 +776,41 @@
         "source": "deployment/usid/edge1.sh",
         "policies": [
           {
-            "name": "BASIC",
+            "name": "Explicit",
             "description": "client \u2192 Site B servers",
             "destination": "fc00:1000:1213::10/128",
             "mode": "encap",
             "segments": [
-              "fcbb:3000:7:6:10:300::"
+              "fcbb:3000:1:7:8:10:100::"
             ],
             "interface": "eth2",
             "usid_path": [
               {
-                "usid": "0007",
-                "address": "fcbb:3000:7:6:10:300::",
-                "node": "R7",
-                "behavior": "uN"
+                "usid": "0001",
+                "address": "fcbb:3000:1:7:8:10:100:0",
+                "node": "R1",
+                "behavior": "uA"
               },
               {
-                "usid": "0006",
-                "address": "fcbb:3000:6:10:300::",
-                "node": "R6",
-                "behavior": "uN"
+                "usid": "0007",
+                "address": "fcbb:3000:7:8:10:100::",
+                "node": "R7",
+                "behavior": "uA"
+              },
+              {
+                "usid": "0008",
+                "address": "fcbb:3000:8:10:100::",
+                "node": "R8",
+                "behavior": "uA"
               },
               {
                 "usid": "0010",
-                "address": "fcbb:3000:10:300::",
+                "address": "fcbb:3000:10:100::",
                 "node": "edge4",
                 "behavior": "End.DX6"
               }
             ],
-            "usid_count": 3,
+            "usid_count": 4,
             "resolved": true,
             "egress": "edge4"
           }
@@ -818,26 +820,32 @@
         "source": "deployment/usid/edge4.sh",
         "policies": [
           {
-            "name": "BASIC",
+            "name": "Explicit",
             "description": "server \u2192 Site A clients",
             "destination": "fc00:1000:1101::/64",
             "mode": "encap",
             "segments": [
-              "fcbb:3000:6:7:11:100::"
+              "fcbb:3000:8:7:1:11:100::"
             ],
             "interface": "eth1",
             "usid_path": [
               {
-                "usid": "0006",
-                "address": "fcbb:3000:6:7:11:100::",
-                "node": "R6",
-                "behavior": "uN"
+                "usid": "0008",
+                "address": "fcbb:3000:8:7:1:11:100:0",
+                "node": "R8",
+                "behavior": "uA"
               },
               {
                 "usid": "0007",
-                "address": "fcbb:3000:7:11:100::",
+                "address": "fcbb:3000:7:1:11:100::",
                 "node": "R7",
-                "behavior": "uN"
+                "behavior": "uA"
+              },
+              {
+                "usid": "0001",
+                "address": "fcbb:3000:1:11:100::",
+                "node": "R1",
+                "behavior": "uA"
               },
               {
                 "usid": "0011",
@@ -846,7 +854,7 @@
                 "behavior": "End.DX6"
               }
             ],
-            "usid_count": 3,
+            "usid_count": 4,
             "resolved": true,
             "egress": "edge1"
           }
@@ -854,20 +862,21 @@
       }
     },
     "expected_journeys": {
-      "edge1-BASIC": {
-        "policy": "BASIC",
+      "edge1-Explicit": {
+        "policy": "Explicit",
         "headend": "edge1",
         "steered_prefix": "fc00:1000:1213::10/128",
         "mode": "encap",
         "segments": [
-          "fcbb:3000:7:6:10:300::"
+          "fcbb:3000:1:7:8:10:100::"
         ],
-        "container": "fcbb:3000:7:6:10:300::",
+        "container": "fcbb:3000:1:7:8:10:100::",
         "usids": [
+          "0001",
           "0007",
-          "0006",
+          "0008",
           "0010",
-          "0300"
+          "0100"
         ],
         "resolved": true,
         "waypoints": [
@@ -875,54 +884,63 @@
             "node": "edge1",
             "behavior": "H.Encaps",
             "da_in": "fc00:1000:1213::10",
-            "da_out": "fcbb:3000:7:6:10:300::"
+            "da_out": "fcbb:3000:1:7:8:10:100::"
+          },
+          {
+            "node": "R1",
+            "behavior": "uA",
+            "matched_sid": "fcbb:3000:1::/48",
+            "da_in": "fcbb:3000:1:7:8:10:100::",
+            "da_out": "fcbb:3000:7:8:10:100::"
           },
           {
             "node": "R7",
-            "behavior": "uN",
+            "behavior": "uA",
             "matched_sid": "fcbb:3000:7::/48",
-            "da_in": "fcbb:3000:7:6:10:300::",
-            "da_out": "fcbb:3000:6:10:300::"
+            "da_in": "fcbb:3000:7:8:10:100::",
+            "da_out": "fcbb:3000:8:10:100::"
           },
           {
-            "node": "R6",
-            "behavior": "uN",
-            "matched_sid": "fcbb:3000:6::/48",
-            "da_in": "fcbb:3000:6:10:300::",
-            "da_out": "fcbb:3000:10:300::"
+            "node": "R8",
+            "behavior": "uA",
+            "matched_sid": "fcbb:3000:8::/48",
+            "da_in": "fcbb:3000:8:10:100::",
+            "da_out": "fcbb:3000:10:100::"
           },
           {
             "node": "edge4",
             "behavior": "End.DX6",
-            "matched_sid": "fcbb:3000:10:300::/128",
-            "da_in": "fcbb:3000:10:300::",
+            "matched_sid": "fcbb:3000:10:100::/128",
+            "da_in": "fcbb:3000:10:100::",
             "da_out": null
           }
         ],
         "transit_legs": [
           {
             "from": "edge1",
-            "to": "R7",
+            "to": "R1",
             "paths": [
               [
-                "ids1",
-                "R4"
-              ],
-              [
-                "ids1",
-                "R1"
+                "ids1"
               ]
             ]
           },
           {
-            "from": "R7",
-            "to": "R6",
+            "from": "R1",
+            "to": "R7",
             "paths": [
               []
             ]
           },
           {
-            "from": "R6",
+            "from": "R7",
+            "to": "R8",
+            "paths": [
+              []
+            ]
+          },
+          {
+            "from": "R8",
             "to": "edge4",
             "paths": [
               [
@@ -937,48 +955,6 @@
           "paths": [
             [
               "ids1",
-              "R4",
-              "R2",
-              "R6",
-              "firewall"
-            ],
-            [
-              "ids1",
-              "R4",
-              "R2",
-              "R8",
-              "firewall"
-            ],
-            [
-              "ids1",
-              "R4",
-              "R3",
-              "R6",
-              "firewall"
-            ],
-            [
-              "ids1",
-              "R4",
-              "R3",
-              "R8",
-              "firewall"
-            ],
-            [
-              "ids1",
-              "R4",
-              "R7",
-              "R6",
-              "firewall"
-            ],
-            [
-              "ids1",
-              "R4",
-              "R7",
-              "R8",
-              "firewall"
-            ],
-            [
-              "ids1",
               "R1",
               "R2",
               "R6",
@@ -1015,6 +991,48 @@
             [
               "ids1",
               "R1",
+              "R7",
+              "R8",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R2",
+              "R6",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R2",
+              "R8",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R3",
+              "R6",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R3",
+              "R8",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
+              "R7",
+              "R6",
+              "firewall"
+            ],
+            [
+              "ids1",
+              "R4",
               "R7",
               "R8",
               "firewall"
@@ -1030,9 +1048,8 @@
         },
         "capture_nodes": [
           "R1",
-          "R4",
-          "R6",
           "R7",
+          "R8",
           "edge1",
           "edge4",
           "firewall",
@@ -1042,23 +1059,24 @@
           "encap_bytes": 64,
           "srh_bytes": 24,
           "srh_segments": 1,
-          "usid_shifts": 2,
-          "behaviors_executed": 4,
-          "uncompressed_equivalent_srh_bytes": 56
+          "usid_shifts": 3,
+          "behaviors_executed": 5,
+          "uncompressed_equivalent_srh_bytes": 72
         }
       },
-      "edge4-BASIC": {
-        "policy": "BASIC",
+      "edge4-Explicit": {
+        "policy": "Explicit",
         "headend": "edge4",
         "steered_prefix": "fc00:1000:1101::/64",
         "mode": "encap",
         "segments": [
-          "fcbb:3000:6:7:11:100::"
+          "fcbb:3000:8:7:1:11:100::"
         ],
-        "container": "fcbb:3000:6:7:11:100::",
+        "container": "fcbb:3000:8:7:1:11:100::",
         "usids": [
-          "0006",
+          "0008",
           "0007",
+          "0001",
           "0011",
           "0100"
         ],
@@ -1068,20 +1086,27 @@
             "node": "edge4",
             "behavior": "H.Encaps",
             "da_in": "fc00:1000:1101::10",
-            "da_out": "fcbb:3000:6:7:11:100::"
+            "da_out": "fcbb:3000:8:7:1:11:100::"
           },
           {
-            "node": "R6",
-            "behavior": "uN",
-            "matched_sid": "fcbb:3000:6::/48",
-            "da_in": "fcbb:3000:6:7:11:100::",
-            "da_out": "fcbb:3000:7:11:100::"
+            "node": "R8",
+            "behavior": "uA",
+            "matched_sid": "fcbb:3000:8::/48",
+            "da_in": "fcbb:3000:8:7:1:11:100::",
+            "da_out": "fcbb:3000:7:1:11:100::"
           },
           {
             "node": "R7",
-            "behavior": "uN",
+            "behavior": "uA",
             "matched_sid": "fcbb:3000:7::/48",
-            "da_in": "fcbb:3000:7:11:100::",
+            "da_in": "fcbb:3000:7:1:11:100::",
+            "da_out": "fcbb:3000:1:11:100::"
+          },
+          {
+            "node": "R1",
+            "behavior": "uA",
+            "matched_sid": "fcbb:3000:1::/48",
+            "da_in": "fcbb:3000:1:11:100::",
             "da_out": "fcbb:3000:11:100::"
           },
           {
@@ -1095,7 +1120,7 @@
         "transit_legs": [
           {
             "from": "edge4",
-            "to": "R6",
+            "to": "R8",
             "paths": [
               [
                 "firewall"
@@ -1103,7 +1128,7 @@
             ]
           },
           {
-            "from": "R6",
+            "from": "R8",
             "to": "R7",
             "paths": [
               []
@@ -1111,14 +1136,16 @@
           },
           {
             "from": "R7",
+            "to": "R1",
+            "paths": [
+              []
+            ]
+          },
+          {
+            "from": "R1",
             "to": "edge1",
             "paths": [
               [
-                "R4",
-                "ids1"
-              ],
-              [
-                "R1",
                 "ids1"
               ]
             ]
@@ -1223,9 +1250,8 @@
         },
         "capture_nodes": [
           "R1",
-          "R4",
-          "R6",
           "R7",
+          "R8",
           "edge1",
           "edge4",
           "firewall",
@@ -1235,9 +1261,9 @@
           "encap_bytes": 64,
           "srh_bytes": 24,
           "srh_segments": 1,
-          "usid_shifts": 2,
-          "behaviors_executed": 4,
-          "uncompressed_equivalent_srh_bytes": 56
+          "usid_shifts": 3,
+          "behaviors_executed": 5,
+          "uncompressed_equivalent_srh_bytes": 72
         }
       }
     }

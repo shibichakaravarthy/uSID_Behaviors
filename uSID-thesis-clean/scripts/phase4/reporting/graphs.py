@@ -1,12 +1,3 @@
-"""reporting/graphs.py — one publication figure per metric.
-
-Every figure renders from data that is also published as a CSV in the
-same dimension directory (exports.py), lands in
-results/<dimension>/graphs/, and follows the shared style contract in
-style.py: white surface, 300 DPI, one axis per plot, hairline grid,
-fixed journey colors, gray reserved for references (expected values,
-IGP baselines, classic uncompressed SRv6 equivalents, transit hops).
-"""
 
 from pathlib import Path
 
@@ -33,9 +24,11 @@ def _gdir(cat, key, root: Path) -> Path:
     return root / cat[key]["dimension"] / "graphs"
 
 
-def _ref_grouped_bar(items, colors, ref_label, ylabel, title, fmt="{:g}"):
+def _ref_grouped_bar(items, colors, ref_label, ylabel, title, fmt="{:g}",
+                     ymax=None):
     """Journey-grouped bars: observed value (journey color) beside a gray
-    reference bar — the shared form for every observed-vs-reference count."""
+    reference bar — the shared form for every observed-vs-reference count.
+    ymax pins the axis to a fixed ceiling instead of scaling to the data."""
     fig, ax = plt.subplots(figsize=(COL_W, ROW_H))
     xs = np.arange(len(items))
     observed = [v if v is not None else 0 for _, v, _ in items]
@@ -44,7 +37,7 @@ def _ref_grouped_bar(items, colors, ref_label, ylabel, title, fmt="{:g}"):
            color=[colors[j] for j, _, _ in items], zorder=3)
     ax.bar(xs + 0.21, reference, width=0.38, color=REFERENCE_GRAY, zorder=3)
     top = max(observed + reference + [1])
-    ax.set_ylim(0, top * 1.18)
+    ax.set_ylim(0, ymax if ymax is not None else top * 1.18)
     style.bar_value_labels(ax, xs - 0.21, observed, fmt)
     style.bar_value_labels(ax, xs + 0.21, reference, fmt, color=MUTED)
     ax.set_xticks(xs, [j for j, _, _ in items])
@@ -77,7 +70,8 @@ def _behavior_count(js, colors, out, cat, root):
           m["behavior"]["behavior_count"]["expected"]) for j, m in js],
         colors, "expected (programmed policy)",
         "SRv6 behaviors executed (count)",
-        "Behavior count — observed vs programmed expectation")
+        "Behavior count — observed vs programmed expectation",
+        ymax=15)
     _register(cat, "behavior_count",
               save(fig, out("behavior_count") / "behavior_count.png"))
 
@@ -208,6 +202,39 @@ def _execution_order(js, colors, out, cat, root):
 
 
 # ── packet characteristics ──────────────────────────────────────────────
+#
+# Packet figures size their axes from the programmed policy rather than
+# from a constant: the segment list and waypoint chain in the expected
+# model set how far each counter could travel, so a policy with more
+# uSIDs or a longer encapsulated span grows the axis with it.
+
+def _policy(state, jid) -> dict:
+    """The expected-model journey behind one policy execution."""
+    return (state.get("expected_journeys") or {}).get(jid) or {}
+
+
+def _policy_sl_range(state, jid) -> int:
+    """Segments Left the policy's segment list would occupy under classic
+    (uncompressed) SRv6 — one SRH segment per programmed SID, so the
+    counter would start at usid_count - 1. The uSID container keeps it at
+    0; the axis spans the range it could have used."""
+    waypoints = _policy(state, jid).get("waypoints") or []
+    return max(len(waypoints) - 2, 0)  # drop the headend and the last SID
+
+
+def _policy_encap_span(state, jid) -> int:
+    """Hops the policy keeps the packet encapsulated: every waypoint that
+    re-emits the container (all but the decapsulating one) plus the
+    longest transit path between them."""
+    p = _policy(state, jid)
+    waypoints = p.get("waypoints") or []
+    if not waypoints:
+        return 0
+    transit = sum(max((len(path) for path in leg.get("paths") or [[]]),
+                      default=0)
+                  for leg in p.get("transit_legs") or [])
+    return len(waypoints) - 1 + transit
+
 
 def _ladders(js, colors, out, cat, root):
     for jid, m in js:
@@ -284,7 +311,10 @@ def _ladders(js, colors, out, cat, root):
                   save(fig, out("sid_evolution") / f"sid_evolution_{jid}.png"))
 
 
-def _segments_left(js, colors, out, cat, root):
+def _segments_left(js, colors, out, cat, root, state):
+    """Segments Left per hop, on an axis spanning the range the programmed
+    policy could reach (see _policy_sl_range) — the flat line is read
+    against the counter's policy-sized room to move, not a constant."""
     fig, ax = plt.subplots(figsize=(COL_W, 2.6))
     top = 0
     # journeys typically share the identical flat series — nest the line
@@ -293,15 +323,15 @@ def _segments_left(js, colors, out, cat, root):
         per_hop = m["packet"]["sl_evolution"]["per_hop"]
         xs = np.arange(len(per_hop))
         ys = [e["segments_left"] for e in per_hop]
-        top = max(top, max(ys))
+        top = max(top, max(ys), _policy_sl_range(state, jid))
         width = 2 + 2.4 * (len(js) - 1 - i)
         if i:
             ax.step(xs, ys, where="post", color=SURFACE,
                     linewidth=width + 1.6, zorder=2 + i)
         ax.step(xs, ys, where="post", color=colors[jid], label=jid,
                 linewidth=width, zorder=2.5 + i)
-    ax.set_ylim(-0.4, max(top, 1) + 0.6)
-    ax.set_yticks(range(0, max(top, 1) + 1))
+    ax.set_ylim(-0.4, top + 0.6)
+    ax.set_yticks(range(0, top + 1))
     ax.set_xlabel("encapsulated hop index")
     ax.set_ylabel("SRH Segments Left")
     ax.set_title("Segments Left per encapsulated hop — the uSID program "
@@ -312,12 +342,15 @@ def _segments_left(js, colors, out, cat, root):
                    / "segments_left_evolution.png"))
 
 
-def _srh_lifetime(js, colors, out, cat, root):
+def _srh_lifetime(js, colors, out, cat, root, state):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(COL_W, ROW_H))
     xs = np.arange(len(js))
     hops = [m["packet"]["srh_lifetime"]["hops_modal"] or 0 for _, m in js]
     ax1.bar(xs, hops, width=0.45, color=[colors[j] for j, _ in js], zorder=3)
-    ax1.set_ylim(0, max(hops + [1]) * 1.2)
+    # the encapsulated span the policy programs sets the ceiling, so a
+    # journey that decapsulates early reads short against it
+    span = [_policy_encap_span(state, j) for j, _ in js]
+    ax1.set_ylim(0, max(hops + span + [1]) * 1.2)
     style.bar_value_labels(ax1, xs, hops)
     ax1.set_xticks(xs, [j for j, _ in js], fontsize=7.5)
     ax1.set_ylabel("encapsulated hops (count)")
@@ -356,7 +389,7 @@ def _srh_lifetime(js, colors, out, cat, root):
                     color=TEXT if v == 0 else SURFACE, zorder=4)
         ax.set_xticks(xs, [e["node"] for e in presence], fontsize=7.5)
         ax.set_yticks([0, 1], ["removed", "present"])
-        ax.set_ylim(0, 1.25)
+        ax.set_ylim(0, 1.25)  # two-state indicator: the domain IS {0, 1}
         ax.set_ylabel(jid, fontsize=8)
     fig.suptitle("SRH presence per hop — 1 = encapsulated on the wire, "
                  "0 = SRH removed", x=0.01, ha="left", fontsize=10,
@@ -749,8 +782,8 @@ def write_graphs(ctx: dict, cat: dict):
     _execution_timeline(js, colors, out, cat, root)
     _execution_order(js, colors, out, cat, root)
     _ladders(js, colors, out, cat, root)
-    _segments_left(js, colors, out, cat, root)
-    _srh_lifetime(js, colors, out, cat, root)
+    _segments_left(js, colors, out, cat, root, ctx["state"])
+    _srh_lifetime(js, colors, out, cat, root, ctx["state"])
     _header_overhead(js, colors, out, cat, root)
     _sid_shift_count(js, colors, out, cat, root)
     _execution_complexity(js, colors, out, cat, root)
