@@ -1,0 +1,209 @@
+# Behaviour catalogue — reference information for SRv6 endpoint and headend
+# behaviours.
+#
+# This file is reference data, not a judgement. Each entry records what the
+# specification says a behaviour is, and the two structural properties Stage 1
+# needs in order to organise a segment list into an ordered set of observation
+# points:
+#
+#   forwards_carrier : the behaviour hands the packet on inside the SRv6
+#                      encapsulation. False means it removes the encapsulation,
+#                      which is where a uSID carrier walk ends.
+#   binds_interface  : the behaviour's output interface (and nh6, where it takes
+#                      one) is part of the forwarding decision, so a declared
+#                      SID records it. Table- and FIB-driven behaviours take a
+#                      `dev` argument that is not a forwarding decision.
+#
+# Nothing here states whether a deployment conforms to the specification, and
+# nothing here is compared against an observation. Section numbers were read
+# from the published RFC texts.
+
+catalogue:
+  End:
+    title: "Endpoint"
+    specification: RFC 8986
+    section: "4.1"
+    summary: >-
+      The most basic endpoint behaviour. Decrements Segments Left, updates the
+      IPv6 destination address to the next segment in the list, and forwards.
+    forwards_carrier: true
+    binds_interface: false
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.X:
+    title: "L3 Cross-Connect"
+    specification: RFC 8986
+    section: "4.2"
+    summary: >-
+      End, but the packet is forwarded to a bound Layer-3 adjacency rather than
+      by a FIB lookup on the updated destination address.
+    forwards_carrier: true
+    binds_interface: true
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.T:
+    title: "Specific IPv6 Table Lookup"
+    specification: RFC 8986
+    section: "4.3"
+    summary: >-
+      End, but the lookup on the updated destination address is performed in a
+      specific IPv6 routing table bound to the SID.
+    forwards_carrier: true
+    binds_interface: false
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.DX6:
+    title: "Decapsulation and IPv6 Cross-Connect"
+    specification: RFC 8986
+    section: "4.4"
+    summary: >-
+      Removes the outer IPv6 header and its extension headers, then forwards the
+      exposed inner IPv6 packet to a bound Layer-3 adjacency.
+    forwards_carrier: false
+    binds_interface: true
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX4:
+    title: "Decapsulation and IPv4 Cross-Connect"
+    specification: RFC 8986
+    section: "4.5"
+    summary: >-
+      Removes the outer IPv6 encapsulation and forwards the exposed inner IPv4
+      packet to a bound Layer-3 adjacency.
+    forwards_carrier: false
+    binds_interface: true
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT6:
+    title: "Decapsulation and Specific IPv6 Table Lookup"
+    specification: RFC 8986
+    section: "4.6"
+    summary: >-
+      Removes the outer IPv6 encapsulation and forwards the exposed inner IPv6
+      packet by a lookup in a specific IPv6 routing table bound to the SID.
+    forwards_carrier: false
+    binds_interface: false
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT4:
+    title: "Decapsulation and Specific IPv4 Table Lookup"
+    specification: RFC 8986
+    section: "4.7"
+    summary: >-
+      Removes the outer IPv6 encapsulation and forwards the exposed inner IPv4
+      packet by a lookup in a specific IPv4 routing table bound to the SID.
+    forwards_carrier: false
+    binds_interface: false
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX2:
+    title: "Decapsulation and L2 Cross-Connect"
+    specification: RFC 8986
+    section: "4.9"
+    summary: >-
+      Removes the outer IPv6 encapsulation and forwards the exposed Layer-2
+      frame out of a bound outgoing interface.
+    forwards_carrier: false
+    binds_interface: true
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  uN:
+    title: "End with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.1"
+    summary: >-
+      The compressed-encoding form of End. The segment list is carried inside
+      the destination address as a sequence of fixed-width uSIDs after a common
+      Locator-Block; the behaviour shifts the carrier left by one uSID and
+      forwards on the result, rather than advancing an SRH segment index.
+    forwards_carrier: true
+    binds_interface: false
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+    parameters: [lblen, nflen]
+
+  uA:
+    title: "End.X with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.2"
+    summary: >-
+      The compressed-encoding form of End.X. Shifts the uSID carrier as uN does,
+      then forwards the packet to a bound Layer-3 adjacency instead of looking
+      up the shifted destination address.
+    forwards_carrier: true
+    binds_interface: true
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+    parameters: [lblen, nflen]
+
+  H.Encaps:
+    title: "SR Headend with Encapsulation in an SR Policy"
+    specification: RFC 8986
+    section: "5.1"
+    summary: >-
+      The headend behaviour. Pushes an outer IPv6 header carrying the SR policy's
+      segment list onto a packet that matched the policy. This is where a packet
+      enters the SRv6 domain, so it is the ingress observation point of a
+      journey rather than a SID installed in a My Local SID Table.
+    forwards_carrier: true
+    binds_interface: true
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+# The aspects an observer records, in the order the plan lists them. Each
+# behaviour's `observes` list is drawn from this vocabulary, and an experiment's
+# expected_observations is the union of the lists of the behaviours it involves.
+#
+# These name *what will be looked at*, not what will be found: no field, value
+# or threshold appears here, and nothing states what a correct result would be.
+observation_aspects:
+  - Packet Path
+  - Destination Address
+  - SRH
+  - Routing State
+
+# Terminology used by the compressed encoding, recorded so the plan's locator
+# fields can be read without the RFC to hand (RFC 9800, Section 2).
+terminology:
+  Locator-Block: >-
+    The most significant bits of a SID locator that represent the SRv6 SID
+    block. Its width is the `block_len` (lblen) of a locator.
+  Locator-Node: >-
+    The least significant bits of a SID locator that identify the SR segment
+    endpoint node instantiating the SID. Its width is the `node_len` (nflen).

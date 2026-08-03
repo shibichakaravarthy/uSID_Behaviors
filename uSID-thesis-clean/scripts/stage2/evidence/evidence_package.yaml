@@ -1,0 +1,523 @@
+evidence_package:
+  stage: Stage 2 - Evidence Collection
+  produced_by: scripts/stage2/observer.py
+  input: scripts/stage1/observation_plan.yaml
+  generated: '2026-08-03T15:43:03+02:00'
+  pcap_dir: pcaps
+  note: Captured evidence only; nothing here is compared against expectation.
+journeys:
+- id: OBS-001
+  policy:
+    name: Explicit
+    headend: edge1
+    steers: fc00:1000:1213::10/128
+    segments:
+    - 'fcbb:3000:1:7:8:10:100::'
+    interface: eth2
+    behaviours:
+    - H.Encaps
+    - uA
+    - End.DX6
+  traffic:
+    src_host: client1
+    dst_host: webserver
+    dst_addr: fc00:1000:1213::10
+    echo_requests_sent: 10
+    echo_replies_received: 10
+    ping_exit_code: 0
+  planned_execution_path:
+    derived_from: declared configuration in the observation plan
+    hops:
+    - node: edge1
+      role: encap
+      behaviour: H.Encaps
+      active_usid_in: null
+      active_usid_out: '1'
+      da_in: null
+      da_out: fcbb:3000:1:7:8:10:100:0
+      next_node: R1
+    - node: R1
+      role: transit
+      behaviour: uA
+      active_usid_in: '1'
+      active_usid_out: '7'
+      da_in: fcbb:3000:1:7:8:10:100:0
+      da_out: 'fcbb:3000:7:8:10:100::'
+      next_node: R7
+    - node: R7
+      role: transit
+      behaviour: uA
+      active_usid_in: '7'
+      active_usid_out: '8'
+      da_in: 'fcbb:3000:7:8:10:100::'
+      da_out: 'fcbb:3000:8:10:100::'
+      next_node: R8
+    - node: R8
+      role: transit
+      behaviour: uA
+      active_usid_in: '8'
+      active_usid_out: '10'
+      da_in: 'fcbb:3000:8:10:100::'
+      da_out: 'fcbb:3000:10:100::'
+      next_node: edge4
+    - node: edge4
+      role: decap
+      behaviour: End.DX6
+      active_usid_in: '10'
+      active_usid_out: null
+      da_in: 'fcbb:3000:10:100::'
+      da_out: null
+      next_node: webserver
+  observation_points:
+    all:
+    - edge1:eth1
+    - edge1:eth2
+    - ids1:eth1
+    - ids1:eth2
+    - R1:eth1
+    - R1:eth4
+    - R7:eth1
+    - R7:eth5
+    - R8:eth3
+    - R8:eth4
+    - firewall:eth2
+    - firewall:eth3
+    - edge4:eth1
+    - edge4:eth2
+    mandatory:
+    - R1:eth1
+    - R1:eth4
+    - R7:eth1
+    - R7:eth5
+    - R8:eth3
+    - R8:eth4
+    - edge1:eth1
+    - edge1:eth2
+    - edge4:eth1
+    - edge4:eth2
+    - firewall:eth2
+    - firewall:eth3
+    - ids1:eth1
+    - ids1:eth2
+    ecmp_alternatives: []
+- id: OBS-002
+  policy:
+    name: Explicit
+    headend: edge4
+    steers: fc00:1000:1101::/64
+    segments:
+    - 'fcbb:3000:8:7:1:11:100::'
+    interface: eth1
+    behaviours:
+    - H.Encaps
+    - uA
+    - End.DX6
+  traffic:
+    src_host: backup-server
+    dst_host: client1
+    dst_addr: fc00:1000:1101::10
+    echo_requests_sent: 10
+    echo_replies_received: 10
+    ping_exit_code: 0
+  planned_execution_path:
+    derived_from: declared configuration in the observation plan
+    hops:
+    - node: edge4
+      role: encap
+      behaviour: H.Encaps
+      active_usid_in: null
+      active_usid_out: '8'
+      da_in: null
+      da_out: fcbb:3000:8:7:1:11:100:0
+      next_node: R8
+    - node: R8
+      role: transit
+      behaviour: uA
+      active_usid_in: '8'
+      active_usid_out: '7'
+      da_in: fcbb:3000:8:7:1:11:100:0
+      da_out: 'fcbb:3000:7:1:11:100::'
+      next_node: R7
+    - node: R7
+      role: transit
+      behaviour: uA
+      active_usid_in: '7'
+      active_usid_out: '1'
+      da_in: 'fcbb:3000:7:1:11:100::'
+      da_out: 'fcbb:3000:1:11:100::'
+      next_node: R1
+    - node: R1
+      role: transit
+      behaviour: uA
+      active_usid_in: '1'
+      active_usid_out: '11'
+      da_in: 'fcbb:3000:1:11:100::'
+      da_out: 'fcbb:3000:11:100::'
+      next_node: edge1
+    - node: edge1
+      role: decap
+      behaviour: End.DX6
+      active_usid_in: '11'
+      active_usid_out: null
+      da_in: 'fcbb:3000:11:100::'
+      da_out: null
+      next_node: client1
+  observation_points:
+    all:
+    - edge4:eth2
+    - edge4:eth1
+    - firewall:eth3
+    - firewall:eth2
+    - R8:eth4
+    - firewall:eth1
+    - R6:eth4
+    - R6:eth3
+    - R7:eth4
+    - R8:eth3
+    - R7:eth5
+    - R8:eth1
+    - R2:eth5
+    - R2:eth1
+    - R1:eth2
+    - R8:eth2
+    - R3:eth5
+    - R3:eth1
+    - R1:eth3
+    - R7:eth1
+    - R1:eth4
+    - R1:eth1
+    - ids1:eth2
+    - ids1:eth1
+    - edge1:eth2
+    - R7:eth2
+    - R4:eth4
+    - R4:eth1
+    - ids1:eth3
+    - edge1:eth1
+    mandatory:
+    - R1:eth4
+    - R7:eth1
+    - R7:eth5
+    - R8:eth3
+    - R8:eth4
+    - edge1:eth1
+    - edge1:eth2
+    - edge4:eth1
+    - edge4:eth2
+    - firewall:eth2
+    - firewall:eth3
+    - ids1:eth1
+    ecmp_alternatives:
+    - - - R6:eth3
+        - R6:eth4
+        - R7:eth4
+        - firewall:eth1
+      - - R7:eth5
+        - R8:eth3
+    - - - R1:eth2
+        - R2:eth1
+        - R2:eth5
+        - R8:eth1
+      - - R1:eth3
+        - R3:eth1
+        - R3:eth5
+        - R8:eth2
+      - - R1:eth4
+        - R7:eth1
+    - - - R1:eth1
+        - ids1:eth2
+      - - R4:eth1
+        - R4:eth4
+        - R7:eth2
+        - ids1:eth3
+captures:
+- point: R1:eth1
+  node: R1
+  interface: eth1
+  file: pcaps/R1_eth1.pcap
+  file_created: true
+  packet_count: 10
+  destination_addresses:
+    fcbb:3000:1:7:8:10:100:0: 10
+  error: null
+- point: R1:eth2
+  node: R1
+  interface: eth2
+  file: pcaps/R1_eth2.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  error: null
+- point: R1:eth3
+  node: R1
+  interface: eth3
+  file: pcaps/R1_eth3.pcap
+  file_created: true
+  packet_count: 0
+  destination_addresses: {}
+  error: null
+- point: R1:eth4
+  node: R1
+  interface: eth4
+  file: pcaps/R1_eth4.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    'fcbb:3000:11:100::': 20
+    'fcbb:3000:7:8:10:100::': 10
+  error: null
+- point: R2:eth1
+  node: R2
+  interface: eth1
+  file: pcaps/R2_eth1.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  error: null
+- point: R2:eth5
+  node: R2
+  interface: eth5
+  file: pcaps/R2_eth5.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  error: null
+- point: R3:eth1
+  node: R3
+  interface: eth1
+  file: pcaps/R3_eth1.pcap
+  file_created: true
+  packet_count: 0
+  destination_addresses: {}
+  error: null
+- point: R3:eth5
+  node: R3
+  interface: eth5
+  file: pcaps/R3_eth5.pcap
+  file_created: true
+  packet_count: 0
+  destination_addresses: {}
+  error: null
+- point: R4:eth1
+  node: R4
+  interface: eth1
+  file: pcaps/R4_eth1.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:11:100::': 20
+  error: null
+- point: R4:eth4
+  node: R4
+  interface: eth4
+  file: pcaps/R4_eth4.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:11:100::': 20
+  error: null
+- point: R6:eth3
+  node: R6
+  interface: eth3
+  file: pcaps/R6_eth3.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:7:1:11:100::': 20
+  error: null
+- point: R6:eth4
+  node: R6
+  interface: eth4
+  file: pcaps/R6_eth4.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:7:1:11:100::': 20
+  error: null
+- point: R7:eth1
+  node: R7
+  interface: eth1
+  file: pcaps/R7_eth1.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    'fcbb:3000:11:100::': 20
+    'fcbb:3000:7:8:10:100::': 10
+  error: null
+- point: R7:eth2
+  node: R7
+  interface: eth2
+  file: pcaps/R7_eth2.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:11:100::': 20
+  error: null
+- point: R7:eth4
+  node: R7
+  interface: eth4
+  file: pcaps/R7_eth4.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:7:1:11:100::': 20
+  error: null
+- point: R7:eth5
+  node: R7
+  interface: eth5
+  file: pcaps/R7_eth5.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+    'fcbb:3000:8:10:100::': 10
+  error: null
+- point: R8:eth1
+  node: R8
+  interface: eth1
+  file: pcaps/R8_eth1.pcap
+  file_created: true
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  error: null
+- point: R8:eth2
+  node: R8
+  interface: eth2
+  file: pcaps/R8_eth2.pcap
+  file_created: true
+  packet_count: 0
+  destination_addresses: {}
+  error: null
+- point: R8:eth3
+  node: R8
+  interface: eth3
+  file: pcaps/R8_eth3.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+    'fcbb:3000:8:10:100::': 10
+  error: null
+- point: R8:eth4
+  node: R8
+  interface: eth4
+  file: pcaps/R8_eth4.pcap
+  file_created: true
+  packet_count: 50
+  destination_addresses:
+    'fcbb:3000:10:100::': 10
+    'fcbb:3000:7:1:11:100::': 20
+    fcbb:3000:8:7:1:11:100:0: 20
+  error: null
+- point: edge1:eth1
+  node: edge1
+  interface: eth1
+  file: pcaps/edge1_eth1.pcap
+  file_created: true
+  packet_count: 40
+  destination_addresses:
+    fc00:1000:1101::10: 20
+    fc00:1000:1213::10: 10
+    fc00:1000:1213::20: 10
+  error: null
+- point: edge1:eth2
+  node: edge1
+  interface: eth2
+  file: pcaps/edge1_eth2.pcap
+  file_created: true
+  packet_count: 40
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:11:100::': 20
+    fcbb:3000:1:7:8:10:100:0: 10
+  error: null
+- point: edge4:eth1
+  node: edge4
+  interface: eth1
+  file: pcaps/edge4_eth1.pcap
+  file_created: true
+  packet_count: 40
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:10:100::': 10
+    fcbb:3000:8:7:1:11:100:0: 20
+  error: null
+- point: edge4:eth2
+  node: edge4
+  interface: eth2
+  file: pcaps/edge4_eth2.pcap
+  file_created: true
+  packet_count: 40
+  destination_addresses:
+    fc00:1000:1101::10: 20
+    fc00:1000:1213::10: 10
+    fc00:1000:1213::20: 10
+  error: null
+- point: firewall:eth1
+  node: firewall
+  interface: eth1
+  file: pcaps/firewall_eth1.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:7:1:11:100::': 20
+  error: null
+- point: firewall:eth2
+  node: firewall
+  interface: eth2
+  file: pcaps/firewall_eth2.pcap
+  file_created: true
+  packet_count: 50
+  destination_addresses:
+    'fcbb:3000:10:100::': 10
+    'fcbb:3000:7:1:11:100::': 20
+    fcbb:3000:8:7:1:11:100:0: 20
+  error: null
+- point: firewall:eth3
+  node: firewall
+  interface: eth3
+  file: pcaps/firewall_eth3.pcap
+  file_created: true
+  packet_count: 40
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:10:100::': 10
+    fcbb:3000:8:7:1:11:100:0: 20
+  error: null
+- point: ids1:eth1
+  node: ids1
+  interface: eth1
+  file: pcaps/ids1_eth1.pcap
+  file_created: true
+  packet_count: 40
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:11:100::': 20
+    fcbb:3000:1:7:8:10:100:0: 10
+  error: null
+- point: ids1:eth2
+  node: ids1
+  interface: eth2
+  file: pcaps/ids1_eth2.pcap
+  file_created: true
+  packet_count: 10
+  destination_addresses:
+    fcbb:3000:1:7:8:10:100:0: 10
+  error: null
+- point: ids1:eth3
+  node: ids1
+  interface: eth3
+  file: pcaps/ids1_eth3.pcap
+  file_created: true
+  packet_count: 30
+  destination_addresses:
+    fc00:1000:1213::20: 10
+    'fcbb:3000:11:100::': 20
+  error: null
