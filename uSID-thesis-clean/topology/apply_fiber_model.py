@@ -15,29 +15,55 @@ Bandwidth rate-limiting (tbf) is intentionally omitted so that
 containerlab's virtual links run at wire speed and only fiber impairments
 (delay, jitter, loss) are modeled.
 
+Kernel requirement
+------------------
+netem must be available in the host kernel (CONFIG_NET_SCH_NETEM=y|m).
+Containers inherit the host's qdisc support, so a kernel built without it
+makes every `tc ... netem` call fail with "Specified qdisc kind is
+unknown". Stock WSL2 5.15 kernels ship without netem; 6.6 kernels ship it
+as a module. A preflight probe checks this once and aborts with an
+explanatory message rather than failing per-interface.
+
 Modeling decisions
 ------------------
-* L2 switches (sw1–sw2) are pure Linux bridges with no IP and no
-  meaningful egress qdisc. They are never shaped; every switch port's
-  peer is a host or CE router we can shape directly.
+* L2 switches are pure Linux bridges with no IP and no meaningful egress
+  qdisc. They are never shaped; every switch port's peer is a host or CE
+  router we can shape directly. Switch nodes are detected from the
+  topology (nodes whose `exec` builds a `type bridge`), not hardcoded.
 * Access links that traverse a bridge are modeled UNIDIRECTIONALLY on
   the non-switch endpoint's egress. The sub-0.1 ms directional
-  asymmetry this introduces is negligible relative to the 2–40 ms core
+  asymmetry this introduces is negligible relative to the multi-ms core
   path differentiation under study.
 * Router-to-router transit links are shaped on BOTH ends' egress, so
   each direction is covered by the sending router's outbound qdisc.
+
+Distance tiers (one-way propagation at 4.9 µs/km):
+
+    access   2–10 km       0.010–0.049 ms
+    metro    20–45 km      0.098–0.221 ms
+    core     800–1200 km   3.92–5.88 ms
+    wan      1500–2000 km  7.35–9.80 ms
+
+Core spans are continental long-haul so that spine selection is
+measurable: R1→R4 RTT is ~16.2 ms via the premium spine (R7), ~18.1 ms
+via the normal spine (R2) and ~22.5 ms via the degraded spine (R3).
+Those 1.9–6.3 ms separations sit well clear of the ~0.5 ms scheduling
+noise floor of the virtual links.
 
 Usage:
     python3 apply_fiber_model.py              # apply to running lab
     python3 apply_fiber_model.py --dry-run    # preview computed values
     python3 apply_fiber_model.py --reset      # remove all qdiscs
     python3 apply_fiber_model.py --verify     # show installed qdiscs
+
+Exit status is non-zero if any interface failed to take its qdisc.
 """
 
 import argparse
 import logging
 import subprocess
 import sys
+from collections import namedtuple
 from pathlib import Path
 
 import yaml
@@ -48,14 +74,18 @@ TOPOLOGY_FILE = SCRIPT_DIR / "uSID.yml"
 
 LAB_NAME = "uSID-lab"
 
-# Pure L2 bridge nodes (alpine + br0). Never shaped — their peer endpoint
-# is always a host or CE router with a shapeable egress interface.
-SWITCH_NODES = {"sw1", "sw2", "sw3", "sw4"}
+# Used only if bridge detection finds nothing in the topology (e.g. the
+# switch nodes stopped declaring their bridge in `exec`).
+SWITCH_FALLBACK = {"sw1", "sw2"}
 
 # ── Logging ────────────────────────────────────────────────────────────────
+# Log to stdout, line-buffered, so warnings interleave in order with the
+# summary table instead of being reordered across two buffered streams.
+sys.stdout.reconfigure(line_buffering=True)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
+    stream=sys.stdout,
 )
 log = logging.getLogger("fiber_model")
 
@@ -67,18 +97,34 @@ CYAN = "\033[0;36m"
 BOLD = "\033[1m"
 NC = "\033[0m"
 
+NETEM_MISSING_HINT = f"""
+{RED}The kernel does not provide the netem qdisc.{NC}
 
-def is_switch(node):
-    """True if the node is a pure L2 bridge that must never be shaped."""
-    return node in SWITCH_NODES
+  Containers inherit the host kernel's traffic-control support, so no
+  container-side change can work around this. Check the host with:
+
+      zgrep NETEM /proc/config.gz     # want CONFIG_NET_SCH_NETEM=y or =m
+      sudo modprobe sch_netem
+
+  On WSL2, stock 5.15 kernels are built with NET_SCH_NETEM unset. Update
+  to a 6.6 kernel (which ships it as a module) from Windows:
+
+      wsl --update && wsl --shutdown
+
+  Then reopen WSL, run `sudo modprobe sch_netem`, redeploy the lab, and
+  re-run this script.
+"""
+
+# Model bundle: everything parsed out of uSID.yml in one pass.
+Model = namedtuple("Model", "defaults profiles links switches endpoints")
 
 
 # ============================================================================
-# Fiber model loader (from uSID.yml → fiber_model section)
+# Topology / fiber model loader
 # ============================================================================
 
-def load_fiber_model(path=TOPOLOGY_FILE):
-    """Load the fiber_model section from the topology YAML (any document)."""
+def load_model(path=TOPOLOGY_FILE):
+    """Parse uSID.yml once and return the whole model bundle."""
     with open(path, encoding="utf-8") as f:
         docs = [d for d in yaml.safe_load_all(f) if d]
 
@@ -88,15 +134,109 @@ def load_fiber_model(path=TOPOLOGY_FILE):
         log.error("No 'fiber_model' section found in %s", path)
         sys.exit(1)
 
-    defaults = db.get("defaults", {})
-    profiles = db.get("quality_profiles", {})
     links = db.get("links", [])
-
     if not links:
         log.error("No links found in %s", path)
         sys.exit(1)
 
-    return defaults, profiles, links
+    return Model(
+        defaults=db.get("defaults", {}),
+        profiles=db.get("quality_profiles", {}),
+        links=links,
+        switches=detect_switches(docs),
+        endpoints=topology_endpoints(docs),
+    )
+
+
+def _topology_sections(docs):
+    """Yield every `topology:` mapping across all YAML documents."""
+    for d in docs:
+        topo = d.get("topology")
+        if isinstance(topo, dict):
+            yield topo
+
+
+def detect_switches(docs):
+    """Node names that build a Linux bridge — these are never shaped.
+
+    Switches are identified by their `exec` list creating a bridge
+    (`ip link add name br0 type bridge`) rather than by a hardcoded name
+    list, so adding or renaming a switch needs no change here.
+    """
+    found = set()
+    for topo in _topology_sections(docs):
+        nodes = topo.get("nodes")
+        if not isinstance(nodes, dict):
+            continue
+        for name, cfg in nodes.items():
+            if not isinstance(cfg, dict):
+                continue
+            for cmd in cfg.get("exec") or []:
+                if isinstance(cmd, str) and "type bridge" in cmd:
+                    found.add(name)
+                    break
+
+    if not found:
+        log.warning(
+            "no bridge nodes detected in topology.nodes — falling back to %s",
+            sorted(SWITCH_FALLBACK),
+        )
+        return set(SWITCH_FALLBACK)
+
+    log.info("bridge nodes (never shaped): %s", ", ".join(sorted(found)))
+    return found
+
+
+def topology_endpoints(docs):
+    """Every 'node:iface' endpoint declared in the real topology links."""
+    eps = set()
+    for topo in _topology_sections(docs):
+        for link in topo.get("links") or []:
+            if isinstance(link, dict):
+                for ep in link.get("endpoints") or []:
+                    eps.add(ep)
+    return eps
+
+
+def validate_model(model):
+    """Fail fast on malformed links before any container is touched."""
+    errors = []
+
+    for link in model.links:
+        eps = link.get("endpoints") or []
+        label = " ↔ ".join(eps) if eps else repr(link)
+
+        if len(eps) != 2:
+            errors.append(f"link {label}: expected 2 endpoints, got {len(eps)}")
+            continue
+
+        if "distance_km" not in link:
+            errors.append(f"link {label}: missing distance_km")
+        if "tier" not in link:
+            errors.append(f"link {label}: missing tier")
+
+        quality = link.get("quality", "normal")
+        if quality not in model.profiles:
+            valid = ", ".join(sorted(model.profiles)) or "<none defined>"
+            errors.append(
+                f"link {label}: unknown quality '{quality}' (valid: {valid})"
+            )
+
+        # A typo'd interface silently leaves a real link unshaped, so warn
+        # loudly — but don't abort, since the fiber model may legitimately
+        # describe links a variant topology omits.
+        if model.endpoints:
+            for ep in eps:
+                if ep not in model.endpoints:
+                    log.warning(
+                        "link %s: endpoint '%s' is not in topology.links "
+                        "— that interface will not be shaped", label, ep,
+                    )
+
+    if errors:
+        for e in errors:
+            log.error("%s", e)
+        sys.exit(1)
 
 
 # ============================================================================
@@ -117,11 +257,10 @@ def compute_impairments(link, defaults, profiles):
         }
     """
     distance_km = link["distance_km"]
-    tier = link["tier"]
     quality = link.get("quality", "normal")
 
     us_per_km = defaults.get("propagation_us_per_km", 4.9)
-    profile = profiles.get(quality, profiles["normal"])
+    profile = profiles[quality]          # validated by validate_model()
 
     # ── Propagation delay ──
     delay_us = distance_km * us_per_km          # one-way delay in µs
@@ -189,6 +328,40 @@ def exec_tc(node, cmd):
 
 
 # ============================================================================
+# Preflight
+# ============================================================================
+
+def preflight_netem(nodes):
+    """Confirm the kernel supports netem before touching any real link.
+
+    netem is a host-kernel feature, so probing loopback inside a single
+    running container answers for the whole lab. Without this, a kernel
+    lacking sch_netem produces one identical error per interface with no
+    indication of the actual cause.
+    """
+    probe = (
+        "tc qdisc add dev lo root netem delay 1ms; rc=$?; "
+        "tc qdisc del dev lo root >/dev/null 2>&1; exit $rc"
+    )
+
+    for node in nodes:
+        if not is_container_running(node):
+            continue
+        r = exec_tc(node, probe)
+        if r.returncode == 0:
+            return True
+        log.error("netem preflight failed on %s: %s", node, r.stderr.strip())
+        print(NETEM_MISSING_HINT)
+        return False
+
+    log.error(
+        "no lab containers are running — deploy the lab first "
+        "(sudo clab deploy -t %s)", TOPOLOGY_FILE.name,
+    )
+    return False
+
+
+# ============================================================================
 # tc application
 # ============================================================================
 
@@ -245,7 +418,7 @@ def parse_endpoint(ep):
     return parts[0], parts[1]
 
 
-def shaped_endpoints(link):
+def shaped_endpoints(link, switches):
     """
     Decide which endpoints of a link actually get a qdisc.
 
@@ -260,7 +433,7 @@ def shaped_endpoints(link):
     node_a, iface_a = parse_endpoint(eps[0])
     node_b, iface_b = parse_endpoint(eps[1])
 
-    a_sw, b_sw = is_switch(node_a), is_switch(node_b)
+    a_sw, b_sw = node_a in switches, node_b in switches
 
     if a_sw and b_sw:
         return []
@@ -272,8 +445,15 @@ def shaped_endpoints(link):
 
 
 def run_apply(dry_run=False):
-    """Apply fiber model impairments to all links."""
-    defaults, profiles, links = load_fiber_model()
+    """Apply fiber model impairments to all links. Returns an exit status."""
+    model = load_model()
+    validate_model(model)
+
+    # Probe once against the real kernel before touching 60 interfaces.
+    if not dry_run:
+        nodes = [n for n, _ in sorted(_shaped_pairs(model))]
+        if not preflight_netem(nodes):
+            return 1
 
     print()
     print(f"{BOLD}{'=' * 60}{NC}")
@@ -282,18 +462,19 @@ def run_apply(dry_run=False):
     print()
 
     # Header for the summary table
-    print(f"  {'Link':<35} {'Dist':>6} {'Delay':>8} {'Jitter':>8} {'Loss':>9} {'Quality':<10}")
-    print(f"  {'─' * 35} {'─' * 6} {'─' * 8} {'─' * 8} {'─' * 9} {'─' * 10}")
+    print(f"  {'Link':<35} {'Dist':>7} {'Delay':>8} {'Jitter':>8} {'Loss':>9} {'Quality':<10}")
+    print(f"  {'─' * 35} {'─' * 7} {'─' * 8} {'─' * 8} {'─' * 9} {'─' * 10}")
 
     applied = 0
     skipped = 0
+    failed = 0
 
-    for link in links:
+    for link in model.links:
         eps = link["endpoints"]
         node_a, iface_a = parse_endpoint(eps[0])
         node_b, iface_b = parse_endpoint(eps[1])
 
-        imp = compute_impairments(link, defaults, profiles)
+        imp = compute_impairments(link, model.defaults, model.profiles)
 
         # Summary line
         link_label = f"{node_a}:{iface_a} ↔ {node_b}:{iface_b}"
@@ -306,46 +487,50 @@ def run_apply(dry_run=False):
             f"{imp['quality']:<10}"
         )
 
-        targets = shaped_endpoints(link)
+        targets = shaped_endpoints(link, model.switches)
         if not targets:
-            log.warning("link %s has two switch ends — skipping", eps)
+            log.info("link %s is switch-to-switch — nothing to shape", link_label)
             skipped += 1
             continue
 
         for node, iface in targets:
             if not dry_run and not is_container_running(node):
-                log.warning("%s not running — skipping", node)
+                log.warning("%s not running — skipping %s::%s", node, node, iface)
                 skipped += 1
                 continue
 
             if apply_tc(node, iface, imp, dry_run=dry_run):
                 applied += 1
             else:
-                skipped += 1
+                failed += 1
 
     print()
     print(f"{BOLD}{'=' * 60}{NC}")
     action = "Would apply" if dry_run else "Applied"
     print(f"  {GREEN}{action}{NC}: {applied} interface qdiscs")
     if skipped:
-        print(f"  {YELLOW}Skipped{NC}: {skipped}")
+        print(f"  {YELLOW}Skipped{NC}: {skipped} (switch-to-switch or container not running)")
+    if failed:
+        print(f"  {RED}Failed{NC}:  {failed} (see errors above)")
     print(f"{BOLD}{'=' * 60}{NC}")
     print()
 
+    return 1 if failed else 0
 
-def _shaped_pairs(links):
+
+def _shaped_pairs(model):
     """Unique (node, iface) pairs that the apply path would actually shape."""
     seen = set()
-    for link in links:
-        for node, iface in shaped_endpoints(link):
+    for link in model.links:
+        for node, iface in shaped_endpoints(link, model.switches):
             seen.add((node, iface))
     return seen
 
 
 def run_reset():
     """Remove all qdiscs from the interfaces that apply would shape."""
-    _, _, links = load_fiber_model()
-    seen = _shaped_pairs(links)
+    model = load_model()
+    seen = _shaped_pairs(model)
 
     print(f"\n{BOLD}Resetting qdiscs...{NC}")
     for node, iface in sorted(seen):
@@ -356,12 +541,13 @@ def run_reset():
             print(f"  {YELLOW}⊘{NC} {node} not running")
 
     print(f"\n{GREEN}Done.{NC}\n")
+    return 0
 
 
 def run_verify():
     """Show installed qdiscs on the interfaces that apply would shape."""
-    _, _, links = load_fiber_model()
-    seen = _shaped_pairs(links)
+    model = load_model()
+    seen = _shaped_pairs(model)
 
     print(f"\n{BOLD}Installed qdiscs:{NC}")
     for node, iface in sorted(seen):
@@ -370,6 +556,7 @@ def run_verify():
         else:
             print(f"  {YELLOW}{node}::{iface}: container not running{NC}")
     print()
+    return 0
 
 
 # ============================================================================
@@ -396,12 +583,11 @@ def main():
     args = parser.parse_args()
 
     if args.reset:
-        run_reset()
-    elif args.verify:
-        run_verify()
-    else:
-        run_apply(dry_run=args.dry_run)
+        return run_reset()
+    if args.verify:
+        return run_verify()
+    return run_apply(dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

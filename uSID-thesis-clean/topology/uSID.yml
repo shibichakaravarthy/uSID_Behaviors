@@ -536,6 +536,12 @@ fiber_model:
     refractive_index: 1.468
     propagation_us_per_km: 4.9       # ≈ 5 µs/km
     loss_formula: "0.01 * distance_km / 50"   # base packet loss %
+    # Resulting loss after the quality multiplier: access/metro links are
+    # effectively lossless (0.0002–0.009%), core spans run 0.08% (premium)
+    # to 0.48% (degraded), and the degraded WAN exit reaches 0.8%. The core
+    # and WAN figures are deliberately pessimistic relative to real carrier
+    # fiber — they exist to make the degraded path measurably worse over a
+    # feasible number of probe packets, not to model typical link health.
 
   # Quality class profiles — applied as multipliers to base values
   quality_profiles:
@@ -661,97 +667,97 @@ fiber_model:
 
     # R1 (leaf) → spines
     - endpoints: ["R1:eth2", "R2:eth1"]
-      distance_km: 90
+      distance_km: 900
       tier: core
       quality: normal
 
     - endpoints: ["R1:eth3", "R3:eth1"]
-      distance_km: 110
+      distance_km: 1100
       tier: core
       quality: degraded
 
     - endpoints: ["R1:eth4", "R7:eth1"]
-      distance_km: 80
+      distance_km: 800
       tier: core
       quality: premium
 
     # R4 (leaf) → spines
     - endpoints: ["R4:eth2", "R2:eth2"]
-      distance_km: 95
+      distance_km: 950
       tier: core
       quality: normal
 
     - endpoints: ["R4:eth3", "R3:eth2"]
-      distance_km: 120
+      distance_km: 1200
       tier: core
       quality: degraded
 
     - endpoints: ["R4:eth4", "R7:eth2"]
-      distance_km: 85
+      distance_km: 850
       tier: core
       quality: premium
 
     # R5 (leaf) → spines
     - endpoints: ["R5:eth1", "R2:eth3"]
-      distance_km: 100
+      distance_km: 1000
       tier: core
       quality: normal
 
     - endpoints: ["R5:eth2", "R3:eth3"]
-      distance_km: 105
+      distance_km: 1050
       tier: core
       quality: normal
 
     - endpoints: ["R5:eth3", "R7:eth3"]
-      distance_km: 85
+      distance_km: 850
       tier: core
       quality: premium
 
     # R6 (leaf) → spines
     - endpoints: ["R6:eth1", "R2:eth4"]
-      distance_km: 100
+      distance_km: 1000
       tier: core
       quality: normal
 
     - endpoints: ["R6:eth2", "R3:eth4"]
-      distance_km: 110
+      distance_km: 1100
       tier: core
       quality: degraded
 
     - endpoints: ["R6:eth3", "R7:eth4"]
-      distance_km: 90
+      distance_km: 900
       tier: core
       quality: premium
 
     # R8 (leaf) → spines
     - endpoints: ["R8:eth1", "R2:eth5"]
-      distance_km: 95
+      distance_km: 950
       tier: core
       quality: normal
 
     - endpoints: ["R8:eth2", "R3:eth5"]
-      distance_km: 115
+      distance_km: 1150
       tier: core
       quality: degraded
 
     - endpoints: ["R8:eth3", "R7:eth5"]
-      distance_km: 80
+      distance_km: 800
       tier: core
       quality: premium
 
     # R9 (leaf) → spines
     - endpoints: ["R9:eth1", "R2:eth6"]
-      distance_km: 105
+      distance_km: 1050
       tier: core
       quality: normal
 
     - endpoints: ["R9:eth2", "R3:eth6"]
-      distance_km: 120
+      distance_km: 1200
       tier: core
       quality: degraded
 
     - endpoints: ["R9:eth3", "R7:eth6"]
-      distance_km: 85
+      distance_km: 850
       tier: core
       quality: premium
 
@@ -760,12 +766,12 @@ fiber_model:
     # R6→FW = longer, degraded → backup exit
 
     - endpoints: ["R6:eth4", "firewall:eth1"]
-      distance_km: 200
+      distance_km: 2000
       tier: wan
       quality: degraded
 
     - endpoints: ["R8:eth4", "firewall:eth2"]
-      distance_km: 150
+      distance_km: 1500
       tier: wan
       quality: normal
 

@@ -25,7 +25,7 @@ independently.
 
 | Area | Location | Responsibility |
 |---|---|---|
-| Topology definition | `topology/` | Containerlab YAML files define nodes, links, addressing, mounts, and lab variants. `apply_fiber_model.py` applies link-model settings. |
+| Topology definition | `topology/` | Containerlab YAML files define nodes, links, addressing, mounts, and lab variants. `apply_fiber_model.py` applies link-model settings (requires a host kernel with netem). |
 | Router configuration | `configs/Ipv6/`, `configs/SRv6/`, `configs/uSID/` | FRR daemon and router configurations for the three experiment modes. |
 | Node provisioning | `deployment/usid/`, `deployment/srv6_bash/`, `deployment/nftables/`, `deployment/suricata/` | Shell scripts and service configurations install LocalSIDs, steering policies, firewall rules, and IDS support. |
 | Router image | `docker/frr-usid/` | Dockerfile, startup script, build script, and FRR patch used to produce the lab router image. |
@@ -225,7 +225,7 @@ otherwise.
 
 | File | Description |
 |---|---|
-| `topology/apply_fiber_model.py` | Reads the `fiber_model` section of the uSID topology and applies calculated Linux `tc netem` delay, jitter, and packet-loss settings to running Containerlab links. |
+| `topology/apply_fiber_model.py` | Reads the `fiber_model` section of the uSID topology and applies calculated Linux `tc netem` delay, jitter, and packet-loss settings to running Containerlab links. Requires the host kernel to provide netem (`CONFIG_NET_SCH_NETEM`); a preflight probe aborts with instructions if it is missing. |
 | `scripts/__init__.py` | Marks the top-level scripts directory as a Python package. |
 
 ### Phase 1 — environment qualification

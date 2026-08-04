@@ -1,0 +1,81 @@
+network_program_profile:
+  stage: Stage 4 - Network Program Characterization
+  produced_by: scripts/stage4/main.py
+  input: scripts/stage3/verification_report.yaml
+  generated: '2026-08-04T11:56:08+02:00'
+  source_status: INCOMPLETE
+  note: Every field restates a fact verified in Stage 3. Nothing here re-verifies it.
+summary:
+  programs: 2
+  fully_verified: 0
+  classifications:
+  - VPN (uSID / NEXT-CSID encoding)
+programs:
+- experiment: OBS-001
+  program_name: VPN (uSID / NEXT-CSID encoding)
+  verified: false
+  verification_status: INCOMPLETE
+  classification:
+  - VPN
+  - Traffic Engineering
+  - uSID
+  - Header Compression
+  policy: Explicit
+  behaviour_chain:
+  - H.Encaps
+  - uA
+  - End.DX6
+  network_function: Tenant traffic delivery across a shared SRv6 core
+  packet_behaviour:
+  - Outer IPv6 encapsulation added at edge1 (H.Encaps); destination address set to fcbb:3000:1:7:8:10:100:0
+  - Outer encapsulation removed at edge4 (End.DX6); inner packet delivered to fc00:1000:1213::10
+  - Destination address rewritten at R1, R7, R8 by NEXT-CSID shift, advancing the segment list without
+    an additional header
+  - 'SRH not observed: the verification report carries no SRH evidence, so segment list and Segments Left
+    evolution are not characterised here'
+  - 'Routing State not observed: no evidence of it was collected'
+  forwarding_behaviour: 'Explicit forwarding path: edge1 -> R1 -> R7 -> R8 -> edge4'
+  programming_behaviour: Sequential execution of 5 SRv6 behaviour instance(s) composing H.Encaps -> uA
+    -> End.DX6, encoded in the destination address and executed by the node that declares each segment
+  research_finding: Verified evidence supports that H.Encaps -> uA -> End.DX6 executed as a composed network
+    program realising tenant traffic carried across a shared core and delivered by a decapsulation segment;
+    SRH and Routing State evidence was not collected, so no claim is made about it.
+  classification_rationale:
+  - 'tenant decapsulation behaviours executed: End.DX6'
+  - 'path-steering behaviours executed: uA'
+  - 'micro-segment behaviours executed: uA'
+  - the segment list travelled in the destination address across 3 shift(s)
+- experiment: OBS-002
+  program_name: VPN (uSID / NEXT-CSID encoding)
+  verified: false
+  verification_status: INCOMPLETE
+  classification:
+  - VPN
+  - Traffic Engineering
+  - uSID
+  - Header Compression
+  policy: Explicit
+  behaviour_chain:
+  - H.Encaps
+  - uA
+  - End.DX6
+  network_function: Tenant traffic delivery across a shared SRv6 core
+  packet_behaviour:
+  - Outer IPv6 encapsulation added at edge4 (H.Encaps); destination address set to fcbb:3000:8:7:1:11:100:0
+  - Outer encapsulation removed at edge1 (End.DX6); inner packet delivered to fc00:1000:1101::10
+  - Destination address rewritten at R8, R7, R1 by NEXT-CSID shift, advancing the segment list without
+    an additional header
+  - 'SRH not observed: the verification report carries no SRH evidence, so segment list and Segments Left
+    evolution are not characterised here'
+  - 'Routing State not observed: no evidence of it was collected'
+  forwarding_behaviour: 'Explicit forwarding path: edge4 -> R8 -> R7 -> R1 -> edge1'
+  programming_behaviour: Sequential execution of 5 SRv6 behaviour instance(s) composing H.Encaps -> uA
+    -> End.DX6, encoded in the destination address and executed by the node that declares each segment
+  research_finding: Verified evidence supports that H.Encaps -> uA -> End.DX6 executed as a composed network
+    program realising tenant traffic carried across a shared core and delivered by a decapsulation segment;
+    SRH and Routing State evidence was not collected, so no claim is made about it.
+  classification_rationale:
+  - 'tenant decapsulation behaviours executed: End.DX6'
+  - 'path-steering behaviours executed: uA'
+  - 'micro-segment behaviours executed: uA'
+  - the segment list travelled in the destination address across 3 shift(s)
