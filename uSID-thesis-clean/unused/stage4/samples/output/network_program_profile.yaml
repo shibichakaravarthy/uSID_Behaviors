@@ -1,0 +1,65 @@
+network_program_profile:
+  stage: Stage 4 - Network Program Characterization
+  produced_by: scripts/stage4/main.py
+  input: scripts/stage4/samples/sample_verification_report.yaml
+  generated: '2026-08-04T13:57:34+02:00'
+  source_status: PASS
+  note: Every field restates a fact from the Stage 3 verification report. Nothing here re-verifies it,
+    and nothing is asserted whose Stage 3 rule did not reach PASS.
+summary:
+  programs: 1
+  verified: 1
+  classifications:
+  - VPN
+programs:
+- experiment: OBS-SAMPLE
+  program_name: VPN
+  verified: true
+  verdict: verified
+  verification_status: PASS
+  verification_rules:
+  - rule: path
+    status: PASS
+    reason: the observed hop sequence matches the planned execution path (edge1 -> R1 -> R2 -> edge2)
+  - rule: destination_address
+    status: PASS
+    reason: the destination address followed the declared segment list
+  - rule: behaviour_execution
+    status: PASS
+    reason: every behaviour on the declared path was observed executing at the node that declares it
+  - rule: observation_coverage
+    status: PASS
+    reason: all 6 mandatory observation points produced evidence
+  - rule: evidence_completeness
+    status: PASS
+    reason: every observation the plan expects is present in the package
+  classification:
+  - VPN
+  - Traffic Engineering
+  classification_rationale:
+  - 'tenant decapsulation behaviours in the chain: End.DT6'
+  - 'path-steering behaviours in the chain: End.X'
+  policy: Explicit
+  behaviour_chain:
+  - End.X
+  - End
+  - End.DT6
+  network_function: Tenant traffic delivery across a shared SRv6 core
+  packet_behaviour:
+  - Outer encapsulation removed at edge2 (End.DT6); inner packet delivered to fc00:1000:2000::10
+  - 'Destination address advanced through the observed progression fcbb:3000:1:2:: -> fcbb:3000:2:: ->
+    fcbb:3000:20::'
+  forwarding_behaviour: 'Explicit forwarding path: edge1 -> R1 -> R2 -> edge2'
+  programming_behaviour: Sequential execution of 3 SRv6 behaviour instance(s) composing End.X -> End ->
+    End.DT6, encoded in the segment list and executed by the node that declares each segment
+  research_finding: Verified evidence confirms that End.X -> End -> End.DT6 executed as a composed network
+    program realising tenant traffic carried across a shared core and delivered by a decapsulation segment;
+    no expected observation is recorded as missing.
+  research_insight: 'The verification report confirms 3 behaviour execution(s) for OBS-SAMPLE - End.X
+    at R1; End at R2; End.DT6 at edge2 - along the observed path edge1 -> R1 -> R2 -> edge2. No rewrite
+    of the destination address is recorded, so the segment list was not carried there; the program advanced
+    by consuming one segment at each endpoint. The composition therefore demonstrates programmable forwarding
+    through sequential execution of SRv6 endpoint behaviours: the headend expressed the program, and each
+    node executed only the behaviour bound to its own segment, producing tenant traffic delivery across
+    a shared SRv6 core. Stage 3 reached PASS on every rule (path, destination_address, behaviour_execution,
+    observation_coverage, evidence_completeness).'

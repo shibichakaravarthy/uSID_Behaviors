@@ -1,136 +1,163 @@
 #!/usr/bin/env python3
-"""Stage 3 - evidence package loader.
 
-    evidence_package.yaml -> captures, journeys, indexes
-
-Reads Stage 2's Evidence Package and nothing else. It indexes what was
-captured so a rule can ask a question in one call - which points saw this
-destination address, what did this node record, does this pcap exist - and it
-answers only in terms of what is in the package.
-
-Nothing here compares evidence to expectation, and nothing here decides whether
-a capture is good. A point with zero packets is loaded as a point with zero
-packets; whether that silence is allowed is a question about the plan, and the
-plan is not visible from this module.
-"""
-
-from __future__ import annotations
-
-from collections import defaultdict
-from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
 from plan_loader import normalize
 
-# Keys that, if Stage 2 ever writes them, carry these kinds of observation.
-# Absence is what makes an evidence kind unavailable, and absence is reported
-# as incomplete evidence - never as a failed verification.
-SRH_KEYS = frozenset({"srh", "segment_routing_header", "extension_headers", "packet_fields"})
-ROUTING_STATE_KEYS = frozenset({"routing_state", "routes", "fib", "localsid_table"})
+# Keys that carry these kinds of observation. Stage 2 writes the first name in
+# each set; the others are accepted so a package written by a different
+# collector is still readable. A key that is present but empty carries nothing,
+# and is treated as absence - absence being reported as incomplete evidence,
+# never as a failed verification.
+#
+# These are plain sets of the accepted key names.
+SRH_KEYS = {"srh", "segment_routing_header", "extension_headers", "packet_fields"}
+ROUTING_STATE_KEYS = {"routing_state", "routes", "fib", "localsid_table"}
 
 
 class EvidenceError(RuntimeError):
     """Raised when the Evidence Package cannot be read as collected evidence."""
 
 
-@dataclass(frozen=True)
 class Capture:
     """One capture point as Stage 2 recorded it."""
 
-    point: str
-    node: str
-    interface: str
-    file: str | None
-    file_created: bool
-    packet_count: int
-    destination_addresses: dict[str, int]
-    error: str | None
-    file_exists: bool = False
-    file_bytes: int = 0
+    def __init__(self, point, node, interface, file, file_created, packet_count,
+                 destination_addresses, error, file_exists=False, file_bytes=0,
+                 srh=None):
+        self.point = point
+        self.node = node
+        self.interface = interface
+        self.file = file
+        self.file_created = file_created
+        self.packet_count = packet_count
+        self.destination_addresses = destination_addresses
+        self.error = error
+        self.file_exists = file_exists
+        self.file_bytes = file_bytes
+        # Default to an empty dict, created fresh per instance.
+        if srh is None:
+            srh = {}
+        self.srh = srh
 
-    def count_for(self, addresses) -> int:
+    def count_for(self, addresses):
         """Packets recorded here whose destination is one of `addresses`."""
-        return sum(count for addr, count in self.destination_addresses.items()
-                   if addr in addresses)
+        total = 0
+        for addr, count in self.destination_addresses.items():
+            if addr in addresses:
+                total = total + count
+        return total
 
     @property
-    def intact(self) -> bool:
-        return self.file_created and self.error is None and self.file_exists
+    def intact(self):
+        # A capture is intact when its file was created, it had no error, and
+        # the referenced file is actually present on disk.
+        if not self.file_created:
+            return False
+        if self.error is not None:
+            return False
+        if not self.file_exists:
+            return False
+        return True
 
 
-@dataclass(frozen=True)
 class ObservedJourney:
     """One journey as Stage 2 instrumented and ran it."""
 
-    id: str
-    policy: dict
-    traffic: dict
-    instrumented_hops: tuple[dict, ...]
-    all_points: tuple[str, ...]
-    mandatory_points: tuple[str, ...]
-    ecmp_groups: tuple[tuple[tuple[str, ...], ...], ...]
+    def __init__(self, id, policy, traffic, instrumented_hops, all_points,
+                 mandatory_points, ecmp_groups):
+        self.id = id
+        self.policy = policy
+        self.traffic = traffic
+        self.instrumented_hops = instrumented_hops
+        self.all_points = all_points
+        self.mandatory_points = mandatory_points
+        self.ecmp_groups = ecmp_groups
 
     @property
-    def node_sequence(self) -> tuple[str, ...]:
-        return tuple(hop.get("node") for hop in self.instrumented_hops)
+    def node_sequence(self):
+        nodes = []
+        for hop in self.instrumented_hops:
+            nodes.append(hop.get("node"))
+        return tuple(nodes)
 
     @property
-    def target_address(self) -> str | None:
+    def target_address(self):
         return normalize(self.traffic.get("dst_addr"))
 
 
-@dataclass(frozen=True)
 class EvidenceModel:
     """Everything Stage 3 is allowed to know about what was collected."""
 
-    path: Path
-    meta: dict
-    journeys: tuple[ObservedJourney, ...]
-    captures: dict[str, Capture]
-    provided_kinds: frozenset[str]
-    points_by_node: dict[str, tuple[str, ...]] = field(default_factory=dict)
-    points_by_address: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    def __init__(self, path, meta, journeys, captures, provided_kinds,
+                 points_by_node=None, points_by_address=None, routing_state=()):
+        self.path = path
+        self.meta = meta
+        self.journeys = journeys
+        self.captures = captures
+        self.provided_kinds = provided_kinds
+        # Default empty dicts, created fresh so instances never share one dict.
+        if points_by_node is None:
+            points_by_node = {}
+        if points_by_address is None:
+            points_by_address = {}
+        self.points_by_node = points_by_node
+        self.points_by_address = points_by_address
+        self.routing_state = routing_state
 
-    def journey(self, journey_id: str) -> ObservedJourney | None:
+    def journey(self, journey_id):
         for journey in self.journeys:
             if journey.id == journey_id:
                 return journey
         return None
 
-    def points_with(self, address: str | None) -> tuple[str, ...]:
+    def points_with(self, address):
         """Every capture point that recorded a packet destined to `address`."""
-        return self.points_by_address.get(normalize(address), ()) if address else ()
+        if not address:
+            return ()
+        key = normalize(address)
+        return self.points_by_address.get(key, ())
 
-    def points_on(self, node: str, address: str | None = None) -> tuple[str, ...]:
+    def points_on(self, node, address=None):
         """Capture points on a node, optionally only those that saw an address."""
         points = self.points_by_node.get(node, ())
         if address is None:
             return points
+        # Keep only the points that also saw the given address.
         seen = set(self.points_with(address))
-        return tuple(point for point in points if point in seen)
+        kept = []
+        for point in points:
+            if point in seen:
+                kept.append(point)
+        return tuple(kept)
 
-    def packets_with(self, address: str | None) -> int:
-        return sum(self.captures[point].destination_addresses.get(normalize(address), 0)
-                   for point in self.points_with(address))
+    def packets_with(self, address):
+        key = normalize(address)
+        total = 0
+        for point in self.points_with(address):
+            capture = self.captures[point]
+            total = total + capture.destination_addresses.get(key, 0)
+        return total
 
-    def observed_addresses(self) -> frozenset[str]:
+    def observed_addresses(self):
         """Every distinct destination address anywhere in the package."""
-        return frozenset(
-            address
-            for capture in self.captures.values()
-            for address in capture.destination_addresses
-        )
+        addresses = set()
+        for capture in self.captures.values():
+            for address in capture.destination_addresses:
+                addresses.add(address)
+        return frozenset(addresses)
 
 
-# ── Reading ─────────────────────────────────────────────────────────────────
+# -- Reading -----------------------------------------------------------------
 
-def read_package(path: Path) -> dict:
+def read_package(path):
     if not path.exists():
         raise EvidenceError(f"Evidence package not found: {path}")
     try:
-        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        document = yaml.safe_load(text)
     except yaml.YAMLError as exc:
         raise EvidenceError(f"Invalid YAML in {path}") from exc
     if not isinstance(document, dict):
@@ -141,100 +168,270 @@ def read_package(path: Path) -> dict:
     return document
 
 
-def _detect_kinds(document: dict, captures: list) -> frozenset[str]:
+def _srh_observed(captures):
+    """Whether the package says, for packets it saw, what routing header they held.
+
+    A capture that examined packets and found none carrying an SRH still
+    carries SRH evidence - "no routing header on the wire" is what a uSID
+    deployment, or one applying PSP, is expected to show. What does not count is
+    a package that never looked.
+    """
+    for capture in captures:
+        # Only dict-shaped capture records have an 'srh' field.
+        if isinstance(capture, dict):
+            srh = capture.get("srh")
+        else:
+            srh = None
+
+        if isinstance(srh, dict):
+            examined = srh.get("packets_examined")
+            if not examined:
+                examined = 0
+            if int(examined) > 0:
+                return True
+        elif srh:
+            # A non-dict, non-empty srh value still counts as SRH evidence.
+            return True
+    return False
+
+
+def _routing_state_observed(document):
+    """Whether at least one node actually reported its forwarding state."""
+    entries = document.get("routing_state")
+    if isinstance(entries, list):
+        for entry in entries:
+            if isinstance(entry, dict) and entry.get("collected"):
+                return True
+        return False
+    # Not a list: it counts only if it is otherwise "truthy" (non-empty).
+    return bool(entries)
+
+
+def _detect_kinds(document, captures):
     """Which kinds of observation the package actually carries.
 
     Named in the vocabulary Stage 1 uses for `expected_observations`, so a rule
-    can ask for what was planned without knowing Stage 2's field names.
+    can ask for what was planned without knowing Stage 2's field names. A kind
+    counts as carried only when something was recorded under it: a key written
+    but left empty - a routing-state read that no node answered, a capture whose
+    packets were never examined - is the observation not having been made.
     """
     kinds = set()
-    fields = {key for capture in captures if isinstance(capture, dict) for key in capture}
-    top_level = set(document)
 
-    if any(key in fields for key in ("packet_count", "file")):
+    # Every field name that appears on any dict-shaped capture record.
+    fields = set()
+    for capture in captures:
+        if isinstance(capture, dict):
+            for key in capture:
+                fields.add(key)
+
+    top_level = set(document)
+    other_keys = fields | top_level
+
+    if ("packet_count" in fields) or ("file" in fields):
         kinds.add("Packet Path")
     if "destination_addresses" in fields:
         kinds.add("Destination Address")
-    if (fields | top_level) & SRH_KEYS:
+
+    # SRH counts if packets were actually examined, or if an alternative SRH
+    # key (other than "srh") is present.
+    srh_alt_keys = (other_keys & SRH_KEYS) - {"srh"}
+    if _srh_observed(captures) or srh_alt_keys:
         kinds.add("SRH")
-    if (fields | top_level) & ROUTING_STATE_KEYS:
+
+    # Routing state counts if a node reported it, or if an alternative
+    # routing-state key (other than "routing_state") is present.
+    routing_alt_keys = (other_keys & ROUTING_STATE_KEYS) - {"routing_state"}
+    if _routing_state_observed(document) or routing_alt_keys:
         kinds.add("Routing State")
+
     return frozenset(kinds)
 
 
-def _load_captures(document: dict, package_dir: Path) -> dict[str, Capture]:
-    captures: dict[str, Capture] = {}
-    for entry in document.get("captures", []) or []:
+def _load_captures(document, package_dir):
+    captures = {}
+    entries = document.get("captures", [])
+    if not entries:
+        entries = []
+    for entry in entries:
         point = entry.get("point")
         if not point:
             raise EvidenceError("A capture record has no 'point'")
 
         relative = entry.get("file")
-        resolved = (package_dir / relative) if relative else None
+        if relative:
+            resolved = package_dir / relative
+        else:
+            resolved = None
+
         exists = bool(resolved and resolved.exists())
+
+        # Derive node/interface from the point string if not given explicitly.
+        # A point looks like "node:interface".
+        node = entry.get("node")
+        if not node:
+            node = point.split(":", 1)[0]
+
+        interface = entry.get("interface")
+        if not interface:
+            # partition splits on the first ":"; index [2] is the part after it.
+            interface = point.partition(":")[2]
+
+        # Normalize every destination address key, keeping the integer count.
+        raw_addresses = entry.get("destination_addresses")
+        if not raw_addresses:
+            raw_addresses = {}
+        destination_addresses = {}
+        for address, count in raw_addresses.items():
+            destination_addresses[normalize(address)] = int(count)
+
+        packet_count = entry.get("packet_count")
+        if not packet_count:
+            packet_count = 0
+
+        if exists:
+            file_bytes = resolved.stat().st_size
+        else:
+            file_bytes = 0
+
+        srh = entry.get("srh")
+        if not srh:
+            srh = {}
 
         captures[point] = Capture(
             point=point,
-            node=entry.get("node") or point.split(":", 1)[0],
-            interface=entry.get("interface") or point.partition(":")[2],
+            node=node,
+            interface=interface,
             file=relative,
             file_created=bool(entry.get("file_created")),
-            packet_count=int(entry.get("packet_count") or 0),
-            destination_addresses={
-                normalize(address): int(count)
-                for address, count in (entry.get("destination_addresses") or {}).items()
-            },
+            packet_count=int(packet_count),
+            destination_addresses=destination_addresses,
             error=entry.get("error"),
             file_exists=exists,
-            file_bytes=resolved.stat().st_size if exists else 0,
+            file_bytes=file_bytes,
+            srh=srh,
         )
     return captures
 
 
-def _load_journeys(document: dict) -> tuple[ObservedJourney, ...]:
+def _load_journeys(document):
     journeys = []
-    for entry in document.get("journeys", []) or []:
-        points = entry.get("observation_points", {}) or {}
-        planned = entry.get("planned_execution_path", {}) or {}
+    entries = document.get("journeys", [])
+    if not entries:
+        entries = []
+    for entry in entries:
+        points = entry.get("observation_points", {})
+        if not points:
+            points = {}
+        planned = entry.get("planned_execution_path", {})
+        if not planned:
+            planned = {}
+
+        hops = planned.get("hops", [])
+        if not hops:
+            hops = []
+
+        all_points = points.get("all", [])
+        if not all_points:
+            all_points = []
+
+        mandatory_points = points.get("mandatory", [])
+        if not mandatory_points:
+            mandatory_points = []
+
+        # Each ECMP group is a list of branches; each branch is a list of
+        # points. Turn every level into tuples so nothing can be changed later.
+        raw_groups = points.get("ecmp_alternatives", [])
+        if not raw_groups:
+            raw_groups = []
+        ecmp_groups_list = []
+        for group in raw_groups:
+            branches_list = []
+            for branch in group:
+                branches_list.append(tuple(branch))
+            ecmp_groups_list.append(tuple(branches_list))
+        ecmp_groups = tuple(ecmp_groups_list)
+
+        journey_id = entry.get("id")
+        if not journey_id:
+            journey_id = "unnamed"
+
+        policy = entry.get("policy", {})
+        if not policy:
+            policy = {}
+        traffic = entry.get("traffic", {})
+        if not traffic:
+            traffic = {}
+
         journeys.append(ObservedJourney(
-            id=entry.get("id") or "unnamed",
-            policy=entry.get("policy", {}) or {},
-            traffic=entry.get("traffic", {}) or {},
-            instrumented_hops=tuple(planned.get("hops", []) or []),
-            all_points=tuple(points.get("all", []) or []),
-            mandatory_points=tuple(points.get("mandatory", []) or []),
-            ecmp_groups=tuple(
-                tuple(tuple(branch) for branch in group)
-                for group in (points.get("ecmp_alternatives", []) or [])
-            ),
+            id=journey_id,
+            policy=policy,
+            traffic=traffic,
+            instrumented_hops=tuple(hops),
+            all_points=tuple(all_points),
+            mandatory_points=tuple(mandatory_points),
+            ecmp_groups=ecmp_groups,
         ))
     return tuple(journeys)
 
 
-def load_evidence(path: Path) -> EvidenceModel:
+def load_evidence(path):
     """The Evidence Package, indexed for the questions the rules will ask."""
     document = read_package(path)
     captures = _load_captures(document, path.parent)
 
-    by_node: dict[str, list[str]] = defaultdict(list)
-    by_address: dict[str, list[str]] = defaultdict(list)
+    # Build two indexes: which points sit on each node, and which points saw
+    # each destination address. Iterate points in sorted order so the lists are
+    # stable and reproducible.
+    by_node = {}
+    by_address = {}
     for point in sorted(captures):
         capture = captures[point]
+
+        if capture.node not in by_node:
+            by_node[capture.node] = []
         by_node[capture.node].append(point)
+
         for address, count in capture.destination_addresses.items():
             if count:
+                if address not in by_address:
+                    by_address[address] = []
                 by_address[address].append(point)
 
     journeys = _load_journeys(document)
     if not journeys:
         raise EvidenceError(f"Evidence package records no journeys: {path}")
 
+    # Freeze each index list into a tuple.
+    points_by_node = {}
+    for node, points in by_node.items():
+        points_by_node[node] = tuple(points)
+
+    points_by_address = {}
+    for addr, points in by_address.items():
+        points_by_address[addr] = tuple(points)
+
+    meta = document.get("evidence_package", {})
+    if not meta:
+        meta = {}
+
+    raw_captures = document.get("captures", [])
+    if not raw_captures:
+        raw_captures = []
+    provided_kinds = _detect_kinds(document, raw_captures)
+
+    routing_state_raw = document.get("routing_state")
+    if not routing_state_raw:
+        routing_state_raw = ()
+    routing_state = tuple(routing_state_raw)
+
     return EvidenceModel(
         path=path,
-        meta=document.get("evidence_package", {}) or {},
+        meta=meta,
         journeys=journeys,
         captures=captures,
-        provided_kinds=_detect_kinds(document, document.get("captures", []) or []),
-        points_by_node={node: tuple(points) for node, points in by_node.items()},
-        points_by_address={addr: tuple(points) for addr, points in by_address.items()},
+        provided_kinds=provided_kinds,
+        points_by_node=points_by_node,
+        points_by_address=points_by_address,
+        routing_state=routing_state,
     )

@@ -1,39 +1,23 @@
 #!/usr/bin/env python3
-"""Stage 2 - journey construction.
-
-    observation_plan.yaml -> resolve -> logical journey -> capture interfaces
-
-Stage 1 declares *what* is to be observed in abstract terms (an experiment, a
-policy, "Ingress / Execution / Egress"). This module turns that into the
-concrete question the lab can answer: which nodes the uSID carrier visits, and
-therefore which node:interface pairs must be captured.
-
-Resolving the path means decomposing the carrier. Stage 1's plan records the
-policy's segment list as the encapsulated address itself
-(`fcbb:3000:1:7:8:10:100::`), not as a resolved per-hop path, so the uSIDs are
-peeled off one at a time and matched against the declared local SIDs.
-
-What comes out is an execution plan - where to point tcpdump - not a prediction
-to be scored. It says where packets should be looked for, never whether they
-were found. That comparison is Stage 3.
-"""
-
-from __future__ import annotations
 
 import ipaddress
-from dataclasses import dataclass
 
 from evidence_collector import CaptureInterface
 
-# Local-SID behaviours that forward the carrier on rather than terminating it.
-# Everything else (End.DX6, End.DT6, ...) decapsulates, ending the SRv6 path.
-# Names must agree with the `behaviour` field Stage 1 writes under
-# environment.srv6.localsids: uA is the uSID End.X and shifts the carrier on,
-# so omitting it here would make every uA transit hop look like an endpoint.
+
+# Whether a behaviour forwards the carrier on, or ends the path, is normally
+# read from the catalogue that Stage 1 puts in the plan. These names are only a
+# fallback, used when the plan names a behaviour the catalogue does not cover.
+# (uA is the uSID End.X and shifts the carrier on, so leaving it out would make
+# every uA transit hop look like an endpoint.)
 FORWARDING_BEHAVIOURS = frozenset({"uN", "uA", "End", "End.X", "End.T"})
 
-# A carrier holds at most 6 uSIDs after a 32-bit block; the bound just stops a
-# malformed local-SID set from looping forever.
+# Used only when the plan's experiment names no behaviour the catalogue marks as
+# the headend.
+DEFAULT_HEADEND_BEHAVIOUR = "H.Encaps"
+
+# A carrier holds at most 6 uSIDs after a 32-bit block. This upper bound just
+# stops a broken local-SID set from looping forever.
 MAX_CARRIER_HOPS = 16
 
 DEFAULT_USID_LEN = 16
@@ -44,123 +28,222 @@ class PlanError(RuntimeError):
     """Raised when the observation plan cannot be turned into a journey."""
 
 
-@dataclass(frozen=True)
 class Journey:
     """One experiment resolved into somewhere to look and something to send."""
 
-    id: str
-    policy: dict
-    traffic: dict
-    hops: list[dict]
-    capture_points: list[CaptureInterface]
-    mandatory_points: frozenset[str]
-    alternative_groups: tuple[tuple[frozenset[str], ...], ...] = ()
+    def __init__(self, id, policy, traffic, hops, capture_points,
+                 mandatory_points, alternative_groups=()):
+        self.id = id
+        self.policy = policy
+        self.traffic = traffic
+        self.hops = hops
+        self.capture_points = capture_points
+        self.mandatory_points = mandatory_points
+        self.alternative_groups = alternative_groups
 
 
-def is_terminating_behaviour(behaviour: str | None) -> bool:
+def is_terminating_behaviour(behaviour, catalogue=None):
     """Whether a local-SID behaviour decapsulates (ends the path) vs forwards."""
-    return bool(behaviour) and behaviour not in FORWARDING_BEHAVIOURS
+    if catalogue is None:
+        catalogue = {}
+
+    entry = catalogue.get(behaviour)
+    # If the catalogue knows this behaviour and says whether it forwards the
+    # carrier, trust that answer.
+    if isinstance(entry, dict) and "forwards_carrier" in entry:
+        forwards = entry["forwards_carrier"]
+        return not forwards
+
+    # Otherwise fall back to the name list: a known forwarding name is not
+    # terminating; anything else with a real name is treated as terminating.
+    if not behaviour:
+        return False
+    return behaviour not in FORWARDING_BEHAVIOURS
 
 
-def normalize_addr(addr: str | None) -> str | None:
-    """Canonical IPv6 string, so a full-form and a compressed DA compare equal."""
+def headend_behaviour(behaviours, catalogue=None):
+    """The behaviour the plan declares at the ingress point of a journey."""
+    if catalogue is None:
+        catalogue = {}
+    if not behaviours:
+        behaviours = ()
+
+    # Return the first behaviour the catalogue marks as the headend.
+    for behaviour in behaviours:
+        entry = catalogue.get(behaviour)
+        if not entry:
+            entry = {}
+        if entry.get("list_position") == "headend":
+            return behaviour
+
+    # If none of them is marked as the headend, use the default.
+    return DEFAULT_HEADEND_BEHAVIOUR
+
+
+def normalize_addr(addr):
+    """Canonical IPv6 string, so a full-form and a compressed address match."""
     if not addr:
         return None
     try:
         return str(ipaddress.IPv6Address(addr))
     except ValueError:
+        # If it is not a valid IPv6 address, just return it unchanged.
         return addr
 
 
-def host_address(host: dict) -> str | None:
+def host_address(host):
     """The bare address of a host entry, without its prefix length."""
-    raw = (host or {}).get("ipv6")
+    if not host:
+        host = {}
+    raw = host.get("ipv6")
     if not raw:
         return None
-    return str(ipaddress.IPv6Interface(raw).ip)
+    # An entry like "2001:db8::1/64" is split into address and prefix; we keep
+    # only the address part.
+    interface = ipaddress.IPv6Interface(raw)
+    return str(interface.ip)
 
 
 # --------------------------------------------------------------------------
 # uSID carrier arithmetic
+#
+# These functions do bit manipulation on a 128-bit IPv6 address. The address is
+# turned into one big integer, the bits are shifted or masked, and the integer
+# is turned back into an address. This is exactly what the uSID standard says a
+# uN/uA behaviour does to the destination address.
 # --------------------------------------------------------------------------
 
-def usid_shift(addr: str, block_len: int, usid_len: int) -> str:
+def usid_shift(addr, block_len, usid_len):
     """The carrier after one NEXT-CSID shift: drop the active uSID, zero-fill.
 
     Keeps the leading `block_len` bits (the locator block) and shifts the rest
     left by one uSID, which is exactly what uN/uA do to the destination address.
     """
+    # Turn the address into one 128-bit integer.
     value = int(ipaddress.IPv6Address(addr))
-    block_mask = ((1 << block_len) - 1) << (128 - block_len)
+
+    # Build a mask that has 1s in the top `block_len` bits (the locator block).
+    block_ones = (1 << block_len) - 1
+    block_mask = block_ones << (128 - block_len)
+
+    # How many bits are below the block.
     tail_bits = 128 - block_len
-    shifted = ((value & ~block_mask) << usid_len) & ((1 << tail_bits) - 1)
-    return str(ipaddress.IPv6Address((value & block_mask) | shifted))
+
+    # Take the part of the address below the block, shift it left by one uSID,
+    # and keep only the bits that still fit under the block (zero-filling the
+    # freed low bits).
+    tail_value = value & (~block_mask)
+    shifted_left = tail_value << usid_len
+    tail_mask = (1 << tail_bits) - 1
+    shifted = shifted_left & tail_mask
+
+    # Put the untouched block back together with the shifted tail.
+    block_part = value & block_mask
+    new_value = block_part | shifted
+    return str(ipaddress.IPv6Address(new_value))
 
 
-def active_usid(addr: str, block_len: int, usid_len: int) -> str:
+def active_usid(addr, block_len, usid_len):
     """The uSID currently in the active position, as it appears in the address."""
+    # Turn the address into one 128-bit integer.
     value = int(ipaddress.IPv6Address(addr))
-    return format((value >> (128 - block_len - usid_len)) & ((1 << usid_len) - 1), "x")
+
+    # The active uSID sits just after the locator block. Shift it down to the
+    # low bits, then keep only `usid_len` bits of it.
+    shift_amount = 128 - block_len - usid_len
+    shifted_down = value >> shift_amount
+    usid_mask = (1 << usid_len) - 1
+    active_value = shifted_down & usid_mask
+
+    # Return it as a hexadecimal string (no "0x" prefix).
+    return format(active_value, "x")
 
 
-def build_sid_index(localsids: dict) -> list[tuple[ipaddress.IPv6Network, str, dict]]:
+def build_sid_index(localsids):
     """Declared local SIDs, longest prefix first, for matching a carrier DA."""
-    index: list[tuple[ipaddress.IPv6Network, str, dict]] = []
-    for node, data in (localsids or {}).items():
+    if not localsids:
+        localsids = {}
+
+    index = []
+    for node in localsids:
+        data = localsids[node]
         for entry in data.get("localsids", []):
             sid = entry.get("sid")
             if not sid:
                 continue
             try:
-                index.append((ipaddress.IPv6Network(sid, strict=False), node, entry))
+                network = ipaddress.IPv6Network(sid, strict=False)
             except ValueError as exc:
-                raise PlanError(f"Invalid local SID '{sid}' on {node}") from exc
-    index.sort(key=lambda item: item[0].prefixlen, reverse=True)
+                raise PlanError("Invalid local SID '" + str(sid) + "' on " + node) from exc
+            index.append((network, node, entry))
+
+    # Sort so the longest (most specific) prefix comes first. We use a small
+    # named helper instead of a lambda for the sort key.
+    index.sort(key=_prefix_length_of_index_item, reverse=True)
     return index
 
 
-def match_sid(index: list[tuple[ipaddress.IPv6Network, str, dict]], addr: str):
+def _prefix_length_of_index_item(item):
+    # item is a tuple (network, node, entry); sort by the network's prefix len.
+    network = item[0]
+    return network.prefixlen
+
+
+def match_sid(index, addr):
     """Longest-prefix local SID owning this destination address, if any."""
     target = ipaddress.IPv6Address(addr)
-    for network, node, entry in index:
+    for item in index:
+        network = item[0]
+        node = item[1]
+        entry = item[2]
         if target in network:
             return node, entry
     return None
 
 
-def build_hop_model(
-    headend: str,
-    carrier: str,
-    sid_index: list[tuple[ipaddress.IPv6Network, str, dict]],
-    dst_host: str | None,
-    default_block_len: int,
-) -> list[dict]:
+def build_hop_model(headend, carrier, sid_index, dst_host, default_block_len,
+                    catalogue=None, encap_behaviour=DEFAULT_HEADEND_BEHAVIOUR):
     """The ordered SRv6 hops one policy's carrier implies.
 
     uSID compresses the segment list into the destination address, so the
-    per-hop change is the DA carrier shift - the active uSID advancing - not a
-    Segments-Left decrement (the SRH carries one segment, SL stays 0). Each hop
-    records the active uSID and DA it forwards on and what they become after
-    its behaviour runs; a terminating behaviour (End.DX6) decapsulates instead.
+    per-hop change is the carrier shift (the active uSID advancing), not a
+    Segments-Left decrement. Each hop records the active uSID and destination it
+    forwards on and what they become after its behaviour runs; a terminating
+    behaviour (like End.DX6) decapsulates instead.
     """
-    chain: list[dict] = []
+    chain = []
     current = normalize_addr(carrier)
-    seen: set[str] = {current}
 
-    for _ in range(MAX_CARRIER_HOPS):
+    # Keep track of the carriers we have already seen, to detect loops.
+    seen = set()
+    seen.add(current)
+
+    # We walk at most MAX_CARRIER_HOPS steps. We use a flag to remember whether
+    # the path ended properly (instead of Python's for/else construct).
+    terminated = False
+
+    for _step in range(MAX_CARRIER_HOPS):
         match = match_sid(sid_index, current)
         if match is None:
             raise PlanError(
-                f"No declared local SID matches carrier {current} "
-                f"(policy on {headend}); cannot resolve the capture path."
+                "No declared local SID matches carrier " + str(current)
+                + " (policy on " + headend + "); cannot resolve the capture path."
             )
-        node, entry = match
-        behaviour = entry.get("behaviour") or entry.get("action_keyword")
+        node = match[0]
+        entry = match[1]
+
+        # The behaviour may be stored under either of two keys.
+        behaviour = entry.get("behaviour")
+        if not behaviour:
+            behaviour = entry.get("action_keyword")
+
+        # Block and uSID lengths, with defaults if not specified.
         block_len = entry.get("lblen", default_block_len)
         usid_len = entry.get("nflen", DEFAULT_USID_LEN)
 
-        if is_terminating_behaviour(behaviour):
-            chain.append({
+        # If this behaviour ends the path, record a "decap" hop and stop.
+        if is_terminating_behaviour(behaviour, catalogue):
+            decap_hop = {
                 "node": node,
                 "role": "decap",
                 "behaviour": behaviour,
@@ -169,11 +252,14 @@ def build_hop_model(
                 "da_in": current,
                 "da_out": None,
                 "next_node": dst_host,
-            })
+            }
+            chain.append(decap_hop)
+            terminated = True
             break
 
+        # Otherwise this is a transit hop: compute the next carrier by shifting.
         nxt = usid_shift(current, block_len, usid_len)
-        chain.append({
+        transit_hop = {
             "node": node,
             "role": "transit",
             "behaviour": behaviour,
@@ -182,47 +268,77 @@ def build_hop_model(
             "da_in": current,
             "da_out": nxt,
             "next_node": None,
-        })
+        }
+        chain.append(transit_hop)
+
+        # If the next carrier repeats one we have seen, the SIDs form a loop.
         if nxt in seen:
-            raise PlanError(f"Carrier {carrier} loops back to {nxt}; local SIDs are inconsistent.")
+            raise PlanError(
+                "Carrier " + str(carrier) + " loops back to " + str(nxt)
+                + "; local SIDs are inconsistent."
+            )
         seen.add(nxt)
         current = nxt
-    else:
-        raise PlanError(f"Carrier {carrier} did not terminate within {MAX_CARRIER_HOPS} hops.")
 
-    for hop, following in zip(chain, chain[1:]):
+    # If we used up all the hops without terminating, the carrier never ended.
+    if not terminated:
+        raise PlanError(
+            "Carrier " + str(carrier) + " did not terminate within "
+            + str(MAX_CARRIER_HOPS) + " hops."
+        )
+
+    # For each transit hop, fill in "next_node" using the node of the hop after
+    # it (the decap hop already has its next_node set to the destination host).
+    for position in range(len(chain) - 1):
+        hop = chain[position]
+        following = chain[position + 1]
         if hop["next_node"] is None:
             hop["next_node"] = following["node"]
 
-    return [
-        {
-            "node": headend,
-            "role": "encap",
-            "behaviour": "H.Encaps",
-            "active_usid_in": None,
-            "active_usid_out": chain[0]["active_usid_in"],
-            "da_in": None,
-            "da_out": normalize_addr(carrier),
-            "next_node": chain[0]["node"],
-        },
-        *chain,
-    ]
+    # The first entry in the returned list is the encapsulation hop at the
+    # headend, followed by all the hops we just built.
+    encap_hop = {
+        "node": headend,
+        "role": "encap",
+        "behaviour": encap_behaviour,
+        "active_usid_in": None,
+        "active_usid_out": chain[0]["active_usid_in"],
+        "da_in": None,
+        "da_out": normalize_addr(carrier),
+        "next_node": chain[0]["node"],
+    }
+
+    full_model = [encap_hop]
+    for hop in chain:
+        full_model.append(hop)
+    return full_model
 
 
 # --------------------------------------------------------------------------
 # Topology
 # --------------------------------------------------------------------------
 
-def parse_links(topology: dict) -> list[tuple[tuple[str, str], tuple[str, str]]]:
+def parse_links(topology):
     """Stage 1 writes links as 'nodeA:ifA <-> nodeB:ifB'."""
     links = []
     for raw in topology.get("links", []):
         try:
-            left, right = (side.strip() for side in raw.split("<->"))
-            node_a, iface_a = left.split(":")
-            node_b, iface_b = right.split(":")
-        except ValueError as exc:
-            raise PlanError(f"Malformed topology link: {raw!r}") from exc
+            # Split the two sides on the arrow, and strip surrounding spaces.
+            sides = raw.split("<->")
+            left = sides[0].strip()
+            right = sides[1].strip()
+
+            # Each side is "node:interface".
+            left_parts = left.split(":")
+            node_a = left_parts[0]
+            iface_a = left_parts[1]
+
+            right_parts = right.split(":")
+            node_b = right_parts[0]
+            iface_b = right_parts[1]
+        except (ValueError, IndexError) as exc:
+            raise PlanError("Malformed topology link: " + repr(raw)) from exc
+
         links.append(((node_a, iface_a), (node_b, iface_b)))
     return links
 
@@ -230,56 +346,97 @@ def parse_links(topology: dict) -> list[tuple[tuple[str, str], tuple[str, str]]]
 class Topology:
     """Adjacency and interface lookups over the declared links."""
 
-    def __init__(self, topology: dict):
+    def __init__(self, topology):
         self.links = parse_links(topology)
-        self.adj: dict[str, dict[str, tuple[str, str]]] = {}
-        self.iface_neighbor: dict[tuple[str, str], str] = {}
-        self.link_by_pair: dict[frozenset[str], tuple[tuple[str, str], tuple[str, str]]] = {}
-        for (node_a, iface_a), (node_b, iface_b) in self.links:
-            self.adj.setdefault(node_a, {})[node_b] = (iface_a, iface_b)
-            self.adj.setdefault(node_b, {})[node_a] = (iface_b, iface_a)
+
+        # adj[node_a][node_b] = (interface on A toward B, interface on B toward A)
+        self.adj = {}
+        # iface_neighbor[(node, interface)] = the node on the other end
+        self.iface_neighbor = {}
+        # link_by_pair[frozenset({A, B})] = the full link record between A and B
+        self.link_by_pair = {}
+
+        for link in self.links:
+            side_a = link[0]
+            side_b = link[1]
+            node_a = side_a[0]
+            iface_a = side_a[1]
+            node_b = side_b[0]
+            iface_b = side_b[1]
+
+            # Record adjacency in both directions.
+            if node_a not in self.adj:
+                self.adj[node_a] = {}
+            self.adj[node_a][node_b] = (iface_a, iface_b)
+
+            if node_b not in self.adj:
+                self.adj[node_b] = {}
+            self.adj[node_b][node_a] = (iface_b, iface_a)
+
+            # Record which node sits on the far side of each interface.
             self.iface_neighbor[(node_a, iface_a)] = node_b
             self.iface_neighbor[(node_b, iface_b)] = node_a
-            self.link_by_pair[frozenset((node_a, node_b))] = ((node_a, iface_a), (node_b, iface_b))
 
-    def all_shortest_paths(self, src: str, dst: str) -> list[list[str]]:
+            # Record the whole link, keyed by the unordered pair of node names.
+            pair_key = frozenset((node_a, node_b))
+            self.link_by_pair[pair_key] = ((node_a, iface_a), (node_b, iface_b))
+
+    def all_shortest_paths(self, src, dst):
         """Every equal-cost (minimum-hop) path from `src` to `dst`.
 
-        IS-IS carries no per-link metric in this lab, so all links cost the same
-        and a leg with several minimum-hop paths is true ECMP: the kernel picks
-        one by flow-hash, unknowable from the declared config. Capture plans for
-        all of them, and Stage 3 accepts whichever the kernel used.
+        Every link in this lab costs the same, so a leg with several minimum-hop
+        paths is true ECMP. We capture on all of them and let Stage 3 accept
+        whichever one the kernel actually used.
         """
+        # A path from a node to itself is just that node.
         if src == dst:
             return [[src]]
+
+        # Breadth-first search. dist holds the hop distance from src. preds[n]
+        # holds every node that can come just before n on a shortest path.
         dist = {src: 0}
-        preds: dict[str, list[str]] = {}
+        preds = {}
         queue = [src]
+
         while queue:
             node = queue.pop(0)
-            for neighbor in self.adj.get(node, {}):
+            neighbors = self.adj.get(node, {})
+            for neighbor in neighbors:
                 if neighbor not in dist:
+                    # First time we reach this neighbor: record its distance.
                     dist[neighbor] = dist[node] + 1
                     preds[neighbor] = [node]
                     queue.append(neighbor)
                 elif dist[neighbor] == dist[node] + 1:
+                    # Another equally-short way to reach this neighbor.
                     preds[neighbor].append(node)
+
         if dst not in dist:
-            raise PlanError(f"No path found between {src} and {dst}")
+            raise PlanError("No path found between " + src + " and " + dst)
 
-        paths: list[list[str]] = []
-
-        def build(node: str, tail: list[str]) -> None:
-            if node == src:
-                paths.append([src, *tail])
-                return
-            for pred in preds.get(node, []):
-                build(pred, [node, *tail])
-
-        build(dst, [])
+        # Rebuild all shortest paths by walking backwards from dst to src using
+        # the predecessor lists. This is done by a small recursive helper.
+        paths = []
+        self._collect_paths(src, dst, preds, [], paths)
         return paths
 
-    def shortest_path(self, src: str, dst: str) -> list[str]:
+    def _collect_paths(self, src, node, preds, tail, paths):
+        # tail is the part of the path we have already built, from `node` to dst.
+        if node == src:
+            full_path = [src]
+            for step in tail:
+                full_path.append(step)
+            paths.append(full_path)
+            return
+
+        for pred in preds.get(node, []):
+            # Put `node` in front of the current tail and recurse toward src.
+            new_tail = [node]
+            for step in tail:
+                new_tail.append(step)
+            self._collect_paths(src, pred, preds, new_tail, paths)
+
+    def shortest_path(self, src, dst):
         return self.all_shortest_paths(src, dst)[0]
 
 
@@ -287,93 +444,138 @@ class Topology:
 # Journey derivation
 # --------------------------------------------------------------------------
 
-def _forwarding_interface(localsids: dict, node: str) -> str | None:
+def _forwarding_interface(localsids, node, catalogue=None):
     """Interface a forwarding local SID pins this node's egress to (uA/End.X)."""
-    for entry in localsids.get(node, {}).get("localsids", []):
-        behaviour = entry.get("behaviour") or entry.get("action_keyword")
-        if not is_terminating_behaviour(behaviour) and entry.get("interface"):
+    node_data = localsids.get(node, {})
+    for entry in node_data.get("localsids", []):
+        behaviour = entry.get("behaviour")
+        if not behaviour:
+            behaviour = entry.get("action_keyword")
+        if not is_terminating_behaviour(behaviour, catalogue) and entry.get("interface"):
             return entry["interface"]
     return None
 
 
-def _terminating_interface(localsids: dict, node: str) -> str | None:
+def _terminating_interface(localsids, node, catalogue=None):
     """Interface a decapsulating local SID (End.DX6, ...) hands packets out on."""
-    for entry in localsids.get(node, {}).get("localsids", []):
-        behaviour = entry.get("behaviour") or entry.get("action_keyword")
-        if is_terminating_behaviour(behaviour) and entry.get("interface"):
+    node_data = localsids.get(node, {})
+    for entry in node_data.get("localsids", []):
+        behaviour = entry.get("behaviour")
+        if not behaviour:
+            behaviour = entry.get("action_keyword")
+        if is_terminating_behaviour(behaviour, catalogue) and entry.get("interface"):
             return entry["interface"]
     return None
 
 
-def _find_policy(policies: dict, headend: str, name: str | None) -> dict:
-    declared = policies.get(headend, {}).get("policies", [])
+def _find_policy(policies, headend, name):
+    node_policies = policies.get(headend, {})
+    declared = node_policies.get("policies", [])
     if not declared:
-        raise PlanError(f"No SRv6 policy declared on headend {headend}.")
+        raise PlanError("No SRv6 policy declared on headend " + headend + ".")
+
+    # If a name was given, try to find the policy with that name.
     if name:
         for policy in declared:
             if policy.get("name") == name:
                 return policy
+
+    # Otherwise (or if no name matched) use the first declared policy.
     return declared[0]
 
 
-def _leg_points(
-    node_chain: list[str],
-    topo: Topology,
-    planned: set[tuple[str, str]],
-) -> set[str]:
-    points: set[str] = set()
-    for node_a, node_b in zip(node_chain, node_chain[1:]):
-        link = topo.link_by_pair.get(frozenset((node_a, node_b)))
+def _leg_points(node_chain, topo, planned):
+    # For a chain of nodes, collect the "node:interface" points that both lie on
+    # the links between them AND were planned (already scheduled for capture).
+    points = set()
+    for position in range(len(node_chain) - 1):
+        node_a = node_chain[position]
+        node_b = node_chain[position + 1]
+
+        pair_key = frozenset((node_a, node_b))
+        link = topo.link_by_pair.get(pair_key)
         if not link:
-            raise PlanError(f"No topology link between {node_a} and {node_b}.")
-        for node_name, iface in link:
+            raise PlanError("No topology link between " + node_a + " and " + node_b + ".")
+
+        for side in link:
+            node_name = side[0]
+            iface = side[1]
             if (node_name, iface) in planned:
-                points.add(f"{node_name}:{iface}")
+                points.add(node_name + ":" + iface)
     return points
 
 
-def _split_mandatory(
-    transit_legs: list[dict],
-    topo: Topology,
-    planned: set[tuple[str, str]],
-) -> tuple[frozenset[str], tuple[tuple[frozenset[str], ...], ...]]:
+def _split_mandatory(transit_legs, topo, planned):
     """Separate points every ECMP branch crosses from the branch-specific ones.
 
-    Derived from topology alone - it says which points *can* differ between
-    equal-cost paths, not which one the kernel chose. Stage 3 reads this to
-    decide what a complete traversal looks like.
+    This is derived from the topology alone: it says which points *can* differ
+    between equal-cost paths, not which one the kernel chose. Stage 3 reads this
+    to decide what a complete traversal looks like.
     """
-    mandatory: set[str] = set()
-    alternative_groups: list[tuple[frozenset[str], ...]] = []
+    mandatory = set()
+    alternative_groups = []
 
     for leg in transit_legs:
-        path_sets = [
-            _leg_points([leg["from"], *path, leg["to"]], topo, planned)
-            for path in leg.get("paths", [[]])
-        ]
+        # Work out the set of capture points for each candidate path of this leg.
+        paths = leg.get("paths", [[]])
+        path_sets = []
+        for path in paths:
+            node_chain = [leg["from"]]
+            for middle_node in path:
+                node_chain.append(middle_node)
+            node_chain.append(leg["to"])
+            path_sets.append(_leg_points(node_chain, topo, planned))
+
+        # If this leg has zero or one candidate path, every point on it is
+        # mandatory (there is no branching to choose between).
         if len(path_sets) <= 1:
-            mandatory.update(path_sets[0] if path_sets else set())
+            if path_sets:
+                mandatory.update(path_sets[0])
             continue
 
+        # With several candidate paths: the points shared by all of them are
+        # mandatory; the points unique to each path form an alternative group.
         shared = set.intersection(*path_sets)
         mandatory.update(shared)
-        exclusive = tuple(
-            frozenset(points - shared) for points in path_sets if points - shared
-        )
+
+        exclusive = []
+        for points in path_sets:
+            only_here = points - shared
+            if only_here:
+                exclusive.append(frozenset(only_here))
+
         if exclusive:
-            alternative_groups.append(exclusive)
+            alternative_groups.append(tuple(exclusive))
 
-    covered = mandatory | {
-        point for group in alternative_groups for branch in group for point in branch
-    }
-    mandatory.update({f"{node}:{iface}" for node, iface in planned} - covered)
-    return frozenset(sorted(mandatory)), tuple(alternative_groups)
+    # Any planned point not already covered (as mandatory or in an alternative
+    # group) is treated as mandatory too.
+    covered = set()
+    for point in mandatory:
+        covered.add(point)
+    for group in alternative_groups:
+        for branch in group:
+            for point in branch:
+                covered.add(point)
+
+    for node_iface in planned:
+        node = node_iface[0]
+        iface = node_iface[1]
+        point_text = node + ":" + iface
+        if point_text not in covered:
+            mandatory.add(point_text)
+
+    mandatory_frozen = frozenset(sorted(mandatory))
+    alternatives_tuple = tuple(alternative_groups)
+    return mandatory_frozen, alternatives_tuple
 
 
-def build_journeys(plan: dict) -> list[Journey]:
+def build_journeys(plan):
     """Turn each declared experiment into a concrete journey to observe."""
-    environment = plan.get("environment") or {}
-    experiments = plan.get("experiments") or []
+    environment = plan.get("environment")
+    if not environment:
+        environment = {}
+
+    experiments = plan.get("experiments")
     if not experiments:
         raise PlanError("Observation plan declares no experiments.")
 
@@ -384,78 +586,147 @@ def build_journeys(plan: dict) -> list[Journey]:
     policies = srv6.get("policies") or {}
     sid_index = build_sid_index(localsids)
 
-    locator_block = (environment.get("routing") or {}).get("locator_block")
-    default_block_len = (
-        ipaddress.IPv6Network(locator_block, strict=False).prefixlen
-        if locator_block
-        else DEFAULT_BLOCK_LEN
-    )
+    # The behaviour catalogue Stage 1 recorded. It says whether each behaviour
+    # forwards the carrier or ends it.
+    behaviour_catalogue = plan.get("behaviour_catalogue") or {}
+    catalogue = behaviour_catalogue.get("detected") or {}
 
-    journeys: list[Journey] = []
+    # Work out the default locator-block length from the environment, or use the
+    # standard default if none is given.
+    routing = environment.get("routing") or {}
+    locator_block = routing.get("locator_block")
+    if locator_block:
+        block_network = ipaddress.IPv6Network(locator_block, strict=False)
+        default_block_len = block_network.prefixlen
+    else:
+        default_block_len = DEFAULT_BLOCK_LEN
+
+    journeys = []
     for experiment in experiments:
         declared = experiment.get("policy") or {}
         headend = declared.get("headend")
         if not headend:
-            raise PlanError(f"Experiment {experiment.get('id')} declares no headend.")
+            raise PlanError("Experiment " + str(experiment.get("id")) + " declares no headend.")
 
         policy = _find_policy(policies, headend, declared.get("name"))
-        segments = policy.get("segments") or declared.get("segment_list") or []
-        if not segments:
-            raise PlanError(f"Policy on {headend} declares no segment list.")
 
-        src_host = next((h for h in declared.get("source") or [] if h in hosts), None)
-        dst_host = next((h for h in declared.get("destination") or [] if h in hosts), None)
+        # The segment list may come from the policy or from the declaration.
+        segments = policy.get("segments")
+        if not segments:
+            segments = declared.get("segment_list")
+        if not segments:
+            segments = []
+        if not segments:
+            raise PlanError("Policy on " + headend + " declares no segment list.")
+
+        # Find a source host and a destination host that both exist in the
+        # environment's host list.
+        src_host = None
+        for candidate in declared.get("source") or []:
+            if candidate in hosts:
+                src_host = candidate
+                break
+
+        dst_host = None
+        for candidate in declared.get("destination") or []:
+            if candidate in hosts:
+                dst_host = candidate
+                break
+
         if not src_host or not dst_host:
             raise PlanError(
-                f"Experiment {experiment.get('id')} names source/destination hosts "
-                f"that are not in environment.hosts."
+                "Experiment " + str(experiment.get("id"))
+                + " names source/destination hosts that are not in environment.hosts."
             )
+
         dst_addr = host_address(hosts[dst_host])
 
-        hops = build_hop_model(headend, segments[0], sid_index, dst_host, default_block_len)
-        anchors = [headend] + [hop["node"] for hop in hops[1:]]
+        # Build the SRv6 hop model for this experiment's first segment.
+        chosen_headend_behaviour = headend_behaviour(experiment.get("behaviours"), catalogue)
+        hops = build_hop_model(
+            headend,
+            segments[0],
+            sid_index,
+            dst_host,
+            default_block_len,
+            catalogue,
+            chosen_headend_behaviour,
+        )
 
-        planned: list[tuple[str, str]] = []
-        transit_legs: list[dict] = []
+        # The "anchors" are the headend followed by the node of every hop after
+        # the first one.
+        anchors = [headend]
+        for hop in hops[1:]:
+            anchors.append(hop["node"])
 
-        # Pre-encap ingress at the headend, from the source-host side.
+        planned = []
+        transit_legs = []
+
+        # Pre-encap ingress at the headend, coming from the source-host side.
         src_path = topo.shortest_path(src_host, headend)
         if len(src_path) >= 2:
-            planned.append((headend, topo.adj[headend][src_path[-2]][0]))
+            node_before_headend = src_path[-2]
+            interface_pair = topo.adj[headend][node_before_headend]
+            headend_in_iface = interface_pair[0]
+            planned.append((headend, headend_in_iface))
 
-        # Walk each policy leg. The headend leaves on the policy dev and each
-        # uSID hop on its own forwarding interface (uA/End.X pins its dev),
-        # which fixes the first hop; the rest of the leg is FIB, so every
-        # equal-cost path is a candidate. Each leg's options are recorded so
-        # Stage 3 can require the shared hops and accept any one ECMP branch.
+        # Walk each leg of the policy. The first hop of each leg is pinned (the
+        # headend leaves on the policy device, and each uSID hop on its own
+        # forwarding interface). The rest of the leg is normal FIB routing, so
+        # every equal-cost path is a candidate and is recorded for Stage 3.
         for index in range(len(anchors) - 1):
-            start, end = anchors[index], anchors[index + 1]
-            first_iface = (
-                policy.get("interface") if index == 0 else _forwarding_interface(localsids, start)
-            )
+            start = anchors[index]
+            end = anchors[index + 1]
 
+            # Decide the pinned first interface for this leg.
+            if index == 0:
+                first_iface = policy.get("interface")
+            else:
+                first_iface = _forwarding_interface(localsids, start, catalogue)
+
+            # If we know the pinned interface and its neighbor, start the path
+            # search from that neighbor. Otherwise search from the start node.
             if first_iface and (start, first_iface) in topo.iface_neighbor:
                 neighbor = topo.iface_neighbor[(start, first_iface)]
-                options = [path[:-1] for path in topo.all_shortest_paths(neighbor, end)]
+                raw_paths = topo.all_shortest_paths(neighbor, end)
+                options = []
+                for path in raw_paths:
+                    # Drop the final node (it is `end`, added back later).
+                    options.append(path[:-1])
             else:
-                options = [path[1:-1] for path in topo.all_shortest_paths(start, end)]
+                raw_paths = topo.all_shortest_paths(start, end)
+                options = []
+                for path in raw_paths:
+                    # Drop both the first node (start) and the last node (end).
+                    options.append(path[1:-1])
 
             transit_legs.append({"from": start, "to": end, "paths": options})
 
+            # For every candidate path, record the capture points on both ends
+            # of each link along the way.
             for path in options:
-                chain = [start, *path, end]
-                for node_a, node_b in zip(chain, chain[1:]):
-                    out_iface, in_iface = topo.adj[node_a][node_b]
+                chain = [start]
+                for middle_node in path:
+                    chain.append(middle_node)
+                chain.append(end)
+
+                for position in range(len(chain) - 1):
+                    node_a = chain[position]
+                    node_b = chain[position + 1]
+                    interface_pair = topo.adj[node_a][node_b]
+                    out_iface = interface_pair[0]
+                    in_iface = interface_pair[1]
                     planned.append((node_a, out_iface))
                     planned.append((node_b, in_iface))
 
         # Decap egress at the terminating node, toward the destination host.
-        term_iface = _terminating_interface(localsids, anchors[-1])
+        term_iface = _terminating_interface(localsids, anchors[-1], catalogue)
         if term_iface:
             planned.append((anchors[-1], term_iface))
 
-        unique_planned: list[tuple[str, str]] = []
-        seen_points: set[tuple[str, str]] = set()
+        # Remove duplicate planned points while keeping their first-seen order.
+        unique_planned = []
+        seen_points = set()
         for point in planned:
             if point not in seen_points:
                 seen_points.add(point)
@@ -463,35 +734,106 @@ def build_journeys(plan: dict) -> list[Journey]:
 
         mandatory, alternatives = _split_mandatory(transit_legs, topo, seen_points)
 
-        journeys.append(
-            Journey(
-                id=experiment.get("id") or f"{headend}-{policy.get('name', 'POL')}",
-                policy={
-                    "name": policy.get("name"),
-                    "headend": headend,
-                    "steers": policy.get("destination") or declared.get("steers"),
-                    "segments": segments,
-                    "interface": policy.get("interface"),
-                    "behaviours": experiment.get("behaviours") or [],
-                },
-                traffic={"src_host": src_host, "dst_host": dst_host, "dst_addr": dst_addr},
-                hops=hops,
-                capture_points=[
-                    CaptureInterface(node=node, interface=iface)
-                    for node, iface in unique_planned
-                ],
-                mandatory_points=mandatory,
-                alternative_groups=alternatives,
-            )
+        # Build the capture-point objects for this journey.
+        capture_points = []
+        for point in unique_planned:
+            node = point[0]
+            iface = point[1]
+            capture_points.append(CaptureInterface(node=node, interface=iface))
+
+        # Work out the journey id: use the experiment id if given, otherwise
+        # build one from the headend and policy name.
+        journey_id = experiment.get("id")
+        if not journey_id:
+            policy_name = policy.get("name", "POL")
+            journey_id = headend + "-" + policy_name
+
+        # The "steers" value can come from the policy or the declaration.
+        steers = policy.get("destination")
+        if not steers:
+            steers = declared.get("steers")
+
+        policy_summary = {
+            "name": policy.get("name"),
+            "headend": headend,
+            "steers": steers,
+            "segments": segments,
+            "interface": policy.get("interface"),
+            "behaviours": experiment.get("behaviours") or [],
+        }
+
+        traffic_summary = {
+            "src_host": src_host,
+            "dst_host": dst_host,
+            "dst_addr": dst_addr,
+        }
+
+        journey = Journey(
+            id=journey_id,
+            policy=policy_summary,
+            traffic=traffic_summary,
+            hops=hops,
+            capture_points=capture_points,
+            mandatory_points=mandatory,
+            alternative_groups=alternatives,
         )
+        journeys.append(journey)
 
     return journeys
 
 
-def collect_unique_interfaces(journeys: list[Journey]) -> list[CaptureInterface]:
+def collect_unique_interfaces(journeys):
     """Every interface any journey needs, captured once."""
-    unique: dict[tuple[str, str], CaptureInterface] = {}
+    unique = {}
     for journey in journeys:
         for capture in journey.capture_points:
-            unique.setdefault((capture.node, capture.interface), capture)
-    return sorted(unique.values(), key=lambda item: (item.node, item.interface))
+            key = (capture.node, capture.interface)
+            if key not in unique:
+                unique[key] = capture
+
+    # Return the capture interfaces sorted by node then interface. We use a
+    # small named helper for the sort key instead of a lambda.
+    values = list(unique.values())
+    values.sort(key=_node_then_interface)
+    return values
+
+
+def _node_then_interface(capture):
+    return (capture.node, capture.interface)
+
+
+def routing_state_targets(journeys):
+    """Every instrumented node, with the addresses that explain its forwarding.
+
+    Each node is asked about the addresses the journeys captured there carry:
+    every carrier the hop model puts on the wire, plus the destination the
+    traffic was sent to. That covers the underlay nodes too, without naming any
+    node or behaviour here.
+    """
+    targets = {}
+
+    for journey in journeys:
+        # Collect all the addresses this journey's hops put on the wire.
+        addresses = set()
+        for hop in journey.hops:
+            for key in ("da_in", "da_out"):
+                value = hop.get(key)
+                if value:
+                    addresses.add(value)
+
+        # Add the traffic destination address, if any.
+        dst_addr = journey.traffic.get("dst_addr")
+        if dst_addr:
+            addresses.add(dst_addr)
+
+        # Attach this set of addresses to every node the journey captured on.
+        for capture in journey.capture_points:
+            if capture.node not in targets:
+                targets[capture.node] = set()
+            targets[capture.node].update(addresses)
+
+    # Turn each set of addresses into a sorted list, with nodes in sorted order.
+    result = {}
+    for node in sorted(targets):
+        result[node] = sorted(targets[node])
+    return result

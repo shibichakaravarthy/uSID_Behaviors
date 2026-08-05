@@ -11,26 +11,40 @@ executed; it does not say what that path is good for. That reading belongs to
 Stage 4.
 """
 
-from __future__ import annotations
-
 import datetime
 from pathlib import Path
 
 import yaml
 
 
-def _relative(path: Path, base: Path) -> str:
+def _relative(path, base):
+    # Try to express `path` relative to `base`. If it is not underneath `base`,
+    # relative_to raises ValueError, and we fall back to the full path.
     try:
-        return str(Path(path).resolve().relative_to(base))
+        resolved = Path(path).resolve()
+        return str(resolved.relative_to(base))
     except ValueError:
         return str(path)
 
 
-def build_report(plan, evidence, verifications, summary, repo_root: Path) -> dict:
+def build_report(plan, evidence, verifications, summary, repo_root):
     """The Verification Report as a plain document, ready to serialise."""
     experiments = []
     for verification in verifications:
         experiment = verification.experiment
+
+        # Build the per-rule verification section for this experiment.
+        verification_section = {}
+        for result in verification.results:
+            rule_block = {
+                "status": result.status,
+                "reason": result.reason,
+            }
+            # Only include an "evidence" key when there are details to show.
+            if result.details:
+                rule_block["evidence"] = result.details
+            verification_section[result.rule] = rule_block
+
         block = {
             "experiment": experiment.id,
             "scenario": experiment.scenario,
@@ -38,21 +52,24 @@ def build_report(plan, evidence, verifications, summary, repo_root: Path) -> dic
             "headend": experiment.headend,
             "behaviours": list(experiment.behaviours),
             "status": verification.status,
-            "verification": {
-                result.rule: {
-                    "status": result.status,
-                    "reason": result.reason,
-                    **({"evidence": result.details} if result.details else {}),
-                }
-                for result in verification.results
-            },
+            "verification": verification_section,
         }
         if experiment.notes:
             block["plan_notes"] = list(experiment.notes)
         experiments.append(block)
 
-    verified_ids = {verification.experiment.id for verification in verifications}
-    unverified = [journey.id for journey in evidence.journeys if journey.id not in verified_ids]
+    # The ids of every experiment that was verified.
+    verified_ids = set()
+    for verification in verifications:
+        verified_ids.add(verification.experiment.id)
+
+    # Journeys in the evidence that no declared experiment covered.
+    unverified = []
+    for journey in evidence.journeys:
+        if journey.id not in verified_ids:
+            unverified.append(journey.id)
+
+    generated_time = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
     report = {
         "verification_report": {
@@ -63,7 +80,7 @@ def build_report(plan, evidence, verifications, summary, repo_root: Path) -> dic
                 "evidence_package": _relative(evidence.path, repo_root),
             },
             "evidence_collected": evidence.meta.get("generated"),
-            "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "generated": generated_time,
             "question": "Did the observed network execution match the intended network program?",
             "note": "PASS: the evidence supports the plan. FAIL: the evidence contradicts it. "
                     "INCOMPLETE: the evidence needed to decide was not collected.",
@@ -76,18 +93,15 @@ def build_report(plan, evidence, verifications, summary, repo_root: Path) -> dic
     return report
 
 
-def write_report(plan, evidence, verifications, summary, repo_root: Path,
-                 output_path: Path) -> Path:
+def write_report(plan, evidence, verifications, summary, repo_root, output_path):
     report = build_report(plan, evidence, verifications, summary, repo_root)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        yaml.safe_dump(report, sort_keys=False, default_flow_style=False, width=100),
-        encoding="utf-8",
-    )
+    yaml_text = yaml.safe_dump(report, sort_keys=False, default_flow_style=False, width=100)
+    output_path.write_text(yaml_text, encoding="utf-8")
     return output_path
 
 
-def print_summary(verifications, summary: dict, report_path: Path) -> None:
+def print_summary(verifications, summary, report_path):
     """The verification table, in the shape a thesis chapter reports it."""
     print("=" * 78)
     print("Stage 3 - Evidence Verification")
@@ -103,8 +117,14 @@ def print_summary(verifications, summary: dict, report_path: Path) -> None:
     for verification in verifications:
         experiment = verification.experiment
         print("-" * 78)
-        print(f"{experiment.id}  [{experiment.policy_name}]  "
-              f"{' + '.join(experiment.behaviours) or 'no behaviours declared'}")
+
+        # Join the behaviour names with " + ", or say none were declared.
+        if experiment.behaviours:
+            behaviour_text = " + ".join(experiment.behaviours)
+        else:
+            behaviour_text = "no behaviours declared"
+        print(f"{experiment.id}  [{experiment.policy_name}]  {behaviour_text}")
+
         print(f"{'Verification rule':<24}{'Status':<13}Reason")
         for result in verification.results:
             print(f"{result.rule:<24}{result.status:<13}{result.reason}")

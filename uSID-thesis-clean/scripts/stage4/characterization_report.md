@@ -1,86 +1,110 @@
-# Network Program Characterization
+# Network Program Behaviour Interpretation
 
-- **Source:** `scripts/stage3/verification_report.yaml`
-- **Source status:** INCOMPLETE
-- **Generated:** 2026-08-04T11:56:08+02:00
-- **Programs characterized:** 2
+- **Observation plan:** `scripts/stage1/observation_plan.yaml`
+- **Verified results:** `scripts/stage3/verification_report.yaml`
+- **Source status:** PASS
+- **Generated:** 2026-08-05T13:54:47+02:00
+- **Programs interpreted:** 2
 
-This report restates evidence already verified in Stage 3. It performs no verification of its own
-and introduces no fact absent from the verification report.
+This report interprets only the Stage 1 plan and Stage 3 verified results. It performs no new verification.
 
 ## Programs
 
-| Experiment | Program | Policy | Status |
+| Experiment | Network function | Categories | Status |
 | --- | --- | --- | --- |
-| OBS-001 | VPN (uSID / NEXT-CSID encoding) | Explicit | not fully verified (INCOMPLETE) |
-| OBS-002 | VPN (uSID / NEXT-CSID encoding) | Explicit | not fully verified (INCOMPLETE) |
+| OBS-001 | SRv6 policy ingress; VPN or native service delivery | Compressed segment processing, Program entry, Program termination | PASS |
+| OBS-002 | SRv6 policy ingress; VPN or native service delivery | Compressed segment processing, Program entry, Program termination | PASS |
 
-## OBS-001 - VPN (uSID / NEXT-CSID encoding)
+## OBS-001
 
-- **Verification:** not fully verified (INCOMPLETE)
-- **Classification:** VPN, Traffic Engineering, uSID, Header Compression
+- **Verification status:** PASS
+- **Program categories:** Compressed segment processing, Program entry, Program termination
+
+### Verification
+
+| Rule | Status | Reason |
+| --- | --- | --- |
+| path | PASS | the observed hop sequence matches the planned execution path (edge1 -> R1 -> R7 -> R8 -> edge4); all 4 hop transitions were captured at both the emitting and the consuming node, and edge4 delivered the inner packet to fc00:1000:1213::10 |
+| destination_address | PASS | destination address evolution follows the declared uSID carrier progression (fcbb:3000:1:7:8:10:100:0 -> fcbb:3000:7:8:10:100:: -> fcbb:3000:8:10:100:: -> fcbb:3000:10:100::); at each carrier-forwarding hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering it |
+| behaviour_execution | PASS | every behaviour on the declared path was observed executing at the node that declares it - 5 executions of H.Encaps, uA, End.DX6 - each producing the transformation the behaviour defines |
+| observation_coverage | PASS | all 14 mandatory observation points produced evidence |
+| evidence_completeness | PASS | every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing State) is carried by the evidence package, and all 14 referenced capture files are present |
+
+### Network Program
+
+Program entry installs packet-carried instructions; each verified endpoint executes its local instruction; the terminal behaviour returns the packet to native forwarding.
+Instruction chain: H.Encaps → uA → uA → uA → End.DX6
+Forwarding path: edge1 → R1 → R7 → R8 → edge4
+
+### Packet Evolution
+
+- edge1: H.Encaps — Encapsulates the native packet in an outer IPv6/SRv6 packet. Forwarding effect: Sends the first instruction towards the SRv6 domain.
+- R1: uA — Advances a compressed instruction sequence in the destination address. Forwarding effect: Selects the next forwarding context after compressed-instruction processing.
+- R7: uA — Advances a compressed instruction sequence in the destination address. Forwarding effect: Selects the next forwarding context after compressed-instruction processing.
+- R8: uA — Advances a compressed instruction sequence in the destination address. Forwarding effect: Selects the next forwarding context after compressed-instruction processing.
+- edge4: End.DX6 — Removes the SRv6 encapsulation or cross-connects the exposed packet/frame. Forwarding effect: Delivers using the behaviour's bound adjacency or forwarding table.
+- Destination-address instruction progression: fcbb:3000:1:7:8:10:100:0 → fcbb:3000:7:8:10:100:: → fcbb:3000:8:10:100:: → fcbb:3000:10:100::.
+- Program termination at edge4: End.DX6 delivered the exposed packet to fc00:1000:1213::10.
+
+### Behaviour Interpretation
+
+- H.Encaps (RFC 8986): Installs the instruction sequence in the packet at program entry Forwarding: Sends the first instruction towards the SRv6 domain.
+- uA (RFC 9800): Executes a packet-carried micro-segment instruction Forwarding: Selects the next forwarding context after compressed-instruction processing.
+- uA (RFC 9800): Executes a packet-carried micro-segment instruction Forwarding: Selects the next forwarding context after compressed-instruction processing.
+- uA (RFC 9800): Executes a packet-carried micro-segment instruction Forwarding: Selects the next forwarding context after compressed-instruction processing.
+- End.DX6 (RFC 8986): Terminates the SRv6 instruction sequence and returns to native forwarding Forwarding: Delivers using the behaviour's bound adjacency or forwarding table.
 
 ### Network Function
 
-Tenant traffic delivery across a shared SRv6 core
-
-### Behaviour Chain
-
-- H.Encaps
-- uA
-- End.DX6
-
-### Packet Behaviour
-
-- Outer IPv6 encapsulation added at edge1 (H.Encaps); destination address set to fcbb:3000:1:7:8:10:100:0
-- Outer encapsulation removed at edge4 (End.DX6); inner packet delivered to fc00:1000:1213::10
-- Destination address rewritten at R1, R7, R8 by NEXT-CSID shift, advancing the segment list without an additional header
-- SRH not observed: the verification report carries no SRH evidence, so segment list and Segments Left evolution are not characterised here
-- Routing State not observed: no evidence of it was collected
-
-### Forwarding Behaviour
-
-Explicit forwarding path: edge1 -> R1 -> R7 -> R8 -> edge4
-
-### Programming Behaviour
-
-Sequential execution of 5 SRv6 behaviour instance(s) composing H.Encaps -> uA -> End.DX6, encoded in the destination address and executed by the node that declares each segment
+SRv6 policy ingress; VPN or native service delivery
 
 ### Research Insight
 
-The verification report records 5 behaviour execution(s) for OBS-001 - H.Encaps at edge1; uA at R1, R7, R8; End.DX6 at edge4 - along the observed path edge1 -> R1 -> R7 -> R8 -> edge4. At each of the 3 transit node(s) the destination address observed leaving the node is the NEXT-CSID shift of the address observed entering it, so the remainder of the program travelled with the packet instead of being installed per flow along the path. The composition therefore demonstrates programmable forwarding through sequential execution of SRv6 endpoint behaviours: the headend expressed the program, and each node executed only the behaviour bound to its own segment, producing tenant traffic delivery across a shared SRv6 core. Stage 3 reached PASS on path, destination_address, behaviour_execution, observation_coverage and closed the experiment as INCOMPLETE, because SRH and Routing State evidence was not collected, so no claim is made about it.
+The verified execution demonstrates distributed programmable networking: forwarding intent travels with the packet, while each endpoint contributes one local instruction rather than requiring per-flow state across the domain.
 
-## OBS-002 - VPN (uSID / NEXT-CSID encoding)
+## OBS-002
 
-- **Verification:** not fully verified (INCOMPLETE)
-- **Classification:** VPN, Traffic Engineering, uSID, Header Compression
+- **Verification status:** PASS
+- **Program categories:** Compressed segment processing, Program entry, Program termination
+
+### Verification
+
+| Rule | Status | Reason |
+| --- | --- | --- |
+| path | PASS | the observed hop sequence matches the planned execution path (edge4 -> R8 -> R7 -> R1 -> edge1); all 4 hop transitions were captured at both the emitting and the consuming node, and edge1 delivered the inner packet to fc00:1000:1101::10 |
+| destination_address | PASS | destination address evolution follows the declared uSID carrier progression (fcbb:3000:8:7:1:11:100:0 -> fcbb:3000:7:1:11:100:: -> fcbb:3000:1:11:100:: -> fcbb:3000:11:100::); at each carrier-forwarding hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering it |
+| behaviour_execution | PASS | every behaviour on the declared path was observed executing at the node that declares it - 5 executions of H.Encaps, uA, End.DX6 - each producing the transformation the behaviour defines |
+| observation_coverage | PASS | all 12 mandatory observation points produced evidence; each of the 3 declared ECMP group(s) carried a leg of this experiment on one of its branches; 4 zero-packet capture(s) occurred only on points the plan does not require |
+| evidence_completeness | PASS | every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing State) is carried by the evidence package, and all 30 referenced capture files are present |
+
+### Network Program
+
+Program entry installs packet-carried instructions; each verified endpoint executes its local instruction; the terminal behaviour returns the packet to native forwarding.
+Instruction chain: H.Encaps → uA → uA → uA → End.DX6
+Forwarding path: edge4 → R8 → R7 → R1 → edge1
+
+### Packet Evolution
+
+- edge4: H.Encaps — Encapsulates the native packet in an outer IPv6/SRv6 packet. Forwarding effect: Sends the first instruction towards the SRv6 domain.
+- R8: uA — Advances a compressed instruction sequence in the destination address. Forwarding effect: Selects the next forwarding context after compressed-instruction processing.
+- R7: uA — Advances a compressed instruction sequence in the destination address. Forwarding effect: Selects the next forwarding context after compressed-instruction processing.
+- R1: uA — Advances a compressed instruction sequence in the destination address. Forwarding effect: Selects the next forwarding context after compressed-instruction processing.
+- edge1: End.DX6 — Removes the SRv6 encapsulation or cross-connects the exposed packet/frame. Forwarding effect: Delivers using the behaviour's bound adjacency or forwarding table.
+- Destination-address instruction progression: fcbb:3000:8:7:1:11:100:0 → fcbb:3000:7:1:11:100:: → fcbb:3000:1:11:100:: → fcbb:3000:11:100::.
+- Program termination at edge1: End.DX6 delivered the exposed packet to fc00:1000:1101::10.
+
+### Behaviour Interpretation
+
+- H.Encaps (RFC 8986): Installs the instruction sequence in the packet at program entry Forwarding: Sends the first instruction towards the SRv6 domain.
+- uA (RFC 9800): Executes a packet-carried micro-segment instruction Forwarding: Selects the next forwarding context after compressed-instruction processing.
+- uA (RFC 9800): Executes a packet-carried micro-segment instruction Forwarding: Selects the next forwarding context after compressed-instruction processing.
+- uA (RFC 9800): Executes a packet-carried micro-segment instruction Forwarding: Selects the next forwarding context after compressed-instruction processing.
+- End.DX6 (RFC 8986): Terminates the SRv6 instruction sequence and returns to native forwarding Forwarding: Delivers using the behaviour's bound adjacency or forwarding table.
 
 ### Network Function
 
-Tenant traffic delivery across a shared SRv6 core
-
-### Behaviour Chain
-
-- H.Encaps
-- uA
-- End.DX6
-
-### Packet Behaviour
-
-- Outer IPv6 encapsulation added at edge4 (H.Encaps); destination address set to fcbb:3000:8:7:1:11:100:0
-- Outer encapsulation removed at edge1 (End.DX6); inner packet delivered to fc00:1000:1101::10
-- Destination address rewritten at R8, R7, R1 by NEXT-CSID shift, advancing the segment list without an additional header
-- SRH not observed: the verification report carries no SRH evidence, so segment list and Segments Left evolution are not characterised here
-- Routing State not observed: no evidence of it was collected
-
-### Forwarding Behaviour
-
-Explicit forwarding path: edge4 -> R8 -> R7 -> R1 -> edge1
-
-### Programming Behaviour
-
-Sequential execution of 5 SRv6 behaviour instance(s) composing H.Encaps -> uA -> End.DX6, encoded in the destination address and executed by the node that declares each segment
+SRv6 policy ingress; VPN or native service delivery
 
 ### Research Insight
 
-The verification report records 5 behaviour execution(s) for OBS-002 - H.Encaps at edge4; uA at R8, R7, R1; End.DX6 at edge1 - along the observed path edge4 -> R8 -> R7 -> R1 -> edge1. At each of the 3 transit node(s) the destination address observed leaving the node is the NEXT-CSID shift of the address observed entering it, so the remainder of the program travelled with the packet instead of being installed per flow along the path. The composition therefore demonstrates programmable forwarding through sequential execution of SRv6 endpoint behaviours: the headend expressed the program, and each node executed only the behaviour bound to its own segment, producing tenant traffic delivery across a shared SRv6 core. Stage 3 reached PASS on path, destination_address, behaviour_execution, observation_coverage and closed the experiment as INCOMPLETE, because SRH and Routing State evidence was not collected, so no claim is made about it.
+The verified execution demonstrates distributed programmable networking: forwarding intent travels with the packet, while each endpoint contributes one local instruction rather than requiring per-flow state across the domain.

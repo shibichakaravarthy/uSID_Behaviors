@@ -7,18 +7,15 @@
         -> collect evidence     (evidence_collector)
         -> export evidence      (evidence_exporter)
 
-This module sequences the stage and owns nothing else: no path arithmetic, no
-capture mechanics, no output format. It never decides whether what was observed
+This module only sequences the stage. It owns no path arithmetic, no capture
+mechanics and no output format, and it never decides whether what was observed
 was correct - that is Stage 3.
 """
-
-from __future__ import annotations
 
 import argparse
 import logging
 import subprocess
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -26,60 +23,78 @@ import yaml
 import evidence_collector as collector
 import evidence_exporter as exporter
 import experiment_runner as runner
-from journey_builder import PlanError, build_journeys, collect_unique_interfaces
+from journey_builder import (
+    PlanError,
+    build_journeys,
+    collect_unique_interfaces,
+)
 
 DEFAULT_PING_TARGET = 20
 DEFAULT_PING_INTERVAL = 0.2
 
 
-@dataclass(frozen=True)
 class RuntimePaths:
-    repo_root: Path
-    plan_path: Path
-    output_dir: Path
-    pcap_dir: Path
+    """A small container for the paths this stage works with."""
+
+    def __init__(self, repo_root, plan_path, output_dir, pcap_dir):
+        self.repo_root = repo_root
+        self.plan_path = plan_path
+        self.output_dir = output_dir
+        self.pcap_dir = pcap_dir
 
 
-def configure_logging(verbose: bool) -> None:
-    logging.basicConfig(
-        level=logging.DEBUG if verbose else logging.INFO,
-        format="%(levelname)s: %(message)s",
-    )
+def configure_logging(verbose):
+    # Show debug messages when verbose is on, otherwise only info and above.
+    if verbose:
+        level = logging.DEBUG
+    else:
+        level = logging.INFO
+    logging.basicConfig(level=level, format="%(levelname)s: %(message)s")
 
 
-def resolve_paths(plan_override: str | None, output_override: str | None) -> RuntimePaths:
+def resolve_paths(plan_override, output_override):
+    # The repo root is three levels up from this file's folder.
     repo_root = Path(__file__).resolve().parents[2]
-    plan_path = (
-        Path(plan_override).resolve()
-        if plan_override
-        else repo_root / "scripts" / "stage1" / "observation_plan.yaml"
-    )
-    output_dir = (
-        Path(output_override).resolve()
-        if output_override
-        else repo_root / "scripts" / "stage2" / "evidence"
-    )
+
+    # Use the plan path the user gave, or the default location under the repo.
+    if plan_override:
+        plan_path = Path(plan_override).resolve()
+    else:
+        plan_path = repo_root / "scripts" / "stage1" / "observation_plan.yaml"
+
+    # Use the output directory the user gave, or the default under the repo.
+    if output_override:
+        output_dir = Path(output_override).resolve()
+    else:
+        output_dir = repo_root / "scripts" / "stage2" / "evidence"
+
+    pcap_dir = output_dir / "pcaps"
+
     return RuntimePaths(
         repo_root=repo_root,
         plan_path=plan_path,
         output_dir=output_dir,
-        pcap_dir=output_dir / "pcaps",
+        pcap_dir=pcap_dir,
     )
 
 
-def load_plan(path: Path) -> dict:
+def load_plan(path):
     if not path.exists():
-        raise PlanError(f"Observation plan not found: {path}")
+        raise PlanError("Observation plan not found: " + str(path))
+
+    file_text = path.read_text(encoding="utf-8")
     try:
-        plan = yaml.safe_load(path.read_text(encoding="utf-8"))
+        plan = yaml.safe_load(file_text)
     except yaml.YAMLError as exc:
-        raise PlanError(f"Invalid YAML in {path}") from exc
+        raise PlanError("Invalid YAML in " + str(path)) from exc
+
+    # The plan must be a dictionary (a mapping) at the top level.
     if not isinstance(plan, dict):
-        raise PlanError(f"Observation plan is not a mapping: {path}")
+        raise PlanError("Observation plan is not a mapping: " + str(path))
     return plan
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args():
     parser = argparse.ArgumentParser(
         description="Stage 2: run the declared experiments and collect packet evidence."
     )
@@ -101,10 +116,12 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> int:
+def main():
     args = parse_args()
     configure_logging(args.verbose)
-    session: collector.CaptureSession | None = None
+
+    # We keep the capture session here so the "finally" block can clean it up.
+    session = None
 
     try:
         paths = resolve_paths(args.plan, args.output_dir)
@@ -115,19 +132,25 @@ def main() -> int:
         if not capture_interfaces:
             raise PlanError("The observation plan implies no capture interfaces.")
 
-        lab_prefix = runner.derive_lab_prefix(plan["environment"]["topology"], paths.repo_root)
-        traffic_matrix = [
-            runner.JourneyTraffic(
+        # Work out the container name prefix used by this lab.
+        topology = plan["environment"]["topology"]
+        lab_prefix = runner.derive_lab_prefix(topology, paths.repo_root)
+
+        # Build the list of traffic jobs, one per journey.
+        traffic_matrix = []
+        for journey in journeys:
+            traffic_job = runner.JourneyTraffic(
                 journey_id=journey.id,
                 src_host=journey.traffic["src_host"],
                 dst_addr=journey.traffic["dst_addr"],
             )
-            for journey in journeys
-        ]
+            traffic_matrix.append(traffic_job)
 
+        # Clear old pcaps and make sure the capture tooling is available.
         collector.cleanup_output_dir(paths.pcap_dir)
         collector.preflight_capture_tooling()
 
+        # Start the captures, generate the traffic, then stop and read them.
         session = collector.CaptureSession(
             lab_prefix=lab_prefix,
             output_dir=paths.pcap_dir,
@@ -140,27 +163,41 @@ def main() -> int:
         session.stop_and_collect()
         session.inspect_pcaps()
 
+        # Write out the evidence files and print a short summary.
         package_path = exporter.write_evidence_package(
-            plan_path=paths.plan_path,
-            repo_root=paths.repo_root,
             output_dir=paths.output_dir,
-            pcap_dir=paths.pcap_dir,
-            journeys=journeys,
-            traffic_results=traffic_results,
             records=session.records,
         )
         exporter.print_summary(journeys, session.records, traffic_results, package_path)
         return 0
+
     except (PlanError, runner.ExperimentError, OSError, subprocess.SubprocessError) as exc:
         logging.error("%s", exc)
         return 1
+
     finally:
-        if session and any(record.started for record in session.records.values()):
-            if any(not record.file_created for record in session.records.values()):
-                try:
-                    session.stop_and_collect()
-                except Exception:  # best-effort teardown of the sidecars
-                    logging.debug("Sidecar teardown failed", exc_info=True)
+        # Best-effort cleanup: if any capture was started but some files were
+        # never collected, try one more time to stop and collect the sidecars.
+        if session:
+            any_started = False
+            for record in session.records.values():
+                if record.started:
+                    any_started = True
+                    break
+
+            if any_started:
+                any_missing = False
+                for record in session.records.values():
+                    if not record.file_created:
+                        any_missing = True
+                        break
+
+                if any_missing:
+                    try:
+                        session.stop_and_collect()
+                    except Exception:
+                        # Teardown is best-effort; log at debug level and move on.
+                        logging.debug("Sidecar teardown failed", exc_info=True)
 
 
 if __name__ == "__main__":

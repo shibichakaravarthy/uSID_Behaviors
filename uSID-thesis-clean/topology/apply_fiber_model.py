@@ -70,9 +70,11 @@ import yaml
 
 # ── Paths ──────────────────────────────────────────────────────────────────
 SCRIPT_DIR = Path(__file__).resolve().parent
-TOPOLOGY_FILE = SCRIPT_DIR / "uSID.yml"
+TOPOLOGY_FILE = SCRIPT_DIR / "IPv6 only.yml"
+#TOPOLOGY_FILE = SCRIPT_DIR / "uSID.yml"
 
-LAB_NAME = "uSID-lab"
+LAB_NAME = "IPv6-lab"
+#LAB_NAME = "uSID-lab"
 
 # Used only if bridge detection finds nothing in the topology (e.g. the
 # switch nodes stopped declaring their bridge in `exec`).

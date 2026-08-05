@@ -4,18 +4,18 @@ verification_report:
   inputs:
     observation_plan: scripts/stage1/observation_plan.yaml
     evidence_package: scripts/stage2/evidence/evidence_package.yaml
-  evidence_collected: '2026-08-03T15:43:03+02:00'
-  generated: '2026-08-03T16:18:37+02:00'
+  evidence_collected: '2026-08-05T10:04:43+02:00'
+  generated: '2026-08-05T13:44:25+02:00'
   question: Did the observed network execution match the intended network program?
   note: 'PASS: the evidence supports the plan. FAIL: the evidence contradicts it. INCOMPLETE: the evidence
     needed to decide was not collected.'
 summary:
   experiments: 2
   rules_executed: 10
-  passed: 8
+  passed: 10
   failed: 0
-  incomplete: 2
-  status: INCOMPLETE
+  incomplete: 0
+  status: PASS
 experiments:
 - experiment: OBS-001
   scenario: null
@@ -25,7 +25,7 @@ experiments:
   - H.Encaps
   - uA
   - End.DX6
-  status: INCOMPLETE
+  status: PASS
   verification:
     path:
       status: PASS
@@ -108,7 +108,7 @@ experiments:
           emitted_by: edge1
           consumed_by: R1
           status: PASS
-          packets: 40
+          packets: 80
           observed_at:
           - R1:eth1
           - edge1:eth2
@@ -118,7 +118,7 @@ experiments:
           emitted_by: R1
           consumed_by: R7
           status: PASS
-          packets: 20
+          packets: 40
           observed_at:
           - R1:eth4
           - R7:eth1
@@ -126,7 +126,7 @@ experiments:
           emitted_by: R7
           consumed_by: R8
           status: PASS
-          packets: 20
+          packets: 40
           observed_at:
           - R7:eth5
           - R8:eth3
@@ -134,7 +134,7 @@ experiments:
           emitted_by: R8
           consumed_by: edge4
           status: PASS
-          packets: 40
+          packets: 80
           observed_at:
           - R8:eth4
           - edge4:eth1
@@ -282,67 +282,66 @@ experiments:
         mandatory:
         - point: R1:eth1
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: R1:eth4
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: R7:eth1
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: R7:eth5
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: R8:eth3
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: R8:eth4
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: edge1:eth1
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: edge1:eth2
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: edge4:eth1
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: edge4:eth2
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: firewall:eth2
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: firewall:eth3
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: ids1:eth1
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         - point: ids1:eth2
           status: PASS
-          packets: 10
+          packets: 20
           note: captured
         ecmp_alternatives: []
         points_without_evidence: []
     evidence_completeness:
-      status: INCOMPLETE
-      reason: the plan expects Packet Path, Destination Address, SRH, Routing State; the package carries
-        Packet Path, Destination Address, and carries no SRH or Routing State evidence, so those observations
-        could not be verified
+      status: PASS
+      reason: every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing
+        State) is carried by the evidence package, and all 14 referenced capture files are present
       evidence:
         expected_observations:
         - Packet Path
@@ -352,17 +351,24 @@ experiments:
         present:
         - Packet Path
         - Destination Address
-        missing:
         - SRH
         - Routing State
+        missing: []
+        carried:
+          packets_examined_for_srh: 1281
+          packets_carrying_an_srh: 944
+          packets_without_an_srh: 337
+          distinct_routing_headers: 8
+          nodes_reporting_routing_state: 11
+          local_sids_recorded: 10
         capture_files_referenced: 14
         capture_files_missing: []
         captures_not_collected: []
         traffic:
           source: client1
           destination: webserver
-          echo_requests_sent: 10
-          echo_replies_received: 10
+          echo_requests_sent: 20
+          echo_replies_received: 19
 - experiment: OBS-002
   scenario: null
   policy: Explicit
@@ -371,7 +377,7 @@ experiments:
   - H.Encaps
   - uA
   - End.DX6
-  status: INCOMPLETE
+  status: PASS
   verification:
     path:
       status: PASS
@@ -400,9 +406,11 @@ experiments:
           status: PASS
           note: captured leaving R8 and arriving at R7
           observed_at_source:
+          - R8:eth3
           - R8:eth4
           observed_at_destination:
           - R7:eth4
+          - R7:eth5
           underlay_points:
           - R6:eth3
           - R6:eth4
@@ -413,19 +421,22 @@ experiments:
           status: PASS
           note: captured leaving R7 and arriving at R1
           observed_at_source:
+          - R7:eth1
           - R7:eth5
           observed_at_destination:
-          - R1:eth2
+          - R1:eth3
+          - R1:eth4
           underlay_points:
-          - R2:eth1
-          - R2:eth5
-          - R8:eth1
+          - R3:eth1
+          - R3:eth5
+          - R8:eth2
           - R8:eth3
         - leg: R1 -> edge1
           carrier: 'fcbb:3000:11:100::'
           status: PASS
           note: captured leaving R1 and arriving at edge1
           observed_at_source:
+          - R1:eth1
           - R1:eth4
           observed_at_destination:
           - edge1:eth2
@@ -435,6 +446,7 @@ experiments:
           - R7:eth1
           - R7:eth2
           - ids1:eth1
+          - ids1:eth2
           - ids1:eth3
         terminal_delivery:
           node: edge1
@@ -466,7 +478,7 @@ experiments:
           emitted_by: edge4
           consumed_by: R8
           status: PASS
-          packets: 80
+          packets: 160
           observed_at:
           - R8:eth4
           - edge4:eth1
@@ -476,11 +488,13 @@ experiments:
           emitted_by: R8
           consumed_by: R7
           status: PASS
-          packets: 120
+          packets: 234
           observed_at:
           - R6:eth3
           - R6:eth4
           - R7:eth4
+          - R7:eth5
+          - R8:eth3
           - R8:eth4
           - firewall:eth1
           - firewall:eth2
@@ -488,20 +502,23 @@ experiments:
           emitted_by: R7
           consumed_by: R1
           status: PASS
-          packets: 120
+          packets: 234
           observed_at:
-          - R1:eth2
-          - R2:eth1
-          - R2:eth5
+          - R1:eth3
+          - R1:eth4
+          - R3:eth1
+          - R3:eth5
+          - R7:eth1
           - R7:eth5
-          - R8:eth1
+          - R8:eth2
           - R8:eth3
         - address: 'fcbb:3000:11:100::'
           emitted_by: R1
           consumed_by: edge1
           status: PASS
-          packets: 160
+          packets: 312
           observed_at:
+          - R1:eth1
           - R1:eth4
           - R4:eth1
           - R4:eth4
@@ -509,6 +526,7 @@ experiments:
           - R7:eth2
           - edge1:eth2
           - ids1:eth1
+          - ids1:eth2
           - ids1:eth3
         carrier_shifts:
         - node: R8
@@ -584,6 +602,7 @@ experiments:
           observed_out:
             address: 'fcbb:3000:7:1:11:100::'
             at:
+            - R8:eth3
             - R8:eth4
           bound_adjacency: R8:eth4
           bound_adjacency_observed: true
@@ -599,9 +618,11 @@ experiments:
             address: 'fcbb:3000:7:1:11:100::'
             at:
             - R7:eth4
+            - R7:eth5
           observed_out:
             address: 'fcbb:3000:1:11:100::'
             at:
+            - R7:eth1
             - R7:eth5
           bound_adjacency: R7:eth5
           bound_adjacency_observed: true
@@ -616,10 +637,12 @@ experiments:
           observed_in:
             address: 'fcbb:3000:1:11:100::'
             at:
-            - R1:eth2
+            - R1:eth3
+            - R1:eth4
           observed_out:
             address: 'fcbb:3000:11:100::'
             at:
+            - R1:eth1
             - R1:eth4
           bound_adjacency: R1:eth4
           bound_adjacency_observed: true
@@ -644,7 +667,7 @@ experiments:
     observation_coverage:
       status: PASS
       reason: all 12 mandatory observation points produced evidence; each of the 3 declared ECMP group(s)
-        carried a leg of this experiment on one of its branches; 6 zero-packet capture(s) occurred only
+        carried a leg of this experiment on one of its branches; 4 zero-packet capture(s) occurred only
         on points the plan does not require
       evidence:
         declared_observation_points:
@@ -654,51 +677,51 @@ experiments:
         mandatory:
         - point: R1:eth4
           status: PASS
-          packets: 20
+          packets: 78
           note: captured
         - point: R7:eth1
           status: PASS
-          packets: 20
+          packets: 78
           note: captured
         - point: R7:eth5
           status: PASS
-          packets: 20
+          packets: 77
           note: captured
         - point: R8:eth3
           status: PASS
-          packets: 20
+          packets: 77
           note: captured
         - point: R8:eth4
           status: PASS
-          packets: 40
+          packets: 98
           note: captured
         - point: edge1:eth1
           status: PASS
-          packets: 20
+          packets: 39
           note: captured
         - point: edge1:eth2
           status: PASS
-          packets: 20
+          packets: 39
           note: captured
         - point: edge4:eth1
           status: PASS
-          packets: 20
+          packets: 40
           note: captured
         - point: edge4:eth2
           status: PASS
-          packets: 20
+          packets: 40
           note: captured
         - point: firewall:eth2
           status: PASS
-          packets: 40
+          packets: 98
           note: captured
         - point: firewall:eth3
           status: PASS
-          packets: 20
+          packets: 40
           note: captured
         - point: ids1:eth1
           status: PASS
-          packets: 20
+          packets: 39
           note: captured
         ecmp_alternatives:
         - group: 1
@@ -707,6 +730,7 @@ experiments:
           - carrier: 'fcbb:3000:7:1:11:100::'
             branches:
             - 1
+            - 2
           - carrier: 'fcbb:3000:1:11:100::'
             branches:
             - 2
@@ -724,16 +748,19 @@ experiments:
             points:
             - R7:eth5
             - R8:eth3
-            packets: 40
+            packets: 154
             carriers:
+            - 'fcbb:3000:7:1:11:100::'
             - 'fcbb:3000:1:11:100::'
-          note: 'fcbb:3000:7:1:11:100:: traversed branch 1; fcbb:3000:1:11:100:: traversed branch 2'
+          note: 'fcbb:3000:7:1:11:100:: traversed branch 1/2 (the flow crossed more than one alternative);
+            fcbb:3000:1:11:100:: traversed branch 2'
         - group: 2
           status: PASS
           carriers_routed:
           - carrier: 'fcbb:3000:1:11:100::'
             branches:
-            - 1
+            - 2
+            - 3
           - carrier: 'fcbb:3000:11:100::'
             branches:
             - 3
@@ -744,66 +771,65 @@ experiments:
             - R2:eth1
             - R2:eth5
             - R8:eth1
-            packets: 80
-            carriers:
-            - 'fcbb:3000:1:11:100::'
+            packets: 0
+            carriers: []
           - branch: 2
             points:
             - R1:eth3
             - R3:eth1
             - R3:eth5
             - R8:eth2
-            packets: 0
-            carriers: []
+            packets: 80
+            carriers:
+            - 'fcbb:3000:1:11:100::'
           - branch: 3
             points:
             - R1:eth4
             - R7:eth1
-            packets: 40
+            packets: 156
             carriers:
+            - 'fcbb:3000:1:11:100::'
             - 'fcbb:3000:11:100::'
-          note: 'fcbb:3000:1:11:100:: traversed branch 1; fcbb:3000:11:100:: traversed branch 3'
+          note: 'fcbb:3000:1:11:100:: traversed branch 2/3 (the flow crossed more than one alternative);
+            fcbb:3000:11:100:: traversed branch 3'
         - group: 3
           status: PASS
           carriers_routed:
           - carrier: 'fcbb:3000:11:100::'
             branches:
+            - 1
             - 2
           branches:
           - branch: 1
             points:
             - R1:eth1
             - ids1:eth2
-            packets: 0
-            carriers: []
+            packets: 40
+            carriers:
+            - 'fcbb:3000:11:100::'
           - branch: 2
             points:
             - R4:eth1
             - R4:eth4
             - R7:eth2
             - ids1:eth3
-            packets: 80
+            packets: 76
             carriers:
             - 'fcbb:3000:11:100::'
-          note: 'fcbb:3000:11:100:: traversed branch 2'
+          note: 'fcbb:3000:11:100:: traversed branch 1/2 (the flow crossed more than one alternative)'
         points_without_evidence:
-        - point: R1:eth1
+        - point: R1:eth2
           classification: declared ECMP alternative, not taken
-        - point: R1:eth3
+        - point: R2:eth1
           classification: declared ECMP alternative, not taken
-        - point: R3:eth1
+        - point: R2:eth5
           classification: declared ECMP alternative, not taken
-        - point: R3:eth5
-          classification: declared ECMP alternative, not taken
-        - point: R8:eth2
-          classification: declared ECMP alternative, not taken
-        - point: ids1:eth2
+        - point: R8:eth1
           classification: declared ECMP alternative, not taken
     evidence_completeness:
-      status: INCOMPLETE
-      reason: the plan expects Packet Path, Destination Address, SRH, Routing State; the package carries
-        Packet Path, Destination Address, and carries no SRH or Routing State evidence, so those observations
-        could not be verified
+      status: PASS
+      reason: every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing
+        State) is carried by the evidence package, and all 30 referenced capture files are present
       evidence:
         expected_observations:
         - Packet Path
@@ -813,14 +839,21 @@ experiments:
         present:
         - Packet Path
         - Destination Address
-        missing:
         - SRH
         - Routing State
+        missing: []
+        carried:
+          packets_examined_for_srh: 1597
+          packets_carrying_an_srh: 1180
+          packets_without_an_srh: 417
+          distinct_routing_headers: 8
+          nodes_reporting_routing_state: 11
+          local_sids_recorded: 10
         capture_files_referenced: 30
         capture_files_missing: []
         captures_not_collected: []
         traffic:
           source: backup-server
           destination: client1
-          echo_requests_sent: 10
-          echo_replies_received: 10
+          echo_requests_sent: 20
+          echo_replies_received: 20

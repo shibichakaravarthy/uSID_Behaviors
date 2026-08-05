@@ -2,7 +2,7 @@ evidence_package:
   stage: Stage 2 - Evidence Collection
   produced_by: scripts/stage2/observer.py
   input: scripts/stage1/observation_plan.yaml
-  generated: '2026-08-03T15:43:03+02:00'
+  generated: '2026-08-05T10:04:43+02:00'
   pcap_dir: pcaps
   note: Captured evidence only; nothing here is compared against expectation.
 journeys:
@@ -22,8 +22,8 @@ journeys:
     src_host: client1
     dst_host: webserver
     dst_addr: fc00:1000:1213::10
-    echo_requests_sent: 10
-    echo_replies_received: 10
+    echo_requests_sent: 20
+    echo_replies_received: 19
     ping_exit_code: 0
   planned_execution_path:
     derived_from: declared configuration in the observation plan
@@ -116,8 +116,8 @@ journeys:
     src_host: backup-server
     dst_host: client1
     dst_addr: fc00:1000:1101::10
-    echo_requests_sent: 10
-    echo_replies_received: 10
+    echo_requests_sent: 20
+    echo_replies_received: 20
     ping_exit_code: 0
   planned_execution_path:
     derived_from: declared configuration in the observation plan
@@ -236,9 +236,42 @@ captures:
   interface: eth1
   file: pcaps/R1_eth1.pcap
   file_created: true
-  packet_count: 10
+  packet_count: 60
   destination_addresses:
-    fcbb:3000:1:7:8:10:100:0: 10
+    fc00:1000:1213::20: 20
+    'fcbb:3000:11:100::': 20
+    fcbb:3000:1:7:8:10:100:0: 20
+  srh:
+    packets_examined: 60
+    with_srh: 40
+    without_srh: 20
+    headers:
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: fcbb:3000:1:7:8:10:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R1:eth2
   node: R1
@@ -247,25 +280,90 @@ captures:
   file_created: true
   packet_count: 20
   destination_addresses:
-    'fcbb:3000:1:11:100::': 20
+    fc00:1000:1213::20: 20
+  srh:
+    packets_examined: 20
+    with_srh: 0
+    without_srh: 20
+    headers:
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R1:eth3
   node: R1
   interface: eth3
   file: pcaps/R1_eth3.pcap
   file_created: true
-  packet_count: 0
-  destination_addresses: {}
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R1:eth4
   node: R1
   interface: eth4
   file: pcaps/R1_eth4.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 98
   destination_addresses:
-    'fcbb:3000:11:100::': 20
-    'fcbb:3000:7:8:10:100::': 10
+    'fcbb:3000:11:100::': 59
+    'fcbb:3000:1:11:100::': 19
+    'fcbb:3000:7:8:10:100::': 20
+  srh:
+    packets_examined: 98
+    with_srh: 98
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 59
+    - destination_address: 'fcbb:3000:7:8:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R2:eth1
   node: R2
@@ -274,7 +372,16 @@ captures:
   file_created: true
   packet_count: 20
   destination_addresses:
-    'fcbb:3000:1:11:100::': 20
+    fc00:1000:1213::20: 20
+  srh:
+    packets_examined: 20
+    with_srh: 0
+    without_srh: 20
+    headers:
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R2:eth5
   node: R2
@@ -283,42 +390,116 @@ captures:
   file_created: true
   packet_count: 20
   destination_addresses:
-    'fcbb:3000:1:11:100::': 20
+    fc00:1000:1213::20: 20
+  srh:
+    packets_examined: 20
+    with_srh: 0
+    without_srh: 20
+    headers:
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R3:eth1
   node: R3
   interface: eth1
   file: pcaps/R3_eth1.pcap
   file_created: true
-  packet_count: 0
-  destination_addresses: {}
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R3:eth5
   node: R3
   interface: eth5
   file: pcaps/R3_eth5.pcap
   file_created: true
-  packet_count: 0
-  destination_addresses: {}
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R4:eth1
   node: R4
   interface: eth1
   file: pcaps/R4_eth1.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 19
   destination_addresses:
-    fc00:1000:1213::20: 10
-    'fcbb:3000:11:100::': 20
+    'fcbb:3000:11:100::': 19
+  srh:
+    packets_examined: 19
+    with_srh: 19
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R4:eth4
   node: R4
   interface: eth4
   file: pcaps/R4_eth4.pcap
   file_created: true
-  packet_count: 20
+  packet_count: 19
   destination_addresses:
-    'fcbb:3000:11:100::': 20
+    'fcbb:3000:11:100::': 19
+  srh:
+    packets_examined: 19
+    with_srh: 19
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R6:eth3
   node: R6
@@ -328,35 +509,121 @@ captures:
   packet_count: 20
   destination_addresses:
     'fcbb:3000:7:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R6:eth4
   node: R6
   interface: eth4
   file: pcaps/R6_eth4.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 20
   destination_addresses:
-    fc00:1000:1213::20: 10
     'fcbb:3000:7:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R7:eth1
   node: R7
   interface: eth1
   file: pcaps/R7_eth1.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 98
   destination_addresses:
-    'fcbb:3000:11:100::': 20
-    'fcbb:3000:7:8:10:100::': 10
+    'fcbb:3000:11:100::': 59
+    'fcbb:3000:1:11:100::': 19
+    'fcbb:3000:7:8:10:100::': 20
+  srh:
+    packets_examined: 98
+    with_srh: 98
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 59
+    - destination_address: 'fcbb:3000:7:8:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R7:eth2
   node: R7
   interface: eth2
   file: pcaps/R7_eth2.pcap
   file_created: true
-  packet_count: 20
+  packet_count: 19
   destination_addresses:
-    'fcbb:3000:11:100::': 20
+    'fcbb:3000:11:100::': 19
+  srh:
+    packets_examined: 19
+    with_srh: 19
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R7:eth4
   node: R7
@@ -366,16 +633,71 @@ captures:
   packet_count: 20
   destination_addresses:
     'fcbb:3000:7:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R7:eth5
   node: R7
   interface: eth5
   file: pcaps/R7_eth5.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 97
   destination_addresses:
-    'fcbb:3000:1:11:100::': 20
-    'fcbb:3000:8:10:100::': 10
+    'fcbb:3000:1:11:100::': 58
+    'fcbb:3000:7:1:11:100::': 19
+    'fcbb:3000:8:10:100::': 20
+  srh:
+    packets_examined: 97
+    with_srh: 97
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 58
+    - destination_address: 'fcbb:3000:8:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R8:eth1
   node: R8
@@ -384,140 +706,1021 @@ captures:
   file_created: true
   packet_count: 20
   destination_addresses:
-    'fcbb:3000:1:11:100::': 20
+    fc00:1000:1213::20: 20
+  srh:
+    packets_examined: 20
+    with_srh: 0
+    without_srh: 20
+    headers:
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R8:eth2
   node: R8
   interface: eth2
   file: pcaps/R8_eth2.pcap
   file_created: true
-  packet_count: 0
-  destination_addresses: {}
+  packet_count: 20
+  destination_addresses:
+    'fcbb:3000:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: R8:eth3
   node: R8
   interface: eth3
   file: pcaps/R8_eth3.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 97
   destination_addresses:
-    'fcbb:3000:1:11:100::': 20
-    'fcbb:3000:8:10:100::': 10
+    'fcbb:3000:1:11:100::': 58
+    'fcbb:3000:7:1:11:100::': 19
+    'fcbb:3000:8:10:100::': 20
+  srh:
+    packets_examined: 97
+    with_srh: 97
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 58
+    - destination_address: 'fcbb:3000:8:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
   error: null
 - point: R8:eth4
   node: R8
   interface: eth4
   file: pcaps/R8_eth4.pcap
   file_created: true
-  packet_count: 50
+  packet_count: 138
   destination_addresses:
-    'fcbb:3000:10:100::': 10
-    'fcbb:3000:7:1:11:100::': 20
-    fcbb:3000:8:7:1:11:100:0: 20
+    fc00:1000:1213::20: 20
+    'fcbb:3000:10:100::': 20
+    'fcbb:3000:7:1:11:100::': 58
+    fcbb:3000:8:7:1:11:100:0: 40
+  srh:
+    packets_examined: 138
+    with_srh: 118
+    without_srh: 20
+    headers:
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 58
+    - destination_address: fcbb:3000:8:7:1:11:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: edge1:eth1
   node: edge1
   interface: eth1
   file: pcaps/edge1_eth1.pcap
   file_created: true
-  packet_count: 40
+  packet_count: 79
   destination_addresses:
-    fc00:1000:1101::10: 20
-    fc00:1000:1213::10: 10
-    fc00:1000:1213::20: 10
+    fc00:1000:1101::10: 39
+    fc00:1000:1213::10: 20
+    fc00:1000:1213::20: 20
+  srh:
+    packets_examined: 79
+    with_srh: 0
+    without_srh: 79
+    headers:
+    - destination_address: fc00:1000:1101::10
+      srh_present: false
+      next_header: ICMPv6
+      packets: 39
+    - destination_address: fc00:1000:1213::10
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: edge1:eth2
   node: edge1
   interface: eth2
   file: pcaps/edge1_eth2.pcap
   file_created: true
-  packet_count: 40
+  packet_count: 79
   destination_addresses:
-    fc00:1000:1213::20: 10
-    'fcbb:3000:11:100::': 20
-    fcbb:3000:1:7:8:10:100:0: 10
+    fc00:1000:1213::20: 20
+    'fcbb:3000:11:100::': 39
+    fcbb:3000:1:7:8:10:100:0: 20
+  srh:
+    packets_examined: 79
+    with_srh: 59
+    without_srh: 20
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 39
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: fcbb:3000:1:7:8:10:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: edge4:eth1
   node: edge4
   interface: eth1
   file: pcaps/edge4_eth1.pcap
   file_created: true
-  packet_count: 40
+  packet_count: 89
   destination_addresses:
-    fc00:1000:1213::20: 10
-    'fcbb:3000:10:100::': 10
-    fcbb:3000:8:7:1:11:100:0: 20
+    fc00:1000:1213::20: 20
+    fc00:1000:f1a3::2: 9
+    'fcbb:3000:10:100::': 20
+    fcbb:3000:8:7:1:11:100:0: 40
+  srh:
+    packets_examined: 89
+    with_srh: 60
+    without_srh: 29
+    headers:
+    - destination_address: fcbb:3000:8:7:1:11:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: fc00:1000:f1a3::2
+      srh_present: false
+      next_header: ICMPv6
+      packets: 9
   error: null
 - point: edge4:eth2
   node: edge4
   interface: eth2
   file: pcaps/edge4_eth2.pcap
   file_created: true
-  packet_count: 40
+  packet_count: 80
   destination_addresses:
-    fc00:1000:1101::10: 20
-    fc00:1000:1213::10: 10
-    fc00:1000:1213::20: 10
+    fc00:1000:1101::10: 40
+    fc00:1000:1213::10: 20
+    fc00:1000:1213::20: 20
+  srh:
+    packets_examined: 80
+    with_srh: 0
+    without_srh: 80
+    headers:
+    - destination_address: fc00:1000:1101::10
+      srh_present: false
+      next_header: ICMPv6
+      packets: 40
+    - destination_address: fc00:1000:1213::10
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: firewall:eth1
   node: firewall
   interface: eth1
   file: pcaps/firewall_eth1.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 20
   destination_addresses:
-    fc00:1000:1213::20: 10
     'fcbb:3000:7:1:11:100::': 20
+  srh:
+    packets_examined: 20
+    with_srh: 20
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: firewall:eth2
   node: firewall
   interface: eth2
   file: pcaps/firewall_eth2.pcap
   file_created: true
-  packet_count: 50
+  packet_count: 138
   destination_addresses:
-    'fcbb:3000:10:100::': 10
-    'fcbb:3000:7:1:11:100::': 20
-    fcbb:3000:8:7:1:11:100:0: 20
+    fc00:1000:1213::20: 20
+    'fcbb:3000:10:100::': 20
+    'fcbb:3000:7:1:11:100::': 58
+    fcbb:3000:8:7:1:11:100:0: 40
+  srh:
+    packets_examined: 138
+    with_srh: 118
+    without_srh: 20
+    headers:
+    - destination_address: 'fcbb:3000:7:1:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 58
+    - destination_address: fcbb:3000:8:7:1:11:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: firewall:eth3
   node: firewall
   interface: eth3
   file: pcaps/firewall_eth3.pcap
   file_created: true
-  packet_count: 40
+  packet_count: 89
   destination_addresses:
-    fc00:1000:1213::20: 10
-    'fcbb:3000:10:100::': 10
-    fcbb:3000:8:7:1:11:100:0: 20
+    fc00:1000:1213::20: 20
+    fc00:1000:f1a3::2: 9
+    'fcbb:3000:10:100::': 20
+    fcbb:3000:8:7:1:11:100:0: 40
+  srh:
+    packets_examined: 89
+    with_srh: 60
+    without_srh: 29
+    headers:
+    - destination_address: fcbb:3000:8:7:1:11:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:10:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: fc00:1000:f1a3::2
+      srh_present: false
+      next_header: ICMPv6
+      packets: 9
   error: null
 - point: ids1:eth1
   node: ids1
   interface: eth1
   file: pcaps/ids1_eth1.pcap
   file_created: true
-  packet_count: 40
+  packet_count: 79
   destination_addresses:
-    fc00:1000:1213::20: 10
-    'fcbb:3000:11:100::': 20
-    fcbb:3000:1:7:8:10:100:0: 10
+    fc00:1000:1213::20: 20
+    'fcbb:3000:11:100::': 39
+    fcbb:3000:1:7:8:10:100:0: 20
+  srh:
+    packets_examined: 79
+    with_srh: 59
+    without_srh: 20
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 39
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: fcbb:3000:1:7:8:10:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: ids1:eth2
   node: ids1
   interface: eth2
   file: pcaps/ids1_eth2.pcap
   file_created: true
-  packet_count: 10
+  packet_count: 60
   destination_addresses:
-    fcbb:3000:1:7:8:10:100:0: 10
+    fc00:1000:1213::20: 20
+    'fcbb:3000:11:100::': 20
+    fcbb:3000:1:7:8:10:100:0: 20
+  srh:
+    packets_examined: 60
+    with_srh: 40
+    without_srh: 20
+    headers:
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 20
+    - destination_address: fcbb:3000:1:7:8:10:100:0
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:1:7:8:10:100:0
+      next_header: IPv6
+      packets: 20
   error: null
 - point: ids1:eth3
   node: ids1
   interface: eth3
   file: pcaps/ids1_eth3.pcap
   file_created: true
-  packet_count: 30
+  packet_count: 19
   destination_addresses:
-    fc00:1000:1213::20: 10
-    'fcbb:3000:11:100::': 20
+    'fcbb:3000:11:100::': 19
+  srh:
+    packets_examined: 19
+    with_srh: 19
+    without_srh: 0
+    headers:
+    - destination_address: 'fcbb:3000:11:100::'
+      srh_present: true
+      routing_type: 4
+      segments_left: 0
+      last_entry: 0
+      flags: 0
+      tag: 0
+      segment_list:
+      - fcbb:3000:8:7:1:11:100:0
+      next_header: IPv6
+      packets: 19
+  error: null
+routing_state:
+- node: R1
+  collected: true
+  localsid_table:
+  - prefix: fcbb:3000:1::/48
+    action: End.X
+    nh6: fc00:1000:208::2
+    flavors:
+    - next-csid
+    lblen: '32'
+    nflen: '16'
+    dev: eth4
+    raw: fcbb:3000:1::/48  encap seg6local action End.X nh6 fc00:1000:208::2 flavors next-csid lblen 32
+      nflen 16 dev eth4 metric 1024 pref medium
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fec2:bacc dev eth1 proto isis src fc00:1000:f2a2::2
+      metric 20 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe82:3d00 dev eth4 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fefd:fb13 dev eth3 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fec2:bacc dev eth1 proto isis src fc00:1000:f2a2::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from ::  encap seg6local action End.X nh6 fc00:1000:208::2 flavors next-csid
+      lblen 32 nflen 16 dev eth4 src fc00:1000:208::1 metric 1024 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from ::  encap seg6local action End.X nh6 fc00:1000:208::2 flavors
+      next-csid lblen 32 nflen 16 dev eth4 src fc00:1000:208::1 metric 1024 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe82:3d00 dev eth4 proto isis src fc00:1000:208::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from :: via fe80::a8c1:abff:fe82:3d00 dev eth4 proto isis src fc00:1000:208::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from :: via fe80::a8c1:abff:fecb:7260 dev eth2 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fecb:7260 dev eth2 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+  error: null
+- node: R2
+  collected: true
+  localsid_table:
+  - prefix: fcbb:3000:2::/48
+    action: End
+    flavors:
+    - next-csid
+    lblen: '32'
+    nflen: '16'
+    dev: eth1
+    raw: fcbb:3000:2::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 metric
+      1024 pref medium
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe92:f4ca dev eth1 proto isis src fc00:1000:203::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe3b:a7b8 dev eth2 proto isis src fc00:1000:203::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe92:f4ca dev eth1 proto isis src fc00:1000:203::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fec3:cf8d dev eth6 proto isis src fc00:1000:203::2
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe15:dec dev eth5 proto isis src fc00:1000:309::1
+      metric 20 pref medium'
+  error: null
+- node: R3
+  collected: true
+  localsid_table:
+  - prefix: fcbb:3000:3::/48
+    action: End
+    flavors:
+    - next-csid
+    lblen: '32'
+    nflen: '16'
+    dev: eth0
+    raw: fcbb:3000:3::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric
+      1024 pref medium
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe53:a5c3 dev eth1 proto isis src fc00:1000:204::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe84:c858 dev eth2 proto isis src fc00:1000:204::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe53:a5c3 dev eth1 proto isis src fc00:1000:204::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe83:9fe7 dev eth5 proto isis src fc00:1000:204::2
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe83:9fe7 dev eth5 proto isis src fc00:1000:409::1
+      metric 20 pref medium'
+  error: null
+- node: R4
+  collected: true
+  localsid_table: []
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe39:86af dev eth1 proto isis src fc00:1000:f2a3::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe39:86af dev eth1 proto isis src fc00:1000:f2a3::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe39:86af dev eth1 proto isis src fc00:1000:504::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:feea:d06c dev eth4 proto isis src fc00:1000:508::1
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe11:b6c9 dev eth3 proto isis src fc00:1000:504::1
+      metric 20 pref medium'
+  error: null
+- node: R6
+  collected: true
+  localsid_table:
+  - prefix: fcbb:3000:6::/48
+    action: End
+    flavors:
+    - next-csid
+    lblen: '32'
+    nflen: '16'
+    dev: eth0
+    raw: fcbb:3000:6::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric
+      1024 pref medium
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe19:c449 dev eth1 proto isis src fc00:1000:307::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe36:e3ea dev eth3 proto isis src fc00:1000:307::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe36:e3ea dev eth3 proto isis src fc00:1000:307::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe36:e3ea dev eth3 proto isis src fc00:1000:807::2
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe19:c449 dev eth1 proto isis src fc00:1000:307::2
+      metric 20 pref medium'
+  error: null
+- node: R7
+  collected: true
+  localsid_table:
+  - prefix: fcbb:3000:7::/48
+    action: End.X
+    nh6: fc00:1000:809::2
+    flavors:
+    - next-csid
+    lblen: '32'
+    nflen: '16'
+    dev: eth5
+    raw: fcbb:3000:7::/48  encap seg6local action End.X nh6 fc00:1000:809::2 flavors next-csid lblen 32
+      nflen 16 dev eth5 metric 1024 pref medium
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe42:5cb2 dev eth1 proto isis src fc00:1000:208::2
+      metric 20 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:febd:8e7f dev eth5 proto isis src fc00:1000:807::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe11:1d61 dev eth4 proto isis src fc00:1000:807::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:febf:34c7 dev eth2 proto isis src fc00:1000:208::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe42:5cb2 dev eth1 proto isis src fc00:1000:208::2
+      metric 20 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from :: via fe80::a8c1:abff:fe42:5cb2 dev eth1 proto isis src fc00:1000:208::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from ::  encap seg6local action End.X nh6 fc00:1000:809::2 flavors
+      next-csid lblen 32 nflen 16 dev eth5 src fc00:1000:809::1 metric 1024 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from ::  encap seg6local action End.X nh6 fc00:1000:809::2 flavors
+      next-csid lblen 32 nflen 16 dev eth5 src fc00:1000:809::1 metric 1024 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from :: via fe80::a8c1:abff:febd:8e7f dev eth5 proto isis src fc00:1000:807::1
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:febd:8e7f dev eth5 proto isis src fc00:1000:809::1
+      metric 20 pref medium'
+  error: null
+- node: R8
+  collected: true
+  localsid_table:
+  - prefix: fcbb:3000:8::/48
+    action: End.X
+    nh6: fc00:1000:f1a2::1
+    flavors:
+    - next-csid
+    lblen: '32'
+    nflen: '16'
+    dev: eth4
+    raw: fcbb:3000:8::/48  encap seg6local action End.X nh6 fc00:1000:f1a2::1 flavors next-csid lblen
+      32 nflen 16 dev eth4 metric 1024 pref medium
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:feba:cebb dev eth1 proto isis src fc00:1000:309::2
+      metric 20 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe14:4245 dev eth4 proto isis src fc00:1000:f1a2::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe14:4245 dev eth4 proto isis src fc00:1000:f1a2::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe3c:b549 dev eth3 proto isis src fc00:1000:809::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe3c:b549 dev eth3 proto isis src fc00:1000:809::2
+      metric 20 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from :: via fe80::a8c1:abff:fe3c:b549 dev eth3 proto isis src fc00:1000:309::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe3c:b549 dev eth3 proto isis src fc00:1000:809::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from :: via fe80::a8c1:abff:fe3c:b549 dev eth3 proto isis src fc00:1000:809::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from ::  encap seg6local action End.X nh6 fc00:1000:f1a2::1 flavors
+      next-csid lblen 32 nflen 16 dev eth4 src fc00:1000:f1a2::2 metric 1024 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from ::  encap seg6local action End.X nh6 fc00:1000:f1a2::1 flavors
+      next-csid lblen 32 nflen 16 dev eth4 src fc00:1000:f1a2::2 metric 1024 pref medium'
+  error: null
+- node: edge1
+  collected: true
+  localsid_table:
+  - prefix: fc00:1000:1213::10
+    mode: encap
+    segs:
+    - fcbb:3000:1:7:8:10:100:0
+    dev: eth2
+    raw: fc00:1000:1213::10  encap seg6 mode encap segs 1 [ fcbb:3000:1:7:8:10:100:0 ] dev eth2 metric
+      1024 pref medium
+  - prefix: 'fcbb:3000:11:100::'
+    action: End.DX6
+    nh6: fc00:1000:c111::2
+    dev: eth1
+    raw: 'fcbb:3000:11:100::  encap seg6local action End.DX6 nh6 fc00:1000:c111::2 dev eth1 metric 1024
+      pref medium'
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe30:c074 dev eth1 proto isis src fc00:1000:c111::1
+      metric 20 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from ::  encap seg6 mode encap segs 1 [ fcbb:3000:1:7:8:10:100:0 ] dev
+      eth2 src fc00:1000:f2a1::1 metric 1024 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from ::  encap seg6local action End.DX6 nh6 fc00:1000:c111::2 dev eth1
+      src fc00:1000:c111::1 metric 1024 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe5d:14e0 dev eth2 proto isis src fc00:1000:f2a1::1
+      metric 20 pref medium'
+  error: null
+- node: edge4
+  collected: true
+  localsid_table:
+  - prefix: fc00:1000:1101::/64
+    mode: encap
+    segs:
+    - fcbb:3000:8:7:1:11:100:0
+    dev: eth1
+    raw: fc00:1000:1101::/64  encap seg6 mode encap segs 1 [ fcbb:3000:8:7:1:11:100:0 ] dev eth1 metric
+      1024 pref medium
+  - prefix: 'fcbb:3000:10:100::'
+    action: End.DX6
+    nh6: fc00:1000:c210::2
+    dev: eth2
+    raw: 'fcbb:3000:10:100::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2 metric 1024
+      pref medium'
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from ::  encap seg6 mode encap segs 1 [ fcbb:3000:8:7:1:11:100:0 ] dev
+      eth1 src fc00:1000:f1a3::2 metric 1024 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:febb:3722 dev eth2 proto isis src fc00:1000:c210::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from ::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2
+      src fc00:1000:c210::1 metric 1024 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe5c:86a0 dev eth1 proto isis src fc00:1000:f1a3::2
+      metric 20 pref medium'
+  error: null
+- node: firewall
+  collected: true
+  localsid_table: []
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe13:af02 dev eth2 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fef7:5d87 dev eth3 proto isis src fc00:1000:f1a3::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fef7:5d87 dev eth3 proto isis src fc00:1000:f1a3::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fefd:9722 dev eth1 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:fefd:9722 dev eth1 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from :: via fe80::a8c1:abff:fefd:9722 dev eth1 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fefd:9722 dev eth1 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from :: via fe80::a8c1:abff:fe13:af02 dev eth2 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from :: via fe80::a8c1:abff:fe13:af02 dev eth2 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:fe13:af02 dev eth2 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+  error: null
+- node: ids1
+  collected: true
+  localsid_table: []
+  address_lookups:
+  - address: fc00:1000:1101::10
+    resolved: true
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe4c:1d5b dev eth1 proto isis src fc00:1000:f2a1::2
+      metric 20 pref medium'
+  - address: fc00:1000:1213::10
+    resolved: true
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe51:8c68 dev eth3 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:feb8:6ef3 dev eth2 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe4c:1d5b dev eth1 proto isis src fc00:1000:f2a1::2
+      metric 20 pref medium'
+  - address: 'fcbb:3000:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:1:11:100:: from :: via fe80::a8c1:abff:feb8:6ef3 dev eth2 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: fcbb:3000:1:7:8:10:100:0
+    resolved: true
+    result: 'fcbb:3000:1:7:8:10:100:0 from :: via fe80::a8c1:abff:feb8:6ef3 dev eth2 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:1:11:100::'
+    resolved: true
+    result: 'fcbb:3000:7:1:11:100:: from :: via fe80::a8c1:abff:fe51:8c68 dev eth3 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:7:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:7:8:10:100:: from :: via fe80::a8c1:abff:feb8:6ef3 dev eth2 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: 'fcbb:3000:8:10:100::'
+    resolved: true
+    result: 'fcbb:3000:8:10:100:: from :: via fe80::a8c1:abff:feb8:6ef3 dev eth2 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
+  - address: fcbb:3000:8:7:1:11:100:0
+    resolved: true
+    result: 'fcbb:3000:8:7:1:11:100:0 from :: via fe80::a8c1:abff:feb8:6ef3 dev eth2 proto isis src fc00:1000:f2a2::1
+      metric 20 pref medium'
   error: null

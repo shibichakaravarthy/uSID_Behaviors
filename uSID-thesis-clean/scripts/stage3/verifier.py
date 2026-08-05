@@ -1,38 +1,8 @@
 #!/usr/bin/env python3
-"""Stage 3 - evidence verification.
-
-    observation_plan.yaml + evidence_package.yaml -> verification_report.yaml
-
-The question this stage asks is not whether Linux forwards correctly, nor
-whether FRRouting is conformant. It is:
-
-    did the observed network execution match the intended network program?
-
-The plan states the intent. The evidence states what was captured. Everything
-here is the comparison of those two documents, expressed as independent
-verification rules, each answering one question and each carrying its reason:
-
-    path                    the declared hops executed, in the declared order
-    destination_address     the carrier evolved as the declared geometry says
-    behaviour_execution     each behaviour was executed, not merely configured
-    observation_coverage    every mandatory observation point produced evidence
-    evidence_completeness   the evidence needed to answer the above was present
-
-A rule reports PASS when the evidence supports the plan, FAIL when the evidence
-contradicts it, and INCOMPLETE when the evidence needed to decide was never
-collected. The distinction matters: a missing observation is not a failed
-network, and this stage never reports it as one.
-
-Nothing here interprets what a behaviour is *for*. Traffic engineering,
-scalability, performance - those are Stage 4's vocabulary, not this stage's.
-"""
-
-from __future__ import annotations
 
 import argparse
 import logging
 import sys
-from dataclasses import dataclass, field
 from pathlib import Path
 
 import verification_exporter as exporter
@@ -64,49 +34,61 @@ RULE_ORDER = (
 )
 
 
-@dataclass(frozen=True)
 class RuleResult:
     """One verification rule, its verdict, and why it reached it."""
 
-    rule: str
-    status: str
-    reason: str
-    details: dict = field(default_factory=dict)
+    def __init__(self, rule, status, reason, details=None):
+        self.rule = rule
+        self.status = status
+        self.reason = reason
+        # Default to an empty dict, created fresh per instance.
+        if details is None:
+            details = {}
+        self.details = details
 
 
-@dataclass(frozen=True)
 class ExperimentVerification:
     """Every rule run against one declared experiment."""
 
-    experiment: PlannedExperiment
-    journey: ObservedJourney | None
-    results: tuple[RuleResult, ...]
+    def __init__(self, experiment, journey, results):
+        self.experiment = experiment
+        self.journey = journey
+        self.results = results
 
     @property
-    def status(self) -> str:
-        return worst(result.status for result in self.results)
+    def status(self):
+        statuses = []
+        for result in self.results:
+            statuses.append(result.status)
+        return worst(statuses)
 
 
-def worst(statuses) -> str:
+def worst(statuses):
     """The most severe status in a group; PASS only when everything passed."""
-    return max(statuses, key=lambda status: SEVERITY.get(status, 0), default=PASS)
+    # Find the status with the highest severity. If the group is empty, PASS.
+    worst_status = PASS
+    worst_severity = -1
+    for status in statuses:
+        severity = SEVERITY.get(status, 0)
+        if severity > worst_severity:
+            worst_severity = severity
+            worst_status = status
+    return worst_status
 
 
-def _points(items) -> list[str]:
+def _points(items):
     return sorted(items)
 
 
-def _sequence(nodes) -> str:
-    return " -> ".join(nodes) if nodes else "none"
+def _sequence(nodes):
+    if nodes:
+        return " -> ".join(nodes)
+    return "none"
 
 
-# ── Rule 1: path ────────────────────────────────────────────────────────────
+# -- Rule 1: path ------------------------------------------------------------
 
-def verify_path(
-    experiment: PlannedExperiment,
-    journey: ObservedJourney,
-    evidence: EvidenceModel,
-) -> RuleResult:
+def verify_path(experiment, journey, evidence):
     """Did the packet execute the declared hops, in the declared order?
 
     A hop transition is confirmed when the address the carrier holds on that
@@ -120,12 +102,19 @@ def verify_path(
     transitions = []
     statuses = []
 
-    for hop, following in zip(hops, hops[1:]):
+    # Walk each consecutive pair of hops: (hop, following).
+    for index in range(len(hops) - 1):
+        hop = hops[index]
+        following = hops[index + 1]
+
         carrier = hop.da_out
         from_points = _points(evidence.points_on(hop.node, carrier))
         to_points = _points(evidence.points_on(following.node, carrier))
         anywhere = set(evidence.points_with(carrier))
-        underlay = _points(anywhere - set(from_points) - set(to_points))
+
+        # Points that saw this carrier but are on neither end node = underlay.
+        underlay_set = anywhere - set(from_points) - set(to_points)
+        underlay = _points(underlay_set)
 
         if from_points and to_points:
             status = PASS
@@ -135,7 +124,10 @@ def verify_path(
             note = "no capture point recorded this carrier"
         else:
             status = FAIL
-            missing = hop.node if not from_points else following.node
+            if not from_points:
+                missing = hop.node
+            else:
+                missing = following.node
             note = f"carrier was captured, but not at {missing}"
 
         statuses.append(status)
@@ -162,10 +154,15 @@ def verify_path(
         terminal_status = INCOMPLETE
     statuses.append(terminal_status)
 
-    observed_nodes = tuple(
-        hop.node for hop in hops
-        if evidence.points_on(hop.node, hop.da_in) or evidence.points_on(hop.node, hop.da_out)
-    )
+    # The nodes where we actually saw either the incoming or outgoing carrier.
+    observed_nodes_list = []
+    for hop in hops:
+        saw_in = evidence.points_on(hop.node, hop.da_in)
+        saw_out = evidence.points_on(hop.node, hop.da_out)
+        if saw_in or saw_out:
+            observed_nodes_list.append(hop.node)
+    observed_nodes = tuple(observed_nodes_list)
+
     expected_nodes = experiment.node_sequence
     instrumented = journey.node_sequence
     instrumentation_agrees = tuple(instrumented) == expected_nodes
@@ -173,7 +170,12 @@ def verify_path(
         statuses.append(FAIL)
 
     status = worst(statuses)
-    confirmed = sum(1 for entry in transitions if entry["status"] == PASS)
+
+    # Count how many hop transitions were confirmed (PASS).
+    confirmed = 0
+    for entry in transitions:
+        if entry["status"] == PASS:
+            confirmed = confirmed + 1
 
     if not instrumentation_agrees:
         reason = (
@@ -215,15 +217,10 @@ def verify_path(
     })
 
 
-# ── Rule 2: destination address ─────────────────────────────────────────────
+# -- Rule 2: destination address ---------------------------------------------
 
-def verify_destination_address(
-    experiment: PlannedExperiment,
-    journey: ObservedJourney,
-    evidence: EvidenceModel,
-    accounted_carriers: frozenset[str],
-    locator_block: str | None,
-) -> RuleResult:
+def verify_destination_address(experiment, journey, evidence,
+                               accounted_carriers, locator_block):
     """Did the destination address evolve as the declared uSID geometry says?
 
     Two things are checked. Every address the carrier is declared to hold was
@@ -242,13 +239,21 @@ def verify_destination_address(
     progression = []
     statuses = []
 
-    consumers = {hop.da_in: hop.node for hop in experiment.hops if hop.da_in}
+    # Map each incoming carrier address to the node that consumes it.
+    consumers = {}
+    for hop in experiment.hops:
+        if hop.da_in:
+            consumers[hop.da_in] = hop.node
+
     for hop in experiment.hops:
         if not hop.da_out:
             continue
         points = _points(evidence.points_with(hop.da_out))
         packets = evidence.packets_with(hop.da_out)
-        status = PASS if points else INCOMPLETE
+        if points:
+            status = PASS
+        else:
+            status = INCOMPLETE
         statuses.append(status)
         progression.append({
             "address": hop.da_out,
@@ -266,14 +271,27 @@ def verify_destination_address(
         seen_in = bool(evidence.points_on(hop.node, hop.da_in))
         seen_out = bool(evidence.points_on(hop.node, hop.da_out))
         computed = shift_carrier(hop.da_in, hop.block_len, hop.node_len)
-        status = PASS if seen_in and seen_out else INCOMPLETE
+        if seen_in and seen_out:
+            status = PASS
+        else:
+            status = INCOMPLETE
         statuses.append(status)
+
+        if seen_in:
+            observed_in = hop.da_in
+        else:
+            observed_in = None
+        if seen_out:
+            observed_out = hop.da_out
+        else:
+            observed_out = None
+
         shifts.append({
             "node": hop.node,
             "behaviour": hop.behaviour,
             "active_usid": active_usid(hop.da_in, hop.block_len, hop.node_len),
-            "observed_in": hop.da_in if seen_in else None,
-            "observed_out": hop.da_out if seen_out else None,
+            "observed_in": observed_in,
+            "observed_out": observed_out,
             "shift_of_observed_in": computed,
             "block_len": hop.block_len,
             "node_len": hop.node_len,
@@ -282,15 +300,21 @@ def verify_destination_address(
 
     # Stage 2 aimed its captures using a carrier progression of its own. If that
     # disagrees with the plan's, the evidence answers a different question.
-    instrumented = {hop.get("node"): hop for hop in journey.instrumented_hops}
-    disagreements = [
-        {"node": hop.node,
-         "declared": hop.da_out,
-         "instrumented": normalize(instrumented[hop.node].get("da_out"))}
-        for hop in experiment.hops
-        if hop.node in instrumented
-        and normalize(instrumented[hop.node].get("da_out")) != hop.da_out
-    ]
+    instrumented = {}
+    for hop in journey.instrumented_hops:
+        instrumented[hop.get("node")] = hop
+
+    disagreements = []
+    for hop in experiment.hops:
+        if hop.node not in instrumented:
+            continue
+        instrumented_da_out = normalize(instrumented[hop.node].get("da_out"))
+        if instrumented_da_out != hop.da_out:
+            disagreements.append({
+                "node": hop.node,
+                "declared": hop.da_out,
+                "instrumented": instrumented_da_out,
+            })
     if disagreements:
         statuses.append(FAIL)
 
@@ -298,17 +322,25 @@ def verify_destination_address(
     path_nodes = set(experiment.node_sequence)
     unaccounted = []
     for address in sorted(evidence.observed_addresses()):
-        if address in accounted_carriers or not in_block(address, locator_block):
+        if address in accounted_carriers:
             continue
-        points = [point for point in evidence.points_with(address)
-                  if evidence.captures[point].node in path_nodes]
+        if not in_block(address, locator_block):
+            continue
+        points = []
+        for point in evidence.points_with(address):
+            if evidence.captures[point].node in path_nodes:
+                points.append(point)
         if points:
             unaccounted.append({"address": address, "observed_at": _points(points)})
     if unaccounted:
         statuses.append(FAIL)
 
     status = worst(statuses)
-    observed_count = sum(1 for entry in progression if entry["status"] == PASS)
+
+    observed_count = 0
+    for entry in progression:
+        if entry["status"] == PASS:
+            observed_count = observed_count + 1
 
     if disagreements:
         reason = (
@@ -318,20 +350,28 @@ def verify_destination_address(
             f"{disagreements[0]['instrumented']}"
         )
     elif unaccounted:
+        first_points = unaccounted[0]["observed_at"][:3]
         reason = (
             f"{len(unaccounted)} carrier address(es) inside {locator_block} were observed on "
             "this experiment's path that no declared policy or local SID accounts for, first "
-            f"{unaccounted[0]['address']} at {', '.join(unaccounted[0]['observed_at'][:3])}"
+            f"{unaccounted[0]['address']} at {', '.join(first_points)}"
         )
     elif status == PASS:
+        # Build the "a -> b -> c" progression string from the address list.
+        progression_addresses = []
+        for entry in progression:
+            progression_addresses.append(entry["address"])
         reason = (
             "destination address evolution follows the declared uSID carrier progression "
-            f"({' -> '.join(entry['address'] for entry in progression)}); at each "
+            f"({' -> '.join(progression_addresses)}); at each "
             "carrier-forwarding hop the address observed leaving the node is the NEXT-CSID "
             "shift of the address observed entering it"
         )
     else:
-        undecided = [entry["node"] for entry in shifts if entry["status"] != PASS]
+        undecided = []
+        for entry in shifts:
+            if entry["status"] != PASS:
+                undecided.append(entry["node"])
         parts = [f"{observed_count} of {len(progression)} declared carrier addresses "
                  "were observed"]
         if observed_count < len(progression):
@@ -343,10 +383,21 @@ def verify_destination_address(
             )
         reason = "; ".join(parts)
 
+    # Build the observed progression list (only the PASS ones).
+    observed_progression = []
+    for entry in progression:
+        if entry["status"] == PASS:
+            observed_progression.append(entry["address"])
+
+    # Build the expected progression list (every declared da_out).
+    expected_progression = []
+    for hop in experiment.hops:
+        if hop.da_out:
+            expected_progression.append(hop.da_out)
+
     return RuleResult("destination_address", status, reason, {
-        "expected_progression": [hop.da_out for hop in experiment.hops if hop.da_out],
-        "observed_progression": [entry["address"] for entry in progression
-                                 if entry["status"] == PASS],
+        "expected_progression": expected_progression,
+        "observed_progression": observed_progression,
         "carrier_addresses": progression,
         "carrier_shifts": shifts,
         "unaccounted_carriers": unaccounted,
@@ -355,13 +406,9 @@ def verify_destination_address(
     })
 
 
-# ── Rule 3: behaviour execution ─────────────────────────────────────────────
+# -- Rule 3: behaviour execution ---------------------------------------------
 
-def verify_behaviour_execution(
-    experiment: PlannedExperiment,
-    journey: ObservedJourney,
-    evidence: EvidenceModel,
-) -> RuleResult:
+def verify_behaviour_execution(experiment, journey, evidence):
     """Was each declared behaviour executed - not merely configured?
 
     Configuration is Stage 1's evidence. Here a behaviour counts as executed
@@ -379,16 +426,22 @@ def verify_behaviour_execution(
 
     for hop in experiment.hops:
         if hop.role == "encap":
-            before, after = inner, hop.da_out
+            before = inner
+            after = hop.da_out
         elif hop.role == "transit":
-            before, after = hop.da_in, hop.da_out
+            before = hop.da_in
+            after = hop.da_out
         else:
-            before, after = hop.da_in, inner
+            before = hop.da_in
+            after = inner
 
         in_points = _points(evidence.points_on(hop.node, before))
         out_points = _points(evidence.points_on(hop.node, after))
 
-        bound_point = f"{hop.node}:{hop.bound_interface}" if hop.bound_interface else None
+        if hop.bound_interface:
+            bound_point = f"{hop.node}:{hop.bound_interface}"
+        else:
+            bound_point = None
         binding_required = hop.binds_interface and bound_point is not None
         binding_observed = bool(bound_point and bound_point in out_points)
 
@@ -396,11 +449,22 @@ def verify_behaviour_execution(
             # Both sides captured elsewhere but not paired here contradicts the
             # plan. A side captured nowhere is absent evidence, not a failure.
             elsewhere = bool(evidence.points_with(before)) and bool(evidence.points_with(after))
-            status = FAIL if elsewhere else INCOMPLETE
+            if elsewhere:
+                status = FAIL
+            else:
+                status = INCOMPLETE
+            if not in_points:
+                which_side = "input"
+            else:
+                which_side = "output"
+            if elsewhere:
+                tail = ""
+            else:
+                tail = ", and was not captured at any point"
             note = (
                 f"{hop.behaviour} was not observed executing at {hop.node}: its "
-                f"{'input' if not in_points else 'output'} was not captured there"
-                + ("" if elsewhere else ", and was not captured at any point")
+                f"{which_side} was not captured there"
+                + tail
             )
         elif binding_required and not binding_observed:
             status = FAIL
@@ -410,12 +474,24 @@ def verify_behaviour_execution(
             )
         else:
             status = PASS
+            if binding_required:
+                binding_tail = f" onto its bound adjacency {bound_point}"
+            else:
+                binding_tail = ""
             note = (
                 f"{hop.behaviour} observed executing at {hop.node}"
-                + (f" onto its bound adjacency {bound_point}" if binding_required else "")
+                + binding_tail
             )
 
         statuses.append(status)
+
+        if binding_required:
+            bound_adjacency = bound_point
+            bound_adjacency_observed = binding_observed
+        else:
+            bound_adjacency = None
+            bound_adjacency_observed = None
+
         executions.append({
             "node": hop.node,
             "behaviour": hop.behaviour,
@@ -427,13 +503,22 @@ def verify_behaviour_execution(
             "note": note,
             "observed_in": {"address": before, "at": in_points},
             "observed_out": {"address": after, "at": out_points},
-            "bound_adjacency": bound_point if binding_required else None,
-            "bound_adjacency_observed": binding_observed if binding_required else None,
+            "bound_adjacency": bound_adjacency,
+            "bound_adjacency_observed": bound_adjacency_observed,
         })
 
     status = worst(statuses)
-    executed = sum(1 for entry in executions if entry["status"] == PASS)
-    names = ", ".join(dict.fromkeys(hop.behaviour for hop in experiment.hops))
+
+    executed = 0
+    for entry in executions:
+        if entry["status"] == PASS:
+            executed = executed + 1
+
+    # Distinct behaviour names, in first-seen order (dict keeps insertion order).
+    name_order = {}
+    for hop in experiment.hops:
+        name_order[hop.behaviour] = True
+    names = ", ".join(name_order.keys())
 
     if status == PASS:
         reason = (
@@ -458,13 +543,9 @@ def verify_behaviour_execution(
     })
 
 
-# ── Rule 4: observation coverage ────────────────────────────────────────────
+# -- Rule 4: observation coverage --------------------------------------------
 
-def verify_observation_coverage(
-    experiment: PlannedExperiment,
-    journey: ObservedJourney,
-    evidence: EvidenceModel,
-) -> RuleResult:
+def verify_observation_coverage(experiment, journey, evidence):
     """Did every planned observation point produce evidence?
 
     A point counts as covered when it recorded at least one packet belonging to
@@ -478,73 +559,127 @@ def verify_observation_coverage(
     if journey.target_address:
         addresses.add(journey.target_address)
 
-    def packets_at(point: str) -> int | None:
+    def packets_at(point):
         capture = evidence.captures.get(point)
-        return None if capture is None else capture.count_for(addresses)
+        if capture is None:
+            return None
+        return capture.count_for(addresses)
 
     mandatory = []
     statuses = []
     for point in sorted(journey.mandatory_points):
         packets = packets_at(point)
         if packets is None:
-            status, note = INCOMPLETE, "no capture record in the evidence package"
+            status = INCOMPLETE
+            note = "no capture record in the evidence package"
         elif packets > 0:
-            status, note = PASS, "captured"
+            status = PASS
+            note = "captured"
         else:
-            status, note = INCOMPLETE, "capture ran but recorded no packets for this experiment"
+            status = INCOMPLETE
+            note = "capture ran but recorded no packets for this experiment"
         statuses.append(status)
+        if packets:
+            packets_value = packets
+        else:
+            packets_value = 0
         mandatory.append({"point": point, "status": status,
-                          "packets": packets or 0, "note": note})
+                          "packets": packets_value, "note": note})
 
     # An alternative is judged per carrier, not per packet. A branch may carry a
     # different leg of the same journey - the path crosses some nodes twice - and
     # counting that as "this alternative was taken" would misread the evidence.
     carriers = experiment.carrier_progression
     alternatives = []
-    for index, group in enumerate(journey.ecmp_groups, start=1):
+    group_index = 0
+    for group in journey.ecmp_groups:
+        group_index = group_index + 1
         branches = []
-        for number, branch in enumerate(group, start=1):
-            observed = [carrier for carrier in carriers
-                        if any(carrier in evidence.captures[point].destination_addresses
-                               for point in branch if point in evidence.captures)]
+        branch_number = 0
+        for branch in group:
+            branch_number = branch_number + 1
+
+            # Which declared carriers appear on any point of this branch.
+            observed = []
+            for carrier in carriers:
+                carrier_seen = False
+                for point in branch:
+                    if point in evidence.captures:
+                        if carrier in evidence.captures[point].destination_addresses:
+                            carrier_seen = True
+                            break
+                if carrier_seen:
+                    observed.append(carrier)
+
+            # Total packets recorded across this branch's points.
+            branch_packets = 0
+            for point in branch:
+                value = packets_at(point)
+                if value:
+                    branch_packets = branch_packets + value
+
             branches.append({
-                "branch": number,
+                "branch": branch_number,
                 "points": _points(branch),
-                "packets": sum(packets_at(point) or 0 for point in branch),
+                "packets": branch_packets,
                 "carriers": observed,
             })
 
+        # For each carrier, which branch numbers carried it.
         routed = []
         for carrier in carriers:
-            taken = [entry["branch"] for entry in branches if carrier in entry["carriers"]]
+            taken = []
+            for entry in branches:
+                if carrier in entry["carriers"]:
+                    taken.append(entry["branch"])
             if taken:
                 routed.append({"carrier": carrier, "branches": taken})
 
-        status = PASS if routed else INCOMPLETE
+        if routed:
+            status = PASS
+        else:
+            status = INCOMPLETE
         statuses.append(status)
+
         if not routed:
             note = "no branch of this group recorded a carrier of this experiment"
         else:
-            note = "; ".join(
-                f"{entry['carrier']} traversed branch "
-                + "/".join(str(number) for number in entry["branches"])
-                + (" (the flow crossed more than one alternative)"
-                   if len(entry["branches"]) > 1 else "")
-                for entry in routed
-            )
+            note_parts = []
+            for entry in routed:
+                branch_numbers = []
+                for number in entry["branches"]:
+                    branch_numbers.append(str(number))
+                part = (
+                    f"{entry['carrier']} traversed branch "
+                    + "/".join(branch_numbers)
+                )
+                if len(entry["branches"]) > 1:
+                    part = part + " (the flow crossed more than one alternative)"
+                note_parts.append(part)
+            note = "; ".join(note_parts)
+
         alternatives.append({
-            "group": index,
+            "group": group_index,
             "status": status,
             "carriers_routed": routed,
             "branches": branches,
             "note": note,
         })
 
-    ecmp_points = {point for group in journey.ecmp_groups for branch in group for point in branch}
+    # Every point that belongs to any ECMP branch.
+    ecmp_points = set()
+    for group in journey.ecmp_groups:
+        for branch in group:
+            for point in branch:
+                ecmp_points.add(point)
+
     mandatory_points = set(journey.mandatory_points)
     silent = []
     for point in sorted(journey.all_points):
-        if (packets_at(point) or 0) > 0:
+        value = packets_at(point)
+        if not value:
+            value = 0
+        if value > 0:
             continue
         if point in mandatory_points:
             classification = "mandatory, uncovered"
@@ -555,18 +690,29 @@ def verify_observation_coverage(
         silent.append({"point": point, "classification": classification})
 
     status = worst(statuses)
-    covered = sum(1 for entry in mandatory if entry["status"] == PASS)
-    allowed_silence = sum(1 for entry in silent
-                          if entry["classification"] != "mandatory, uncovered")
+
+    covered = 0
+    for entry in mandatory:
+        if entry["status"] == PASS:
+            covered = covered + 1
+
+    allowed_silence = 0
+    for entry in silent:
+        if entry["classification"] != "mandatory, uncovered":
+            allowed_silence = allowed_silence + 1
 
     if status == PASS:
-        reason = (
-            f"all {covered} mandatory observation points produced evidence"
-            + (f"; each of the {len(alternatives)} declared ECMP group(s) carried a leg of "
-               "this experiment on one of its branches" if alternatives else "")
-            + (f"; {allowed_silence} zero-packet capture(s) occurred only on points the plan "
-               "does not require" if allowed_silence else "")
-        )
+        reason = f"all {covered} mandatory observation points produced evidence"
+        if alternatives:
+            reason = reason + (
+                f"; each of the {len(alternatives)} declared ECMP group(s) carried a leg of "
+                "this experiment on one of its branches"
+            )
+        if allowed_silence:
+            reason = reason + (
+                f"; {allowed_silence} zero-packet capture(s) occurred only on points the plan "
+                "does not require"
+            )
     else:
         reason = (
             f"{covered} of {len(mandatory)} mandatory observation points produced evidence; "
@@ -581,31 +727,106 @@ def verify_observation_coverage(
     })
 
 
-# ── Rule 5: evidence completeness ───────────────────────────────────────────
+# -- Rule 5: evidence completeness -------------------------------------------
 
-def verify_evidence_completeness(
-    experiment: PlannedExperiment,
-    journey: ObservedJourney,
-    evidence: EvidenceModel,
-) -> RuleResult:
+def _carried_summary(journey, evidence):
+    """How much evidence stands behind each declared kind, in counts only.
+
+    Read from whatever the package holds, so a deployment carrying no routing
+    header, or several segments per header, is summarised as what it is.
+    """
+    captures = []
+    for point in journey.all_points:
+        if point in evidence.captures:
+            captures.append(evidence.captures[point])
+
+    examined = 0
+    for capture in captures:
+        value = capture.srh.get("packets_examined")
+        if not value:
+            value = 0
+        examined = examined + int(value)
+
+    with_srh = 0
+    for capture in captures:
+        value = capture.srh.get("with_srh")
+        if not value:
+            value = 0
+        with_srh = with_srh + int(value)
+
+    # Distinct routing headers seen, keyed by (dst, segment-list, segments-left).
+    headers = set()
+    for capture in captures:
+        header_list = capture.srh.get("headers")
+        if not header_list:
+            header_list = ()
+        for entry in header_list:
+            if entry.get("srh_present"):
+                segment_list = entry.get("segment_list")
+                if not segment_list:
+                    segment_list = ()
+                key = (
+                    entry.get("destination_address"),
+                    tuple(segment_list),
+                    entry.get("segments_left"),
+                )
+                headers.add(key)
+
+    reporting = []
+    for entry in evidence.routing_state:
+        if entry.get("collected"):
+            reporting.append(entry)
+
+    # Total local SIDs recorded across all reporting nodes.
+    local_sids_recorded = 0
+    for entry in reporting:
+        table = entry.get("localsid_table")
+        if not table:
+            table = ()
+        local_sids_recorded = local_sids_recorded + len(table)
+
+    return {
+        "packets_examined_for_srh": examined,
+        "packets_carrying_an_srh": with_srh,
+        "packets_without_an_srh": examined - with_srh,
+        "distinct_routing_headers": len(headers),
+        "nodes_reporting_routing_state": len(reporting),
+        "local_sids_recorded": local_sids_recorded,
+    }
+
+
+def verify_evidence_completeness(experiment, journey, evidence):
     """Was the evidence the plan asked for actually collected?
 
     Stage 1 declares what each experiment expects to observe. This rule checks
     the package carries those kinds of evidence and that the capture files it
     references are there. Missing evidence is reported as INCOMPLETE: it says
     the observation could not be made, not that the network misbehaved.
+
+    What was carried is summarised alongside, so the rule says how much evidence
+    stands behind each kind rather than only that the kind is there at all.
     """
     expected = list(experiment.expected_observations)
-    present = [kind for kind in expected if kind in evidence.provided_kinds]
-    missing = [kind for kind in expected if kind not in evidence.provided_kinds]
 
-    referenced, absent, failed = 0, [], []
+    present = []
+    for kind in expected:
+        if kind in evidence.provided_kinds:
+            present.append(kind)
+
+    missing = []
+    for kind in expected:
+        if kind not in evidence.provided_kinds:
+            missing.append(kind)
+
+    referenced = 0
+    absent = []
+    failed = []
     for point in sorted(journey.all_points):
         capture = evidence.captures.get(point)
         if capture is None:
             absent.append({"point": point, "problem": "no capture record"})
             continue
-        referenced += 1
+        referenced = referenced + 1
         if capture.error:
             failed.append({"point": point, "problem": f"capture error: {capture.error}"})
         elif capture.file_created and not capture.file_exists:
@@ -633,16 +854,29 @@ def verify_evidence_completeness(
     else:
         parts = []
         if missing:
+            if present:
+                present_text = ', '.join(present)
+            else:
+                present_text = 'none of these'
             parts.append(
                 f"the plan expects {', '.join(expected)}; the package carries "
-                f"{', '.join(present) or 'none of these'}, and carries no "
+                f"{present_text}, and carries no "
                 f"{' or '.join(missing)} evidence, so those observations could not be verified"
             )
         if failed:
+            # Show up to the first three failed points.
+            first_failed = failed[:3]
+            failed_texts = []
+            for entry in first_failed:
+                failed_texts.append(f"{entry['point']} - {entry['problem']}")
+            if len(failed) > 3:
+                overflow = " ..."
+            else:
+                overflow = ""
             parts.append(
                 f"{len(failed)} capture point(s) collected nothing: "
-                + "; ".join(f"{entry['point']} - {entry['problem']}" for entry in failed[:3])
-                + (" ..." if len(failed) > 3 else "")
+                + "; ".join(failed_texts)
+                + overflow
             )
         reason = ". ".join(parts)
 
@@ -650,6 +884,7 @@ def verify_evidence_completeness(
         "expected_observations": expected,
         "present": present,
         "missing": missing,
+        "carried": _carried_summary(journey, evidence),
         "capture_files_referenced": referenced,
         "capture_files_missing": absent,
         "captures_not_collected": failed,
@@ -662,22 +897,20 @@ def verify_evidence_completeness(
     })
 
 
-# ── Running the rules ───────────────────────────────────────────────────────
+# -- Running the rules -------------------------------------------------------
 
-def _no_evidence(experiment: PlannedExperiment) -> tuple[RuleResult, ...]:
+def _no_evidence(experiment):
     reason = (
         f"the evidence package records no journey for {experiment.id}, so none of its "
         "verification rules can be decided"
     )
-    return tuple(RuleResult(rule, INCOMPLETE, reason, {}) for rule in RULE_ORDER)
+    results = []
+    for rule in RULE_ORDER:
+        results.append(RuleResult(rule, INCOMPLETE, reason, {}))
+    return tuple(results)
 
 
-def verify_experiment(
-    experiment: PlannedExperiment,
-    evidence: EvidenceModel,
-    accounted_carriers: frozenset[str],
-    locator_block: str | None,
-) -> ExperimentVerification:
+def verify_experiment(experiment, evidence, accounted_carriers, locator_block):
     journey = evidence.journey(experiment.id)
     if journey is None:
         return ExperimentVerification(experiment, None, _no_evidence(experiment))
@@ -694,48 +927,74 @@ def verify_experiment(
     return ExperimentVerification(experiment, journey, results)
 
 
-def verify(plan: PlanModel, evidence: EvidenceModel) -> tuple[ExperimentVerification, ...]:
+def verify(plan, evidence):
     """Every declared experiment, held against the evidence collected for it."""
-    accounted = frozenset(
-        address
-        for experiment in plan.experiments
-        for address in experiment.carrier_progression
-    )
-    return tuple(
-        verify_experiment(experiment, evidence, accounted, plan.locator_block)
-        for experiment in plan.experiments
-    )
+    # Every carrier address any experiment declares, gathered into one set.
+    accounted_set = set()
+    for experiment in plan.experiments:
+        for address in experiment.carrier_progression:
+            accounted_set.add(address)
+    accounted = frozenset(accounted_set)
+
+    verifications = []
+    for experiment in plan.experiments:
+        verifications.append(
+            verify_experiment(experiment, evidence, accounted, plan.locator_block)
+        )
+    return tuple(verifications)
 
 
-def summarize(verifications) -> dict:
+def summarize(verifications):
     """A tally of rules, for the report and for debugging a run."""
-    results = [result for verification in verifications for result in verification.results]
-    counted = {status: sum(1 for result in results if result.status == status)
-               for status in (PASS, FAIL, INCOMPLETE)}
+    # Flatten every rule result from every experiment into one list.
+    results = []
+    for verification in verifications:
+        for result in verification.results:
+            results.append(result)
+
+    # Count how many results carry each status.
+    counted = {}
+    for wanted_status in (PASS, FAIL, INCOMPLETE):
+        count = 0
+        for result in results:
+            if result.status == wanted_status:
+                count = count + 1
+        counted[wanted_status] = count
+
+    all_statuses = []
+    for result in results:
+        all_statuses.append(result.status)
+
     return {
         "experiments": len(verifications),
         "rules_executed": len(results),
         "passed": counted[PASS],
         "failed": counted[FAIL],
         "incomplete": counted[INCOMPLETE],
-        "status": worst(result.status for result in results),
+        "status": worst(all_statuses),
     }
 
 
-# ── Entry point ─────────────────────────────────────────────────────────────
+# -- Entry point -------------------------------------------------------------
 
 def resolve_paths(plan_override, evidence_override, output_override):
     repo_root = Path(__file__).resolve().parents[2]
-    plan_path = (Path(plan_override) if plan_override
-                 else repo_root / "scripts" / "stage1" / "observation_plan.yaml")
-    evidence_path = (Path(evidence_override) if evidence_override
-                     else repo_root / "scripts" / "stage2" / "evidence" / "evidence_package.yaml")
-    output_path = (Path(output_override) if output_override
-                   else Path(__file__).resolve().parent / "verification_report.yaml")
+    if plan_override:
+        plan_path = Path(plan_override)
+    else:
+        plan_path = repo_root / "scripts" / "stage1" / "observation_plan.yaml"
+    if evidence_override:
+        evidence_path = Path(evidence_override)
+    else:
+        evidence_path = repo_root / "scripts" / "stage2" / "evidence" / "evidence_package.yaml"
+    if output_override:
+        output_path = Path(output_override)
+    else:
+        output_path = Path(__file__).resolve().parent / "verification_report.yaml"
     return repo_root, plan_path.resolve(), evidence_path.resolve(), output_path.resolve()
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args():
     parser = argparse.ArgumentParser(
         description="Stage 3, Evidence Verification: hold Stage 2's collected evidence "
                     "against Stage 1's Observation Plan and report, rule by rule, whether "
@@ -748,10 +1007,14 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> int:
+def main():
     arguments = parse_args()
+    if arguments.verbose:
+        log_level = logging.DEBUG
+    else:
+        log_level = logging.INFO
     logging.basicConfig(
-        level=logging.DEBUG if arguments.verbose else logging.INFO,
+        level=log_level,
         format="%(levelname)s: %(message)s",
     )
 

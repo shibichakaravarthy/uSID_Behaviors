@@ -1,0 +1,62 @@
+# Stage 4 behaviour interpretation registry.  Entries may be added without
+# changing Python code.  `match` is a case-insensitive regular expression.
+registry:
+  version: 1
+  defaults:
+    behaviour_type: Endpoint
+    programming_category: Segment processing
+    packet_transformation: Advances the SRv6 instruction sequence
+    header_transformation: Updates active SRv6 forwarding state
+    forwarding_semantics: Forwards according to the behaviour's bound forwarding context
+    program_semantics: Executes one distributed instruction in the packet-carried program
+    network_function: SRv6 service programming
+    execution_role: transit
+  patterns:
+  - match: '^H\.Encaps'
+    behaviour_type: Headend
+    programming_category: Program entry
+    packet_transformation: Encapsulates the native packet in an outer IPv6/SRv6 packet
+    header_transformation: Adds an outer IPv6 header and, when configured, an SRH
+    forwarding_semantics: Sends the first instruction towards the SRv6 domain
+    program_semantics: Installs the instruction sequence in the packet at program entry
+    network_function: SRv6 policy ingress
+    execution_role: ingress
+  - match: '(^u|NEXT_CSID|REPLACE_CSID)'
+    programming_category: Compressed segment processing
+    packet_transformation: Advances a compressed instruction sequence in the destination address
+    header_transformation: Rewrites the destination address using the configured CSID progression
+    forwarding_semantics: Selects the next forwarding context after compressed-instruction processing
+    program_semantics: Executes a packet-carried micro-segment instruction
+  - match: '(^End\.DX|^End\.DT|^uDT|^End\.DX2)'
+    behaviour_type: Endpoint decapsulation
+    programming_category: Program termination
+    packet_transformation: Removes the SRv6 encapsulation or cross-connects the exposed packet/frame
+    header_transformation: Removes the outer IPv6 header and associated SRv6 extension headers where applicable
+    forwarding_semantics: Delivers using the behaviour's bound adjacency or forwarding table
+    program_semantics: Terminates the SRv6 instruction sequence and returns to native forwarding
+    network_function: VPN or native service delivery
+    execution_role: egress
+  - match: '^End\.B6'
+    behaviour_type: Binding endpoint
+    programming_category: Policy composition
+    packet_transformation: Inserts or encapsulates a subordinate SRv6 instruction sequence
+    header_transformation: Adds or replaces SRv6 header state for the bound policy
+    forwarding_semantics: Invokes a bound SRv6 policy
+    program_semantics: Performs a program call to a reusable policy fragment
+    network_function: Hierarchical traffic engineering
+  - match: '^End\.X'
+    behaviour_type: Endpoint cross-connect
+    programming_category: Adjacency steering
+    packet_transformation: Advances the active instruction
+    header_transformation: Updates the active segment according to the SRv6 encoding
+    forwarding_semantics: Forwards to a bound Layer-3 adjacency
+    program_semantics: Executes an explicit adjacency instruction
+    network_function: Explicit routing
+  - match: '^End\.T'
+    behaviour_type: Endpoint table lookup
+    programming_category: Table selection
+    forwarding_semantics: Performs lookup in a behaviour-bound forwarding table
+    program_semantics: Executes a forwarding-table selection instruction
+  - match: '^End\.BM|^End\.S|^End\.AS|^End\.AD|^End\.AM'
+    programming_category: Service processing
+    network_function: Service function chaining

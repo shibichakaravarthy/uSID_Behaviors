@@ -589,7 +589,8 @@ environment:
         - sid: fcbb:3000:2::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R3:
@@ -598,7 +599,8 @@ environment:
         - sid: fcbb:3000:3::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R7:
@@ -609,7 +611,8 @@ environment:
           action_keyword: End.X
           interface: eth5
           nh6: fc00:1000:0809::2
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R1:
@@ -620,7 +623,8 @@ environment:
           action_keyword: End.X
           interface: eth4
           nh6: fc00:1000:208::2
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R5:
@@ -629,7 +633,8 @@ environment:
         - sid: fcbb:3000:5::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R6:
@@ -638,7 +643,8 @@ environment:
         - sid: fcbb:3000:6::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R8:
@@ -649,7 +655,8 @@ environment:
           action_keyword: End.X
           interface: eth4
           nh6: fc00:1000:f1a2::1
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       R9:
@@ -658,7 +665,8 @@ environment:
         - sid: fcbb:3000:9::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
       firewall:
@@ -667,7 +675,8 @@ environment:
         - sid: fcbb:3000:77::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
           install: conditional
@@ -677,7 +686,8 @@ environment:
         - sid: fcbb:3000:82::/48
           behaviour: uN
           action_keyword: End
-          flavor: next-csid
+          flavors:
+          - next-csid
           lblen: 32
           nflen: 16
           install: conditional
@@ -742,10 +752,23 @@ behaviour_catalogue:
       title: Decapsulation and IPv6 Cross-Connect
       specification: RFC 8986
       section: '4.4'
-      summary: Removes the outer IPv6 header and its extension headers, then forwards the exposed inner
-        IPv6 packet to a bound Layer-3 adjacency.
+      iana_codepoint: 16
+      summary: A variant of End.X. On the last segment, removes the outer IPv6 header and all its extension
+        headers, then forwards the exposed inner IPv6 packet to a bound L3 IPv6 adjacency (set J). Used
+        for the L3VPNv6 per-CE case.
       forwards_carrier: false
       binds_interface: true
+      compression: none
+      list_position: last
+      last_segment_must_be_last: true
+      sid_structure:
+        form: LOC:FUNCT:ARG, full 128-bit IPv6 address
+        bound_property: one or more L3 IPv6 adjacencies J
+      flavors_supported: []
+      control_plane:
+      - IGP
+      - BGP-LS
+      - BGP-IP/VPN/EVPN
       observes:
       - Packet Path
       - SRH
@@ -754,11 +777,22 @@ behaviour_catalogue:
       title: SR Headend with Encapsulation in an SR Policy
       specification: RFC 8986
       section: '5.1'
-      summary: The headend behaviour. Pushes an outer IPv6 header carrying the SR policy's segment list
-        onto a packet that matched the policy. This is where a packet enters the SRv6 domain, so it is
-        the ingress observation point of a journey rather than a SID installed in a My Local SID Table.
+      iana_codepoint: null
+      summary: The headend behaviour. Steers a matched transit packet into an SR Policy by pushing an
+        outer IPv6 header with its own SRH carrying the policy's segment list, outer source T and outer
+        destination the first SID. The inner packet is encapsulated unmodified except for the decremented
+        inner Hop Limit/TTL. This is the ingress observation point of a journey.
       forwards_carrier: true
       binds_interface: true
+      compression: none
+      list_position: headend
+      last_segment_must_be_last: false
+      sid_structure:
+        form: not a SID; pushes a segment list <S1..Sn> with outer SA = T
+      flavors_supported: []
+      control_plane:
+      - IGP
+      - BGP-LS
       observes:
       - Packet Path
       - Destination Address
@@ -768,41 +802,150 @@ behaviour_catalogue:
       title: End.X with NEXT-CSID flavor
       specification: RFC 9800
       section: 4.1.2
+      iana_codepoint: 52
       summary: The compressed-encoding form of End.X. Shifts the uSID carrier as uN does, then forwards
-        the packet to a bound Layer-3 adjacency instead of looking up the shifted destination address.
+        the packet to a bound Layer-3 adjacency (member of set J) instead of looking up the shifted Destination
+        Address.
       forwards_carrier: true
       binds_interface: true
+      compression: NEXT-CSID
+      list_position: any
+      last_segment_must_be_last: false
+      sid_structure:
+        container_form: fully formed 128-bit SID as for uN
+        required_support: LBL=32, LNFL=16
+        AL: 128 - LBL - LNFL
+        bound_property: set J of one or more L3 adjacencies
+      parameters:
+      - lblen
+      - nflen
+      flavors_supported:
+      - PSP
+      - USP
+      - USD
+      flavor_codepoints:
+        End.X with NEXT-CSID: 52
+        End.X with NEXT-CSID & PSP: 53
+        End.X with NEXT-CSID & USP: 54
+        End.X with NEXT-CSID, PSP & USP: 55
+        End.X with NEXT-CSID & USD: 56
+        End.X with NEXT-CSID, PSP & USD: 57
+        End.X with NEXT-CSID, USP & USD: 58
+        End.X with NEXT-CSID, PSP, USP & USD: 59
       observes:
       - Packet Path
       - Destination Address
       - SRH
       - Routing State
-      parameters:
-      - lblen
-      - nflen
     uN:
       title: End with NEXT-CSID flavor
       specification: RFC 9800
       section: 4.1.1
-      summary: The compressed-encoding form of End. The segment list is carried inside the destination
-        address as a sequence of fixed-width uSIDs after a common Locator-Block; the behaviour shifts
-        the carrier left by one uSID and forwards on the result, rather than advancing an SRH segment
-        index.
+      iana_codepoint: 43
+      summary: The compressed-encoding form of End. When DA.Argument is non-zero, copies the Argument
+        into the bits [LBL..LBL+AL-1] of the Destination Address (overwriting the active Locator-Node
+        and Function with those of the next CSID), zero-fills bits [LBL+AL..127], decrements Hop Limit,
+        and forwards on the shifted carrier. When DA.Argument is zero, the next 128-bit SRH Segment List
+        entry is copied to the DA.
       forwards_carrier: true
       binds_interface: false
+      compression: NEXT-CSID
+      list_position: any
+      last_segment_must_be_last: false
+      sid_structure:
+        container_form: 'fully formed 128-bit SID: Locator-Block | Loc-Node+Function of 1st CSID | Argument
+          = subsequent CSIDs'
+        required_support: LBL=32, LNFL=16
+        AL: 128 - LBL - LNFL
+        csids_per_container_K: floor((128 - LBL) / LNFL)
+        csid_order_in_container: forward (leverages longest-prefix match)
+        argument_zero_fill: unused least-significant Argument bits MUST be 0
+      parameters:
+      - lblen
+      - nflen
+      flavors_supported:
+      - PSP
+      - USP
+      - USD
+      flavor_codepoints:
+        End with NEXT-CSID: 43
+        End with NEXT-CSID & PSP: 44
+        End with NEXT-CSID & USP: 45
+        End with NEXT-CSID, PSP & USP: 46
+        End with NEXT-CSID & USD: 47
+        End with NEXT-CSID, PSP & USD: 48
+        End with NEXT-CSID, USP & USD: 49
+        End with NEXT-CSID, PSP, USP & USD: 50
       observes:
       - Packet Path
       - Destination Address
       - SRH
       - Routing State
-      parameters:
-      - lblen
-      - nflen
   terminology:
-    Locator-Block: The most significant bits of a SID locator that represent the SRv6 SID block. Its width
-      is the `block_len` (lblen) of a locator.
-    Locator-Node: The least significant bits of a SID locator that identify the SR segment endpoint node
-      instantiating the SID. Its width is the `node_len` (nflen).
+    Locator (LOC): The L most significant bits of an SRv6 SID. Represented as B:N, where B is the SRv6
+      SID block (Locator-Block) and N identifies the parent node. When routable, the Locator leads to
+      the instantiating node.
+    Function (FUNCT): F bits following the Locator; an opaque identification of the local behaviour bound
+      to the SID. A source node cannot infer the behaviour from the Function value alone — the SRv6 Endpoint
+      Behavior codepoint is signalled with the SID in the control plane.
+    Argument (ARG): A bits following the Function; optional per-behaviour information (e.g. per-flow or
+      per-service). Constant among packets of a flow for routed SIDs.
+    SID length constraint: L + F + A <= 128. When the sum is less than 128, the remaining low bits of
+      the SID are zero.
+    routed vs non-routed SID: A SID is routed if it belongs to an IPv6 prefix advertised by a routing
+      protocol; otherwise it is non-routed and must be reached via a preceding routed SID or Adj-SID.
+      Routed and non-routed SIDs are the SRv6 instantiation of global and local segments.
+    Locator-Block: The most significant bits of a SID locator representing the SRv6 SID block, referred
+      to as "B" in RFC 8986. Its width is the LBL.
+    Locator-Node: The least significant bits of a SID locator identifying the SR segment endpoint node,
+      referred to as "N" in RFC 8986. Its width is the LNL.
+    Compressed-SID (CSID): A compressed encoding of a SID, comprising the Locator-Node and Function bits
+      of the SID being compressed (either constituent may be zero length).
+    CSID container: A 128-bit IPv6 address holding one or more CSIDs and the Argument (if any) of the
+      last CSID.
+    CSID sequence: A group of one or more consecutive SID list entries encoding the common Locator-Block
+      and at least one CSID container.
+    Compressed SID list: A segment list encoding that reduces header length via one or more CSID sequences;
+      it may also contain zero, one, or more uncompressed SIDs.
+    LNFL (CSID length): Locator-Node + Function length (LNL + FL); the width of one CSID.
+    GIB (Global Identifiers Block): The pool of CSID values available for global allocation. The tuple
+      (Locator-Block, CSID) identifies the same segment across all nodes; typical use is a prefix segment
+      bound to End. Prioritised for global segments.
+    LIB (Local Identifiers Block): The pool of CSID values available for local allocation. The tuple (Locator-Block,
+      CSID) identifies a different segment on each node; typical use is a non-routed adjacency segment
+      bound to End.X. Prioritised for local segments (services, cross-connects, adjacencies).
+    reserved CSID value 0: The CSID value 0 is reserved and indicates the end of a CSID container.
+  encoding_notes:
+    next_csid:
+      reference: RFC 9800 Section 4.1
+      container: each CSID container is a fully formed 128-bit SID; containers are independent
+      csids_per_container_K: floor((128 - LBL) / LNFL) when all CSIDs are equal length
+      csid_order: forward within a container (leverages longest-prefix match)
+      required_support: implementation MUST support LBL=32 and LNFL=16; MAY support others
+      AL: 128 - LBL - LNFL
+      next_sid_rule: If DA.Argument != 0, copy the Argument into the bits after the Locator-Block (overwriting
+        Loc-Node+Function) and zero-fill the low LNFL bits; else copy the next 128-bit SRH Segment List
+        entry to the DA.
+      unused_argument: remaining least-significant Argument bits MUST be 0
+    replace_csid:
+      reference: RFC 9800 Section 4.2
+      first_element: a fully formed 128-bit SID (Locator-Block, first CSID, Argument index initially 0)
+      packed_container: 128-bit SRH entry split into K = floor(128/LNFL) positions of LNFL bits, filled
+        from the least-significant position; leftover low bits zero-padded
+      required_support: implementation MUST support LNFL=32; flavor defined for LNFL in {16, 32}
+      AL: 128 - LBL - LNFL
+      index_bits_X: ceiling(log2(128/LNFL)), in the least-significant Argument bits
+      LBL_max: 128 - LNFL - ceiling(log2(128/LNFL)); recommended 48/56/64/72/80
+      next_sid_rule: Decrement the Argument index if non-zero; else decrement Segments Left and set the
+        index to K-1. Copy the CSID at Segment List[Segments Left][index] into the bits after the Locator-Block
+        in the DA. The sequence ends at a non-REPLACE-CSID last CSID, at CSID value 0, or at the end of
+        the segment list.
+      srh_update: RFC 9800 updates RFC 8754 so an SRH Segment List entry may be a REPLACE-CSID packed
+        container, never copied as-is to the IPv6 DA
+    csid_flavor_relationship: NEXT-CSID and REPLACE-CSID change only how the next SID is derived, not
+      the semantic of the active or next SID. NEXT-CSID is not defined for the End.DX*/End.DT* decapsulation
+      behaviours because they are always last in a SID list; REPLACE-CSID adds an (ignored, except End.DT2M)
+      Argument to them. PSP, USP, and USD combine unchanged with both CSID flavors.
 experiments:
 - id: OBS-001
   scenario: null
