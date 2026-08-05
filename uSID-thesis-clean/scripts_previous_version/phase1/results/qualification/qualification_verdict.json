@@ -3,7 +3,7 @@
   "question": "Is the experimental environment sufficiently qualified to execute and observe SRv6 network programs while producing reliable and reproducible evidence?",
   "environment_qualified": true,
   "verdict": "QUALIFIED",
-  "generated_utc": "2026-07-26T23:35:04.797821+00:00",
+  "generated_utc": "2026-07-27T05:24:57.724736+00:00",
   "activities": [
     {
       "activity": "Environment Characterization",
@@ -123,16 +123,28 @@
       "module": "validator.py",
       "evidence": [
         "platform_validation.json",
+        "infrastructure_validation.json",
+        "control_plane_validation.json",
         "srv6_validation.json"
       ],
       "accepted": true,
       "summary": {
-        "PASS": 208,
+        "PASS": 801,
         "FAIL": 0,
-        "SKIP": 3,
+        "SKIP": 11,
         "ERROR": 0
       },
       "stages": [
+        {
+          "stage": "A",
+          "objective": "Infrastructure conforms to the described design",
+          "accepted": true
+        },
+        {
+          "stage": "B",
+          "objective": "Control plane conforms to the described design",
+          "accepted": true
+        },
         {
           "stage": "C",
           "objective": "SRv6 data plane conforms to the described design",
@@ -151,12 +163,12 @@
       ],
       "accepted": true,
       "summary": {
-        "PASS": 43,
+        "PASS": 154,
         "FAIL": 0,
-        "SKIP": 6,
+        "SKIP": 36,
         "ERROR": 0
       },
-      "observation_points": 8,
+      "observation_points": 30,
       "divergences": []
     }
   ],

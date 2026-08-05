@@ -339,6 +339,14 @@ def build_lab(configs):
     ecmp_nodes = {node for group in groups.values() if len(group) > 1
                   for node in group}
 
+    # The other side of an ECMP node's link is just as unused as the branch
+    # itself: a probe that skips R4 for R1 never reaches R4's neighbours
+    # either, so their interface facing R4 is empty for the same reason.
+    link_partner = {}
+    for a, b in topology["links"]:
+        link_partner[a] = b.split(":")[0]
+        link_partner[b] = a.split(":")[0]
+
     # the addresses each point should carry, from the planned probe journeys
     point_addrs = defaultdict(set)
     for journey in plan_journeys(configs):
@@ -354,11 +362,12 @@ def build_lab(configs):
     for node, ifaces in interfaces.items():
         for iface in ifaces:
             point = f"{node}:{iface}"
+            peer = link_partner.get(point)
             expectations[point] = Expectation(
                 addrs=sorted(point_addrs.get(point, ())),
                 is_srv6=node in srv6_nodes,
                 post_decap=point in decap_points,
-                optional=node in ecmp_nodes,
+                optional=node in ecmp_nodes or peer in ecmp_nodes,
             )
 
     return Lab(

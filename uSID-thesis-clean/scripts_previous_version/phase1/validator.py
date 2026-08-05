@@ -387,9 +387,15 @@ class Validator:
                     if not re.search(rf"\blblen {loc.get('block_len')}\b", line): problems.append("lblen mismatch")
                     if not re.search(rf"\bnflen {loc.get('node_len')}\b", line): problems.append("nflen mismatch")
                 else:
-                    escaped_beh = re.escape(behavior)
+                    # uA is the uSID (next-csid) form of End.X: the kernel route
+                    # carries "End.X", never the literal "uA" (see info_collector.py
+                    # canonical_behavior()).
+                    kernel_action = "End.X" if behavior == "uA" else behavior
+                    escaped_beh = re.escape(kernel_action)
                     if not re.search(rf"\b{escaped_beh}\b", line):
-                        problems.append(f"wrong action (expected {behavior})")
+                        problems.append(f"wrong action (expected {kernel_action})")
+                    if behavior == "uA" and " next-csid " not in line:
+                        problems.append("no next-csid flavor")
                     if sid.get("nh6"):
                         nh6_want = norm_addr(sid["nh6"])
                         nh6_have = [norm_addr(m) for m in re.findall(r"nh6 (\S+)", line)]
