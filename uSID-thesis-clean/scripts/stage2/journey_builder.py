@@ -2,6 +2,8 @@
 
 import ipaddress
 
+import yaml
+
 from evidence_collector import CaptureInterface
 
 
@@ -780,6 +782,23 @@ def build_journeys(plan):
         journeys.append(journey)
 
     return journeys
+
+
+def load_plan(path):
+    """Stage 1's observation plan, read as a mapping."""
+    if not path.exists():
+        raise PlanError("Observation plan not found: " + str(path))
+
+    file_text = path.read_text(encoding="utf-8")
+    try:
+        plan = yaml.safe_load(file_text)
+    except yaml.YAMLError as exc:
+        raise PlanError("Invalid YAML in " + str(path)) from exc
+
+    # The plan must be a dictionary (a mapping) at the top level.
+    if not isinstance(plan, dict):
+        raise PlanError("Observation plan is not a mapping: " + str(path))
+    return plan
 
 
 def collect_unique_interfaces(journeys):

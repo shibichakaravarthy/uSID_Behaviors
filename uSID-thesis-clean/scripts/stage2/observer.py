@@ -18,15 +18,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
-
 import evidence_collector as collector
 import evidence_exporter as exporter
 import experiment_runner as runner
+import kernel_collector
 from journey_builder import (
     PlanError,
     build_journeys,
     collect_unique_interfaces,
+    load_plan,
+    routing_state_targets,
 )
 
 DEFAULT_PING_TARGET = 20
@@ -76,22 +77,6 @@ def resolve_paths(plan_override, output_override):
         output_dir=output_dir,
         pcap_dir=pcap_dir,
     )
-
-
-def load_plan(path):
-    if not path.exists():
-        raise PlanError("Observation plan not found: " + str(path))
-
-    file_text = path.read_text(encoding="utf-8")
-    try:
-        plan = yaml.safe_load(file_text)
-    except yaml.YAMLError as exc:
-        raise PlanError("Invalid YAML in " + str(path)) from exc
-
-    # The plan must be a dictionary (a mapping) at the top level.
-    if not isinstance(plan, dict):
-        raise PlanError("Observation plan is not a mapping: " + str(path))
-    return plan
 
 
 def parse_args():
@@ -163,12 +148,24 @@ def main():
         session.stop_and_collect()
         session.inspect_pcaps()
 
+        # Ask every SRv6-capable node what its own kernel holds. This is the
+        # node's account of itself, collected alongside the wire evidence and
+        # never compared against it here. Nodes an experiment instrumented also
+        # get asked how they would route that experiment's addresses.
+        kernel_targets = kernel_collector.kernel_state_targets(
+            plan, routing_state_targets(journeys)
+        )
+        kernel_state = kernel_collector.collect_kernel_state(lab_prefix, kernel_targets)
+
         # Write out the evidence files and print a short summary.
         package_path = exporter.write_evidence_package(
             output_dir=paths.output_dir,
             records=session.records,
+            kernel_state=kernel_state,
         )
-        exporter.print_summary(journeys, session.records, traffic_results, package_path)
+        exporter.print_summary(
+            journeys, session.records, traffic_results, package_path, kernel_state
+        )
         return 0
 
     except (PlanError, runner.ExperimentError, OSError, subprocess.SubprocessError) as exc:

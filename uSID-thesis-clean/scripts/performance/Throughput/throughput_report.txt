@@ -1,0 +1,55 @@
+===========================================================
+TCP THROUGHPUT ANALYSIS - uSID DATA PLANE
+===========================================================
+
+Client            : clab-uSID-lab-client1
+Run duration      : 10 s x 3 repetitions
+Steady state      : samples after t > 1 s
+Core link MTU     : 9500 B
+
+-----------------------------------------------------------
+PATH MTU AND SEGMENT SIZING
+-----------------------------------------------------------
+Destination        Path MTU   Overhead      MSS
+Web Server             9242        258     9182
+Cloud Server           9436         64     9216
+Backup Server          9436         64     9216
+
+-----------------------------------------------------------
+STEADY-STATE THROUGHPUT (Gbit/s)
+-----------------------------------------------------------
+Destination          Mean    StDev   95% CI      Min      Max     Retr
+Web Server          0.032    0.037    0.013    0.010    0.150       92
+Cloud Server        0.041    0.050    0.018    0.000    0.169      257
+Backup Server       0.022    0.028    0.010    0.000    0.127      140
+
+-----------------------------------------------------------
+MSS SENSITIVITY (Gbit/s)
+-----------------------------------------------------------
+Web Server (path MTU 9242 B)
+  MSS   1200 B :    0.011
+  MSS   2000 B :    0.022
+  MSS   4000 B :    0.032
+  MSS   6000 B :    0.059
+  MSS   8000 B :    0.012
+  MSS   9216 B :    0.091
+  MSS default  :    0.000   (0.4 Mbit/s)
+
+Cloud Server (path MTU 9436 B)
+  MSS   1200 B :    0.001
+  MSS   2000 B :    0.003
+  MSS   4000 B :    0.010
+  MSS   6000 B :    0.030
+  MSS   8000 B :    0.042
+  MSS   9216 B :    0.013
+  MSS default  :    0.035   (34.8 Mbit/s)
+
+Backup Server (path MTU 9436 B)
+  MSS   1200 B :    0.006
+  MSS   2000 B :    0.007
+  MSS   4000 B :    0.013
+  MSS   6000 B :    0.020
+  MSS   8000 B :    0.033
+  MSS   9216 B :    0.028
+  MSS default  :    0.009   (9.0 Mbit/s)
+
