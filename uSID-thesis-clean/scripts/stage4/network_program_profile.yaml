@@ -4,7 +4,7 @@ network_program_profile:
   inputs:
     observation_plan: scripts/stage1/observation_plan.yaml
     verified_results: scripts/stage3/verification_report.yaml
-  generated: '2026-08-05T13:54:47+02:00'
+  generated: '2026-08-07T09:49:55+02:00'
   source_status: PASS
   note: Stage 4 consumes the Observation Plan and Stage 3 verified results only. It performs no new verification.
 summary:
@@ -35,6 +35,9 @@ programs:
       -> fcbb:3000:7:8:10:100:: -> fcbb:3000:8:10:100:: -> fcbb:3000:10:100::); at each carrier-forwarding
       hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering
       it'
+  - rule: srh_evolution
+    status: PASS
+    reason: the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend
   - rule: behaviour_execution
     status: PASS
     reason: every behaviour on the declared path was observed executing at the node that declares it -
@@ -149,6 +152,9 @@ programs:
       -> fcbb:3000:7:1:11:100:: -> fcbb:3000:1:11:100:: -> fcbb:3000:11:100::); at each carrier-forwarding
       hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering
       it'
+  - rule: srh_evolution
+    status: PASS
+    reason: the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend
   - rule: behaviour_execution
     status: PASS
     reason: every behaviour on the declared path was observed executing at the node that declares it -

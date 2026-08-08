@@ -5,14 +5,14 @@ verification_report:
     observation_plan: scripts/stage1/observation_plan.yaml
     evidence_package: scripts/stage2/evidence/evidence_package.yaml
   evidence_collected: '2026-08-05T10:04:43+02:00'
-  generated: '2026-08-05T13:44:25+02:00'
+  generated: '2026-08-07T09:49:54+02:00'
   question: Did the observed network execution match the intended network program?
   note: 'PASS: the evidence supports the plan. FAIL: the evidence contradicts it. INCOMPLETE: the evidence
     needed to decide was not collected.'
 summary:
   experiments: 2
-  rules_executed: 10
-  passed: 10
+  rules_executed: 12
+  passed: 12
   failed: 0
   incomplete: 0
   status: PASS
@@ -171,6 +171,70 @@ experiments:
         unaccounted_carriers: []
         instrumented_progression_agrees_with_plan: true
         instrumented_progression_disagreements: []
+    srh_evolution:
+      status: PASS
+      reason: the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend
+      evidence:
+        hops:
+        - node: R1
+          behaviour: uA
+          encoding: NEXT-CSID
+          observed_in:
+          - R1:eth1
+          observed_out:
+          - R1:eth4
+          segments_left_in: 0
+          segments_left_out: 0
+          segment_list_in:
+          - fcbb:3000:1:7:8:10:100:0
+          segment_list_out:
+          - fcbb:3000:1:7:8:10:100:0
+          status: PASS
+          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
+            requires
+        - node: R7
+          behaviour: uA
+          encoding: NEXT-CSID
+          observed_in:
+          - R7:eth1
+          observed_out:
+          - R7:eth5
+          segments_left_in: 0
+          segments_left_out: 0
+          segment_list_in:
+          - fcbb:3000:1:7:8:10:100:0
+          segment_list_out:
+          - fcbb:3000:1:7:8:10:100:0
+          status: PASS
+          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
+            requires
+        - node: R8
+          behaviour: uA
+          encoding: NEXT-CSID
+          observed_in:
+          - R8:eth3
+          observed_out:
+          - R8:eth4
+          segments_left_in: 0
+          segments_left_out: 0
+          segment_list_in:
+          - fcbb:3000:1:7:8:10:100:0
+          segment_list_out:
+          - fcbb:3000:1:7:8:10:100:0
+          status: PASS
+          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
+            requires
+        - node: edge4
+          behaviour: End.DX6
+          encoding: none
+          observed_in:
+          - edge4:eth1
+          observed_out: []
+          note: no routing header on the exposed inner packet, as End.DX6 requires
+          exposed_observed_at:
+          - edge4:eth2
+          status: PASS
+        contradictions: []
     behaviour_execution:
       status: PASS
       reason: every behaviour on the declared path was observed executing at the node that declares it
@@ -559,6 +623,75 @@ experiments:
         unaccounted_carriers: []
         instrumented_progression_agrees_with_plan: true
         instrumented_progression_disagreements: []
+    srh_evolution:
+      status: PASS
+      reason: the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend
+      evidence:
+        hops:
+        - node: R8
+          behaviour: uA
+          encoding: NEXT-CSID
+          observed_in:
+          - R8:eth4
+          observed_out:
+          - R8:eth3
+          - R8:eth4
+          segments_left_in: 0
+          segments_left_out: 0
+          segment_list_in:
+          - fcbb:3000:8:7:1:11:100:0
+          segment_list_out:
+          - fcbb:3000:8:7:1:11:100:0
+          status: PASS
+          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
+            requires
+        - node: R7
+          behaviour: uA
+          encoding: NEXT-CSID
+          observed_in:
+          - R7:eth4
+          - R7:eth5
+          observed_out:
+          - R7:eth1
+          - R7:eth5
+          segments_left_in: 0
+          segments_left_out: 0
+          segment_list_in:
+          - fcbb:3000:8:7:1:11:100:0
+          segment_list_out:
+          - fcbb:3000:8:7:1:11:100:0
+          status: PASS
+          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
+            requires
+        - node: R1
+          behaviour: uA
+          encoding: NEXT-CSID
+          observed_in:
+          - R1:eth3
+          - R1:eth4
+          observed_out:
+          - R1:eth1
+          - R1:eth4
+          segments_left_in: 0
+          segments_left_out: 0
+          segment_list_in:
+          - fcbb:3000:8:7:1:11:100:0
+          segment_list_out:
+          - fcbb:3000:8:7:1:11:100:0
+          status: PASS
+          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
+            requires
+        - node: edge1
+          behaviour: End.DX6
+          encoding: none
+          observed_in:
+          - edge1:eth2
+          observed_out: []
+          note: no routing header on the exposed inner packet, as End.DX6 requires
+          exposed_observed_at:
+          - edge1:eth1
+          status: PASS
+        contradictions: []
     behaviour_execution:
       status: PASS
       reason: every behaviour on the declared path was observed executing at the node that declares it

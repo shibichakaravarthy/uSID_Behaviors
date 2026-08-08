@@ -3,7 +3,7 @@
 - **Observation plan:** `scripts/stage1/observation_plan.yaml`
 - **Verified results:** `scripts/stage3/verification_report.yaml`
 - **Source status:** PASS
-- **Generated:** 2026-08-05T13:54:47+02:00
+- **Generated:** 2026-08-07T09:49:55+02:00
 - **Programs interpreted:** 2
 
 This report interprets only the Stage 1 plan and Stage 3 verified results. It performs no new verification.
@@ -26,6 +26,7 @@ This report interprets only the Stage 1 plan and Stage 3 verified results. It pe
 | --- | --- | --- |
 | path | PASS | the observed hop sequence matches the planned execution path (edge1 -> R1 -> R7 -> R8 -> edge4); all 4 hop transitions were captured at both the emitting and the consuming node, and edge4 delivered the inner packet to fc00:1000:1213::10 |
 | destination_address | PASS | destination address evolution follows the declared uSID carrier progression (fcbb:3000:1:7:8:10:100:0 -> fcbb:3000:7:8:10:100:: -> fcbb:3000:8:10:100:: -> fcbb:3000:10:100::); at each carrier-forwarding hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering it |
+| srh_evolution | PASS | the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend |
 | behaviour_execution | PASS | every behaviour on the declared path was observed executing at the node that declares it - 5 executions of H.Encaps, uA, End.DX6 - each producing the transformation the behaviour defines |
 | observation_coverage | PASS | all 14 mandatory observation points produced evidence |
 | evidence_completeness | PASS | every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing State) is carried by the evidence package, and all 14 referenced capture files are present |
@@ -73,6 +74,7 @@ The verified execution demonstrates distributed programmable networking: forward
 | --- | --- | --- |
 | path | PASS | the observed hop sequence matches the planned execution path (edge4 -> R8 -> R7 -> R1 -> edge1); all 4 hop transitions were captured at both the emitting and the consuming node, and edge1 delivered the inner packet to fc00:1000:1101::10 |
 | destination_address | PASS | destination address evolution follows the declared uSID carrier progression (fcbb:3000:8:7:1:11:100:0 -> fcbb:3000:7:1:11:100:: -> fcbb:3000:1:11:100:: -> fcbb:3000:11:100::); at each carrier-forwarding hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering it |
+| srh_evolution | PASS | the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend |
 | behaviour_execution | PASS | every behaviour on the declared path was observed executing at the node that declares it - 5 executions of H.Encaps, uA, End.DX6 - each producing the transformation the behaviour defines |
 | observation_coverage | PASS | all 12 mandatory observation points produced evidence; each of the 3 declared ECMP group(s) carried a leg of this experiment on one of its branches; 4 zero-packet capture(s) occurred only on points the plan does not require |
 | evidence_completeness | PASS | every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing State) is carried by the evidence package, and all 30 referenced capture files are present |

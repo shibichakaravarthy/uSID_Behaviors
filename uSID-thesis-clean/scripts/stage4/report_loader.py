@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
 
 import logging
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-import yaml
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
+
+from common.documents import (  # noqa: E402  (path bootstrap must precede this)
+    as_mapping,
+    as_mapping_list,
+    as_sequence,
+    as_text,
+    as_text_list,
+    read_mapping,
+)
+# The four status words Stage 3 can give to a fact or a rule. Imported rather
+# than re-declared: Stage 4's whole discipline is that it asserts nothing Stage 3
+# did not conclude, which it cannot do if it keeps its own copy of Stage 3's
+# vocabulary. See common/status.py.
+from common.status import FAIL, INCOMPLETE, PASS, UNKNOWN  # noqa: E402,F401
 
 LOGGER = logging.getLogger(__name__)
 
-# These are the four status words Stage 3 can give to a fact or a rule.
-PASS = "PASS"
-FAIL = "FAIL"
-INCOMPLETE = "INCOMPLETE"
-UNKNOWN = "UNKNOWN"
-
 # The rules Stage 3 runs, in the order it reports them.
-RULES = ("path", "destination_address", "behaviour_execution", "observation_coverage", "evidence_completeness")
+RULES = ("path", "destination_address", "srh_evolution", "behaviour_execution", "observation_coverage", "evidence_completeness")
 
 
 class Stage4Error(Exception):
@@ -40,64 +51,14 @@ class OutputError(Stage4Error):
 # --------------------------------------------------------------------------
 
 
-def _mapping(value, context):
-    """Return `value` as a mapping, or an empty one if it is not."""
-    if value is None:
-        return {}
-    if isinstance(value, dict):
-        return value
-    LOGGER.warning("%s: expected a mapping, found %s - ignored", context, type(value).__name__)
-    return {}
-
-
-def _sequence(value, context):
-    """Return `value` as a list, or an empty one if it is not a list."""
-    if value is None:
-        return []
-    if isinstance(value, list):
-        return value
-    LOGGER.warning("%s: expected a list, found %s - ignored", context, type(value).__name__)
-    return []
-
-
-def _text(value, context, default=""):
-    """Return `value` as trimmed text, or `default` when it carries nothing."""
-    if value is None:
-        return default
-    if isinstance(value, str):
-        # Remove surrounding spaces. If nothing is left, use the default.
-        trimmed = value.strip()
-        if trimmed == "":
-            return default
-        return trimmed
-    LOGGER.debug("%s: expected text, found %s - coerced", context, type(value).__name__)
-    return str(value)
-
-
-def _text_list(value, context):
-    """Return the textual entries of `value`, skipping entries that carry nothing."""
-    # Walk through every entry, turn it into text, and keep only the non-empty ones.
-    result = []
-    index = 0
-    for entry in _sequence(value, context):
-        entry_text = _text(entry, context + "[" + str(index) + "]")
-        if entry_text:
-            result.append(entry_text)
-        index = index + 1
-    return tuple(result)
-
-
-def _mapping_list(value, context):
-    """Return the mapping entries of `value`, skipping entries that are not mappings."""
-    # Walk through every entry, keep only the ones that are real mappings.
-    result = []
-    index = 0
-    for entry in _sequence(value, context):
-        entry_mapping = _mapping(entry, context + "[" + str(index) + "]")
-        if entry_mapping:
-            result.append(entry_mapping)
-        index = index + 1
-    return result
+# These four names are kept as the module's own so the readers below stay
+# readable, but the implementations are shared - Stage 3's evidence loader has
+# the same job of reading a generated document that may have been hand-edited.
+_mapping = as_mapping
+_sequence = as_sequence
+_text = as_text
+_text_list = as_text_list
+_mapping_list = as_mapping_list
 
 
 # --------------------------------------------------------------------------
@@ -418,23 +379,12 @@ def load_document(path):
         ReportSchemaError: the file parsed but its root is not a mapping.
     """
     LOGGER.debug("reading %s", path)
-    try:
-        text = path.read_text(encoding="utf-8")
-    except FileNotFoundError as error:
-        raise ReportLoadError("verification report not found: " + str(path)) from error
-    except OSError as error:
-        raise ReportLoadError("verification report unreadable: " + str(path) + " (" + str(error) + ")") from error
-    try:
-        document = yaml.safe_load(text)
-    except yaml.YAMLError as error:
-        raise ReportLoadError("verification report is not valid YAML: " + str(path) + " (" + str(error) + ")") from error
-    if document is None:
-        raise ReportSchemaError("verification report is empty: " + str(path))
-    if not isinstance(document, dict):
-        raise ReportSchemaError(
-            "verification report root must be a mapping, found " + type(document).__name__ + ": " + str(path)
-        )
-    return document
+    return read_mapping(
+        path,
+        "verification report",
+        error=ReportLoadError,
+        schema_error=ReportSchemaError,
+    )
 
 
 def extract_experiments(document):

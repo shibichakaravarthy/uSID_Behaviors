@@ -51,7 +51,7 @@ if ip -6 route add fcbb:3000:77::/48 encap seg6local action End flavors next-csi
 else
     echo "[fw1] seg6local next-csid unsupported; loading nftables uSID shift"
     nft -f /deployment/nftables/fw1_usid.nft
-    echo "[fw1] nftables uSID shift loaded from fw1_usid.nft (7 rules)"
+    echo "[fw1] nftables uSID shift loaded from fw1_usid.nft ($(nft list chain ip6 usid_shift prerouting 2>/dev/null | grep -c 'daddr set') shift rules)"
 fi
 
 # ── Enable IPv6 forwarding (required for transit node) ───────────────────────

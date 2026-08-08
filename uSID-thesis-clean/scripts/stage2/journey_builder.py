@@ -1,29 +1,45 @@
 #!/usr/bin/env python3
 
 import ipaddress
-
-import yaml
+import sys
+from pathlib import Path
 
 from evidence_collector import CaptureInterface
 
+# The NEXT-CSID arithmetic lives in scripts/common/ so that the shift Stage 2
+# uses to label a journey's hops is the same shift Stage 1 planned with and
+# Stage 3 verifies against.
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
+
+from common.usid import (  # noqa: E402  (path bootstrap must precede this)
+    DEFAULT_BLOCK_LEN,
+    DEFAULT_NODE_LEN,
+    MAX_CARRIER_HOPS,
+    active_usid,
+    bare_address,
+    shift_carrier,
+)
+from common.usid import normalize as normalize_addr  # noqa: E402
+from common import sids  # noqa: E402
+from common.documents import read_mapping  # noqa: E402
+from common.sids import (  # noqa: E402
+    DEFAULT_HEADEND_BEHAVIOUR,
+    FORWARDING_BEHAVIOURS,
+)
+
 
 # Whether a behaviour forwards the carrier on, or ends the path, is normally
-# read from the catalogue that Stage 1 puts in the plan. These names are only a
-# fallback, used when the plan names a behaviour the catalogue does not cover.
-# (uA is the uSID End.X and shifts the carrier on, so leaving it out would make
-# every uA transit hop look like an endpoint.)
-FORWARDING_BEHAVIOURS = frozenset({"uN", "uA", "End", "End.X", "End.T"})
+# read from the catalogue that Stage 1 puts in the plan. `FORWARDING_BEHAVIOURS`
+# is only a fallback, used when the plan names a behaviour the catalogue does not
+# cover. (uA is the uSID End.X and shifts the carrier on, so leaving it out would
+# make every uA transit hop look like an endpoint.) It and
+# `DEFAULT_HEADEND_BEHAVIOUR` are shared with Stage 3 - see common/sids.py.
 
-# Used only when the plan's experiment names no behaviour the catalogue marks as
-# the headend.
-DEFAULT_HEADEND_BEHAVIOUR = "H.Encaps"
-
-# A carrier holds at most 6 uSIDs after a 32-bit block. This upper bound just
-# stops a broken local-SID set from looping forever.
-MAX_CARRIER_HOPS = 16
-
-DEFAULT_USID_LEN = 16
-DEFAULT_BLOCK_LEN = 32
+# Kept as the name this module has always used for the uSID width; the value now
+# comes from the shared module so there is one definition of the geometry.
+DEFAULT_USID_LEN = DEFAULT_NODE_LEN
 
 
 class PlanError(RuntimeError):
@@ -82,137 +98,55 @@ def headend_behaviour(behaviours, catalogue=None):
     return DEFAULT_HEADEND_BEHAVIOUR
 
 
-def normalize_addr(addr):
-    """Canonical IPv6 string, so a full-form and a compressed address match."""
-    if not addr:
-        return None
-    try:
-        return str(ipaddress.IPv6Address(addr))
-    except ValueError:
-        # If it is not a valid IPv6 address, just return it unchanged.
-        return addr
-
-
 def host_address(host):
     """The bare address of a host entry, without its prefix length."""
     if not host:
         host = {}
-    raw = host.get("ipv6")
-    if not raw:
-        return None
-    # An entry like "2001:db8::1/64" is split into address and prefix; we keep
-    # only the address part.
-    interface = ipaddress.IPv6Interface(raw)
-    return str(interface.ip)
+    return bare_address(host.get("ipv6"))
 
 
-# --------------------------------------------------------------------------
-# uSID carrier arithmetic
-#
-# These functions do bit manipulation on a 128-bit IPv6 address. The address is
-# turned into one big integer, the bits are shifted or masked, and the integer
-# is turned back into an address. This is exactly what the uSID standard says a
-# uN/uA behaviour does to the destination address.
-# --------------------------------------------------------------------------
-
-def usid_shift(addr, block_len, usid_len):
-    """The carrier after one NEXT-CSID shift: drop the active uSID, zero-fill.
-
-    Keeps the leading `block_len` bits (the locator block) and shifts the rest
-    left by one uSID, which is exactly what uN/uA do to the destination address.
-    """
-    # Turn the address into one 128-bit integer.
-    value = int(ipaddress.IPv6Address(addr))
-
-    # Build a mask that has 1s in the top `block_len` bits (the locator block).
-    block_ones = (1 << block_len) - 1
-    block_mask = block_ones << (128 - block_len)
-
-    # How many bits are below the block.
-    tail_bits = 128 - block_len
-
-    # Take the part of the address below the block, shift it left by one uSID,
-    # and keep only the bits that still fit under the block (zero-filling the
-    # freed low bits).
-    tail_value = value & (~block_mask)
-    shifted_left = tail_value << usid_len
-    tail_mask = (1 << tail_bits) - 1
-    shifted = shifted_left & tail_mask
-
-    # Put the untouched block back together with the shifted tail.
-    block_part = value & block_mask
-    new_value = block_part | shifted
-    return str(ipaddress.IPv6Address(new_value))
-
-
-def active_usid(addr, block_len, usid_len):
-    """The uSID currently in the active position, as it appears in the address."""
-    # Turn the address into one 128-bit integer.
-    value = int(ipaddress.IPv6Address(addr))
-
-    # The active uSID sits just after the locator block. Shift it down to the
-    # low bits, then keep only `usid_len` bits of it.
-    shift_amount = 128 - block_len - usid_len
-    shifted_down = value >> shift_amount
-    usid_mask = (1 << usid_len) - 1
-    active_value = shifted_down & usid_mask
-
-    # Return it as a hexadecimal string (no "0x" prefix).
-    return format(active_value, "x")
+# The carrier shift itself is `common.usid.shift_carrier`. This module keeps the
+# older local name so the call sites below read as they always have.
+usid_shift = shift_carrier
 
 
 def build_sid_index(localsids):
     """Declared local SIDs, longest prefix first, for matching a carrier DA."""
-    if not localsids:
-        localsids = {}
-
-    index = []
-    for node in localsids:
-        data = localsids[node]
-        for entry in data.get("localsids", []):
-            sid = entry.get("sid")
-            if not sid:
-                continue
-            try:
-                network = ipaddress.IPv6Network(sid, strict=False)
-            except ValueError as exc:
-                raise PlanError("Invalid local SID '" + str(sid) + "' on " + node) from exc
-            index.append((network, node, entry))
-
-    # Sort so the longest (most specific) prefix comes first. We use a small
-    # named helper instead of a lambda for the sort key.
-    index.sort(key=_prefix_length_of_index_item, reverse=True)
-    return index
-
-
-def _prefix_length_of_index_item(item):
-    # item is a tuple (network, node, entry); sort by the network's prefix len.
-    network = item[0]
-    return network.prefixlen
+    return sids.build_index(localsids, error=PlanError)
 
 
 def match_sid(index, addr):
     """Longest-prefix local SID owning this destination address, if any."""
-    target = ipaddress.IPv6Address(addr)
-    for item in index:
-        network = item[0]
-        node = item[1]
-        entry = item[2]
-        if target in network:
-            return node, entry
-    return None
+    return sids.match(index, addr)
 
 
 def build_hop_model(headend, carrier, sid_index, dst_host, default_block_len,
-                    catalogue=None, encap_behaviour=DEFAULT_HEADEND_BEHAVIOUR):
-    """The ordered SRv6 hops one policy's carrier implies.
+                    catalogue=None, encap_behaviour=DEFAULT_HEADEND_BEHAVIOUR,
+                    segments=None, compressed=True):
+    """The ordered SRv6 hops one policy's segment list implies.
+
+    The two encodings advance the destination address differently, so the walk
+    differs with them:
 
     uSID compresses the segment list into the destination address, so the
     per-hop change is the carrier shift (the active uSID advancing), not a
-    Segments-Left decrement. Each hop records the active uSID and destination it
-    forwards on and what they become after its behaviour runs; a terminating
-    behaviour (like End.DX6) decapsulates instead.
+    Segments-Left decrement. The whole path is derivable from one address.
+
+    Uncompressed SRv6 carries the segments in the SRH and puts only the current
+    one in the destination address, so the path is not derivable from that
+    address - it is the declared segment list, walked in order, with Segments
+    Left decrementing. Shifting the address here would be meaningless: an
+    uncompressed SID has no following uSID to shift into.
+
+    Either way each hop records the destination it forwards on and what that
+    becomes after its behaviour runs; a terminating behaviour (like End.DX6)
+    decapsulates instead.
     """
+    if not compressed:
+        return _build_uncompressed_hop_model(
+            headend, segments, sid_index, dst_host, catalogue, encap_behaviour
+        )
+
     chain = []
     current = normalize_addr(carrier)
 
@@ -314,6 +248,103 @@ def build_hop_model(headend, carrier, sid_index, dst_host, default_block_len,
     for hop in chain:
         full_model.append(hop)
     return full_model
+
+
+def _build_uncompressed_hop_model(headend, segments, sid_index, dst_host,
+                                  catalogue, encap_behaviour):
+    """The hop model for classic SRv6, walked from the declared segment list.
+
+    Returns the same shape as the compressed walk so everything downstream is
+    indifferent to the encoding. The uSID columns are None throughout: there is
+    no active uSID in an uncompressed carrier, and reporting one would invent a
+    field the encoding does not have.
+
+    The walk is bounded by the segment list itself rather than by a hop limit,
+    so it cannot loop - a list is finite and each segment is visited once.
+    """
+    if not segments:
+        raise PlanError(
+            "Policy on " + headend + " declares no segment list; an uncompressed "
+            "SRv6 path cannot be derived without one."
+        )
+
+    chain = []
+    terminated = False
+
+    for position, segment in enumerate(segments):
+        current = normalize_addr(segment)
+        match = match_sid(sid_index, current)
+        if match is None:
+            raise PlanError(
+                "No declared local SID matches segment " + str(current)
+                + " (policy on " + headend + "); cannot resolve the capture path."
+            )
+        node = match[0]
+        entry = match[1]
+
+        behaviour = entry.get("behaviour")
+        if not behaviour:
+            behaviour = entry.get("action_keyword")
+
+        if is_terminating_behaviour(behaviour, catalogue):
+            chain.append({
+                "node": node,
+                "role": "decap",
+                "behaviour": behaviour,
+                "active_usid_in": None,
+                "active_usid_out": None,
+                "da_in": current,
+                "da_out": None,
+                "next_node": dst_host,
+            })
+            terminated = True
+            break
+
+        # A forwarding behaviour takes the next declared segment as its new
+        # destination address. Running out of segments here means the list ends
+        # on a behaviour that forwards rather than one that delivers.
+        if position + 1 >= len(segments):
+            raise PlanError(
+                "Segment list for the policy on " + headend + " ends on "
+                + str(behaviour) + " at " + str(current) + ", which forwards the "
+                "carrier; no segment follows it and no behaviour delivers the "
+                "packet."
+            )
+
+        chain.append({
+            "node": node,
+            "role": "transit",
+            "behaviour": behaviour,
+            "active_usid_in": None,
+            "active_usid_out": None,
+            "da_in": current,
+            "da_out": normalize_addr(segments[position + 1]),
+            "next_node": None,
+        })
+
+    if not terminated:
+        raise PlanError(
+            "Segment list for the policy on " + headend + " never reaches a "
+            "terminating behaviour; the packet would not be delivered."
+        )
+
+    for position in range(len(chain) - 1):
+        hop = chain[position]
+        if hop["next_node"] is None:
+            hop["next_node"] = chain[position + 1]["node"]
+
+    encap_hop = {
+        "node": headend,
+        "role": "encap",
+        "behaviour": encap_behaviour,
+        "active_usid_in": None,
+        "active_usid_out": None,
+        "da_in": None,
+        "da_out": normalize_addr(segments[0]),
+        "next_node": chain[0]["node"],
+    }
+
+    return [encap_hop] + chain
 
 
 # --------------------------------------------------------------------------
@@ -593,6 +624,13 @@ def build_journeys(plan):
     behaviour_catalogue = plan.get("behaviour_catalogue") or {}
     catalogue = behaviour_catalogue.get("detected") or {}
 
+    # Which encoding the lab declared. The two advance the destination address
+    # differently, so the hop model is walked differently; see build_hop_model.
+    # Absent a mode, assume the compressed walk, which is what every plan
+    # written before the mode was recorded described.
+    mode = environment.get("mode") or {}
+    compressed = mode.get("encoding") != "uncompressed"
+
     # Work out the default locator-block length from the environment, or use the
     # standard default if none is given.
     routing = environment.get("routing") or {}
@@ -653,6 +691,8 @@ def build_journeys(plan):
             default_block_len,
             catalogue,
             chosen_headend_behaviour,
+            segments,
+            compressed,
         )
 
         # The "anchors" are the headend followed by the node of every hop after
@@ -786,19 +826,7 @@ def build_journeys(plan):
 
 def load_plan(path):
     """Stage 1's observation plan, read as a mapping."""
-    if not path.exists():
-        raise PlanError("Observation plan not found: " + str(path))
-
-    file_text = path.read_text(encoding="utf-8")
-    try:
-        plan = yaml.safe_load(file_text)
-    except yaml.YAMLError as exc:
-        raise PlanError("Invalid YAML in " + str(path)) from exc
-
-    # The plan must be a dictionary (a mapping) at the top level.
-    if not isinstance(plan, dict):
-        raise PlanError("Observation plan is not a mapping: " + str(path))
-    return plan
+    return read_mapping(path, "Observation plan", error=PlanError)
 
 
 def collect_unique_interfaces(journeys):

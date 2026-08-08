@@ -11,20 +11,18 @@ executed; it does not say what that path is good for. That reading belongs to
 Stage 4.
 """
 
-import datetime
+import sys
 from pathlib import Path
 
-import yaml
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
 
-
-def _relative(path, base):
-    # Try to express `path` relative to `base`. If it is not underneath `base`,
-    # relative_to raises ValueError, and we fall back to the full path.
-    try:
-        resolved = Path(path).resolve()
-        return str(resolved.relative_to(base))
-    except ValueError:
-        return str(path)
+from common.documents import (  # noqa: E402  (path bootstrap must precede this)
+    provenance,
+    relative_to,
+    write_yaml,
+)
 
 
 def build_report(plan, evidence, verifications, summary, repo_root):
@@ -69,22 +67,19 @@ def build_report(plan, evidence, verifications, summary, repo_root):
         if journey.id not in verified_ids:
             unverified.append(journey.id)
 
-    generated_time = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-
     report = {
-        "verification_report": {
-            "stage": "Stage 3 - Evidence Verification",
-            "produced_by": "scripts/stage3/verifier.py",
-            "inputs": {
-                "observation_plan": _relative(plan.path, repo_root),
-                "evidence_package": _relative(evidence.path, repo_root),
+        "verification_report": provenance(
+            stage="Stage 3 - Evidence Verification",
+            produced_by="scripts/stage3/verifier.py",
+            inputs={
+                "observation_plan": relative_to(plan.path, repo_root),
+                "evidence_package": relative_to(evidence.path, repo_root),
             },
-            "evidence_collected": evidence.meta.get("generated"),
-            "generated": generated_time,
-            "question": "Did the observed network execution match the intended network program?",
-            "note": "PASS: the evidence supports the plan. FAIL: the evidence contradicts it. "
-                    "INCOMPLETE: the evidence needed to decide was not collected.",
-        },
+            note="PASS: the evidence supports the plan. FAIL: the evidence contradicts it. "
+                 "INCOMPLETE: the evidence needed to decide was not collected.",
+            evidence_collected=evidence.meta.get("generated"),
+            question="Did the observed network execution match the intended network program?",
+        ),
         "summary": summary,
         "experiments": experiments,
     }
@@ -95,10 +90,7 @@ def build_report(plan, evidence, verifications, summary, repo_root):
 
 def write_report(plan, evidence, verifications, summary, repo_root, output_path):
     report = build_report(plan, evidence, verifications, summary, repo_root)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    yaml_text = yaml.safe_dump(report, sort_keys=False, default_flow_style=False, width=100)
-    output_path.write_text(yaml_text, encoding="utf-8")
-    return output_path
+    return write_yaml(output_path, report)
 
 
 def print_summary(verifications, summary, report_path):

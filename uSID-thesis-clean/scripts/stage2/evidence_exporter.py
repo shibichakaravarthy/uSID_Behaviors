@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 
-import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import kernel_collector
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
+
+from common.documents import provenance, write_json_lines, write_yaml  # noqa: E402
+
+import kernel_collector  # noqa: E402
 
 
 # The capture tool we used, and the exact BPF filter we captured with. These are
@@ -17,21 +23,9 @@ CAPTURE_FILTER = (
 
 
 def _write_json_lines(path, heading, records):
-    # Start the file with two comment lines: a heading and a format note.
-    content = []
-    content.append("# " + heading)
-    content.append("# Format: one JSON object per following line (JSON Lines).")
-
-    # Then add one line per record. sort_keys keeps the field order stable, and
-    # the tight separators keep each line compact.
-    for record in records:
-        line = json.dumps(record, sort_keys=True, separators=(",", ":"))
-        content.append(line)
-
-    # Join all the lines with newlines, add a final newline, and write the file.
-    file_text = "\n".join(content) + "\n"
-    path.write_text(file_text, encoding="utf-8")
-    return path
+    # The line-oriented evidence format is shared with the other writers; see
+    # common/documents.py for why these files are JSON Lines rather than YAML.
+    return write_json_lines(path, heading, records)
 
 
 def _packet_record(record, packet):
@@ -218,6 +212,121 @@ def build_evidence_records(records):
             srv6.append(_srv6_record(record, packet))
 
     return packets, srv6, metadata
+
+
+def _capture_block(record):
+    """One capture point, summarised as the package records it.
+
+    The per-packet detail lives in the JSON Lines files. What belongs here is
+    what a verification rule asks about a point: did a file come back, how many
+    packets it held, which destinations they carried, and - grouped by
+    destination - what routing header they carried it under.
+    """
+    headers = record.srh.get("headers")
+    if not headers:
+        headers = []
+
+    return {
+        "point": record.interface.point,
+        "node": record.interface.node,
+        "interface": record.interface.interface,
+        "file": str(Path("pcaps") / record.output_path.name),
+        "file_created": record.file_created,
+        "packet_count": record.packet_count,
+        "destination_addresses": dict(record.dst_addrs),
+        "srh": {
+            "packets_examined": record.srh.get("packets_examined", 0),
+            "with_srh": record.srh.get("with_srh", 0),
+            "without_srh": record.srh.get("without_srh", 0),
+            "headers": headers,
+        },
+        "error": record.error,
+    }
+
+
+def _journey_block(journey, traffic_result=None):
+    """One journey: what was steered, what was sent, and where we looked."""
+    traffic = dict(journey.traffic)
+    if traffic_result is not None:
+        traffic["echo_requests_sent"] = traffic_result.requested
+        traffic["echo_replies_received"] = traffic_result.replies
+        traffic["ping_exit_code"] = traffic_result.exit_code
+
+    all_points = [capture.point for capture in journey.capture_points]
+
+    # Each alternative group is a set of equal-cost branches; a branch is a list
+    # of points. Only one branch of a group need carry the traffic, so the rule
+    # that checks coverage has to know they are alternatives, not omissions.
+    ecmp = []
+    for group in journey.alternative_groups:
+        ecmp.append([list(branch) for branch in group])
+
+    return {
+        "id": journey.id,
+        "policy": journey.policy,
+        "traffic": traffic,
+        "planned_execution_path": {
+            "derived_from": "declared configuration in the observation plan",
+            "hops": list(journey.hops),
+        },
+        "observation_points": {
+            "all": all_points,
+            "mandatory": list(journey.mandatory_points),
+            "ecmp_alternatives": ecmp,
+        },
+    }
+
+
+def _routing_state_block(kernel_state):
+    """What each node reported about its own forwarding state."""
+    entries = []
+    if not kernel_state:
+        return entries
+
+    for node in sorted(kernel_state):
+        record = kernel_state[node]
+        entries.append({
+            "node": record.node,
+            "collected": record.collected,
+            "localsid_table": list(record.localsids),
+            "address_lookups": list(record.lookups),
+            "error": record.error,
+        })
+    return entries
+
+
+def write_package_document(output_dir, journeys, records, traffic_results=None,
+                           kernel_state=None, plan_path=None):
+    """Write `evidence_package.yaml` - the structured index Stage 3 reads.
+
+    The JSON Lines files beside it hold every packet; this one holds the shape
+    of the run: which journeys were exercised, which points were instrumented
+    and which of them were required, and what each capture and each node
+    reported. Stage 3 reads only this file and the pcaps it names.
+
+    It states what was collected and nothing about whether it was correct.
+    """
+    by_journey = {}
+    if traffic_results:
+        for result in traffic_results:
+            by_journey[result.journey_id] = result
+
+    document = {
+        "evidence_package": provenance(
+            stage="Stage 2 - Evidence Collection",
+            produced_by="scripts/stage2/observer.py",
+            inputs={"observation_plan": str(plan_path) if plan_path else "the observation plan"},
+            note="Captured evidence only; nothing here is compared against expectation.",
+            pcap_dir="pcaps",
+        ),
+        "journeys": [
+            _journey_block(journey, by_journey.get(journey.id)) for journey in journeys
+        ],
+        "captures": [_capture_block(records[point]) for point in sorted(records)],
+        "routing_state": _routing_state_block(kernel_state),
+    }
+
+    return write_yaml(output_dir / "evidence_package.yaml", document)
 
 
 def write_evidence_package(output_dir, records, kernel_state=None, **_ignored):

@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 
-import json
 import logging
 import subprocess
+import sys
+from pathlib import Path
+
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
+
+from common.lab import lab_prefix  # noqa: E402  (path bootstrap must precede this)
 
 
 # This is our own error type. We raise it when something goes wrong while
@@ -76,47 +83,17 @@ def ensure_container_running(container_name):
 
 
 def derive_lab_prefix(topology, repo_root):
-    """The containerlab name prefix that turns a plan node into a container."""
-    # Every container name in the lab starts with the same prefix. We need to
-    # find out what that prefix is, so we can build container names later.
+    """The containerlab name prefix that turns a plan node into a container.
 
+    The lookup itself is shared with preflight - see common/lab.py. Stage 2
+    keeps the guard below because it cannot proceed without a name, whereas
+    preflight can fall back to the topology's filename.
+    """
     topology_name = topology.get("name")
     if not topology_name:
         raise ExperimentError("Unable to derive lab prefix: topology has no name.")
 
-    # Containerlab writes a data file describing the lab. Build the path to it.
-    topology_folder = repo_root / "topology" / ("clab-" + topology_name)
-    topology_data_path = topology_folder / "topology-data.json"
-
-    # If that file exists, we can read the real prefix out of it.
-    if topology_data_path.exists():
-        file_text = topology_data_path.read_text(encoding="utf-8")
-        data = json.loads(file_text)
-
-        # data["nodes"] is a dictionary of nodes. We only need the first one to
-        # work out the shared prefix. Get the nodes dictionary safely.
-        nodes_dict = data.get("nodes")
-        if not nodes_dict:
-            nodes_dict = {}
-
-        # Turn the dictionary values into a list so we can grab the first node.
-        node_values = list(nodes_dict.values())
-
-        if node_values:
-            first_node = node_values[0]
-            longname = first_node.get("longname", "")
-            shortname = first_node.get("shortname", "")
-
-            # The longname is the full container name, the shortname is the node
-            # name. If the longname ends with the shortname, then the part in
-            # front of the shortname is the prefix we want.
-            if longname and shortname and longname.endswith(shortname):
-                cut_length = len(longname) - len(shortname)
-                prefix = longname[:cut_length]
-                return prefix
-
-    # If we could not read the data file, fall back to the standard pattern.
-    return "clab-" + topology_name + "-"
+    return lab_prefix(topology_name, repo_root / "topology")
 
 
 def generate_traffic(lab_prefix, journeys, target_count, interval):

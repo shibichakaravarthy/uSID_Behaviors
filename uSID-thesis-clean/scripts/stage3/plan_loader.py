@@ -1,119 +1,43 @@
 #!/usr/bin/env python3
 
-# We need the ipaddress module because SRv6 uSID addresses are 128-bit IPv6
-# addresses and the NEXT-CSID "shift" is bit arithmetic on them. Doing that by
-# hand would be error-prone, so we keep this standard-library helper.
-import ipaddress
+import sys
 from pathlib import Path
 
-import yaml
+# The NEXT-CSID arithmetic lives in scripts/common/ so that every stage shifts a
+# carrier the same way. Stage 3 must not carry its own copy: if it did, it would
+# be checking observed addresses against its own arithmetic rather than against
+# the arithmetic Stage 1 used to plan the experiment.
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
 
-# Used only when an experiment names no behaviour the catalogue marks as the
-# headend (list_position: headend); the plan normally says which one it is,
-# since `encap.red` and `l2encap` policies enter the domain through a different
-# one.
-DEFAULT_HEADEND_BEHAVIOUR = "H.Encaps"
+from common import sids  # noqa: E402
+from common.documents import read_mapping  # noqa: E402
+from common.sids import (  # noqa: E402
+    DEFAULT_HEADEND_BEHAVIOUR,
+    FORWARDING_BEHAVIOURS as FALLBACK_FORWARDING,
+)
+from common.usid import (  # noqa: E402  (path bootstrap must precede this)
+    DEFAULT_BLOCK_LEN,
+    DEFAULT_NODE_LEN,
+    MAX_CARRIER_HOPS,
+    active_usid,
+    bare_address,
+    in_block,
+    normalize,
+    shift_carrier,
+)
 
-# Fallback NEXT-CSID geometry, used only when a local SID omits lblen/nflen.
-DEFAULT_BLOCK_LEN = 32
-DEFAULT_NODE_LEN = 16
-
-# A 128-bit address after a 32-bit block holds at most six 16-bit uSIDs; the
-# bound only stops a malformed local-SID set from shifting forever.
-MAX_CARRIER_HOPS = 16
-
-# Used only when the behaviour catalogue does not classify a behaviour.
-# A plain set of the behaviour names that forward the carrier by default.
-FALLBACK_FORWARDING = {"uN", "uA", "End", "End.X", "End.T"}
+# `DEFAULT_HEADEND_BEHAVIOUR` is used only when an experiment names no behaviour
+# the catalogue marks as the headend (list_position: headend); the plan normally
+# says which one it is, since `encap.red` and `l2encap` policies enter the domain
+# through a different one. `FALLBACK_FORWARDING` is used only when the behaviour
+# catalogue does not classify a behaviour. Both are shared with Stage 2 - see
+# common/sids.py for why they must not be re-declared here.
 
 
 class PlanError(RuntimeError):
     """Raised when the Observation Plan cannot be read as a set of experiments."""
-
-
-# -- Address arithmetic ------------------------------------------------------
-
-def normalize(addr):
-    """Canonical IPv6 string, so a full-form and a compressed DA compare equal."""
-    # An empty value (None or "") has no canonical form, so report None.
-    if not addr:
-        return None
-    # Turn the value into a clean string first, then try to parse it as IPv6.
-    text = str(addr).strip()
-    try:
-        parsed_address = ipaddress.IPv6Address(text)
-        return str(parsed_address)
-    except ValueError:
-        # Not a valid IPv6 address, so just hand back the original string.
-        return str(addr)
-
-
-def bare_address(value):
-    """An address with any prefix length removed."""
-    if not value:
-        return None
-    text = str(value).strip()
-    try:
-        # IPv6Interface understands "address/prefixlen"; ".ip" drops the prefix.
-        interface = ipaddress.IPv6Interface(text)
-        return str(interface.ip)
-    except ValueError:
-        # No prefix (or not parseable that way): fall back to normalize().
-        return normalize(value)
-
-
-def shift_carrier(addr, block_len, node_len):
-    """The carrier after one NEXT-CSID shift: drop the active uSID, zero-fill.
-
-    Keeps the leading `block_len` bits - the Locator-Block - and shifts the
-    remainder left by one uSID. This is the transformation uN and uA apply to
-    the destination address (RFC 9800 4.1.1, 4.1.2), so it is also the
-    transformation the observed addresses are checked against.
-    """
-    # Work on the address as a single 128-bit integer.
-    value = int(ipaddress.IPv6Address(addr))
-
-    # block_mask has 1s in the top `block_len` bits (the Locator-Block) and 0s
-    # everywhere else.
-    block_mask = ((1 << block_len) - 1) << (128 - block_len)
-
-    # How many bits sit below the Locator-Block.
-    tail_bits = 128 - block_len
-
-    # Take the part below the block, shift it left by one uSID (node_len bits),
-    # then keep only the bits that still fit under the block.
-    tail_value = value & ~block_mask
-    tail_shifted_left = tail_value << node_len
-    tail_keep_mask = (1 << tail_bits) - 1
-    shifted = tail_shifted_left & tail_keep_mask
-
-    # Put the untouched Locator-Block back on top of the shifted tail.
-    block_part = value & block_mask
-    result_value = block_part | shifted
-    return str(ipaddress.IPv6Address(result_value))
-
-
-def active_usid(addr, block_len, node_len):
-    """The uSID sitting in the active position, as it appears in the address."""
-    value = int(ipaddress.IPv6Address(addr))
-    # Slide the active uSID down to the low bits, then keep just node_len bits.
-    shift_amount = 128 - block_len - node_len
-    node_mask = (1 << node_len) - 1
-    active_bits = (value >> shift_amount) & node_mask
-    # Format as lowercase hex with no leading zeros, matching the original.
-    return format(active_bits, "x")
-
-
-def in_block(addr, block):
-    """Whether an address falls inside the declared SRv6 Locator-Block."""
-    if not block:
-        return False
-    try:
-        address = ipaddress.IPv6Address(addr)
-        network = ipaddress.IPv6Network(block, strict=False)
-        return address in network
-    except ValueError:
-        return False
 
 
 # -- Declared model ----------------------------------------------------------
@@ -124,7 +48,8 @@ class ExpectedHop:
     def __init__(self, node, behaviour, role, da_in, da_out, bound_interface,
                  sid, forwards_carrier, binds_interface,
                  specification=None, section=None,
-                 block_len=DEFAULT_BLOCK_LEN, node_len=DEFAULT_NODE_LEN):
+                 block_len=DEFAULT_BLOCK_LEN, node_len=DEFAULT_NODE_LEN,
+                 compression="none"):
         self.node = node
         self.behaviour = behaviour
         self.role = role                      # encap | transit | decap
@@ -138,6 +63,12 @@ class ExpectedHop:
         self.section = section
         self.block_len = block_len
         self.node_len = node_len
+        # The compressed-encoding flavor the catalogue records for this
+        # behaviour: "none", "NEXT-CSID" or "REPLACE-CSID". It decides which SRH
+        # contract the hop is held to - a NEXT-CSID hop advances inside the
+        # destination address and must leave Segments Left alone, while an
+        # uncompressed hop consumes one SRH segment and must decrement it.
+        self.compression = compression
 
 
 class PlannedExperiment:
@@ -216,60 +147,22 @@ class PlanModel:
 # -- Reading -----------------------------------------------------------------
 
 def read_plan(path):
-    if not path.exists():
-        raise PlanError(f"Observation plan not found: {path}")
-    try:
-        text = path.read_text(encoding="utf-8")
-        document = yaml.safe_load(text)
-    except yaml.YAMLError as exc:
-        raise PlanError(f"Invalid YAML in {path}") from exc
-    if not isinstance(document, dict):
-        raise PlanError(f"Observation plan is not a mapping: {path}")
-    for section in ("environment", "experiments"):
-        if section not in document:
-            raise PlanError(f"Observation plan has no '{section}' section: {path}")
-    return document
+    return read_mapping(
+        path,
+        "Observation plan",
+        error=PlanError,
+        require=("environment", "experiments"),
+    )
 
 
 def _sid_index(localsids):
     """Declared local SIDs, longest prefix first, for matching a carrier DA."""
-    # Each item is (network, node_name, sid_entry).
-    index = []
-    if not localsids:
-        localsids = {}
-    for node, block in localsids.items():
-        entries = block.get("localsids", [])
-        if not entries:
-            entries = []
-        for entry in entries:
-            sid = entry.get("sid")
-            if not sid:
-                continue
-            try:
-                network = ipaddress.IPv6Network(sid, strict=False)
-            except ValueError as exc:
-                raise PlanError(f"Invalid local SID '{sid}' declared on {node}") from exc
-            index.append((network, node, entry))
-
-    # Sort so the longest prefix (most specific SID) comes first.
-    def prefix_length_of(item):
-        network = item[0]
-        return network.prefixlen
-
-    index.sort(key=prefix_length_of, reverse=True)
-    return index
+    return sids.build_index(localsids, error=PlanError)
 
 
 def _match_sid(index, addr):
     """Longest declared local SID covering an address, with its owning node."""
-    try:
-        address = ipaddress.IPv6Address(addr)
-    except ValueError:
-        return None
-    for network, node, entry in index:
-        if address in network:
-            return node, entry
-    return None
+    return sids.match(index, addr)
 
 
 def _behaviour_traits(catalogue, behaviour):
@@ -373,13 +266,21 @@ def _geometry(entry, locators, node):
     return int(block_len), int(node_len)
 
 
-def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
-    """Decompose the declared carrier into the hops that should execute it.
+def derive_expected_hops(experiment, policy, sid_index, catalogue, locators,
+                         compressed=True):
+    """Decompose the declared program into the hops that should execute it.
 
-    The policy's segment list is the address the headend encapsulates with. Each
-    uSID is peeled off in turn and matched against a declared local SID: a
+    Under uSID the policy's first segment is a carrier holding the whole path:
+    each uSID is peeled off in turn and matched against a declared local SID, a
     carrier-forwarding behaviour shifts and continues, a terminating behaviour
-    ends the program. Everything here comes from the plan.
+    ends the program.
+
+    Under uncompressed SRv6 the destination address holds only the current
+    segment, so there is nothing to peel: the path is the declared segment list
+    walked in order. Shifting there would decompose an address that was never a
+    carrier, which is what made an uncompressed lab resolve only its first hop.
+
+    Everything here comes from the plan.
     """
     declared = experiment.get("policy", {})
     if not declared:
@@ -399,10 +300,16 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
         raise PlanError(f"Experiment {experiment.get('id')} declares no headend")
     if not segments:
         raise PlanError(f"Experiment {experiment.get('id')} declares no segment list")
-    if len(segments) > 1:
+    if len(segments) > 1 and compressed:
         notes.append(
             f"policy declares {len(segments)} segments; only the first is carried in the "
             "destination address, the remainder require SRH evidence to verify"
+        )
+    elif len(segments) > 1:
+        notes.append(
+            f"policy declares {len(segments)} segments, carried uncompressed in the SRH; "
+            "the expected path is the declared list walked in order, one segment consumed "
+            "per hop"
         )
 
     headend_behaviour = _headend_behaviour(experiment, catalogue)
@@ -426,6 +333,7 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
         binds_interface=bool(headend_traits.get("binds_interface", True)),
         specification=headend_traits.get("specification"),
         section=headend_section,
+        compression=str(headend_traits.get("compression", "none")),
     )
     hops = [first_hop]
 
@@ -433,7 +341,15 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
     # runs to its full length without breaking (i.e. we hit the hop limit).
     hit_hop_limit = True
 
-    for _ in range(MAX_CARRIER_HOPS):
+    # Under uSID the walk is bounded by the hop limit, because the carrier is
+    # decomposed one uSID at a time and only the addresses say when it ends.
+    # Uncompressed, the declared list is the bound: one hop per segment.
+    if compressed:
+        walk_length = MAX_CARRIER_HOPS
+    else:
+        walk_length = len(segments)
+
+    for position in range(walk_length):
         match = _match_sid(sid_index, carrier)
         if match is None:
             notes.append(
@@ -456,8 +372,14 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
         default_forwards = behaviour in FALLBACK_FORWARDING
         forwards = bool(traits.get("forwards_carrier", default_forwards))
 
-        if forwards:
+        if not forwards:
+            shifted = None
+        elif compressed:
             shifted = shift_carrier(carrier, block_len, node_len)
+        elif position + 1 < len(segments):
+            # The next declared segment becomes the destination address; the SRH
+            # holds it already, so nothing is derived from the current address.
+            shifted = segments[position + 1]
         else:
             shifted = None
 
@@ -484,9 +406,19 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
             section=entry_section,
             block_len=block_len,
             node_len=node_len,
+            compression=str(traits.get("compression", "none")),
         ))
 
         if not forwards:
+            hit_hop_limit = False
+            break
+        if shifted is None:
+            # Uncompressed only: the list ran out while still on a behaviour
+            # that forwards, so the declared program never delivers the packet.
+            notes.append(
+                f"the segment list ends at {carrier} on {behaviour}, which forwards "
+                "the carrier; no segment follows it and no behaviour delivers the packet"
+            )
             hit_hop_limit = False
             break
         if shifted == carrier:
@@ -495,9 +427,15 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators):
             break
         carrier = shifted
 
-    # If the loop above never broke, it ran the full MAX_CARRIER_HOPS times.
-    if hit_hop_limit:
+    # If the loop above never broke, it used up its whole budget: the hop limit
+    # under uSID, or the declared segment list when uncompressed.
+    if hit_hop_limit and compressed:
         notes.append("carrier decomposition stopped at the hop limit")
+    elif hit_hop_limit:
+        notes.append(
+            "the declared segment list was walked to its end without reaching a "
+            "terminating behaviour"
+        )
 
     return tuple(hops), tuple(notes)
 
@@ -531,6 +469,14 @@ def load_plan(path):
     if not locators:
         locators = {}
 
+    # Which encoding the lab declared. It decides how the expected path is
+    # derived from the segment list; see derive_expected_hops. A plan written
+    # before the mode was recorded describes the compressed walk.
+    mode = environment.get("mode", {})
+    if not mode:
+        mode = {}
+    compressed = mode.get("encoding") != "uncompressed"
+
     experiment_entries = document.get("experiments", [])
     if not experiment_entries:
         experiment_entries = []
@@ -550,7 +496,9 @@ def load_plan(path):
         segments = tuple(segments)
 
         policy = _policy_record(srv6.get("policies", {}), declared.get("headend"), segments)
-        hops, notes = derive_expected_hops(entry, policy, sid_index, catalogue, locators)
+        hops, notes = derive_expected_hops(
+            entry, policy, sid_index, catalogue, locators, compressed
+        )
 
         experiment_id = entry.get("id")
         if not experiment_id:

@@ -1,55 +1,90 @@
 ===========================================================
-TCP THROUGHPUT ANALYSIS - uSID DATA PLANE
+TCP THROUGHPUT - SRv6 FORWARD PATH vs NATIVE IPv6 FORWARD PATH
 ===========================================================
 
-Client            : clab-uSID-lab-client1
+Client            : clab-uSID-lab-client1 (eth1)
+Ingress PE        : clab-uSID-lab-edge1
+Client link MTU   : 9500 B
+Host default MSS  : 9440 B (9500 - 60)
 Run duration      : 10 s x 3 repetitions
 Steady state      : samples after t > 1 s
-Core link MTU     : 9500 B
+Clamped MSS       : 9216 B (both path types)
+                    capped at iperf3's 9216 B '-M' limit, a tool
+                    limit, not a property of any path
+Delivery threshold: 50 Mbit/s receiver-side goodput
+
+Controlled variable: forward-direction encapsulation. The return
+direction is encapsulated for all three destinations and is held
+constant. Forward-path types below were read from the ingress PE's
+FIB at run time, not assumed. Every verdict is taken from a
+receiver-side field; sender-side fields report a healthy-looking
+number on a path that delivered nothing.
 
 -----------------------------------------------------------
-PATH MTU AND SEGMENT SIZING
+FORWARD PATH AS PROGRAMMED (ip -6 route get, on the ingress PE)
 -----------------------------------------------------------
-Destination        Path MTU   Overhead      MSS
-Web Server             9242        258     9182
-Cloud Server           9436         64     9216
-Backup Server          9436         64     9216
+  Web Server     SRv6
+    fc00:1000:1213::10 from ::  encap seg6 mode encap segs 1 [ fcbb:3000:1:7:8:10:100:0 ] dev eth2 src fc00:1000:f2a1::1 metric 1024 pref medium
+  Cloud Server   native IPv6
+    fc00:1000:1213::30 from :: via fe80::a8c1:abff:fe27:ce2f dev eth2 proto isis src fc00:1000:f2a1::1 metric 20 pref medium
+  Backup Server  native IPv6
+    fc00:1000:1213::20 from :: via fe80::a8c1:abff:fe27:ce2f dev eth2 proto isis src fc00:1000:f2a1::1 metric 20 pref medium
 
 -----------------------------------------------------------
-STEADY-STATE THROUGHPUT (Gbit/s)
+EFFECTIVE FORWARD MTU (one-way UDP size sweep)
 -----------------------------------------------------------
-Destination          Mean    StDev   95% CI      Min      Max     Retr
-Web Server          0.032    0.037    0.013    0.010    0.150       92
-Cloud Server        0.041    0.050    0.018    0.000    0.169      257
-Backup Server       0.022    0.028    0.010    0.000    0.127      140
+Measured one-way, not by DF-ping. A ping sweep returns
+min(forward, return) MTU, because the echo reply is the same size
+as the request and rides the encapsulated return path - it reports
+the same value for every destination here and attributes nothing.
+Datagrams travel forward only, and the receiver's own count decides.
+
+Destination    Forward          Fwd MTU  vs link  Implied MSS
+Web Server     SRv6                9436      -64         9376
+Cloud Server   native IPv6         9500        0         9440
+Backup Server  native IPv6         9500        0         9440
+
+Sweep resolution: +/- 1 B.
+  Cloud Server: no shortfall found below the client's
+    own link MTU, so the value is a lower bound.
+  Backup Server: no shortfall found below the client's
+    own link MTU, so the value is a lower bound.
 
 -----------------------------------------------------------
-MSS SENSITIVITY (Gbit/s)
+CLAMPED-MSS THROUGHPUT AT 9216 B (Mbit/s, mean +/- 95% CI)
 -----------------------------------------------------------
-Web Server (path MTU 9242 B)
-  MSS   1200 B :    0.011
-  MSS   2000 B :    0.022
-  MSS   4000 B :    0.032
-  MSS   6000 B :    0.059
-  MSS   8000 B :    0.012
-  MSS   9216 B :    0.091
-  MSS default  :    0.000   (0.4 Mbit/s)
+The clamp sits below every measured forward MTU, so no path
+black-holes here and the comparison is like-for-like.
 
-Cloud Server (path MTU 9436 B)
-  MSS   1200 B :    0.001
-  MSS   2000 B :    0.003
-  MSS   4000 B :    0.010
-  MSS   6000 B :    0.030
-  MSS   8000 B :    0.042
-  MSS   9216 B :    0.013
-  MSS default  :    0.035   (34.8 Mbit/s)
+Destination    Forward           MSS     Mean   95%CI  Retr  Valid
+Web Server     SRv6             9216   3316.5   120.6   245  yes
+Cloud Server   native IPv6      9216   3712.7   171.9   308  yes
+Backup Server  native IPv6      9216   3902.7   178.3   212  yes
 
-Backup Server (path MTU 9436 B)
-  MSS   1200 B :    0.006
-  MSS   2000 B :    0.007
-  MSS   4000 B :    0.013
-  MSS   6000 B :    0.020
-  MSS   8000 B :    0.033
-  MSS   9216 B :    0.028
-  MSS default  :    0.009   (9.0 Mbit/s)
+-----------------------------------------------------------
+DEFAULT-MSS BLACK-HOLE CHECK (full-size segments)
+-----------------------------------------------------------
+Unclamped flow: the host offers its full link MTU. Goodput is what
+the receiver took delivery of, so a path that drops every full-size
+segment reads ~0 even though the sender kept retransmitting.
+
+  Web Server     SRv6                0.0 Mbit/s  BLACK-HOLED
+  Cloud Server   native IPv6      4278.7 Mbit/s  flows
+  Backup Server  native IPv6      4071.5 Mbit/s  flows
+
+-----------------------------------------------------------
+WHY IT IS PERMANENT: ICMPv6 PTB DURING THE DEFAULT-MSS RUN
+-----------------------------------------------------------
+Counter deltas measured around each unclamped run. The ingress PE
+cannot fragment forwarded traffic, so it drops the oversized
+encapsulated packet and emits a Packet Too Big - addressed to the
+source of the OUTER packet, which is the ingress PE itself. Its own
+In and Out counters therefore move together while the client's stay
+at zero, so Path MTU Discovery never fires at the host and the
+black hole never heals.
+
+Destination    Forward         PE out   PE in  Client in
+Web Server     SRv6                12      12          0
+Cloud Server   native IPv6          1       1          0
+Backup Server  native IPv6          0       0          0
 

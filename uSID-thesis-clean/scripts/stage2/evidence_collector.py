@@ -224,8 +224,9 @@ def read_ipv6_packet(packet):
 
 
 def _srh_signature(observation):
-    # Build a small tuple that uniquely describes the SRH of one packet.
-    # (This helper is kept for compatibility with the original module.)
+    # A small tuple that uniquely describes one packet's destination and the
+    # routing header it carried there. Packets sharing a signature are the same
+    # observation repeated, so they are grouped and counted rather than listed.
     srh = observation["srh"]
     if not srh:
         srh = {}
@@ -246,6 +247,49 @@ def _srh_signature(observation):
         observation["upper_protocol"],
     )
     return signature
+
+
+def summarise_headers(packets):
+    """The distinct (destination, routing header) shapes a capture recorded.
+
+    Twenty echo requests crossing one interface carry one header shape between
+    them, so the evidence records the shape once with a count rather than twenty
+    identical entries. Grouping by destination as well as by header is what lets
+    a verification rule ask what the packet looked like going *into* a node and
+    what it looked like coming *out*, from the same capture file.
+
+    A destination reached with no routing header is recorded too, as
+    `srh_present: false`. That is a finding in its own right: it is what the
+    exposed packet after a decapsulation looks like.
+    """
+    grouped = {}
+    order = []
+
+    for packet in packets:
+        observation = packet["ipv6"]
+        signature = _srh_signature(observation)
+
+        if signature not in grouped:
+            srh = observation["srh"]
+            entry = {
+                "destination_address": observation["destination"],
+                "srh_present": bool(srh),
+            }
+            if srh:
+                entry["routing_type"] = srh.get("routing_type")
+                entry["segments_left"] = srh.get("segments_left")
+                entry["last_entry"] = srh.get("last_entry")
+                entry["flags"] = srh.get("flags")
+                entry["tag"] = srh.get("tag")
+                entry["segment_list"] = list(srh.get("segment_list") or ())
+            entry["next_header"] = protocol_name(observation["upper_protocol"])
+            entry["packets"] = 0
+            grouped[signature] = entry
+            order.append(signature)
+
+        grouped[signature]["packets"] = grouped[signature]["packets"] + 1
+
+    return [grouped[signature] for signature in order]
 
 
 def inspect_pcap(path):
@@ -579,6 +623,7 @@ class CaptureSession:
                 "packets_examined": record.packet_count,
                 "with_srh": with_srh,
                 "without_srh": without_srh,
+                "headers": summarise_headers(record.packets),
             }
 
             logging.debug(

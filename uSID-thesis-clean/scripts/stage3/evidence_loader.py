@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 
+import sys
 from pathlib import Path
 
-import yaml
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
 
-from plan_loader import normalize
+from common.documents import read_mapping  # noqa: E402
+# `normalize` is the shared address normaliser; it reaches this module through
+# plan_loader so that the plan and the evidence are normalised identically
+# before they are compared.
+from plan_loader import normalize  # noqa: E402
 
 # Keys that carry these kinds of observation. Stage 2 writes the first name in
 # each set; the others are accepted so a package written by a different
@@ -49,6 +56,30 @@ class Capture:
             if addr in addresses:
                 total = total + count
         return total
+
+    def headers_for(self, address):
+        """Every distinct routing-header shape recorded here for one destination.
+
+        Stage 2 groups packets by (destination, header), so one entry stands for
+        every packet that carried that header to that address. A destination the
+        capture saw but recorded no header shape for returns an empty tuple,
+        which is the absence of evidence rather than the absence of an SRH.
+        """
+        key = normalize(address)
+        if not key:
+            return ()
+
+        entries = self.srh.get("headers")
+        if not entries:
+            return ()
+
+        matched = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            if normalize(entry.get("destination_address")) == key:
+                matched.append(entry)
+        return tuple(matched)
 
     @property
     def intact(self):
@@ -149,23 +180,30 @@ class EvidenceModel:
                 addresses.add(address)
         return frozenset(addresses)
 
+    def headers_on(self, node, address):
+        """Routing-header shapes recorded for `address` at any point on `node`.
+
+        Returns a list of (point, header) pairs so a finding can name the
+        capture that produced it. The same header seen on two interfaces of one
+        node appears twice, which is what lets the caller tell an ingress
+        observation from an egress one.
+        """
+        found = []
+        for point in self.points_on(node, address):
+            for header in self.captures[point].headers_for(address):
+                found.append((point, header))
+        return found
+
 
 # -- Reading -----------------------------------------------------------------
 
 def read_package(path):
-    if not path.exists():
-        raise EvidenceError(f"Evidence package not found: {path}")
-    try:
-        text = path.read_text(encoding="utf-8")
-        document = yaml.safe_load(text)
-    except yaml.YAMLError as exc:
-        raise EvidenceError(f"Invalid YAML in {path}") from exc
-    if not isinstance(document, dict):
-        raise EvidenceError(f"Evidence package is not a mapping: {path}")
-    for section in ("journeys", "captures"):
-        if section not in document:
-            raise EvidenceError(f"Evidence package has no '{section}' section: {path}")
-    return document
+    return read_mapping(
+        path,
+        "Evidence package",
+        error=EvidenceError,
+        require=("journeys", "captures"),
+    )
 
 
 def _srh_observed(captures):

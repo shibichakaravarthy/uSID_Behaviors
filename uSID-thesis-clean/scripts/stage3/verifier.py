@@ -5,9 +5,20 @@ import logging
 import sys
 from pathlib import Path
 
-import verification_exporter as exporter
-from evidence_loader import EvidenceError, EvidenceModel, ObservedJourney, load_evidence
-from plan_loader import (
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
+
+import verification_exporter as exporter  # noqa: E402
+from common.status import (  # noqa: E402
+    FAIL,
+    INCOMPLETE,
+    PASS,
+    VERIFICATION_SEVERITY as SEVERITY,
+)
+from common.status import worst as _worst_status  # noqa: E402
+from evidence_loader import EvidenceError, EvidenceModel, ObservedJourney, load_evidence  # noqa: E402
+from plan_loader import (  # noqa: E402
     PlanError,
     PlanModel,
     PlannedExperiment,
@@ -18,20 +29,17 @@ from plan_loader import (
     shift_carrier,
 )
 
-PASS = "PASS"
-FAIL = "FAIL"
-INCOMPLETE = "INCOMPLETE"
-
-# Worst-first, so a report's status is the worst of the rules beneath it.
-SEVERITY = {PASS: 0, INCOMPLETE: 1, FAIL: 2}
-
 RULE_ORDER = (
     "path",
     "destination_address",
+    "srh_evolution",
     "behaviour_execution",
     "observation_coverage",
     "evidence_completeness",
 )
+
+# The routing header type that carries a segment list (RFC 8754 Section 2).
+SRH_ROUTING_TYPE = 4
 
 
 class RuleResult:
@@ -65,15 +73,7 @@ class ExperimentVerification:
 
 def worst(statuses):
     """The most severe status in a group; PASS only when everything passed."""
-    # Find the status with the highest severity. If the group is empty, PASS.
-    worst_status = PASS
-    worst_severity = -1
-    for status in statuses:
-        severity = SEVERITY.get(status, 0)
-        if severity > worst_severity:
-            worst_severity = severity
-            worst_status = status
-    return worst_status
+    return _worst_status(statuses, SEVERITY)
 
 
 def _points(items):
@@ -406,7 +406,325 @@ def verify_destination_address(experiment, journey, evidence,
     })
 
 
-# -- Rule 3: behaviour execution ---------------------------------------------
+# -- Rule 3: SRH evolution ----------------------------------------------------
+
+def _header_shape(header):
+    """The fields of one observed routing header, as plain values."""
+    if not header.get("srh_present"):
+        return {"srh_present": False}
+
+    segment_list = header.get("segment_list")
+    if not segment_list:
+        segment_list = []
+    normalized = []
+    for segment in segment_list:
+        normalized.append(normalize(segment))
+
+    return {
+        "srh_present": True,
+        "routing_type": header.get("routing_type"),
+        "segments_left": header.get("segments_left"),
+        "last_entry": header.get("last_entry"),
+        "segment_list": normalized,
+        "packets": header.get("packets"),
+    }
+
+
+def _structural_findings(point, shape):
+    """Ways one routing header contradicts RFC 8754 on its own terms.
+
+    These need no comparison against another hop: a segment list whose Last
+    Entry does not index its own final element, or a Segments Left pointing past
+    the list, is malformed whatever the deployment intended.
+    """
+    findings = []
+    if not shape["srh_present"]:
+        return findings
+
+    routing_type = shape["routing_type"]
+    if routing_type is not None and int(routing_type) != SRH_ROUTING_TYPE:
+        findings.append(
+            f"{point} carries routing type {routing_type}, not {SRH_ROUTING_TYPE} (SRH)"
+        )
+
+    segment_list = shape["segment_list"]
+    last_entry = shape["last_entry"]
+    if last_entry is not None and segment_list:
+        # RFC 8754 Section 2: Last Entry is the index of the last element, so it
+        # is one less than the number of segments.
+        if int(last_entry) != len(segment_list) - 1:
+            findings.append(
+                f"{point} declares Last Entry {last_entry} for a {len(segment_list)}-segment "
+                f"list (expected {len(segment_list) - 1})"
+            )
+
+    segments_left = shape["segments_left"]
+    if segments_left is not None and segment_list:
+        if int(segments_left) > len(segment_list) - 1:
+            findings.append(
+                f"{point} declares Segments Left {segments_left}, which indexes past its "
+                f"{len(segment_list)}-segment list"
+            )
+
+    return findings
+
+
+def verify_srh_evolution(experiment, journey, evidence):
+    """Did the Segment Routing Header change the way the encoding requires?
+
+    This is where the two encodings under study part company, and the rule holds
+    each hop to the contract its own behaviour declares:
+
+      NEXT-CSID (uN, uA)   the carrier advances inside the destination address.
+                           The SRH is not consumed, so Segments Left and the
+                           Segment List must both come out of the node exactly as
+                           they went in. A decrementing Segments Left here would
+                           mean the node processed the segment list rather than
+                           shifting the carrier.
+
+      uncompressed (End,   the node consumes one segment. Segments Left must
+      End.X, End.T)        decrement by exactly one, the Segment List must be
+                           unchanged, and the address leaving the node must be
+                           the segment the new Segments Left indexes.
+
+      decapsulation        the program ends. No routing header may remain on the
+      (End.DX*, End.DT*)   exposed inner packet.
+
+    Evidence is Stage 2's per-destination header tally, which cannot order two
+    packets inside one node. So a hop whose two sides were not both captured is
+    INCOMPLETE, never FAIL: a header that is absent from the evidence is an
+    observation that was not made, and this rule reports only what was.
+    """
+    hops = []
+    statuses = []
+    findings = []
+
+    for hop in experiment.hops:
+        # The headend has no incoming carrier, so there is no before-and-after to
+        # compare. Its SRH is the one the next hop reads, and is checked there.
+        if hop.role == "encap":
+            continue
+
+        inbound = evidence.headers_on(hop.node, hop.da_in)
+        if hop.da_out:
+            outbound = evidence.headers_on(hop.node, hop.da_out)
+        else:
+            outbound = []
+
+        # Structural checks apply to every header this node showed, regardless
+        # of whether both sides of the hop were captured.
+        for point, header in inbound + outbound:
+            findings.extend(_structural_findings(point, _header_shape(header)))
+
+        record = {
+            "node": hop.node,
+            "behaviour": hop.behaviour,
+            "encoding": hop.compression,
+            "observed_in": [point for point, _h in inbound],
+            "observed_out": [point for point, _h in outbound],
+        }
+
+        if hop.role == "decap":
+            # The program terminates here. What matters is the exposed packet:
+            # every inner destination the policy names must leave this node with
+            # no routing header on it.
+            exposed = []
+            for address in experiment.inner_destinations:
+                exposed.extend(evidence.headers_on(hop.node, address))
+
+            if not exposed:
+                status = INCOMPLETE
+                record["note"] = (
+                    "no header evidence for the exposed inner packet at this node"
+                )
+            else:
+                still_carrying = []
+                for point, header in exposed:
+                    if header.get("srh_present"):
+                        still_carrying.append(point)
+                if still_carrying:
+                    status = FAIL
+                    findings.append(
+                        f"{hop.behaviour} at {hop.node} left a routing header on the "
+                        f"exposed inner packet, observed at {', '.join(sorted(still_carrying))}"
+                    )
+                    record["note"] = "routing header survived decapsulation"
+                else:
+                    status = PASS
+                    record["note"] = (
+                        "no routing header on the exposed inner packet, as "
+                        f"{hop.behaviour} requires"
+                    )
+                record["exposed_observed_at"] = sorted({p for p, _h in exposed})
+
+            record["status"] = status
+            statuses.append(status)
+            hops.append(record)
+            continue
+
+        # A carrier-forwarding hop. Both sides must have been captured before
+        # anything can be said about how the header changed.
+        if not inbound or not outbound:
+            record["status"] = INCOMPLETE
+            record["note"] = (
+                "only one side of this hop carried header evidence, so the change "
+                "across it could not be read"
+            )
+            statuses.append(INCOMPLETE)
+            hops.append(record)
+            continue
+
+        before = _header_shape(inbound[0][1])
+        after = _header_shape(outbound[0][1])
+        record["segments_left_in"] = before.get("segments_left")
+        record["segments_left_out"] = after.get("segments_left")
+        record["segment_list_in"] = before.get("segment_list")
+        record["segment_list_out"] = after.get("segment_list")
+
+        hop_findings = []
+
+        if not before["srh_present"] or not after["srh_present"]:
+            # A carrier-forwarding behaviour does not remove the encapsulation.
+            # Losing the header mid-program contradicts the declared behaviour;
+            # never having had one is a different deployment than declared.
+            missing = []
+            if not before["srh_present"]:
+                missing.append("entering")
+            if not after["srh_present"]:
+                missing.append("leaving")
+            hop_findings.append(
+                f"{hop.behaviour} at {hop.node} shows no routing header "
+                f"{' or '.join(missing)} the node, though it forwards the carrier"
+            )
+        else:
+            if before["segment_list"] != after["segment_list"]:
+                hop_findings.append(
+                    f"{hop.behaviour} at {hop.node} altered the segment list "
+                    f"({before['segment_list']} -> {after['segment_list']}); no endpoint "
+                    "behaviour rewrites the segment list"
+                )
+
+            left_in = before["segments_left"]
+            left_out = after["segments_left"]
+            if left_in is None or left_out is None:
+                record["note"] = "the evidence records no Segments Left for this hop"
+            elif hop.compression in ("NEXT-CSID", "REPLACE-CSID"):
+                # RFC 9800 4.1.1: the shift happens in the destination address.
+                # The SRH is untouched, so Segments Left must not move. This is
+                # the observable that distinguishes uSID from classic SRv6.
+                if int(left_in) != int(left_out):
+                    hop_findings.append(
+                        f"{hop.behaviour} at {hop.node} changed Segments Left "
+                        f"{left_in} -> {left_out}; a {hop.compression} behaviour advances "
+                        "the carrier in the destination address and must leave Segments "
+                        "Left unchanged"
+                    )
+            else:
+                # RFC 8986 4.1: the endpoint decrements Segments Left and copies
+                # Segment List[Segments Left] into the destination address.
+                if int(left_out) != int(left_in) - 1:
+                    hop_findings.append(
+                        f"{hop.behaviour} at {hop.node} changed Segments Left "
+                        f"{left_in} -> {left_out}; an uncompressed endpoint behaviour must "
+                        "decrement it by exactly one"
+                    )
+                else:
+                    segments = after["segment_list"]
+                    index = int(left_out)
+                    if 0 <= index < len(segments):
+                        indexed = segments[index]
+                        if indexed != normalize(hop.da_out):
+                            hop_findings.append(
+                                f"{hop.behaviour} at {hop.node} left with destination "
+                                f"{hop.da_out}, but Segment List[{index}] is {indexed}"
+                            )
+
+        if hop_findings:
+            findings.extend(hop_findings)
+            record["status"] = FAIL
+            record["note"] = hop_findings[0]
+            statuses.append(FAIL)
+        else:
+            record["status"] = PASS
+            if hop.compression in ("NEXT-CSID", "REPLACE-CSID"):
+                record["note"] = (
+                    f"Segments Left held at {record['segments_left_out']} and the segment "
+                    "list was unchanged, as the compressed encoding requires"
+                )
+            else:
+                record["note"] = (
+                    f"Segments Left decremented {record['segments_left_in']} -> "
+                    f"{record['segments_left_out']} and the destination matches the "
+                    "segment it indexes"
+                )
+            statuses.append(PASS)
+
+        hops.append(record)
+
+    # A structural finding is a contradiction even where every hop was decided.
+    if findings:
+        statuses.append(FAIL)
+
+    if not hops:
+        status = INCOMPLETE
+        reason = (
+            "the experiment declares no hop past the headend, so no change in the "
+            "routing header could be read"
+        )
+    else:
+        status = worst(statuses)
+        encodings = _sorted_unique_text(
+            [h["encoding"] for h in hops if h.get("encoding") and h["encoding"] != "none"]
+        )
+        if encodings:
+            encoding_text = ", ".join(encodings)
+        else:
+            encoding_text = "uncompressed"
+
+        decided = 0
+        for record in hops:
+            if record["status"] == PASS:
+                decided = decided + 1
+
+        if findings:
+            reason = (
+                f"the routing header did not change as the {encoding_text} encoding "
+                f"requires: {findings[0]}"
+            )
+        elif status == PASS:
+            reason = (
+                f"the routing header changed as the {encoding_text} encoding requires at "
+                f"all {len(hops)} hop(s) past the headend"
+            )
+        else:
+            undecided = []
+            for record in hops:
+                if record["status"] != PASS:
+                    undecided.append(record["node"])
+            reason = (
+                f"{decided} of {len(hops)} hop(s) showed the header change the "
+                f"{encoding_text} encoding requires; the change at "
+                f"{', '.join(undecided)} could not be read, because header evidence was "
+                "not captured on both sides of the node"
+            )
+
+    return RuleResult("srh_evolution", status, reason, {
+        "hops": hops,
+        "contradictions": findings,
+    })
+
+
+def _sorted_unique_text(values):
+    """Unique values, sorted, preserving them as text."""
+    unique = []
+    for value in values:
+        if value not in unique:
+            unique.append(value)
+    unique.sort()
+    return unique
+
+
+# -- Rule 4: behaviour execution ---------------------------------------------
 
 def verify_behaviour_execution(experiment, journey, evidence):
     """Was each declared behaviour executed - not merely configured?
@@ -920,6 +1238,7 @@ def verify_experiment(experiment, evidence, accounted_carriers, locator_block):
         verify_destination_address(
             experiment, journey, evidence, accounted_carriers, locator_block
         ),
+        verify_srh_evolution(experiment, journey, evidence),
         verify_behaviour_execution(experiment, journey, evidence),
         verify_observation_coverage(experiment, journey, evidence),
         verify_evidence_completeness(experiment, journey, evidence),

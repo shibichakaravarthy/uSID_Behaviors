@@ -3,12 +3,17 @@
 This module maps declared programs to Stage 3 results; it never compares them.
 """
 
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-import yaml
 
-from report_loader import ReportLoadError, ReportSchemaError
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
+
+from common.documents import read_mapping  # noqa: E402
+from report_loader import ReportLoadError, ReportSchemaError  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -22,15 +27,12 @@ class PlannedProgram:
 
 
 def load_plan(path):
-    try:
-        document = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as error:
-        raise ReportLoadError("observation plan not found: " + str(path)) from error
-    except (OSError, yaml.YAMLError) as error:
-        raise ReportLoadError("observation plan cannot be read: " + str(path) + " (" + str(error) + ")") from error
-    if not isinstance(document, dict):
-        raise ReportSchemaError("observation plan root must be a mapping: " + str(path))
-    return document
+    return read_mapping(
+        path,
+        "observation plan",
+        error=ReportLoadError,
+        schema_error=ReportSchemaError,
+    )
 
 
 def _clean_text_tuple(values):

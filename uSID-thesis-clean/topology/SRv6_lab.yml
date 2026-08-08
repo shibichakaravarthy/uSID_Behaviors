@@ -12,7 +12,7 @@ topology:
     # =========================
     edge1:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -35,7 +35,7 @@ topology:
     # =========================
     edge4:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -57,7 +57,7 @@ topology:
     # =========================
     R2:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       cpu: 0.5
       memory: 256Mi
       sysctls:
@@ -68,15 +68,17 @@ topology:
       binds:
         - ../configs/SRv6/R2.conf:/etc/frr/frr.conf
         - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../deployment/srv6_bash/R2.sh:/bash/srv6_bash/R2.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/R2.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
 
     R3:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       cpu: 0.5
       memory: 256Mi
       sysctls:
@@ -97,7 +99,7 @@ topology:
 
     R7:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       cpu: 0.5
       memory: 256Mi
       sysctls:
@@ -108,8 +110,10 @@ topology:
       binds:
         - ../configs/SRv6/R7.conf:/etc/frr/frr.conf
         - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../deployment/srv6_bash/R7.sh:/bash/srv6_bash/R7.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/R7.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -119,7 +123,7 @@ topology:
     # =========================
     R1:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -138,7 +142,7 @@ topology:
 
     R4:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -147,15 +151,17 @@ topology:
       binds:
         - ../configs/SRv6/R4.conf:/etc/frr/frr.conf
         - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../deployment/srv6_bash/R4.sh:/bash/srv6_bash/R4.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/R4.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
 
     R5:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -164,15 +170,17 @@ topology:
       binds:
         - ../configs/SRv6/R5.conf:/etc/frr/frr.conf
         - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../deployment/srv6_bash/R5.sh:/bash/srv6_bash/R5.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/R5.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
 
     R6:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -181,15 +189,17 @@ topology:
       binds:
         - ../configs/SRv6/R6.conf:/etc/frr/frr.conf
         - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../deployment/srv6_bash/R6.sh:/bash/srv6_bash/R6.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/R6.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
 
     R8:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -208,7 +218,7 @@ topology:
 
     R9:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -217,8 +227,10 @@ topology:
       binds:
         - ../configs/SRv6/R9.conf:/etc/frr/frr.conf
         - ../configs/SRv6/daemons:/etc/frr/daemons
+        - ../deployment/srv6_bash/R9.sh:/bash/srv6_bash/R9.sh
       exec:
         - /usr/lib/frr/frrinit.sh start
+        - bash /bash/srv6_bash/R9.sh
       cap-add:
         - NET_ADMIN
         - SYS_ADMIN
@@ -231,7 +243,7 @@ topology:
 
     firewall:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -254,7 +266,7 @@ topology:
 
     ids1:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -330,7 +342,7 @@ topology:
     #==========================
     ce1:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"
@@ -347,7 +359,7 @@ topology:
 
     ce2:
       kind: linux
-      image: shibi/frr:10.6-thesis
+      image: frr-usid:10.6.0
       sysctls:
         net.ipv6.conf.all.seg6_enabled: "1"
         net.ipv6.conf.default.seg6_enabled: "1"

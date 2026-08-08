@@ -24,7 +24,7 @@ PING_COUNT = 20
 
 # Fixed axes per specification
 X_MIN, X_MAX = 1, PING_COUNT
-Y_MIN, Y_MAX = 0, 20  # Changed from 50 to 20 to fit the 5, 10, 15, 20 scale beautifully
+Y_MIN, Y_MAX = 0, 100  # Changed from 50 to 20 to fit the 5, 10, 15, 20 scale beautifully
 
 # ==========================================
 # 2. Ping Execution & Parsing

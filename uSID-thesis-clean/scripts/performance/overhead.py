@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 
+import argparse
 import csv
 import ipaddress
-import json
 import sys
 from pathlib import Path
+
+import yaml
 
 try:
     # pyrefly: ignore [missing-import]
@@ -21,183 +23,143 @@ except ImportError as e:
     sys.exit(1)
 
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-PHASE1_DIR = SCRIPT_DIR.parent / "phase1"
-DEFAULT_PLAN_PATH = PHASE1_DIR / "observation_plan.json"
-DEFAULT_CONFIG_DIR = PHASE1_DIR / "collected"
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "outputs"
-DEFAULT_CAPTURE_DIR = PHASE1_DIR / "results" / "observation_packets" / "pcaps"
+# The NEXT-CSID arithmetic lives in scripts/common/, shared with the stages.
+_SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_ROOT))
 
-# packet_capture.py sits beside this file; keep it importable however the
-# script is launched.
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+from common.usid import active_usid_in_block  # noqa: E402  (path bootstrap first)
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
+RUNS_DIR = REPO_ROOT / "runs"
+
+# The run directory is the unit this tool reads, exactly as run.sh writes it:
+#
+#   runs/<id>/observation_plan.yaml          the locator the carrier uses
+#   runs/<id>/evidence/evidence_package.yaml the journeys and their captures
+#   runs/<id>/evidence/pcaps/*.pcap          the frames measured here
+#
+# Overhead is a property of one observed run, so it is computed from that run's
+# own evidence and written back beside it rather than into a shared output
+# folder where two runs would overwrite each other.
+PLAN_NAME = "observation_plan.yaml"
+EVIDENCE_NAME = "evidence/evidence_package.yaml"
+OUTPUT_NAME = "overhead"
 
 
 # ==========================================
 # uSID decoding
 # ==========================================
-def load_usid_locator(config_dir=DEFAULT_CONFIG_DIR):
+def load_usid_locator(plan):
     """(block_network, node_len) for decoding the active uSID from a DA.
 
     The carrier is the locator block followed by fixed-width uSIDs; the active
-    one is the first uSID after the block. Read from the Phase 1 collected
-    config so it stays in step with the deployed locator.
+    one is the first uSID after the block. Read from the run's own observation
+    plan, so the decoding stays in step with the locator that run deployed.
     """
     block, node_len = None, 16
-    try:
-        experiment = json.loads((config_dir / "experiment.json").read_text(encoding="utf-8"))
-        if experiment.get("locator_block"):
-            block = ipaddress.IPv6Network(experiment["locator_block"], strict=False)
-    except (OSError, json.JSONDecodeError, ValueError):
-        pass
-    try:
-        routers = json.loads((config_dir / "routers.json").read_text(encoding="utf-8"))
-        for router in routers.values():
-            locator = router.get("locator") or {}
+    routing = (plan.get("environment") or {}).get("routing") or {}
+
+    locator_block = routing.get("locator_block")
+    if locator_block:
+        try:
+            block = ipaddress.IPv6Network(locator_block, strict=False)
+        except ValueError:
+            block = None
+
+    if routing.get("node_len"):
+        node_len = routing["node_len"]
+    else:
+        # Otherwise take it from the first router that declares one; every
+        # locator in a lab shares the geometry, so the first is representative.
+        for router in (routing.get("routers") or {}).values():
+            locator = (router or {}).get("locator") or {}
             if locator.get("node_len"):
                 node_len = locator["node_len"]
                 break
-    except (OSError, json.JSONDecodeError):
-        pass
+
     return block, node_len
 
 
-def active_usid(dst_addr, block, node_len):
-    """The leading uSID a carrier DA is steering on (e.g. '0007').
-
-    Returns None for a non-carrier address (a decapsulated native packet), so
-    the trace renders '-' there rather than a bogus uSID.
-    """
-    if not dst_addr or block is None:
-        return None
-    try:
-        addr = ipaddress.IPv6Address(dst_addr)
-    except ValueError:
-        return None
-    if addr not in block:
-        return None
-    shift = 128 - block.prefixlen - node_len
-    if shift < 0:
-        return None
-    usid = (int(addr) >> shift) & ((1 << node_len) - 1)
-    return f"{usid:0{node_len // 4}x}"
+# The leading uSID a carrier DA is steering on (e.g. '0007'), or None for a
+# non-carrier address such as a decapsulated native packet - so the trace renders
+# '-' there rather than a bogus uSID. Shared with the stages, so the uSID this
+# tool reports for a captured address is the one Stage 3 verified.
+active_usid = active_usid_in_block
 
 
 # ==========================================
 # 1. Configuration & Path Handling
 # ==========================================
-def load_observation_plan(plan_path):
-    """Loads the observation plan containing all configured journeys."""
-    with open(plan_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+def load_yaml_document(path):
+    """Read one of the run's YAML artefacts."""
+    with open(path, "r", encoding="utf-8") as handle:
+        return yaml.safe_load(handle)
 
 
-def derive_journeys_from_configs(config_dir=DEFAULT_CONFIG_DIR):
-    try:
-        # pyrefly: ignore [missing-import]
-        from packet_capture import generate_journeys, load_configs
-    except ImportError as e:
-        raise RuntimeError(
-            f"cannot import the journey planner from {SCRIPT_DIR}: {e}"
-        ) from e
+def latest_run(runs_dir=RUNS_DIR):
+    """The most recent run directory, or None if none has been recorded.
 
-    return generate_journeys(load_configs(config_dir))
-
-
-def iter_journeys(plan):
-    """Accept both legacy dict-based plans and list-based plans."""
-    journeys = plan.get("journeys", [])
-
-    if isinstance(journeys, dict):
-        normalized = []
-        for journey_id, journey in journeys.items():
-            entry = dict(journey)
-            entry.setdefault("id", journey_id)
-            normalized.append(entry)
-        return normalized
-
-    if isinstance(journeys, list):
-        return journeys
-
-    raise TypeError("Observation plan 'journeys' must be a list or dict.")
-
-
-def expand_capture_points(journey_plan):
+    run.sh names runs `YYYY-MM-DD_NNN-<mode>`, which sorts chronologically as a
+    string, so the last name is the newest run.
     """
-    Convert capture_points-only plans into the node entries this script uses.
+    if not runs_dir.is_dir():
+        return None
+    candidates = [
+        path for path in sorted(runs_dir.iterdir())
+        if path.is_dir() and (path / EVIDENCE_NAME).exists()
+    ]
+    return candidates[-1] if candidates else None
+
+
+def iter_journeys(evidence):
+    """The journeys Stage 2 recorded, as a list."""
+    journeys = evidence.get("journeys") or []
+    if not isinstance(journeys, list):
+        raise TypeError("evidence package 'journeys' must be a list")
+    return journeys
+
+
+def journey_nodes(evidence):
+    """The capture points to read, taken from the evidence package.
+
+    Stage 2 already recorded which node and interface every pcap came from, so
+    the capture points are read rather than reconstructed from a filename
+    convention. A capture whose file was never created is skipped here: a point
+    that produced no file is Stage 3's business, and an overhead figure should
+    not depend on guessing what an absent capture would have held.
+
+    Captures are recorded per interface rather than per direction, so each entry
+    carries both directions - which is what an overhead measurement wants, since
+    it compares the same frame arriving and leaving.
     """
     nodes = []
-    for capture_point in journey_plan.get("capture_points", []):
-        node_name = capture_point["node"]
-        for interface in capture_point.get("ingress_interfaces", []):
-            nodes.append(
-                {
-                    "name": node_name,
-                    "interface": interface,
-                    "direction": "IN",
-                    "pcap": f"pcaps/{node_name}_{interface}_in.pcap",
-                }
-            )
-        for interface in capture_point.get("egress_interfaces", []):
-            nodes.append(
-                {
-                    "name": node_name,
-                    "interface": interface,
-                    "direction": "OUT",
-                    "pcap": f"pcaps/{node_name}_{interface}_out.pcap",
-                }
-            )
+    for capture in evidence.get("captures") or []:
+        if not capture.get("file_created"):
+            continue
+        nodes.append(
+            {
+                "name": capture["node"],
+                "interface": capture["interface"],
+                "direction": "BOTH",
+                "pcap": capture["file"],
+            }
+        )
     return nodes
 
 
-def normalize_node_entry(node):
-    entry = dict(node)
-    name = entry["name"]
-    interface = entry["interface"]
-    entry.setdefault("direction", "BOTH")
-    entry.setdefault("pcap", str(DEFAULT_CAPTURE_DIR / f"{name}_{interface}.pcap"))
-    return entry
+def resolve_pcap_path(pcap_file, evidence_path):
+    """Resolve a capture's recorded path against the run's evidence directory.
 
-
-def journey_nodes(journey_plan):
-    """Return the capture entries regardless of which plan schema is present."""
-    nodes = journey_plan.get("nodes")
-    if nodes:
-        return [normalize_node_entry(node) for node in nodes]
-    return expand_capture_points(journey_plan)
-
-
-def resolve_pcap_path(pcap_file, plan_path):
-    """
-    Resolve packet captures from the fixed packet-capture output directory.
+    The evidence package stores `pcaps/<node>_<interface>.pcap`, relative to the
+    directory the package itself sits in, so the run stays movable: copy the run
+    directory anywhere and the captures still resolve.
     """
     pcap_path = Path(pcap_file)
-    plan_dir = Path(plan_path).resolve().parent
-
-    candidates = []
     if pcap_path.is_absolute():
-        candidates.append(pcap_path)
-    else:
-        candidates.extend(
-            [
-                Path.cwd() / pcap_path,
-                plan_dir / pcap_path,
-                SCRIPT_DIR / pcap_path,
-            ]
-        )
-
-    for candidate in candidates:
-        if candidate.exists():
-            return candidate, False
-
-    stem = pcap_path.stem
-    stem_without_direction = stem.removesuffix("_in").removesuffix("_out")
-    packet_capture_candidate = DEFAULT_CAPTURE_DIR / f"{stem_without_direction}.pcap"
-    if packet_capture_candidate.exists():
-        return packet_capture_candidate, True
-
-    return (candidates[1] if len(candidates) > 1 else pcap_path), False
+        return pcap_path
+    return Path(evidence_path).resolve().parent / pcap_path
 
 
 # ==========================================
@@ -264,22 +226,20 @@ def extract_packet_fields(packet, packet_number, node_name, interface, direction
     return record
 
 
-def process_journey(journey_plan, plan_path):
+def process_journey(journey_plan, capture_points, evidence_path):
     """
     Processes all PCAPs for a single journey and returns the raw observations.
     """
     journey_id = journey_plan["id"]
     raw_observations = []
 
-    for capture_point in journey_nodes(journey_plan):
+    for capture_point in capture_points:
         node_name = capture_point["name"]
         interface = capture_point["interface"]
         direction = capture_point["direction"]
-        pcap_file, used_fallback = resolve_pcap_path(capture_point["pcap"], plan_path)
+        pcap_file = resolve_pcap_path(capture_point["pcap"], evidence_path)
 
         print(f"  -> Reading capture: {node_name} | {interface} | {direction}...")
-        if used_fallback:
-            print(f"     Using archived interface capture: {pcap_file}")
 
         try:
             packets = rdpcap(str(pcap_file))
@@ -413,52 +373,84 @@ def save_packet_trace(packet_trace, journey_id, output_path, locator=(None, 16))
 # Main Execution Entry Point
 # ==========================================
 def main():
-    plan_file = DEFAULT_PLAN_PATH
+    parser = argparse.ArgumentParser(
+        description="Measure SRv6/uSID header overhead from a recorded run's captures.",
+        epilog="With no arguments, reads the most recent directory under runs/.",
+    )
+    parser.add_argument(
+        "-r", "--run", type=Path, default=None,
+        help="run directory to read (default: the most recent under runs/)",
+    )
+    parser.add_argument(
+        "-o", "--output-dir", type=Path, default=None,
+        help=f"where to write the tables (default: <run>/{OUTPUT_NAME}/)",
+    )
+    args = parser.parse_args()
+
+    run_dir = args.run or latest_run()
+    if run_dir is None:
+        print(f"Error: no run found under {RUNS_DIR}. Run ./run.sh first.",
+              file=sys.stderr)
+        return 1
+    if not run_dir.is_dir():
+        print(f"Error: run directory not found: {run_dir}", file=sys.stderr)
+        return 1
+
+    plan_file = run_dir / PLAN_NAME
+    evidence_file = run_dir / EVIDENCE_NAME
+    for required in (plan_file, evidence_file):
+        if not required.exists():
+            print(f"Error: {required} not found; this is not a complete run "
+                  "directory.", file=sys.stderr)
+            return 1
 
     try:
-        if plan_file.exists():
-            journeys = iter_journeys(load_observation_plan(plan_file))
-        else:
-            if not DEFAULT_CONFIG_DIR.is_dir():
-                print(
-                    f"Error: {DEFAULT_CONFIG_DIR} not found. "
-                    "Run info_collector.py first."
-                )
-                return 1
-            journeys = derive_journeys_from_configs()
-    except (TypeError, RuntimeError, OSError, json.JSONDecodeError) as e:
-        print(f"Error: {e}")
+        plan = load_yaml_document(plan_file)
+        evidence = load_yaml_document(evidence_file)
+        journeys = iter_journeys(evidence)
+        capture_points = journey_nodes(evidence)
+    except (TypeError, OSError, yaml.YAMLError) as e:
+        print(f"Error: {e}", file=sys.stderr)
         return 1
 
     if not journeys:
-        print("Error: No 'journeys' found in observation plan.")
+        print("Error: the evidence package records no journeys.", file=sys.stderr)
         return 1
+    if not capture_points:
+        print("Error: the evidence package records no captures with a pcap file.",
+              file=sys.stderr)
+        return 1
+
+    output_dir = args.output_dir or (run_dir / OUTPUT_NAME)
 
     # Fresh outputs each run: clear artifacts from earlier policies/journeys so
     # a stale file from a since-removed journey can't linger as "unchanged".
-    DEFAULT_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for stale in DEFAULT_OUTPUT_DIR.glob("*"):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for stale in output_dir.glob("*"):
         if stale.is_file():
             stale.unlink()
 
-    locator = load_usid_locator()
+    locator = load_usid_locator(plan)
+    print(f"run      : {run_dir}")
+    print(f"locator  : {locator[0]} (node_len {locator[1]})")
+    print(f"captures : {len(capture_points)}")
 
     for journey_plan in journeys:
         journey_id = journey_plan["id"]
         print(f"\nProcessing Journey: {journey_id}")
 
-        raw_observations = process_journey(journey_plan, plan_file)
+        raw_observations = process_journey(journey_plan, capture_points, evidence_file)
 
-        save_raw_csv(raw_observations, DEFAULT_OUTPUT_DIR / f"{journey_id}_raw.csv")
-        save_raw_txt(raw_observations, DEFAULT_OUTPUT_DIR / f"{journey_id}_raw.txt")
+        save_raw_csv(raw_observations, output_dir / f"{journey_id}_raw.csv")
+        save_raw_txt(raw_observations, output_dir / f"{journey_id}_raw.txt")
         print(f"  -> Extracted {len(raw_observations)} raw observations.")
 
         packet_trace = correlate_packets(raw_observations)
-        save_packet_trace(packet_trace, journey_id, DEFAULT_OUTPUT_DIR / f"{journey_id}_trace.txt", locator)
+        save_packet_trace(packet_trace, journey_id, output_dir / f"{journey_id}_trace.txt", locator)
         print(f"  -> Successfully generated trace for {len(packet_trace)} distinct packets.")
         print("-" * 50)
 
-    print(f"\nObservation complete. Outputs written to {DEFAULT_OUTPUT_DIR}.")
+    print(f"\nObservation complete. Outputs written to {output_dir}.")
     return 0
 
 

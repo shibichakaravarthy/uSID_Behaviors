@@ -3,17 +3,36 @@
 apply_fiber_model.py — Compute and apply fiber-optic link impairments
 =====================================================================
 
-Reads the `fiber_model` section from uSID.yml and applies physically-
-derived tc impairments to every data-plane link in the running
-containerlab topology.
+Applies physically-derived tc impairments to every data-plane link in the
+running containerlab topology.
+
+This file is the single source of truth for the impairment model. Every
+tunable — propagation constant, route factor, per-tier jitter and loss,
+quality profiles, and the per-link distance/tier/quality table — lives in
+the MODEL section below. uSID.yml is read only for the topology itself:
+which nodes exist, which of them are Linux bridges, and which endpoints
+are actually wired. Nothing about impairments is stored there, so the
+model cannot drift out of sync with the code that consumes it.
 
 tc qdisc stack (per interface), egress only:
 
-    netem (root)  — propagation delay, jitter, packet loss
+    netem (root, handle 1:)  — propagation delay, jitter, packet loss
+      └── pfifo (parent 1:1) — suppresses jitter-induced reordering
 
-Bandwidth rate-limiting (tbf) is intentionally omitted so that
-containerlab's virtual links run at wire speed and only fiber impairments
-(delay, jitter, loss) are modeled.
+The child pfifo matters. netem's internal queue is a tfifo, which orders
+packets by their scheduled send time, so a packet that draws a small
+jitter value can overtake one that drew a large value — netem reorders
+whenever jitter is non-zero. Reordering triggers spurious TCP fast
+retransmits and would be recorded as a property of the modeled link when
+it is really an artifact of the emulator. Replacing the internal tfifo
+with a plain pfifo keeps packets in transmission order, as documented in
+tc-netem(8).
+
+Bandwidth rate-limiting is intentionally omitted so that containerlab's
+virtual links run at wire speed and only fiber impairments (delay,
+jitter, loss) are modeled. THREAT TO VALIDITY: throughput measured in
+this lab characterizes the emulator plus the delay/loss model, not any
+modeled optical capacity.
 
 Kernel requirement
 ------------------
@@ -37,18 +56,61 @@ Modeling decisions
 * Router-to-router transit links are shaped on BOTH ends' egress, so
   each direction is covered by the sending router's outbound qdisc.
 
-Distance tiers (one-way propagation at 4.9 µs/km):
+Impairment model
+----------------
+Delay is the only quantity derived from link length. Jitter and loss are
+per-link properties of the equipment and the link's condition, not
+functions of distance:
 
-    access   2–10 km       0.010–0.049 ms
-    metro    20–45 km      0.098–0.221 ms
-    core     800–1200 km   3.92–5.88 ms
-    wan      1500–2000 km  7.35–9.80 ms
+    fiber_km = distance_km (geographic) x route_factor
+    delay    = fiber_km x propagation_us_per_km
+    jitter   = tier_jitter_us[tier] x quality.jitter_multiplier
+    loss     = tier_loss_pct[tier]  x quality.loss_multiplier
 
-Core spans are continental long-haul so that spine selection is
-measurable: R1→R4 RTT is ~16.2 ms via the premium spine (R7), ~18.1 ms
-via the normal spine (R2) and ~22.5 ms via the degraded spine (R3).
-Those 1.9–6.3 ms separations sit well clear of the ~0.5 ms scheduling
-noise floor of the virtual links.
+Propagation delay is deterministic — a longer span does not make transit
+time more variable — so scaling jitter by delay had no physical basis.
+Real IPDV comes from queueing and scheduling at each router, which is why
+carrier SLAs quote jitter as a distance-independent figure (NTT: <=250 us
+average backbone jitter; Cogent: <=1 ms). Likewise, post-FEC BER on
+SMF-28 is ~1e-12, so fiber contributes essentially no packet loss;
+observed IP loss is congestion discards and equipment condition, both
+per-link. Each table in the MODEL section carries its own sourcing.
+
+Distance tiers (geographic km; one-way propagation at 4.9 us/km after a
+1.30 route factor, i.e. 6.37 us per geographic km):
+
+    access     2-10 km      0.013-0.064 ms
+    metro     20-45 km      0.127-0.287 ms
+    core     440-750 km     2.80-4.78 ms
+    wan      560-700 km     3.57-4.46 ms
+
+Core spans are sized on real continental city pairs so that transit-plane
+selection is measurable. A leaf->spine->leaf traversal costs 5.7 ms
+(R7, premium), 7.5 ms (R2, normal) or 9.4 ms (R3, degraded) one-way.
+End-to-end client->server RTT runs 20.6 ms on the all-premium route to
+30.0 ms on the fully degraded one:
+
+    spine   exit    core+wan km     RTT
+    R7      R8         1450       20.6 ms
+    R7      R6         1610       22.6 ms
+    R2      R8         1740       24.3 ms
+    R2      R6         1890       26.2 ms
+    R3      R8         2035       28.1 ms
+    R3      R6         2185       30.0 ms
+
+The six paths are separated by at least 1.66 ms -- over 3x the ~0.5 ms
+scheduling noise floor of the virtual links and ~3.4x the 0.38-0.49 ms
+accumulated round-trip jitter, so a path is identifiable from a single
+probe rather than only in aggregate.
+
+Two sizing properties are worth preserving if the distances are ever
+retuned. First, path separation depends only on the DIFFERENCES between
+spans, so the whole core/WAN block can be shifted up or down to move the
+RTT band without touching the margins; a common SCALE factor would shrink
+them proportionally. Second, the ~145 km step between spines and the
+140 km delta between the two WAN exits are deliberately near-equal, which
+makes the exits interleave the spines and yields six evenly-spaced RTTs
+instead of three tight pairs.
 
 Usage:
     python3 apply_fiber_model.py              # apply to running lab
@@ -65,10 +127,16 @@ import subprocess
 import sys
 from collections import namedtuple
 from pathlib import Path
+from typing import NamedTuple
 
 import yaml
 
 # ── Paths ──────────────────────────────────────────────────────────────────
+# The LINKS table below is written against the uSID topology. Pointing these
+# at another lab needs a matching LINKS table too — otherwise every endpoint
+# fails the topology cross-check and nothing gets shaped. ("IPv6 only.yml"
+# still carries its own legacy in-YAML fiber_model, which this script no
+# longer reads.)
 SCRIPT_DIR = Path(__file__).resolve().parent
 #TOPOLOGY_FILE = SCRIPT_DIR / "IPv6 only.yml"
 TOPOLOGY_FILE = SCRIPT_DIR / "uSID.yml"
@@ -79,6 +147,237 @@ LAB_NAME = "uSID-lab"
 # Used only if bridge detection finds nothing in the topology (e.g. the
 # switch nodes stopped declaring their bridge in `exec`).
 SWITCH_FALLBACK = {"sw1", "sw2"}
+
+# netem's loss RNG is a u32 fraction of 2^32, so any value below ~2.33e-8 %
+# quantises to zero. Below this we omit the loss clause entirely rather than
+# install a `loss 0.0%` no-op that still reads as "lossy" in `tc qdisc show`.
+NETEM_LOSS_RESOLUTION_PCT = 2.4e-8
+
+# Distributions netem can be asked for. `normal` ships with every iproute2
+# install; `paretonormal` needs /usr/lib/tc/paretonormal.dist, which some
+# slim container images omit — apply_tc falls back automatically.
+KNOWN_DISTRIBUTIONS = ("uniform", "normal", "pareto", "paretonormal")
+DEFAULT_DISTRIBUTION = "normal"
+
+
+# ============================================================================
+# ██  MODEL — every impairment tunable lives below this line  ███████████████
+# ============================================================================
+
+# ── Propagation ─────────────────────────────────────────────────────────────
+# Group velocity in the fibre core: c / n = 299792 / 1.468 = 204 218 km/s
+# → 4.897 µs/km. Rounded to the figure carriers quote.
+FIBER_TYPE = "SMF-28"
+REFRACTIVE_INDEX = 1.468
+PROPAGATION_US_PER_KM = 4.9
+
+# Installed fibre / geographic distance. Cable follows rights-of-way (rail,
+# motorway, power) and carries slack at every splice enclosure, so the glass
+# is always longer than the map. Measured inflation over line-of-sight ranges
+# from 1.20 (InterTubes median) to 1.57 (ESnet) — arXiv:1811.10737. 1.30 is a
+# conservative mid-range value. A LINKS entry may override it per span.
+ROUTE_FACTOR = 1.30
+# ⇒ effective 6.37 µs per geographic km.
+
+# ── Jitter (IPDV), µs, one-way, per link ────────────────────────────────────
+# Distance-independent, per the rationale in the module docstring. The figure
+# is the netem delay standard deviation contributed by the equipment at the
+# two ends of the span:
+#   access — GPON/aggregation scheduling; the most variable segment
+#   metro  — aggregation routers, moderate statistical multiplexing
+#   core   — high-speed backbone LSRs, deep buffers barely engaged
+#   wan    — long-haul, more shared capacity and more transit hops
+#   sfc    — service functions (firewall/IDS) do per-packet inspection;
+#            processing variance dominates anything the link itself adds
+# Sanity: netem draws independently per link, so variances add. The 12-hop
+# one-way path accumulates σ ≈ √(4·100² + 5·60² + 150² + 2·30² + 80²)
+# ≈ 298 µs, i.e. 0.38–0.49 ms round-trip depending on route — ~1.6 % of RTT,
+# in line with NTT's ≤250 µs and Cogent's ≤1 ms backbone commitments.
+TIER_JITTER_US = {
+    "access": 100,
+    "metro":   60,
+    "core":    30,
+    "wan":     80,
+    "sfc":    150,
+}
+
+# ── Packet loss, percent, per link ──────────────────────────────────────────
+# Also distance-independent. Post-FEC BER on carrier SMF-28 is ~1e-12, so the
+# glass loses essentially nothing; measured IP loss is congestion discard,
+# reconvergence and marginal optics. These baselines put the full round-trip
+# path at 0.014–0.019 % — an order below the 0.1 % monthly ceiling that NTT
+# and Cogent commit to and that ITU-T Y.1541 Class 0 sets as its IPLR bound.
+#
+# THREAT TO VALIDITY: by the Mathis relation, BW ≈ MSS / (RTT·√p), a single
+# TCP flow at 25 ms RTT and p = 1.8e-4 tops out near 34 Mbit/s regardless of
+# link speed. Loss and delay both move throughput, so a path-selection
+# experiment should be run against the delay-only control (--no-loss) and
+# sweep loss deliberately with --loss-scale.
+TIER_LOSS_PCT = {
+    "access": 0.0010,
+    "metro":  0.0005,
+    "core":   0.0001,
+    "wan":    0.0005,
+    "sfc":    0.0020,
+}
+
+# Real loss is bursty, not Bernoulli. netem's correlation parameter is a cheap
+# first-order model of that (25 % ≈ mildly clustered drops); `loss gemodel` is
+# the calibrated alternative if the burst structure itself matters.
+LOSS_CORRELATION_PCT = 25
+
+# netem backlog, packets. Must exceed the in-flight window of the longest
+# span or netem itself becomes the bottleneck: the worst link here is 740 km
+# ≈ 4.7 ms, which at ~10 Gbit/s wire speed holds ~4 000 full-size packets.
+# 20 000 leaves headroom for parallel iperf streams.
+QUEUE_LIMIT_PKTS = 20000
+
+# ── Quality profiles ────────────────────────────────────────────────────────
+# Multipliers on the per-tier baselines above. Quality describes the CONDITION
+# of a span (optics, splices, how contended it is), which is what moves jitter
+# and loss; it deliberately does not touch delay, since a badly spliced fibre
+# is not a longer one. Delay differentiation comes from distance alone.
+QUALITY_PROFILES = {
+    "premium": {
+        "jitter_multiplier": 0.5,     # newer optics, lightly loaded
+        "loss_multiplier":   0.0,     # modelled as genuinely lossless
+        "description": "Premium fiber, well-maintained, low noise",
+    },
+    "normal": {
+        "jitter_multiplier": 1.0,     # tier baseline
+        "loss_multiplier":   1.0,
+        "description": "Standard fiber, typical conditions",
+    },
+    "degraded": {
+        "jitter_multiplier": 2.5,     # contended, marginal optics
+        "loss_multiplier":   4.0,
+        # Queue-driven delay is heavy-tailed, not Gaussian: most packets sail
+        # through and a tail sits behind a transient queue. paretonormal
+        # reproduces that shape; apply_tc falls back to `normal` if the
+        # container image ships no paretonormal.dist.
+        "delay_distribution": "paretonormal",
+        "description": "Aged fiber, sub-optimal splicing, higher attenuation",
+    },
+}
+
+# ── Modelled optical capacity, Gbit/s, per tier ─────────────────────────────
+# Reference only — this script does NOT rate-limit (see the docstring).
+TIER_CAPACITY_GBPS = {
+    "access":   1,
+    "metro":   10,
+    "core":   100,
+    "wan":     10,
+    "sfc":     10,
+}
+
+
+# ── Physical link table ─────────────────────────────────────────────────────
+# One entry per data-plane link. Endpoints must match uSID.yml's
+# topology.links exactly; validate_model() warns about any that do not.
+# `km` is the GEOGRAPHIC (line-of-sight) span — ROUTE_FACTOR turns it into
+# installed fibre. `route_factor` overrides the global value for one span.
+#
+# Both directions of a link share the same physical cable, so impairments are
+# applied symmetrically (on both ends' egress, except through a bridge).
+
+class Link(NamedTuple):
+    a: str                     # "node:iface"
+    b: str                     # "node:iface"
+    km: float                  # geographic distance
+    tier: str                  # access | metro | core | wan | sfc
+    quality: str = "normal"    # premium | normal | degraded
+    route_factor: float = None  # per-span override of ROUTE_FACTOR
+
+
+LINKS = [
+    # ── ACCESS: Client/Host ↔ Switch ↔ CE ───────────────────────────────────
+
+    # Site A: clients → sw1 → ce1
+    Link("client1:eth1",   "sw1:eth1",           5,  "access"),
+    Link("client2:eth1",   "sw1:eth2",           3,  "access"),
+    Link("client3:eth1",   "sw1:eth3",           8,  "access"),
+    Link("sw1:eth4",       "ce1:eth1",          10,  "access"),
+
+    # Site B: servers → sw2 → ce2
+    Link("sw2:eth2",       "webserver:eth1",     2,  "access", "premium"),
+    Link("sw2:eth3",       "backup-server:eth1", 4,  "access"),
+    Link("sw2:eth4",       "cloudserver:eth1",   6,  "access"),
+    Link("ce2:eth1",       "sw2:eth1",          10,  "access"),
+
+    # ── METRO: CE ↔ Edge, Edge ↔ IDS, IDS ↔ Leaf ────────────────────────────
+
+    # Ingress path A: ce1 → edge1 → ids1 → R1/R4
+    Link("ce1:eth2",       "edge1:eth1",        30,  "metro"),
+    Link("edge1:eth2",     "ids1:eth1",         20,  "metro"),
+    Link("ids1:eth2",      "R1:eth1",           40,  "metro", "premium"),
+    Link("ids1:eth3",      "R4:eth1",           45,  "metro"),
+
+    # Egress path D: firewall → edge4 → ce2
+    Link("firewall:eth3",  "edge4:eth1",        20,  "sfc"),
+    Link("edge4:eth2",     "ce2:eth2",          30,  "metro"),
+
+    # ── CORE: Leaf ↔ Spine (Clos fabric) ────────────────────────────────────
+    # Path diversity — three spines, three latency classes:
+    #   R7 ≈ 450 km/leg, premium  → "fast spine"
+    #   R2 ≈ 595 km/leg, normal   → baseline
+    #   R3 ≈ 740 km/leg, degraded → "slow spine"
+    #
+    # These are real continental-scale spans, sized to the RTT budget in the
+    # module docstring: a leaf→spine→leaf traversal costs 5.7 ms (R7), 7.5 ms
+    # (R2) or 9.4 ms (R3) one-way, giving ~3.7 ms RTT between adjacent spine
+    # choices. Comparable real pairs at these lengths:
+    #   ~450 km Frankfurt–Paris   ~595 km London–Frankfurt
+    #   ~740 km Frankfurt–Milan
+
+    # R1 (leaf) → spines
+    Link("R1:eth2",        "R2:eth1",          590,  "core"),
+    Link("R1:eth3",        "R3:eth1",          740,  "core", "degraded"),
+    Link("R1:eth4",        "R7:eth1",          450,  "core", "premium"),
+
+    # R4 (leaf) → spines
+    Link("R4:eth2",        "R2:eth2",          600,  "core"),
+    Link("R4:eth3",        "R3:eth2",          750,  "core", "degraded"),
+    Link("R4:eth4",        "R7:eth2",          460,  "core", "premium"),
+
+    # R5 (leaf) → spines
+    Link("R5:eth1",        "R2:eth3",          580,  "core"),
+    # ANOMALY (carried over from the original model, not a typo introduced
+    # here): every other R3 leg is `degraded`, this one is `normal`. R5 is
+    # not on the measured client→server path, so it does not affect the RTT
+    # budget — but if R3 is meant to be uniformly the slow spine, change it.
+    Link("R5:eth2",        "R3:eth3",          730,  "core"),
+    Link("R5:eth3",        "R7:eth3",          445,  "core", "premium"),
+
+    # R6 (leaf) → spines
+    Link("R6:eth1",        "R2:eth4",          600,  "core"),
+    Link("R6:eth2",        "R3:eth4",          745,  "core", "degraded"),
+    Link("R6:eth3",        "R7:eth4",          460,  "core", "premium"),
+
+    # R8 (leaf) → spines
+    Link("R8:eth1",        "R2:eth5",          590,  "core"),
+    Link("R8:eth2",        "R3:eth5",          735,  "core", "degraded"),
+    Link("R8:eth3",        "R7:eth5",          440,  "core", "premium"),
+
+    # R9 (leaf) → spines
+    Link("R9:eth1",        "R2:eth6",          610,  "core"),
+    Link("R9:eth2",        "R3:eth6",          750,  "core", "degraded"),
+    Link("R9:eth3",        "R7:eth6",          455,  "core", "premium"),
+
+    # ── WAN: Leaf ↔ Firewall (cross-region) ─────────────────────────────────
+    # The cross-region hop to the security zone. Longer than a core span and
+    # on leased rather than owned capacity, hence the wan tier's higher jitter
+    # and loss baselines.
+    #   R8→FW = 560 km, normal   → preferred exit (3.57 ms one-way)
+    #   R6→FW = 700 km, degraded → backup exit    (4.46 ms one-way)
+    # The 140 km delta is the interleaving offset described in the docstring.
+
+    Link("R6:eth4",        "firewall:eth1",    700,  "wan", "degraded"),
+    Link("R8:eth4",        "firewall:eth2",    560,  "wan"),
+]
+
+# ============================================================================
+# ██  END MODEL  ████████████████████████████████████████████████████████████
+# ============================================================================
 
 # ── Logging ────────────────────────────────────────────────────────────────
 # Log to stdout, line-buffered, so warnings interleave in order with the
@@ -117,34 +416,39 @@ NETEM_MISSING_HINT = f"""
   re-run this script.
 """
 
-# Model bundle: everything parsed out of uSID.yml in one pass.
-Model = namedtuple("Model", "defaults profiles links switches endpoints")
+# What we need from uSID.yml. The impairment model is not part of it — only
+# the facts about the topology that the model cannot know on its own.
+Model = namedtuple("Model", "links switches endpoints")
 
 
 # ============================================================================
-# Topology / fiber model loader
+# Topology loader
 # ============================================================================
 
 def load_model(path=TOPOLOGY_FILE):
-    """Parse uSID.yml once and return the whole model bundle."""
-    with open(path, encoding="utf-8") as f:
-        docs = [d for d in yaml.safe_load_all(f) if d]
+    """Pair the built-in LINKS table with the topology facts from uSID.yml.
 
-    full = next((d for d in docs if "fiber_model" in d), {})
-    db = full.get("fiber_model", {})
-    if not db:
-        log.error("No 'fiber_model' section found in %s", path)
+    uSID.yml supplies only which nodes are bridges (never shaped) and which
+    endpoints are really wired (so a typo in LINKS is caught). If it cannot
+    be read, the model is still complete — we just lose those two checks.
+    """
+    if not LINKS:
+        log.error("LINKS table is empty — nothing to shape")
         sys.exit(1)
 
-    links = db.get("links", [])
-    if not links:
-        log.error("No links found in %s", path)
-        sys.exit(1)
+    try:
+        with open(path, encoding="utf-8") as f:
+            docs = [d for d in yaml.safe_load_all(f) if d]
+    except (OSError, yaml.YAMLError) as e:
+        log.warning(
+            "could not read topology %s (%s) — falling back to switch list %s "
+            "and skipping endpoint validation",
+            path.name, e, sorted(SWITCH_FALLBACK),
+        )
+        return Model(links=LINKS, switches=set(SWITCH_FALLBACK), endpoints=set())
 
     return Model(
-        defaults=db.get("defaults", {}),
-        profiles=db.get("quality_profiles", {}),
-        links=links,
+        links=LINKS,
         switches=detect_switches(docs),
         endpoints=topology_endpoints(docs),
     )
@@ -201,39 +505,75 @@ def topology_endpoints(docs):
 
 
 def validate_model(model):
-    """Fail fast on malformed links before any container is touched."""
+    """Fail fast on a malformed LINKS table before any container is touched.
+
+    Everything here is a self-check on the MODEL section: a tier with no
+    jitter/loss entry, an unknown quality name, a duplicated or unwired
+    endpoint. These are edit-time mistakes, so catching them costs nothing
+    and beats discovering a silently unshaped link mid-experiment.
+    """
     errors = []
+    seen_ifaces = {}
 
     for link in model.links:
-        eps = link.get("endpoints") or []
-        label = " ↔ ".join(eps) if eps else repr(link)
+        label = f"{link.a} ↔ {link.b}"
 
-        if len(eps) != 2:
-            errors.append(f"link {label}: expected 2 endpoints, got {len(eps)}")
-            continue
+        for ep in (link.a, link.b):
+            if ep.count(":") != 1 or not all(ep.split(":")):
+                errors.append(f"link {label}: malformed endpoint '{ep}'")
 
-        if "distance_km" not in link:
-            errors.append(f"link {label}: missing distance_km")
-        if "tier" not in link:
-            errors.append(f"link {label}: missing tier")
+        if not isinstance(link.km, (int, float)) or link.km <= 0:
+            errors.append(f"link {label}: distance must be positive, got {link.km!r}")
 
-        quality = link.get("quality", "normal")
-        if quality not in model.profiles:
-            valid = ", ".join(sorted(model.profiles)) or "<none defined>"
+        if link.quality not in QUALITY_PROFILES:
+            valid = ", ".join(sorted(QUALITY_PROFILES))
             errors.append(
-                f"link {label}: unknown quality '{quality}' (valid: {valid})"
+                f"link {label}: unknown quality '{link.quality}' (valid: {valid})"
             )
 
+        # Jitter and loss come from per-tier baselines, so a tier with no entry
+        # has no sane fallback — it would quietly misreport the link.
+        if link.tier not in TIER_JITTER_US:
+            errors.append(
+                f"link {label}: tier '{link.tier}' has no TIER_JITTER_US entry"
+            )
+        if link.tier not in TIER_LOSS_PCT:
+            errors.append(
+                f"link {label}: tier '{link.tier}' has no TIER_LOSS_PCT entry"
+            )
+
+        # Two entries claiming the same interface means the second `tc qdisc
+        # add` silently replaces the first, so one of the two spans is not
+        # modelled at all.
+        for ep in (link.a, link.b):
+            if ep in seen_ifaces:
+                errors.append(
+                    f"link {label}: endpoint '{ep}' already used by "
+                    f"{seen_ifaces[ep]}"
+                )
+            else:
+                seen_ifaces[ep] = label
+
         # A typo'd interface silently leaves a real link unshaped, so warn
-        # loudly — but don't abort, since the fiber model may legitimately
-        # describe links a variant topology omits.
+        # loudly — but don't abort, since the model may legitimately describe
+        # links a variant topology omits.
         if model.endpoints:
-            for ep in eps:
+            for ep in (link.a, link.b):
                 if ep not in model.endpoints:
                     log.warning(
                         "link %s: endpoint '%s' is not in topology.links "
                         "— that interface will not be shaped", label, ep,
                     )
+
+    # The reverse check: a wired link nobody models runs at zero delay, which
+    # is far more misleading than a slightly wrong delay.
+    if model.endpoints:
+        unmodelled = sorted(model.endpoints - set(seen_ifaces))
+        if unmodelled:
+            log.warning(
+                "%d topology endpoint(s) have no LINKS entry and will run "
+                "unimpaired: %s", len(unmodelled), ", ".join(unmodelled),
+            )
 
     if errors:
         for e in errors:
@@ -245,49 +585,81 @@ def validate_model(model):
 # Impairment calculator — physics-based
 # ============================================================================
 
-def compute_impairments(link, defaults, profiles):
+def compute_impairments(link, loss_scale=1.0):
     """
-    Compute tc parameters for a single link from its physical properties.
+    Compute tc parameters for a single Link from its physical properties.
+
+    Only delay is derived from length. Jitter and loss are per-link
+    properties of the tier (what equipment sits at each end) scaled by the
+    quality class (what condition the link is in). The MODEL section above
+    carries the justification and source figures for every table used here.
+
+    `loss_scale` multiplies the modelled loss so that loss sensitivity can
+    be swept without editing the model. 0.0 disables loss entirely, which
+    is the right control for a delay-only path-selection experiment.
 
     Returns dict:
         {
-            "delay_ms":   float,    # one-way propagation delay
-            "jitter_ms":  float,    # standard deviation of delay
-            "loss_pct":   float,    # packet loss percentage
-            "limit_pkts": int,      # netem backlog limit
-            "quality":    str,
+            "distance_km":  float,  # geographic, as declared
+            "fiber_km":     float,  # installed fibre after route factor
+            "delay_ms":     float,  # one-way propagation delay
+            "jitter_ms":    float,  # delay standard deviation
+            "loss_pct":     float,  # packet loss percentage
+            "loss_corr":    float,  # loss correlation, percent
+            "distribution": str,    # netem delay distribution
+            "limit_pkts":   int,    # netem backlog limit
+            "quality":      str,
+            "tier":         str,
         }
     """
-    distance_km = link["distance_km"]
-    quality = link.get("quality", "normal")
-
-    us_per_km = defaults.get("propagation_us_per_km", 4.9)
-    profile = profiles[quality]          # validated by validate_model()
+    profile = QUALITY_PROFILES[link.quality]   # validated by validate_model()
 
     # ── Propagation delay ──
-    delay_us = distance_km * us_per_km          # one-way delay in µs
-    delay_ms = delay_us / 1000.0                # convert to ms
+    # link.km is geographic; installed fibre is longer (see ROUTE_FACTOR).
+    route_factor = (
+        ROUTE_FACTOR if link.route_factor is None else link.route_factor
+    )
+    fiber_km = link.km * route_factor
+    delay_ms = (fiber_km * PROPAGATION_US_PER_KM) / 1000.0
 
     # ── Jitter ──
-    jitter_factor = profile.get("jitter_factor", 0.05)
-    jitter_ms = delay_ms * jitter_factor
+    # Distance-independent. Propagation through a fixed length of glass is
+    # deterministic; delay variation is contributed by the routers and
+    # aggregation equipment at each end, so it is a property of the tier.
+    jitter_us = TIER_JITTER_US[link.tier] * profile.get("jitter_multiplier", 1.0)
+    jitter_ms = jitter_us / 1000.0
 
     # ── Packet loss ──
-    loss_multiplier = profile.get("loss_multiplier", 1.0)
-    base_loss = 0.01 * distance_km / 50.0       # user-approved formula
-    loss_pct = base_loss * loss_multiplier
+    # Also distance-independent, and a premium link is modelled as genuinely
+    # lossless. Below netem's u32 RNG resolution we drop the clause entirely.
+    loss_pct = (
+        TIER_LOSS_PCT[link.tier] * profile.get("loss_multiplier", 1.0) * loss_scale
+    )
+    if loss_pct < NETEM_LOSS_RESOLUTION_PCT:
+        loss_pct = 0.0
 
-    # ── netem backlog limit ──
-    # Fixed at 10 000 packets — large enough to avoid silent drops in the
-    # absence of rate limiting while keeping memory usage bounded.
-    limit_pkts = 10000
+    # ── Delay distribution ──
+    # Queue-driven delay is heavy-tailed, so a degraded link may ask for
+    # paretonormal. apply_tc falls back to normal if the table is missing.
+    distribution = profile.get("delay_distribution", DEFAULT_DISTRIBUTION)
+    if distribution not in KNOWN_DISTRIBUTIONS:
+        log.warning(
+            "unknown delay distribution '%s' — using '%s'",
+            distribution, DEFAULT_DISTRIBUTION,
+        )
+        distribution = DEFAULT_DISTRIBUTION
 
     return {
-        "delay_ms":   round(delay_ms, 4),
-        "jitter_ms":  round(jitter_ms, 4),
-        "loss_pct":   round(loss_pct, 6),
-        "limit_pkts": limit_pkts,
-        "quality":    quality,
+        "distance_km":  link.km,
+        "fiber_km":     round(fiber_km, 1),
+        "delay_ms":     round(delay_ms, 4),
+        "jitter_ms":    round(jitter_ms, 4),
+        "loss_pct":     round(loss_pct, 9),
+        "loss_corr":    LOSS_CORRELATION_PCT,
+        "distribution": distribution,
+        "limit_pkts":   QUEUE_LIMIT_PKTS,
+        "quality":      link.quality,
+        "tier":         link.tier,
     }
 
 
@@ -372,32 +744,69 @@ def reset_qdisc(node, iface):
     exec_tc(node, f"tc qdisc del dev {iface} root 2>/dev/null || true")
 
 
+def netem_line(iface, imp, distribution):
+    """Build the root netem command for one interface."""
+    parts = [
+        f"tc qdisc add dev {iface} root handle 1: netem",
+        f"delay {imp['delay_ms']}ms {imp['jitter_ms']}ms",
+        f"distribution {distribution}",
+    ]
+    # Loss is omitted entirely when zero: a `loss 0.0%` clause still shows up
+    # in `tc qdisc show` and would misrepresent a lossless premium span.
+    if imp["loss_pct"] > 0:
+        parts.append(f"loss {imp['loss_pct']:.9f}% {imp['loss_corr']}%")
+    parts.append(f"limit {imp['limit_pkts']}")
+    return " ".join(parts)
+
+
 def apply_tc(node, iface, imp, dry_run=False):
-    """Apply netem (delay/jitter/loss) to one interface (egress, root qdisc)."""
-    delay_str = f"{imp['delay_ms']}ms"
-    jitter_str = f"{imp['jitter_ms']}ms"
-    loss_str = f"{imp['loss_pct']}%"
+    """Apply netem + pfifo to one interface (egress, root qdisc).
+
+    The child pfifo replaces netem's internal tfifo. tfifo orders packets by
+    scheduled send time, so any non-zero jitter lets a packet with a small
+    delay draw overtake one with a large draw — netem reorders by design.
+    Reordering triggers spurious TCP fast retransmits and would be recorded
+    as link behaviour when it is really emulator behaviour. See tc-netem(8).
+    """
+    distribution = imp["distribution"]
     limit_str = str(imp["limit_pkts"])
 
-    cmds = [
-        f"tc qdisc del dev {iface} root 2>/dev/null || true",
-        (
-            f"tc qdisc add dev {iface} root netem "
-            f"delay {delay_str} {jitter_str} distribution normal "
-            f"loss {loss_str} limit {limit_str}"
-        ),
-    ]
+    del_cmd = f"tc qdisc del dev {iface} root 2>/dev/null || true"
+    add_cmd = netem_line(iface, imp, distribution)
+    pfifo_cmd = f"tc qdisc add dev {iface} parent 1:1 handle 10: pfifo limit {limit_str}"
 
     if dry_run:
-        for c in cmds:
+        for c in (del_cmd, add_cmd, pfifo_cmd):
             print(f"  {CYAN}[dry-run]{NC} docker exec {container_name(node)} sh -c \"{c}\"")
         return True
 
-    for cmd in cmds:
-        r = exec_tc(node, cmd)
-        if r.returncode != 0:
-            log.error("%s::%s failed: %s", node, iface, r.stderr.strip())
-            return False
+    exec_tc(node, del_cmd)
+
+    r = exec_tc(node, add_cmd)
+    if r.returncode != 0 and distribution != DEFAULT_DISTRIBUTION:
+        # Slim container images sometimes ship only /usr/lib/tc/normal.dist.
+        # Fall back rather than leaving the link unshaped, and say so.
+        log.warning(
+            "%s::%s: distribution '%s' unavailable (%s) — falling back to '%s'",
+            node, iface, distribution, r.stderr.strip(), DEFAULT_DISTRIBUTION,
+        )
+        distribution = DEFAULT_DISTRIBUTION
+        imp["distribution"] = DEFAULT_DISTRIBUTION
+        r = exec_tc(node, netem_line(iface, imp, distribution))
+
+    if r.returncode != 0:
+        log.error("%s::%s failed: %s", node, iface, r.stderr.strip())
+        return False
+
+    # Non-fatal: without it the link is still correctly delayed and lossy,
+    # it just inherits netem's reordering behaviour. Warn rather than fail
+    # so one odd kernel does not abort a 60-interface run.
+    rp = exec_tc(node, pfifo_cmd)
+    if rp.returncode != 0:
+        log.warning(
+            "%s::%s: could not attach pfifo child (%s) — jitter may reorder",
+            node, iface, rp.stderr.strip(),
+        )
 
     return True
 
@@ -431,9 +840,8 @@ def shaped_endpoints(link, switches):
 
     Returns a list of (node, iface) tuples (possibly empty).
     """
-    eps = link["endpoints"]
-    node_a, iface_a = parse_endpoint(eps[0])
-    node_b, iface_b = parse_endpoint(eps[1])
+    node_a, iface_a = parse_endpoint(link.a)
+    node_b, iface_b = parse_endpoint(link.b)
 
     a_sw, b_sw = node_a in switches, node_b in switches
 
@@ -446,7 +854,7 @@ def shaped_endpoints(link, switches):
     return [(node_a, iface_a), (node_b, iface_b)]
 
 
-def run_apply(dry_run=False):
+def run_apply(dry_run=False, loss_scale=1.0):
     """Apply fiber model impairments to all links. Returns an exit status."""
     model = load_model()
     validate_model(model)
@@ -463,30 +871,40 @@ def run_apply(dry_run=False):
     print(f"{BOLD}{'=' * 60}{NC}")
     print()
 
-    # Header for the summary table
-    print(f"  {'Link':<35} {'Dist':>7} {'Delay':>8} {'Jitter':>8} {'Loss':>9} {'Quality':<10}")
-    print(f"  {'─' * 35} {'─' * 7} {'─' * 8} {'─' * 8} {'─' * 9} {'─' * 10}")
+    # Header for the summary table. "Geo" is the declared line-of-sight
+    # distance; "Fibre" is what the route factor turns it into and is what
+    # the delay is actually computed from.
+    print(
+        f"  {'Link':<35} {'Geo':>7} {'Fibre':>8} {'Delay':>9} "
+        f"{'Jitter':>8} {'Loss':>9} {'Tier':<7} {'Quality':<9}"
+    )
+    print(
+        f"  {'─' * 35} {'─' * 7} {'─' * 8} {'─' * 9} "
+        f"{'─' * 8} {'─' * 9} {'─' * 7} {'─' * 9}"
+    )
 
     applied = 0
     skipped = 0
     failed = 0
 
     for link in model.links:
-        eps = link["endpoints"]
-        node_a, iface_a = parse_endpoint(eps[0])
-        node_b, iface_b = parse_endpoint(eps[1])
-
-        imp = compute_impairments(link, model.defaults, model.profiles)
+        imp = compute_impairments(link, loss_scale)
 
         # Summary line
-        link_label = f"{node_a}:{iface_a} ↔ {node_b}:{iface_b}"
+        link_label = f"{link.a} ↔ {link.b}"
+        if imp["loss_pct"] > 0:
+            loss_col = f"{imp['loss_pct']:>8.4f}%"
+        else:
+            loss_col = f"{'none':>9}"
         print(
             f"  {link_label:<35} "
-            f"{link['distance_km']:>5}km "
-            f"{imp['delay_ms']:>6.3f}ms "
-            f"{imp['jitter_ms']:>6.4f}ms "
-            f"{imp['loss_pct']:>8.5f}% "
-            f"{imp['quality']:<10}"
+            f"{imp['distance_km']:>5.0f}km "
+            f"{imp['fiber_km']:>6.0f}km "
+            f"{imp['delay_ms']:>7.3f}ms "
+            f"{imp['jitter_ms'] * 1000.0:>5.0f}µs "
+            f"{loss_col} "
+            f"{imp['tier']:<7} "
+            f"{imp['quality']:<9}"
         )
 
         targets = shaped_endpoints(link, model.switches)
@@ -582,13 +1000,38 @@ def main():
         "--verify", action="store_true",
         help="Show installed qdiscs on all link interfaces",
     )
+    parser.add_argument(
+        "--loss-scale", type=float, default=1.0, metavar="FACTOR",
+        help=(
+            "Multiply the modelled packet loss (default: 1.0, the calibrated "
+            "carrier values). Raise it to sweep loss sensitivity without "
+            "editing the model; note that TCP throughput follows the Mathis "
+            "relation BW ~ MSS / (RTT * sqrt(p)), so a factor of 10 costs "
+            "roughly 3x in single-flow throughput."
+        ),
+    )
+    parser.add_argument(
+        "--no-loss", action="store_true",
+        help=(
+            "Apply delay and jitter only, no loss (equivalent to "
+            "--loss-scale 0). This is the right control for a path-selection "
+            "experiment: loss and delay both move throughput, so measuring "
+            "them together cannot attribute the effect to either one."
+        ),
+    )
     args = parser.parse_args()
+
+    if args.loss_scale < 0:
+        parser.error("--loss-scale must be non-negative")
+
+    if args.no_loss:
+        args.loss_scale = 0.0
 
     if args.reset:
         return run_reset()
     if args.verify:
         return run_verify()
-    return run_apply(dry_run=args.dry_run)
+    return run_apply(dry_run=args.dry_run, loss_scale=args.loss_scale)
 
 
 if __name__ == "__main__":
