@@ -2,10 +2,10 @@ verification_report:
   stage: Stage 3 - Evidence Verification
   produced_by: scripts/stage3/verifier.py
   inputs:
-    observation_plan: scripts/stage1/observation_plan.yaml
-    evidence_package: scripts/stage2/evidence/evidence_package.yaml
-  evidence_collected: '2026-08-05T10:04:43+02:00'
-  generated: '2026-08-07T09:49:54+02:00'
+    observation_plan: runs/2026-08-08_002-usid/observation_plan.yaml
+    evidence_package: runs/2026-08-08_002-usid/evidence/evidence_package.yaml
+  generated: '2026-08-08T10:29:27+02:00'
+  evidence_collected: '2026-08-08T10:29:27+02:00'
   question: Did the observed network execution match the intended network program?
   note: 'PASS: the evidence supports the plan. FAIL: the evidence contradicts it. INCOMPLETE: the evidence
     needed to decide was not collected.'
@@ -19,64 +19,57 @@ summary:
 experiments:
 - experiment: OBS-001
   scenario: null
-  policy: Explicit
+  policy: BASIC
   headend: edge1
   behaviours:
   - H.Encaps
-  - uA
+  - uN
   - End.DX6
   status: PASS
   verification:
     path:
       status: PASS
-      reason: the observed hop sequence matches the planned execution path (edge1 -> R1 -> R7 -> R8 ->
-        edge4); all 4 hop transitions were captured at both the emitting and the consuming node, and edge4
-        delivered the inner packet to fc00:1000:1213::10
+      reason: the observed hop sequence matches the planned execution path (edge1 -> R7 -> R6 -> edge4);
+        all 3 hop transitions were captured at both the emitting and the consuming node, and edge4 delivered
+        the inner packet to fc00:1000:1213::10
       evidence:
-        expected: edge1 -> R1 -> R7 -> R8 -> edge4
-        observed: edge1 -> R1 -> R7 -> R8 -> edge4
-        instrumented_by_stage2: edge1 -> R1 -> R7 -> R8 -> edge4
+        expected: edge1 -> R7 -> R6 -> edge4
+        observed: edge1 -> R7 -> R6 -> edge4
+        instrumented_by_stage2: edge1 -> R7 -> R6 -> edge4
         instrumentation_agrees_with_plan: true
         transitions:
-        - leg: edge1 -> R1
-          carrier: fcbb:3000:1:7:8:10:100:0
+        - leg: edge1 -> R7
+          carrier: 'fcbb:3000:7:6:10:100::'
           status: PASS
-          note: captured leaving edge1 and arriving at R1
+          note: captured leaving edge1 and arriving at R7
           observed_at_source:
           - edge1:eth2
           observed_at_destination:
-          - R1:eth1
+          - R7:eth2
           underlay_points:
+          - R4:eth1
+          - R4:eth4
           - ids1:eth1
-          - ids1:eth2
-        - leg: R1 -> R7
-          carrier: 'fcbb:3000:7:8:10:100::'
+          - ids1:eth3
+        - leg: R7 -> R6
+          carrier: 'fcbb:3000:6:10:100::'
           status: PASS
-          note: captured leaving R1 and arriving at R7
+          note: captured leaving R7 and arriving at R6
           observed_at_source:
-          - R1:eth4
+          - R7:eth4
           observed_at_destination:
-          - R7:eth1
+          - R6:eth3
           underlay_points: []
-        - leg: R7 -> R8
-          carrier: 'fcbb:3000:8:10:100::'
-          status: PASS
-          note: captured leaving R7 and arriving at R8
-          observed_at_source:
-          - R7:eth5
-          observed_at_destination:
-          - R8:eth3
-          underlay_points: []
-        - leg: R8 -> edge4
+        - leg: R6 -> edge4
           carrier: 'fcbb:3000:10:100::'
           status: PASS
-          note: captured leaving R8 and arriving at edge4
+          note: captured leaving R6 and arriving at edge4
           observed_at_source:
-          - R8:eth4
+          - R6:eth4
           observed_at_destination:
           - edge4:eth1
           underlay_points:
-          - firewall:eth2
+          - firewall:eth1
           - firewall:eth3
         terminal_delivery:
           node: edge4
@@ -88,81 +81,63 @@ experiments:
           - edge4:eth2
     destination_address:
       status: PASS
-      reason: 'destination address evolution follows the declared uSID carrier progression (fcbb:3000:1:7:8:10:100:0
-        -> fcbb:3000:7:8:10:100:: -> fcbb:3000:8:10:100:: -> fcbb:3000:10:100::); at each carrier-forwarding
-        hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering
-        it'
+      reason: 'destination address evolution follows the declared uSID carrier progression (fcbb:3000:7:6:10:100::
+        -> fcbb:3000:6:10:100:: -> fcbb:3000:10:100::); at each carrier-forwarding hop the address observed
+        leaving the node is the NEXT-CSID shift of the address observed entering it'
       evidence:
         expected_progression:
-        - fcbb:3000:1:7:8:10:100:0
-        - 'fcbb:3000:7:8:10:100::'
-        - 'fcbb:3000:8:10:100::'
+        - 'fcbb:3000:7:6:10:100::'
+        - 'fcbb:3000:6:10:100::'
         - 'fcbb:3000:10:100::'
         observed_progression:
-        - fcbb:3000:1:7:8:10:100:0
-        - 'fcbb:3000:7:8:10:100::'
-        - 'fcbb:3000:8:10:100::'
+        - 'fcbb:3000:7:6:10:100::'
+        - 'fcbb:3000:6:10:100::'
         - 'fcbb:3000:10:100::'
         carrier_addresses:
-        - address: fcbb:3000:1:7:8:10:100:0
+        - address: 'fcbb:3000:7:6:10:100::'
           emitted_by: edge1
-          consumed_by: R1
-          status: PASS
-          packets: 80
-          observed_at:
-          - R1:eth1
-          - edge1:eth2
-          - ids1:eth1
-          - ids1:eth2
-        - address: 'fcbb:3000:7:8:10:100::'
-          emitted_by: R1
           consumed_by: R7
           status: PASS
-          packets: 40
+          packets: 120
           observed_at:
-          - R1:eth4
-          - R7:eth1
-        - address: 'fcbb:3000:8:10:100::'
+          - R4:eth1
+          - R4:eth4
+          - R7:eth2
+          - edge1:eth2
+          - ids1:eth1
+          - ids1:eth3
+        - address: 'fcbb:3000:6:10:100::'
           emitted_by: R7
-          consumed_by: R8
+          consumed_by: R6
           status: PASS
           packets: 40
           observed_at:
-          - R7:eth5
-          - R8:eth3
+          - R6:eth3
+          - R7:eth4
         - address: 'fcbb:3000:10:100::'
-          emitted_by: R8
+          emitted_by: R6
           consumed_by: edge4
           status: PASS
           packets: 80
           observed_at:
-          - R8:eth4
+          - R6:eth4
           - edge4:eth1
-          - firewall:eth2
+          - firewall:eth1
           - firewall:eth3
         carrier_shifts:
-        - node: R1
-          behaviour: uA
-          active_usid: '1'
-          observed_in: fcbb:3000:1:7:8:10:100:0
-          observed_out: 'fcbb:3000:7:8:10:100::'
-          shift_of_observed_in: 'fcbb:3000:7:8:10:100::'
-          block_len: 32
-          node_len: 16
-          status: PASS
         - node: R7
-          behaviour: uA
+          behaviour: uN
           active_usid: '7'
-          observed_in: 'fcbb:3000:7:8:10:100::'
-          observed_out: 'fcbb:3000:8:10:100::'
-          shift_of_observed_in: 'fcbb:3000:8:10:100::'
+          observed_in: 'fcbb:3000:7:6:10:100::'
+          observed_out: 'fcbb:3000:6:10:100::'
+          shift_of_observed_in: 'fcbb:3000:6:10:100::'
           block_len: 32
           node_len: 16
           status: PASS
-        - node: R8
-          behaviour: uA
-          active_usid: '8'
-          observed_in: 'fcbb:3000:8:10:100::'
+        - node: R6
+          behaviour: uN
+          active_usid: '6'
+          observed_in: 'fcbb:3000:6:10:100::'
           observed_out: 'fcbb:3000:10:100::'
           shift_of_observed_in: 'fcbb:3000:10:100::'
           block_len: 32
@@ -173,54 +148,38 @@ experiments:
         instrumented_progression_disagreements: []
     srh_evolution:
       status: PASS
-      reason: the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend
+      reason: the routing header changed as the NEXT-CSID encoding requires at all 3 hop(s) past the headend
       evidence:
         hops:
-        - node: R1
-          behaviour: uA
-          encoding: NEXT-CSID
-          observed_in:
-          - R1:eth1
-          observed_out:
-          - R1:eth4
-          segments_left_in: 0
-          segments_left_out: 0
-          segment_list_in:
-          - fcbb:3000:1:7:8:10:100:0
-          segment_list_out:
-          - fcbb:3000:1:7:8:10:100:0
-          status: PASS
-          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
-            requires
         - node: R7
-          behaviour: uA
+          behaviour: uN
           encoding: NEXT-CSID
           observed_in:
-          - R7:eth1
+          - R7:eth2
           observed_out:
-          - R7:eth5
+          - R7:eth4
           segments_left_in: 0
           segments_left_out: 0
           segment_list_in:
-          - fcbb:3000:1:7:8:10:100:0
+          - 'fcbb:3000:7:6:10:100::'
           segment_list_out:
-          - fcbb:3000:1:7:8:10:100:0
+          - 'fcbb:3000:7:6:10:100::'
           status: PASS
           note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
             requires
-        - node: R8
-          behaviour: uA
+        - node: R6
+          behaviour: uN
           encoding: NEXT-CSID
           observed_in:
-          - R8:eth3
+          - R6:eth3
           observed_out:
-          - R8:eth4
+          - R6:eth4
           segments_left_in: 0
           segments_left_out: 0
           segment_list_in:
-          - fcbb:3000:1:7:8:10:100:0
+          - 'fcbb:3000:7:6:10:100::'
           segment_list_out:
-          - fcbb:3000:1:7:8:10:100:0
+          - 'fcbb:3000:7:6:10:100::'
           status: PASS
           note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
             requires
@@ -238,11 +197,11 @@ experiments:
     behaviour_execution:
       status: PASS
       reason: every behaviour on the declared path was observed executing at the node that declares it
-        - 5 executions of H.Encaps, uA, End.DX6 - each producing the transformation the behaviour defines
+        - 4 executions of H.Encaps, uN, End.DX6 - each producing the transformation the behaviour defines
       evidence:
         declared_behaviours:
         - H.Encaps
-        - uA
+        - uN
         - End.DX6
         executions:
         - node: edge1
@@ -258,65 +217,47 @@ experiments:
             at:
             - edge1:eth1
           observed_out:
-            address: fcbb:3000:1:7:8:10:100:0
+            address: 'fcbb:3000:7:6:10:100::'
             at:
             - edge1:eth2
           bound_adjacency: edge1:eth2
           bound_adjacency_observed: true
-        - node: R1
-          behaviour: uA
-          role: transit
-          specification: RFC 9800
-          section: 4.1.2
-          sid: fcbb:3000:1::/48
-          status: PASS
-          note: uA observed executing at R1 onto its bound adjacency R1:eth4
-          observed_in:
-            address: fcbb:3000:1:7:8:10:100:0
-            at:
-            - R1:eth1
-          observed_out:
-            address: 'fcbb:3000:7:8:10:100::'
-            at:
-            - R1:eth4
-          bound_adjacency: R1:eth4
-          bound_adjacency_observed: true
         - node: R7
-          behaviour: uA
+          behaviour: uN
           role: transit
           specification: RFC 9800
-          section: 4.1.2
+          section: 4.1.1
           sid: fcbb:3000:7::/48
           status: PASS
-          note: uA observed executing at R7 onto its bound adjacency R7:eth5
+          note: uN observed executing at R7
           observed_in:
-            address: 'fcbb:3000:7:8:10:100::'
+            address: 'fcbb:3000:7:6:10:100::'
             at:
-            - R7:eth1
+            - R7:eth2
           observed_out:
-            address: 'fcbb:3000:8:10:100::'
+            address: 'fcbb:3000:6:10:100::'
             at:
-            - R7:eth5
-          bound_adjacency: R7:eth5
-          bound_adjacency_observed: true
-        - node: R8
-          behaviour: uA
+            - R7:eth4
+          bound_adjacency: null
+          bound_adjacency_observed: null
+        - node: R6
+          behaviour: uN
           role: transit
           specification: RFC 9800
-          section: 4.1.2
-          sid: fcbb:3000:8::/48
+          section: 4.1.1
+          sid: fcbb:3000:6::/48
           status: PASS
-          note: uA observed executing at R8 onto its bound adjacency R8:eth4
+          note: uN observed executing at R6
           observed_in:
-            address: 'fcbb:3000:8:10:100::'
+            address: 'fcbb:3000:6:10:100::'
             at:
-            - R8:eth3
+            - R6:eth3
           observed_out:
             address: 'fcbb:3000:10:100::'
             at:
-            - R8:eth4
-          bound_adjacency: R8:eth4
-          bound_adjacency_observed: true
+            - R6:eth4
+          bound_adjacency: null
+          bound_adjacency_observed: null
         - node: edge4
           behaviour: End.DX6
           role: decap
@@ -337,34 +278,24 @@ experiments:
           bound_adjacency_observed: true
     observation_coverage:
       status: PASS
-      reason: all 14 mandatory observation points produced evidence
+      reason: all 10 mandatory observation points produced evidence; each of the 1 declared ECMP group(s)
+        carried a leg of this experiment on one of its branches; 4 zero-packet capture(s) occurred only
+        on points the plan does not require
       evidence:
         declared_observation_points:
         - Ingress
         - Execution
         - Egress
         mandatory:
-        - point: R1:eth1
+        - point: R6:eth3
           status: PASS
           packets: 20
           note: captured
-        - point: R1:eth4
+        - point: R6:eth4
           status: PASS
           packets: 20
           note: captured
-        - point: R7:eth1
-          status: PASS
-          packets: 20
-          note: captured
-        - point: R7:eth5
-          status: PASS
-          packets: 20
-          note: captured
-        - point: R8:eth3
-          status: PASS
-          packets: 20
-          note: captured
-        - point: R8:eth4
+        - point: R7:eth4
           status: PASS
           packets: 20
           note: captured
@@ -384,7 +315,7 @@ experiments:
           status: PASS
           packets: 20
           note: captured
-        - point: firewall:eth2
+        - point: firewall:eth1
           status: PASS
           packets: 20
           note: captured
@@ -396,16 +327,45 @@ experiments:
           status: PASS
           packets: 20
           note: captured
-        - point: ids1:eth2
+        ecmp_alternatives:
+        - group: 1
           status: PASS
-          packets: 20
-          note: captured
-        ecmp_alternatives: []
-        points_without_evidence: []
+          carriers_routed:
+          - carrier: 'fcbb:3000:7:6:10:100::'
+            branches:
+            - 2
+          branches:
+          - branch: 1
+            points:
+            - R1:eth1
+            - R1:eth4
+            - R7:eth1
+            - ids1:eth2
+            packets: 0
+            carriers: []
+          - branch: 2
+            points:
+            - R4:eth1
+            - R4:eth4
+            - R7:eth2
+            - ids1:eth3
+            packets: 80
+            carriers:
+            - 'fcbb:3000:7:6:10:100::'
+          note: 'fcbb:3000:7:6:10:100:: traversed branch 2'
+        points_without_evidence:
+        - point: R1:eth1
+          classification: declared ECMP alternative, not taken
+        - point: R1:eth4
+          classification: declared ECMP alternative, not taken
+        - point: R7:eth1
+          classification: declared ECMP alternative, not taken
+        - point: ids1:eth2
+          classification: declared ECMP alternative, not taken
     evidence_completeness:
       status: PASS
       reason: every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing
-        State) is carried by the evidence package, and all 14 referenced capture files are present
+        State) is carried by the evidence package, and all 18 referenced capture files are present
       evidence:
         expected_observations:
         - Packet Path
@@ -419,99 +379,74 @@ experiments:
         - Routing State
         missing: []
         carried:
-          packets_examined_for_srh: 1281
-          packets_carrying_an_srh: 944
-          packets_without_an_srh: 337
-          distinct_routing_headers: 8
-          nodes_reporting_routing_state: 11
-          local_sids_recorded: 10
-        capture_files_referenced: 14
+          packets_examined_for_srh: 1040
+          packets_carrying_an_srh: 720
+          packets_without_an_srh: 320
+          distinct_routing_headers: 6
+          nodes_reporting_routing_state: 13
+          local_sids_recorded: 11
+        capture_files_referenced: 18
         capture_files_missing: []
         captures_not_collected: []
         traffic:
           source: client1
           destination: webserver
           echo_requests_sent: 20
-          echo_replies_received: 19
+          echo_replies_received: 20
 - experiment: OBS-002
   scenario: null
-  policy: Explicit
+  policy: BASIC
   headend: edge4
   behaviours:
   - H.Encaps
-  - uA
+  - uN
   - End.DX6
   status: PASS
   verification:
     path:
       status: PASS
-      reason: the observed hop sequence matches the planned execution path (edge4 -> R8 -> R7 -> R1 ->
-        edge1); all 4 hop transitions were captured at both the emitting and the consuming node, and edge1
-        delivered the inner packet to fc00:1000:1101::10
+      reason: the observed hop sequence matches the planned execution path (edge4 -> R6 -> R7 -> edge1);
+        all 3 hop transitions were captured at both the emitting and the consuming node, and edge1 delivered
+        the inner packet to fc00:1000:1101::10
       evidence:
-        expected: edge4 -> R8 -> R7 -> R1 -> edge1
-        observed: edge4 -> R8 -> R7 -> R1 -> edge1
-        instrumented_by_stage2: edge4 -> R8 -> R7 -> R1 -> edge1
+        expected: edge4 -> R6 -> R7 -> edge1
+        observed: edge4 -> R6 -> R7 -> edge1
+        instrumented_by_stage2: edge4 -> R6 -> R7 -> edge1
         instrumentation_agrees_with_plan: true
         transitions:
-        - leg: edge4 -> R8
-          carrier: fcbb:3000:8:7:1:11:100:0
+        - leg: edge4 -> R6
+          carrier: 'fcbb:3000:6:7:11:100::'
           status: PASS
-          note: captured leaving edge4 and arriving at R8
+          note: captured leaving edge4 and arriving at R6
           observed_at_source:
           - edge4:eth1
           observed_at_destination:
-          - R8:eth4
+          - R6:eth4
           underlay_points:
-          - firewall:eth2
+          - firewall:eth1
           - firewall:eth3
-        - leg: R8 -> R7
-          carrier: 'fcbb:3000:7:1:11:100::'
+        - leg: R6 -> R7
+          carrier: 'fcbb:3000:7:11:100::'
           status: PASS
-          note: captured leaving R8 and arriving at R7
+          note: captured leaving R6 and arriving at R7
           observed_at_source:
-          - R8:eth3
-          - R8:eth4
+          - R6:eth3
           observed_at_destination:
           - R7:eth4
-          - R7:eth5
-          underlay_points:
-          - R6:eth3
-          - R6:eth4
-          - firewall:eth1
-          - firewall:eth2
-        - leg: R7 -> R1
-          carrier: 'fcbb:3000:1:11:100::'
-          status: PASS
-          note: captured leaving R7 and arriving at R1
-          observed_at_source:
-          - R7:eth1
-          - R7:eth5
-          observed_at_destination:
-          - R1:eth3
-          - R1:eth4
-          underlay_points:
-          - R3:eth1
-          - R3:eth5
-          - R8:eth2
-          - R8:eth3
-        - leg: R1 -> edge1
+          underlay_points: []
+        - leg: R7 -> edge1
           carrier: 'fcbb:3000:11:100::'
           status: PASS
-          note: captured leaving R1 and arriving at edge1
+          note: captured leaving R7 and arriving at edge1
           observed_at_source:
-          - R1:eth1
-          - R1:eth4
+          - R7:eth1
           observed_at_destination:
           - edge1:eth2
           underlay_points:
-          - R4:eth1
-          - R4:eth4
-          - R7:eth1
-          - R7:eth2
+          - R1:eth1
+          - R1:eth4
           - ids1:eth1
           - ids1:eth2
-          - ids1:eth3
         terminal_delivery:
           node: edge1
           behaviour: End.DX6
@@ -522,99 +457,63 @@ experiments:
           - edge1:eth1
     destination_address:
       status: PASS
-      reason: 'destination address evolution follows the declared uSID carrier progression (fcbb:3000:8:7:1:11:100:0
-        -> fcbb:3000:7:1:11:100:: -> fcbb:3000:1:11:100:: -> fcbb:3000:11:100::); at each carrier-forwarding
-        hop the address observed leaving the node is the NEXT-CSID shift of the address observed entering
-        it'
+      reason: 'destination address evolution follows the declared uSID carrier progression (fcbb:3000:6:7:11:100::
+        -> fcbb:3000:7:11:100:: -> fcbb:3000:11:100::); at each carrier-forwarding hop the address observed
+        leaving the node is the NEXT-CSID shift of the address observed entering it'
       evidence:
         expected_progression:
-        - fcbb:3000:8:7:1:11:100:0
-        - 'fcbb:3000:7:1:11:100::'
-        - 'fcbb:3000:1:11:100::'
+        - 'fcbb:3000:6:7:11:100::'
+        - 'fcbb:3000:7:11:100::'
         - 'fcbb:3000:11:100::'
         observed_progression:
-        - fcbb:3000:8:7:1:11:100:0
-        - 'fcbb:3000:7:1:11:100::'
-        - 'fcbb:3000:1:11:100::'
+        - 'fcbb:3000:6:7:11:100::'
+        - 'fcbb:3000:7:11:100::'
         - 'fcbb:3000:11:100::'
         carrier_addresses:
-        - address: fcbb:3000:8:7:1:11:100:0
+        - address: 'fcbb:3000:6:7:11:100::'
           emitted_by: edge4
-          consumed_by: R8
+          consumed_by: R6
           status: PASS
           packets: 160
           observed_at:
-          - R8:eth4
+          - R6:eth4
           - edge4:eth1
-          - firewall:eth2
+          - firewall:eth1
           - firewall:eth3
-        - address: 'fcbb:3000:7:1:11:100::'
-          emitted_by: R8
+        - address: 'fcbb:3000:7:11:100::'
+          emitted_by: R6
           consumed_by: R7
           status: PASS
-          packets: 234
+          packets: 80
           observed_at:
           - R6:eth3
-          - R6:eth4
           - R7:eth4
-          - R7:eth5
-          - R8:eth3
-          - R8:eth4
-          - firewall:eth1
-          - firewall:eth2
-        - address: 'fcbb:3000:1:11:100::'
-          emitted_by: R7
-          consumed_by: R1
-          status: PASS
-          packets: 234
-          observed_at:
-          - R1:eth3
-          - R1:eth4
-          - R3:eth1
-          - R3:eth5
-          - R7:eth1
-          - R7:eth5
-          - R8:eth2
-          - R8:eth3
         - address: 'fcbb:3000:11:100::'
-          emitted_by: R1
+          emitted_by: R7
           consumed_by: edge1
           status: PASS
-          packets: 312
+          packets: 240
           observed_at:
           - R1:eth1
           - R1:eth4
-          - R4:eth1
-          - R4:eth4
           - R7:eth1
-          - R7:eth2
           - edge1:eth2
           - ids1:eth1
           - ids1:eth2
-          - ids1:eth3
         carrier_shifts:
-        - node: R8
-          behaviour: uA
-          active_usid: '8'
-          observed_in: fcbb:3000:8:7:1:11:100:0
-          observed_out: 'fcbb:3000:7:1:11:100::'
-          shift_of_observed_in: 'fcbb:3000:7:1:11:100::'
+        - node: R6
+          behaviour: uN
+          active_usid: '6'
+          observed_in: 'fcbb:3000:6:7:11:100::'
+          observed_out: 'fcbb:3000:7:11:100::'
+          shift_of_observed_in: 'fcbb:3000:7:11:100::'
           block_len: 32
           node_len: 16
           status: PASS
         - node: R7
-          behaviour: uA
+          behaviour: uN
           active_usid: '7'
-          observed_in: 'fcbb:3000:7:1:11:100::'
-          observed_out: 'fcbb:3000:1:11:100::'
-          shift_of_observed_in: 'fcbb:3000:1:11:100::'
-          block_len: 32
-          node_len: 16
-          status: PASS
-        - node: R1
-          behaviour: uA
-          active_usid: '1'
-          observed_in: 'fcbb:3000:1:11:100::'
+          observed_in: 'fcbb:3000:7:11:100::'
           observed_out: 'fcbb:3000:11:100::'
           shift_of_observed_in: 'fcbb:3000:11:100::'
           block_len: 32
@@ -625,59 +524,38 @@ experiments:
         instrumented_progression_disagreements: []
     srh_evolution:
       status: PASS
-      reason: the routing header changed as the NEXT-CSID encoding requires at all 4 hop(s) past the headend
+      reason: the routing header changed as the NEXT-CSID encoding requires at all 3 hop(s) past the headend
       evidence:
         hops:
-        - node: R8
-          behaviour: uA
+        - node: R6
+          behaviour: uN
           encoding: NEXT-CSID
           observed_in:
-          - R8:eth4
+          - R6:eth4
           observed_out:
-          - R8:eth3
-          - R8:eth4
+          - R6:eth3
           segments_left_in: 0
           segments_left_out: 0
           segment_list_in:
-          - fcbb:3000:8:7:1:11:100:0
+          - 'fcbb:3000:6:7:11:100::'
           segment_list_out:
-          - fcbb:3000:8:7:1:11:100:0
+          - 'fcbb:3000:6:7:11:100::'
           status: PASS
           note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
             requires
         - node: R7
-          behaviour: uA
+          behaviour: uN
           encoding: NEXT-CSID
           observed_in:
           - R7:eth4
-          - R7:eth5
           observed_out:
           - R7:eth1
-          - R7:eth5
           segments_left_in: 0
           segments_left_out: 0
           segment_list_in:
-          - fcbb:3000:8:7:1:11:100:0
+          - 'fcbb:3000:6:7:11:100::'
           segment_list_out:
-          - fcbb:3000:8:7:1:11:100:0
-          status: PASS
-          note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
-            requires
-        - node: R1
-          behaviour: uA
-          encoding: NEXT-CSID
-          observed_in:
-          - R1:eth3
-          - R1:eth4
-          observed_out:
-          - R1:eth1
-          - R1:eth4
-          segments_left_in: 0
-          segments_left_out: 0
-          segment_list_in:
-          - fcbb:3000:8:7:1:11:100:0
-          segment_list_out:
-          - fcbb:3000:8:7:1:11:100:0
+          - 'fcbb:3000:6:7:11:100::'
           status: PASS
           note: Segments Left held at 0 and the segment list was unchanged, as the compressed encoding
             requires
@@ -695,11 +573,11 @@ experiments:
     behaviour_execution:
       status: PASS
       reason: every behaviour on the declared path was observed executing at the node that declares it
-        - 5 executions of H.Encaps, uA, End.DX6 - each producing the transformation the behaviour defines
+        - 4 executions of H.Encaps, uN, End.DX6 - each producing the transformation the behaviour defines
       evidence:
         declared_behaviours:
         - H.Encaps
-        - uA
+        - uN
         - End.DX6
         executions:
         - node: edge4
@@ -715,70 +593,47 @@ experiments:
             at:
             - edge4:eth2
           observed_out:
-            address: fcbb:3000:8:7:1:11:100:0
+            address: 'fcbb:3000:6:7:11:100::'
             at:
             - edge4:eth1
           bound_adjacency: edge4:eth1
           bound_adjacency_observed: true
-        - node: R8
-          behaviour: uA
+        - node: R6
+          behaviour: uN
           role: transit
           specification: RFC 9800
-          section: 4.1.2
-          sid: fcbb:3000:8::/48
+          section: 4.1.1
+          sid: fcbb:3000:6::/48
           status: PASS
-          note: uA observed executing at R8 onto its bound adjacency R8:eth4
+          note: uN observed executing at R6
           observed_in:
-            address: fcbb:3000:8:7:1:11:100:0
+            address: 'fcbb:3000:6:7:11:100::'
             at:
-            - R8:eth4
+            - R6:eth4
           observed_out:
-            address: 'fcbb:3000:7:1:11:100::'
+            address: 'fcbb:3000:7:11:100::'
             at:
-            - R8:eth3
-            - R8:eth4
-          bound_adjacency: R8:eth4
-          bound_adjacency_observed: true
+            - R6:eth3
+          bound_adjacency: null
+          bound_adjacency_observed: null
         - node: R7
-          behaviour: uA
+          behaviour: uN
           role: transit
           specification: RFC 9800
-          section: 4.1.2
+          section: 4.1.1
           sid: fcbb:3000:7::/48
           status: PASS
-          note: uA observed executing at R7 onto its bound adjacency R7:eth5
+          note: uN observed executing at R7
           observed_in:
-            address: 'fcbb:3000:7:1:11:100::'
+            address: 'fcbb:3000:7:11:100::'
             at:
             - R7:eth4
-            - R7:eth5
-          observed_out:
-            address: 'fcbb:3000:1:11:100::'
-            at:
-            - R7:eth1
-            - R7:eth5
-          bound_adjacency: R7:eth5
-          bound_adjacency_observed: true
-        - node: R1
-          behaviour: uA
-          role: transit
-          specification: RFC 9800
-          section: 4.1.2
-          sid: fcbb:3000:1::/48
-          status: PASS
-          note: uA observed executing at R1 onto its bound adjacency R1:eth4
-          observed_in:
-            address: 'fcbb:3000:1:11:100::'
-            at:
-            - R1:eth3
-            - R1:eth4
           observed_out:
             address: 'fcbb:3000:11:100::'
             at:
-            - R1:eth1
-            - R1:eth4
-          bound_adjacency: R1:eth4
-          bound_adjacency_observed: true
+            - R7:eth1
+          bound_adjacency: null
+          bound_adjacency_observed: null
         - node: edge1
           behaviour: End.DX6
           role: decap
@@ -799,7 +654,7 @@ experiments:
           bound_adjacency_observed: true
     observation_coverage:
       status: PASS
-      reason: all 12 mandatory observation points produced evidence; each of the 3 declared ECMP group(s)
+      reason: all 10 mandatory observation points produced evidence; each of the 1 declared ECMP group(s)
         carried a leg of this experiment on one of its branches; 4 zero-packet capture(s) occurred only
         on points the plan does not require
       evidence:
@@ -808,33 +663,25 @@ experiments:
         - Execution
         - Egress
         mandatory:
-        - point: R1:eth4
+        - point: R6:eth3
           status: PASS
-          packets: 78
+          packets: 40
           note: captured
-        - point: R7:eth1
+        - point: R6:eth4
           status: PASS
-          packets: 78
+          packets: 40
           note: captured
-        - point: R7:eth5
+        - point: R7:eth4
           status: PASS
-          packets: 77
-          note: captured
-        - point: R8:eth3
-          status: PASS
-          packets: 77
-          note: captured
-        - point: R8:eth4
-          status: PASS
-          packets: 98
+          packets: 40
           note: captured
         - point: edge1:eth1
           status: PASS
-          packets: 39
+          packets: 40
           note: captured
         - point: edge1:eth2
           status: PASS
-          packets: 39
+          packets: 40
           note: captured
         - point: edge4:eth1
           status: PASS
@@ -844,9 +691,9 @@ experiments:
           status: PASS
           packets: 40
           note: captured
-        - point: firewall:eth2
+        - point: firewall:eth1
           status: PASS
-          packets: 98
+          packets: 40
           note: captured
         - point: firewall:eth3
           status: PASS
@@ -854,90 +701,23 @@ experiments:
           note: captured
         - point: ids1:eth1
           status: PASS
-          packets: 39
+          packets: 40
           note: captured
         ecmp_alternatives:
         - group: 1
           status: PASS
           carriers_routed:
-          - carrier: 'fcbb:3000:7:1:11:100::'
-            branches:
-            - 1
-            - 2
-          - carrier: 'fcbb:3000:1:11:100::'
-            branches:
-            - 2
-          branches:
-          - branch: 1
-            points:
-            - R6:eth3
-            - R6:eth4
-            - R7:eth4
-            - firewall:eth1
-            packets: 80
-            carriers:
-            - 'fcbb:3000:7:1:11:100::'
-          - branch: 2
-            points:
-            - R7:eth5
-            - R8:eth3
-            packets: 154
-            carriers:
-            - 'fcbb:3000:7:1:11:100::'
-            - 'fcbb:3000:1:11:100::'
-          note: 'fcbb:3000:7:1:11:100:: traversed branch 1/2 (the flow crossed more than one alternative);
-            fcbb:3000:1:11:100:: traversed branch 2'
-        - group: 2
-          status: PASS
-          carriers_routed:
-          - carrier: 'fcbb:3000:1:11:100::'
-            branches:
-            - 2
-            - 3
-          - carrier: 'fcbb:3000:11:100::'
-            branches:
-            - 3
-          branches:
-          - branch: 1
-            points:
-            - R1:eth2
-            - R2:eth1
-            - R2:eth5
-            - R8:eth1
-            packets: 0
-            carriers: []
-          - branch: 2
-            points:
-            - R1:eth3
-            - R3:eth1
-            - R3:eth5
-            - R8:eth2
-            packets: 80
-            carriers:
-            - 'fcbb:3000:1:11:100::'
-          - branch: 3
-            points:
-            - R1:eth4
-            - R7:eth1
-            packets: 156
-            carriers:
-            - 'fcbb:3000:1:11:100::'
-            - 'fcbb:3000:11:100::'
-          note: 'fcbb:3000:1:11:100:: traversed branch 2/3 (the flow crossed more than one alternative);
-            fcbb:3000:11:100:: traversed branch 3'
-        - group: 3
-          status: PASS
-          carriers_routed:
           - carrier: 'fcbb:3000:11:100::'
             branches:
             - 1
-            - 2
           branches:
           - branch: 1
             points:
             - R1:eth1
+            - R1:eth4
+            - R7:eth1
             - ids1:eth2
-            packets: 40
+            packets: 160
             carriers:
             - 'fcbb:3000:11:100::'
           - branch: 2
@@ -946,23 +726,22 @@ experiments:
             - R4:eth4
             - R7:eth2
             - ids1:eth3
-            packets: 76
-            carriers:
-            - 'fcbb:3000:11:100::'
-          note: 'fcbb:3000:11:100:: traversed branch 1/2 (the flow crossed more than one alternative)'
+            packets: 0
+            carriers: []
+          note: 'fcbb:3000:11:100:: traversed branch 1'
         points_without_evidence:
-        - point: R1:eth2
+        - point: R4:eth1
           classification: declared ECMP alternative, not taken
-        - point: R2:eth1
+        - point: R4:eth4
           classification: declared ECMP alternative, not taken
-        - point: R2:eth5
+        - point: R7:eth2
           classification: declared ECMP alternative, not taken
-        - point: R8:eth1
+        - point: ids1:eth3
           classification: declared ECMP alternative, not taken
     evidence_completeness:
       status: PASS
       reason: every kind of observation the plan expects (Packet Path, Destination Address, SRH, Routing
-        State) is carried by the evidence package, and all 30 referenced capture files are present
+        State) is carried by the evidence package, and all 18 referenced capture files are present
       evidence:
         expected_observations:
         - Packet Path
@@ -976,13 +755,13 @@ experiments:
         - Routing State
         missing: []
         carried:
-          packets_examined_for_srh: 1597
-          packets_carrying_an_srh: 1180
-          packets_without_an_srh: 417
-          distinct_routing_headers: 8
-          nodes_reporting_routing_state: 11
-          local_sids_recorded: 10
-        capture_files_referenced: 30
+          packets_examined_for_srh: 1040
+          packets_carrying_an_srh: 720
+          packets_without_an_srh: 320
+          distinct_routing_headers: 6
+          nodes_reporting_routing_state: 13
+          local_sids_recorded: 11
+        capture_files_referenced: 18
         capture_files_missing: []
         captures_not_collected: []
         traffic:

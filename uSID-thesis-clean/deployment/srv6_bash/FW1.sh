@@ -1,29 +1,48 @@
-
 #!/bin/bash
 # ════════════════════════════════════════════════════════════════════════════════
-# fw1.sh — Firewall Service Node Deployment
+# fw1.sh — Firewall Service Node Deployment  (CLASSIC SRv6, RFC 8986)
 # ════════════════════════════════════════════════════════════════════════════════
 # Thesis: Observation of IPv6 SRv6 Network Programming
 #
-# Node: fw1 (node_id=77, locator fcbb:2000:77::/48)
-# Role: SRv6 Service Function — stateful packet filtering via nftables
-#
-# Service function chain position:
-#   ... → R6(End) OR R8(End) → FW(End) → edge4(End.DX6) → servers
+# Node    : fw1 (node_id=77)
+# Locator : fcbb:2000:77::/48
+# Role    : SRv6 service function — stateful packet filtering via nftables
 #
 # Architecture layers:
-#   [1] SRv6 layer : End — decrements Segments Left, forwards to next SID in the SRH
+#   [1] SRv6 layer : End (RFC 8986 §4.1) — decrement Segments Left, copy the
+#                    next 128-bit SID into the DA, forward. Nothing compressed.
 #   [2] Service    : nftables — inspects forwarded traffic, enforces policy
 #
+# Service function chain position:
+#   ... → R6(End) OR R8(End) → fw1(End) → edge4(End.DX6) → servers
+#
 # Topology connections:
-#   fw1:eth1 ← R6:eth4   (WAN exit via R6, degraded 200 km)
-#   fw1:eth2 ← R8:eth4   (WAN exit via R8, normal 150 km)
+#   fw1:eth1 ← R6:eth4    (WAN exit via R6, degraded 200 km)
+#   fw1:eth2 ← R8:eth4    (WAN exit via R8, normal 150 km)
 #   fw1:eth3 → edge4:eth1 (toward Site B servers)
+#
+# ── WHAT CHANGED FROM THE uSID VERSION ──────────────────────────────────────
+# 1. Locator block is fcbb:2000::/32, not fcbb:3000::/32.
+# 2. 'action End' has no flavors and no lblen/nflen. Classic End is supported
+#    by every iproute2 that has seg6local at all, so the version check and the
+#    nftables uSID-shift fallback (fw1_usid.nft) are GONE. That fallback existed
+#    only because Ubuntu 22.04 ships iproute2 5.15, which predates next-csid.
+#    Nothing rewrites the destination address by hand any more — the kernel
+#    does the whole End behaviour.
+# 3. The route anchor is eth1, a real data link, not eth0 (management).
+#
+# ── ACTION REQUIRED ELSEWHERE ───────────────────────────────────────────────
+# deployment/nftables/sfc/registry.conf binds SIDs to services. It still refers
+# to fcbb:3000:77::/48. Update it to fcbb:2000:77::/48 or the dispatch chain
+# will never match and the firewall service will stay silent even under Policy 3.
 # ════════════════════════════════════════════════════════════════════════════════
 
 set -e
 
 # ── Wait for IS-IS convergence ────────────────────────────────────────────────
+# Do not install SRv6 state before the egress locator is reachable; a packet
+# whose DA has just been set to edge4's SID is dropped if IS-IS has not yet
+# announced fcbb:2000:10::/48.
 _wait_isis() {
     local route="fcbb:2000:10::/48"
     local elapsed=0
@@ -41,40 +60,30 @@ _wait_isis() {
 _wait_isis
 
 # ── Layer 1: SRv6 End ────────────────────────────────────────────────────────
-# FRR 10.6.0 does NOT auto-install kernel seg6local routes.
-# Plain 'End' (no next-csid) is basic seg6local behavior and has been supported
-# by iproute2/kernel for far longer than next-csid was — it should install
-# cleanly on Ubuntu 22.04's iproute2/kernel. The nftables fallback below is
-# kept only as a last-resort safety net for unusually old kernels; note that
-# fw1_usid.nft was originally written to do a uSID *container shift*, which no
-# longer applies to classic SRv6 and would need to be rewritten as a plain
-# "forward to next-hop" rule if this branch is ever actually exercised.
-ip -6 route del fcbb:2000:77:: 2>/dev/null || true
-if ip -6 route add fcbb:2000:77:: encap seg6local action End dev eth0 2>/dev/null; then
-    echo "[fw1] End installed via seg6local"
-else
-    echo "[fw1] seg6local End unsupported; attempting nftables fallback"
-    nft -f /deployment/nftables/fw1_usid.nft
-    echo "[fw1] nftables fallback loaded from fw1_usid.nft (7 rules) — verify this script"
-    echo "[fw1] still matches classic SRv6 semantics, not uSID container shifting"
-fi
+# FRR 10.6.0 advertises the locator but does NOT auto-install kernel seg6local
+# routes, so this is done by hand. This is the "advertised vs installed" gap.
+ip -6 route del fcbb:2000:77::/48 2>/dev/null || true
+ip -6 route add fcbb:2000:77::/48 encap seg6local action End dev eth1
+echo "[fw1] End installed (classic SRv6): fcbb:2000:77::/48"
 
 # ── Enable IPv6 forwarding (required for transit node) ───────────────────────
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Layer 2: SRv6 SFC service engine (SID-gated firewall) ─────────────────────
-# The firewall is now an SRv6 service function. Its rules run ONLY for packets
-# whose ACTIVE segment is fw1's SID (fcbb:2000:77::); all other transit traffic
-# is forwarded untouched. The SID→service binding lives in
+# ── Layer 2: SRv6 SFC service engine (SID-gated firewall) ────────────────────
+# The firewall is an SRv6 service function. Its rules run ONLY for packets whose
+# ACTIVE segment is the firewall SID (fcbb:2000:77::/48); all other transit
+# traffic is forwarded untouched. The SID→service binding lives in
 # deployment/nftables/sfc/registry.conf; sfc_gen.sh emits the classify+dispatch
 # engine plus the service chain into its own table (ip6 srv6_sfc).
 #
 # Superseded: fw1_policy.nft (the old "inspect every forwarded packet" model).
 # Delete any stale srv6_fw table so its policy-drop forward chain cannot
-# blackhole plain-transit traffic.
+# blackhole plain-transit traffic. Also drop the uSID shift table if a previous
+# uSID run left one behind — in classic SRv6 it would corrupt the DA.
 nft delete table ip6 srv6_fw 2>/dev/null || true
+nft delete table ip6 usid_shift 2>/dev/null || true
 
 SFC_DIR=/deployment/nftables/sfc
 if command -v nft >/dev/null 2>&1 && [ -x "$SFC_DIR/sfc_gen.sh" ]; then
@@ -98,7 +107,9 @@ if command -v dmesg >/dev/null 2>&1; then
 fi
 
 echo "[fw1] Deployment complete."
-echo "[fw1] SRv6 End (forwarding core): fcbb:2000:77::"
-echo "[fw1] SRv6 firewall service SID  : fcbb:2000:77::  (table ip6 srv6_sfc / svc_fw)"
+echo "[fw1] SRv6 End (forwarding)   : fcbb:2000:77::/48"
+echo "[fw1] Firewall service SID    : fcbb:2000:77::/48  (table ip6 srv6_sfc / svc_fw)"
 echo "[fw1] Logs    : /var/log/nftables/dropped.log"
 echo "[fw1] Counters: nft list table ip6 srv6_sfc"
+echo "[fw1] NOTE: counters stay at zero unless a policy names fcbb:2000:77:: in"
+echo "[fw1]       its segment list — see Policy 3 in edge1.sh / edge4.sh."

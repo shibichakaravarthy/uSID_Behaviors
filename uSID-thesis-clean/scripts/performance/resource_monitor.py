@@ -1,448 +1,764 @@
 #!/usr/bin/env python3
-"""Per-node resource monitor for Containerlab/FRR SRv6 experiments.
+"""Per-node resource monitor for Containerlab / FRR SRv6 experiments.
 
-Discovers every running Containerlab container (via the ``containerlab``
-Docker label), then samples CPU, memory, network, block I/O and process
-counts for each node while a policy is exercised. Host-level CPU/RAM is
-recorded alongside so node cost can be read against total load.
+This version reads everything directly from the Linux kernel through /proc
+and /sys.  It does NOT use the Docker stats API.  There are three reasons:
 
-Sampling uses one long-lived Docker *stats stream* per container, read on a
-background thread. The daemon pushes a fresh datapoint roughly once a second
-and each thread keeps only the latest one; the writer loop then snapshots all
-nodes at the configured interval. That keeps the cost flat as nodes are added
--- unlike one-shot ``stats`` calls, which block ~1-2s each and would serialise
-badly across 10-20 routers.
+  1. Accuracy.  Docker stats gives byte counters only.  Under load the
+     numbers that matter are packets, drops and errors, and those only
+     exist in /proc/<pid>/net/dev.
+  2. Cost.  Reading a few small text files takes microseconds, so the
+     monitor itself barely shows up in the measurement.  The old stats
+     streams made the Docker daemon burn CPU that then polluted the host
+     CPU figure we were trying to measure.
+  3. Simplicity.  No background threads and no extra Python packages.
 
-Outputs a human-readable .txt log and a tidy .csv (one row per node per
-sample, host columns repeated) for later plotting in Python/Excel/MATLAB/R.
+IMPORTANT NOTE ON WHAT THE NUMBERS MEAN
+---------------------------------------
+In a Containerlab lab the SRv6 packet forwarding is done by the HOST
+kernel, in softirq context, not by a process inside the container.  So the
+per-container CPU column mostly shows CONTROL PLANE cost (the FRR daemons,
+IS-IS, and so on).  The cost of actually forwarding SRv6 packets shows up
+in the host softirq columns.  Always read the two together.
+
+The per-node drop columns come from /proc/<pid>/net/snmp6, which IS scoped
+to the container's network namespace.  The kernel receive backlog counter
+in /proc/net/softnet_stat is NOT namespaced - every container sees the same
+host-wide number - so it is reported once per sample as a host column
+rather than pretended to be per node.
+
+By default the mgmt interface (eth0, the Containerlab management network)
+is left out of the per-node totals, because mgmt traffic is not lab
+traffic and it would pollute the packet rates.  It still appears in the
+per-interface CSV.  Use --include-mgmt to fold it back in.
+
+Run this with sudo if /proc/<pid>/net of another container is not readable
+as your user.  On most desktop distributions it is readable without sudo.
 
 Usage:
-    ./resource_monitor.py                       # monitor until Ctrl+C
-    ./resource_monitor.py --interval 0.5        # faster sampling
-    ./resource_monitor.py --duration 120        # stop after 120 s
-    ./resource_monitor.py --lab uSID-lab        # restrict to one lab
-    ./resource_monitor.py --filter R1,R2,edge1  # only these nodes
+    python3 resource_monitor.py --lab uSID-lab
+    python3 resource_monitor.py --lab uSID-lab --interval 0.5 --duration 600
+
+Paired with the load ladder (two terminals, same marker file, which is the
+default on both sides so the 'phase' columns line up automatically):
+
+    Terminal 1:  python3 resource_monitor.py --lab uSID-lab --interval 0.5
+    Terminal 2:  python3 "Load ladder.py" --lab uSID-lab \
+                     --client client1 --server webserver \
+                     --dest-ip fc00:1000:1213::10
 """
 
 import argparse
 import csv
-import signal
+import os
+import subprocess
 import sys
-import threading
 import time
 from datetime import datetime
-from pathlib import Path
-
-try:
-    # pyrefly: ignore [missing-import]
-    import docker
-    # pyrefly: ignore [missing-import]
-    from docker.errors import DockerException
-except ImportError as e:
-    print(f"Docker SDK for Python is required (pip install docker). Error: {e}",
-          file=sys.stderr)
-    sys.exit(1)
-
-try:
-    # pyrefly: ignore [missing-import]
-    import psutil
-except ImportError as e:
-    print(f"psutil is required (pip install psutil). Error: {e}", file=sys.stderr)
-    sys.exit(1)
 
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "resource"
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_OUTPUT_DIR = os.path.join(SCRIPT_DIR, "resource")
 
-# Containerlab stamps this label on every node it starts; its value is the
-# lab name (e.g. "uSID-lab").
+# Shared with "Load ladder.py".  Both sides default to the same path so the
+# 'phase' column lines up without anyone having to pass a flag.
+DEFAULT_MARKER_FILE = "/tmp/srv6_phase.txt"
+
+# Containerlab puts this label on every node it starts.  The value of the
+# label is the lab name, for example "uSID-lab".
 CLAB_LABEL = "containerlab"
-CLAB_NODE_NAME_LABEL = "clab-node-name"
-CLAB_NODE_KIND_LABEL = "clab-node-kind"
 
 MB = 1024.0 * 1024.0
-GB = 1024.0 * 1024.0 * 1024.0
 
-# How often the container list is re-scanned, in seconds. Picks up nodes that
-# are restarted or added mid-experiment without polling docker every sample.
-REDISCOVER_INTERVAL = 10.0
+# Loopback carries no lab traffic, so it is skipped everywhere.
+SKIP_INTERFACES = ["lo"]
 
-# Back-off applied before re-attaching a stats stream that dropped out.
-STREAM_RETRY_DELAY = 2.0
+# Containerlab always wires its management network in as eth0.  It carries
+# docker exec, SSH and the monitor's own polling, none of which is lab
+# traffic, so it is excluded from the per-node totals by default.
+MGMT_INTERFACE = "eth0"
 
-CSV_FIELDS = [
+# Names in /proc/<pid>/net/snmp6 that are worth a column, mapped to the CSV
+# column they end up in.  These ARE per network namespace, unlike
+# /proc/net/softnet_stat.
+IP6_COUNTERS = {
+    "Ip6InReceives": "ip6_in_receives",
+    "Ip6OutForwDatagrams": "ip6_out_forwarded",
+    "Ip6InNoRoutes": "ip6_in_no_routes",
+    "Ip6InDiscards": "ip6_in_discards",
+    "Ip6OutDiscards": "ip6_out_discards",
+    "Ip6InTooBigErrors": "ip6_in_too_big_errors",
+    "Ip6InHdrErrors": "ip6_in_hdr_errors",
+}
+
+# The subset of the above that means "a packet was thrown away".  Summed
+# into one delta column so a phase can be scanned for trouble at a glance.
+IP6_DROP_COUNTERS = [
+    "ip6_in_no_routes",
+    "ip6_in_discards",
+    "ip6_out_discards",
+    "ip6_in_too_big_errors",
+    "ip6_in_hdr_errors",
+]
+
+NODE_FIELDS = [
     "timestamp",
+    "elapsed_s",
+    "phase",
     "node",
     "clab_node",
     "kind",
     "status",
     "cpu_percent",
+    "cpu_throttled_count",
+    "cpu_throttled_ms",
+    "cpu_throttled_delta_ms",
     "mem_used_mb",
     "mem_limit_mb",
     "mem_percent",
-    "cpus_assigned",
-    "net_rx_bytes",
-    "net_tx_bytes",
-    "blk_read_bytes",
-    "blk_write_bytes",
     "processes",
+    "rx_packets",
+    "tx_packets",
+    "rx_bytes",
+    "tx_bytes",
+    "rx_pps",
+    "tx_pps",
+    "rx_mbps",
+    "tx_mbps",
+    "rx_dropped",
+    "tx_dropped",
+    "rx_errors",
+    "tx_errors",
+    "dropped_delta",
+    "ip6_in_receives",
+    "ip6_out_forwarded",
+    "ip6_forward_pps",
+    "ip6_in_no_routes",
+    "ip6_in_discards",
+    "ip6_out_discards",
+    "ip6_in_too_big_errors",
+    "ip6_in_hdr_errors",
+    "ip6_drops_delta",
     "host_cpu_percent",
-    "host_mem_total_mb",
+    "host_softirq_percent",
+    "host_busiest_core_percent",
+    "host_busiest_core_softirq_percent",
     "host_mem_used_mb",
     "host_mem_available_mb",
+    "host_backlog_drops",
+    "host_backlog_drops_delta",
+    "monitor_cpu_percent",
+]
+
+INTERFACE_FIELDS = [
+    "timestamp",
+    "elapsed_s",
+    "phase",
+    "node",
+    "clab_node",
+    "interface",
+    "rx_packets",
+    "tx_packets",
+    "rx_bytes",
+    "tx_bytes",
+    "rx_pps",
+    "tx_pps",
+    "rx_mbps",
+    "tx_mbps",
+    "rx_dropped",
+    "tx_dropped",
+    "rx_errors",
+    "tx_errors",
 ]
 
 
 # ==========================================
-# Sample containers
+# Small file helpers
 # ==========================================
-class NodeSample:
-    """One decoded stats datapoint for a single container."""
-
-    __slots__ = ("cpu_percent", "mem_used", "mem_limit", "mem_percent",
-                 "net_rx", "net_tx", "blk_read", "blk_write", "processes",
-                 "collected_at")
-
-    def __init__(self, cpu_percent, mem_used, mem_limit, mem_percent,
-                 net_rx, net_tx, blk_read, blk_write, processes):
-        self.cpu_percent = cpu_percent
-        self.mem_used = mem_used
-        self.mem_limit = mem_limit
-        self.mem_percent = mem_percent
-        self.net_rx = net_rx
-        self.net_tx = net_tx
-        self.blk_read = blk_read
-        self.blk_write = blk_write
-        self.processes = processes
-        self.collected_at = time.monotonic()
+def now_string():
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
-class HostSample:
-    """Host-level CPU and RAM at one instant."""
-
-    __slots__ = ("cpu_percent", "mem_total", "mem_used", "mem_available")
-
-    def __init__(self, cpu_percent, mem_total, mem_used, mem_available):
-        self.cpu_percent = cpu_percent
-        self.mem_total = mem_total
-        self.mem_used = mem_used
-        self.mem_available = mem_available
-
-
-# ==========================================
-# Stats decoding
-# ==========================================
-def _cpu_percent(raw):
-    """Docker's CPU formula: container delta over system delta, scaled by cores.
-
-    Returns None on the first frame of a stream, where ``precpu_stats`` is
-    still zeroed and the delta would be meaningless.
-    """
-    cpu = raw.get("cpu_stats") or {}
-    pre = raw.get("precpu_stats") or {}
-    cpu_usage = cpu.get("cpu_usage") or {}
-    pre_usage = pre.get("cpu_usage") or {}
-
-    total = cpu_usage.get("total_usage")
-    pre_total = pre_usage.get("total_usage")
-    system = cpu.get("system_cpu_usage")
-    pre_system = pre.get("system_cpu_usage")
-
-    if None in (total, pre_total, system, pre_system) or not pre_system:
+def read_text_file(path):
+    """Return the whole file as a string, or None if it cannot be read."""
+    try:
+        handle = open(path, "r")
+        text = handle.read()
+        handle.close()
+        return text
+    except Exception:
         return None
 
-    cpu_delta = total - pre_total
-    system_delta = system - pre_system
-    if system_delta <= 0 or cpu_delta < 0:
-        return 0.0
 
-    # online_cpus is absent on older daemons; percpu_usage length is the
-    # documented fallback.
-    online = cpu.get("online_cpus") or len(cpu_usage.get("percpu_usage") or [])
-    if not online:
-        online = psutil.cpu_count() or 1
+def read_int_file(path):
+    """Return a single integer from a file, or None.
 
-    return (cpu_delta / system_delta) * online * 100.0
-
-
-def _memory(raw):
-    """Working-set memory, matching what ``docker stats`` reports.
-
-    Page cache is excluded: ``inactive_file`` on cgroup v2, ``cache`` on v1.
+    cgroup files sometimes contain the word "max" instead of a number,
+    which means "no limit".  That is returned as None.
     """
-    mem = raw.get("memory_stats") or {}
-    usage = mem.get("usage")
-    limit = mem.get("limit") or 0
-    if usage is None:
-        return 0.0, float(limit), 0.0
-
-    detail = mem.get("stats") or {}
-    cache = detail.get("inactive_file")
-    if cache is None:
-        cache = detail.get("total_inactive_file")
-    if cache is None:
-        cache = detail.get("cache", 0)
-
-    used = max(float(usage) - float(cache or 0), 0.0)
-    percent = (used / float(limit) * 100.0) if limit else 0.0
-    return used, float(limit), percent
-
-
-def _network(raw):
-    """Cumulative RX/TX summed over every interface in the container."""
-    rx = tx = 0
-    for iface in (raw.get("networks") or {}).values():
-        rx += iface.get("rx_bytes", 0)
-        tx += iface.get("tx_bytes", 0)
-    return rx, tx
-
-
-def _block_io(raw):
-    """Cumulative block read/write bytes.
-
-    Empty on some cgroup v2 setups where the daemon cannot read io.stat; the
-    caller then simply records zeros.
-    """
-    read = write = 0
-    blkio = raw.get("blkio_stats") or {}
-    for entry in (blkio.get("io_service_bytes_recursive") or []):
-        op = (entry.get("op") or "").lower()
-        value = entry.get("value", 0)
-        if op == "read":
-            read += value
-        elif op == "write":
-            write += value
-    return read, write
-
-
-def decode_stats(raw):
-    """Turn one raw Docker stats frame into a NodeSample, or None if unusable."""
-    cpu = _cpu_percent(raw)
-    if cpu is None:
+    text = read_text_file(path)
+    if text is None:
+        return None
+    text = text.strip()
+    if text == "max":
+        return None
+    try:
+        return int(text)
+    except ValueError:
         return None
 
-    mem_used, mem_limit, mem_percent = _memory(raw)
-    rx, tx = _network(raw)
-    blk_read, blk_write = _block_io(raw)
-    processes = (raw.get("pids_stats") or {}).get("current")
 
-    return NodeSample(cpu, mem_used, mem_limit, mem_percent,
-                      rx, tx, blk_read, blk_write, processes)
-
-
-def cpus_assigned(container):
-    """CPU allowance from the container's HostConfig.
-
-    Containerlab leaves nodes uncapped by default, in which case the node may
-    use every host core and that count is reported.
-    """
-    host_config = (container.attrs or {}).get("HostConfig") or {}
-
-    nano = host_config.get("NanoCpus") or 0
-    if nano:
-        return round(nano / 1e9, 2)
-
-    quota = host_config.get("CpuQuota") or 0
-    period = host_config.get("CpuPeriod") or 0
-    if quota > 0 and period > 0:
-        return round(quota / period, 2)
-
-    cpuset = host_config.get("CpusetCpus") or ""
-    if cpuset:
-        count = 0
-        for chunk in cpuset.split(","):
-            chunk = chunk.strip()
-            if not chunk:
-                continue
-            if "-" in chunk:
-                lo, _, hi = chunk.partition("-")
-                try:
-                    count += int(hi) - int(lo) + 1
-                except ValueError:
-                    continue
-            else:
-                count += 1
-        if count:
-            return float(count)
-
-    return float(psutil.cpu_count() or 0)
-
-
-# ==========================================
-# Per-container stats worker
-# ==========================================
-class StatsWorker(threading.Thread):
-    """Holds one open stats stream for a container and caches the latest sample.
-
-    The Docker daemon emits roughly one frame per second per stream. Reading
-    happens here so the writer loop never blocks on network I/O, which is what
-    keeps the monitor cheap across 10-20 nodes.
-    """
-
-    def __init__(self, container, stop_event):
-        super().__init__(name=f"stats-{container.name}", daemon=True)
-        self.container = container
-        self.name_ = container.name
-        labels = (container.attrs or {}).get("Config", {}).get("Labels") or {}
-        self.clab_node = labels.get(CLAB_NODE_NAME_LABEL, container.name)
-        self.kind = labels.get(CLAB_NODE_KIND_LABEL, "")
-        self.cpus = cpus_assigned(container)
-
-        self._stop_event = stop_event
-        self._lock = threading.Lock()
-        self._sample = None
-        self._status = container.status
-        self._stream = None
-
-    # -- reader thread ----------------------------------------------------
-    def run(self):
-        while not self._stop_event.is_set():
+def read_keyed_file(path):
+    """Read a file of "name value" lines into a dictionary of integers."""
+    values = {}
+    text = read_text_file(path)
+    if text is None:
+        return values
+    lines = text.split("\n")
+    for line in lines:
+        parts = line.split()
+        if len(parts) >= 2:
             try:
-                self._stream = self.container.stats(stream=True, decode=True)
-                for raw in self._stream:
-                    if self._stop_event.is_set():
-                        return
-                    sample = decode_stats(raw)
-                    if sample is not None:
-                        with self._lock:
-                            self._sample = sample
-                            self._status = "running"
-                # Stream ended cleanly: the container stopped.
-                self._mark("exited")
-            except (DockerException, OSError, ValueError):
-                # Daemon hiccup, container removed mid-read, or a truncated
-                # frame. Fall through to the back-off and try to re-attach.
-                self._mark("unreachable")
-            except Exception:
-                self._mark("error")
-
-            if self._stop_event.wait(STREAM_RETRY_DELAY):
-                return
-            # Refresh the handle so a restarted container re-attaches cleanly.
-            try:
-                self.container.reload()
-            except (DockerException, OSError):
+                values[parts[0]] = int(parts[1])
+            except ValueError:
                 pass
+    return values
 
-    def _mark(self, status):
-        with self._lock:
-            self._status = status
 
-    # -- writer side ------------------------------------------------------
-    def snapshot(self):
-        """Latest cached sample plus current status. Never blocks on Docker."""
-        with self._lock:
-            return self._sample, self._status
+def run_command(command):
+    """Run a command and return (return_code, stdout_text)."""
+    try:
+        result = subprocess.run(command, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE)
+    except Exception:
+        return 1, ""
+    return result.returncode, result.stdout.decode("utf-8", "replace")
 
-    def close(self):
-        """Best-effort teardown of the underlying HTTP response."""
-        stream = self._stream
-        if stream is None:
-            return
+
+# ==========================================
+# Host level metrics
+# ==========================================
+def read_cpu_times():
+    """Read /proc/stat.
+
+    Returns a dictionary like {"cpu": [...], "cpu0": [...], "cpu1": [...]}.
+    Each list holds the raw jiffy counters in this order:
+    user nice system idle iowait irq softirq steal ...
+    """
+    times = {}
+    text = read_text_file("/proc/stat")
+    if text is None:
+        return times
+    lines = text.split("\n")
+    for line in lines:
+        if not line.startswith("cpu"):
+            continue
+        parts = line.split()
+        numbers = []
+        index = 1
+        while index < len(parts):
+            try:
+                numbers.append(int(parts[index]))
+            except ValueError:
+                numbers.append(0)
+            index = index + 1
+        if len(numbers) >= 7:
+            times[parts[0]] = numbers
+    return times
+
+
+def cpu_percentages(previous, current):
+    """Turn two /proc/stat readings into busy percent and softirq percent."""
+    total_delta = 0
+    index = 0
+    while index < len(current) and index < len(previous):
+        total_delta = total_delta + (current[index] - previous[index])
+        index = index + 1
+    if total_delta <= 0:
+        return 0.0, 0.0
+
+    # index 3 is idle, index 4 is iowait, index 6 is softirq
+    idle_delta = (current[3] - previous[3]) + (current[4] - previous[4])
+    softirq_delta = current[6] - previous[6]
+
+    busy_percent = (total_delta - idle_delta) * 100.0 / total_delta
+    softirq_percent = softirq_delta * 100.0 / total_delta
+    return busy_percent, softirq_percent
+
+
+def host_cpu_summary(previous_times, current_times):
+    """Overall host CPU plus the single busiest core.
+
+    The busiest core matters a lot here.  A four core host can show 25%
+    overall while one core is pinned at 100% doing all the softirq work,
+    which is exactly the point where packets start being dropped.
+    """
+    summary = {
+        "cpu_percent": 0.0,
+        "softirq_percent": 0.0,
+        "busiest_core_percent": 0.0,
+        "busiest_core_softirq_percent": 0.0,
+    }
+    if previous_times is None:
+        return summary
+
+    if "cpu" in previous_times and "cpu" in current_times:
+        busy, softirq = cpu_percentages(previous_times["cpu"],
+                                        current_times["cpu"])
+        summary["cpu_percent"] = busy
+        summary["softirq_percent"] = softirq
+
+    for name in current_times:
+        if name == "cpu":
+            continue
+        if name not in previous_times:
+            continue
+        busy, softirq = cpu_percentages(previous_times[name],
+                                        current_times[name])
+        if busy > summary["busiest_core_percent"]:
+            summary["busiest_core_percent"] = busy
+        if softirq > summary["busiest_core_softirq_percent"]:
+            summary["busiest_core_softirq_percent"] = softirq
+
+    return summary
+
+
+def read_meminfo():
+    """Host memory in bytes: total, used and available."""
+    values = {}
+    text = read_text_file("/proc/meminfo")
+    if text is None:
+        return 0.0, 0.0, 0.0
+    lines = text.split("\n")
+    for line in lines:
+        parts = line.split()
+        if len(parts) >= 2:
+            name = parts[0].replace(":", "")
+            try:
+                values[name] = int(parts[1]) * 1024.0
+            except ValueError:
+                pass
+    total = values.get("MemTotal", 0.0)
+    available = values.get("MemAvailable", 0.0)
+    used = total - available
+    return total, used, available
+
+
+def read_self_cpu_seconds():
+    """CPU seconds used by this monitor process itself.
+
+    Recorded so the observer effect can be subtracted during analysis.
+    """
+    text = read_text_file("/proc/self/stat")
+    if text is None:
+        return None
+    # The second field is the command name in brackets and may contain
+    # spaces, so the fields are counted from the last closing bracket.
+    end_of_name = text.rfind(")")
+    if end_of_name < 0:
+        return None
+    parts = text[end_of_name + 1:].split()
+    # After the name the fields are: state, ppid, pgrp, session, tty,
+    # tpgid, flags, minflt, cminflt, majflt, cmajflt, utime, stime
+    if len(parts) < 13:
+        return None
+    try:
+        utime = int(parts[11])
+        stime = int(parts[12])
+    except ValueError:
+        return None
+    ticks = os.sysconf("SC_CLK_TCK")
+    if not ticks:
+        ticks = 100
+    return (utime + stime) * 1.0 / ticks
+
+
+# ==========================================
+# Finding the Containerlab nodes
+# ==========================================
+def discover_nodes(lab, node_filter):
+    """Ask Docker for the running Containerlab containers.
+
+    Returns a list of dictionaries, one per node.
+    """
+    label = "label=" + CLAB_LABEL
+    if lab:
+        label = label + "=" + lab
+
+    code, output = run_command(["docker", "ps", "--filter", label,
+                                "--format", "{{.Names}}"])
+    if code != 0:
+        print("Could not run 'docker ps'. Is Docker running and are you root?",
+              file=sys.stderr)
+        return []
+
+    names = []
+    lines = output.split("\n")
+    for line in lines:
+        line = line.strip()
+        if line:
+            names.append(line)
+
+    if not names:
+        return []
+
+    template = ('{{.Name}}|{{.State.Pid}}|'
+                '{{index .Config.Labels "clab-node-name"}}|'
+                '{{index .Config.Labels "clab-node-kind"}}')
+    command = ["docker", "inspect", "--format", template]
+    for name in names:
+        command.append(name)
+
+    code, output = run_command(command)
+    if code != 0:
+        print("Could not run 'docker inspect'.", file=sys.stderr)
+        return []
+
+    nodes = []
+    lines = output.split("\n")
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split("|")
+        if len(parts) < 4:
+            continue
+
+        name = parts[0]
+        if name.startswith("/"):
+            name = name[1:]
+
         try:
-            stream.close()
-        except Exception:
-            pass
+            pid = int(parts[1])
+        except ValueError:
+            continue
+        if pid <= 0:
+            continue
 
+        clab_node = parts[2]
+        if clab_node == "<no value>" or clab_node == "":
+            clab_node = name
+        kind = parts[3]
+        if kind == "<no value>":
+            kind = ""
 
-# ==========================================
-# Output writers
-# ==========================================
-def _fmt_bytes_mb(value):
-    return f"{value / MB:.2f} MB"
-
-
-def _fmt_bytes_gb(value):
-    return f"{value / GB:.2f} GB"
-
-
-class TextWriter:
-    """Human-readable sectioned log."""
-
-    SEP = "=" * 56
-    SUB = "-" * 40
-
-    def __init__(self, path):
-        self.path = path
-        self.handle = path.open("w", encoding="utf-8")
-        self.handle.write(f"Containerlab resource monitor - started {_now_str()}\n")
-
-    def write_sample(self, stamp, host, rows):
-        w = self.handle.write
-        w(f"\n{self.SEP}\n")
-        w(f"Timestamp: {stamp}\n")
-        w(f"{self.SEP}\n\n")
-
-        w("HOST\n")
-        w(f"{self.SUB}\n")
-        w(f"{'CPU Usage':<19}: {host.cpu_percent:.1f} %\n")
-        w(f"{'Total Memory':<19}: {_fmt_bytes_gb(host.mem_total)}\n")
-        w(f"{'Used Memory':<19}: {_fmt_bytes_gb(host.mem_used)}\n")
-        w(f"{'Available Memory':<19}: {_fmt_bytes_gb(host.mem_available)}\n")
-
-        for row in rows:
-            w(f"\nNODE: {row['node']}\n")
-            w(f"{self.SUB}\n")
-            if row["cpu_percent"] == "":
-                w(f"{'Status':<19}: {row['status']} (no stats available)\n")
+        if node_filter:
+            if name not in node_filter and clab_node not in node_filter:
                 continue
-            w(f"{'CPU Usage':<19}: {row['cpu_percent']} %\n")
-            w(f"{'Memory Used':<19}: {float(row['mem_used_mb']):.1f} MB\n")
-            w(f"{'Memory Limit':<19}: {float(row['mem_limit_mb']):.1f} MB\n")
-            w(f"{'Memory Usage':<19}: {row['mem_percent']} %\n")
-            w(f"{'CPU Assigned':<19}: {row['cpus_assigned']}\n")
-            w(f"{'Network RX':<19}: {_fmt_bytes_mb(row['net_rx_bytes'])}\n")
-            w(f"{'Network TX':<19}: {_fmt_bytes_mb(row['net_tx_bytes'])}\n")
-            w(f"{'Block Read':<19}: {_fmt_bytes_mb(row['blk_read_bytes'])}\n")
-            w(f"{'Block Write':<19}: {_fmt_bytes_mb(row['blk_write_bytes'])}\n")
-            processes = row["processes"]
-            w(f"{'Processes':<19}: {processes if processes != '' else 'n/a'}\n")
-            w(f"{'Status':<19}: {row['status']}\n")
 
-        self.handle.flush()
+        node = {}
+        node["name"] = name
+        node["clab_node"] = clab_node
+        node["kind"] = kind
+        node["pid"] = pid
+        node["cgroup"] = cgroup_paths(pid)
+        nodes.append(node)
 
-    def write_summary(self, stats, samples, started, ended):
-        """Per-node aggregates appended once, when monitoring stops."""
-        w = self.handle.write
-        w(f"\n{self.SEP}\n")
-        w("SUMMARY\n")
-        w(f"{self.SEP}\n\n")
-        w(f"{'Started':<19}: {started}\n")
-        w(f"{'Ended':<19}: {ended}\n")
-        w(f"{'Samples':<19}: {samples}\n")
+    nodes.sort(key=sort_key_by_name)
+    return nodes
 
-        if not stats:
-            w("\nNo node samples were collected.\n")
-            self.handle.flush()
-            return
 
-        w(f"\n{'NODE':<28}{'CPU avg':>9}{'CPU max':>9}"
-          f"{'MEM avg':>11}{'MEM max':>11}\n")
-        w(f"{self.SUB}{'-' * 28}\n")
-        for node in sorted(stats):
-            acc = stats[node]
-            n = acc["count"] or 1
-            w(f"{node:<28}"
-              f"{acc['cpu_sum'] / n:>8.1f}%"
-              f"{acc['cpu_max']:>8.1f}%"
-              f"{acc['mem_sum'] / n / MB:>8.1f}MB"
-              f"{acc['mem_max'] / MB:>8.1f}MB\n")
-        self.handle.flush()
+def sort_key_by_name(node):
+    return node["name"]
 
-    def close(self):
+
+# ==========================================
+# cgroup reading (CPU, memory, throttling)
+# ==========================================
+def cgroup_is_v2():
+    return os.path.exists("/sys/fs/cgroup/cgroup.controllers")
+
+
+def cgroup_paths(pid):
+    """Work out where this container's cgroup files live.
+
+    Modern systems use cgroup v2, where every controller shares one
+    directory.  Older systems use cgroup v1, where each controller has its
+    own directory.  Both are handled.
+    """
+    paths = {"version": 0, "cpu": None, "memory": None, "pids": None}
+    text = read_text_file("/proc/" + str(pid) + "/cgroup")
+    if text is None:
+        return paths
+
+    lines = text.split("\n")
+
+    if cgroup_is_v2():
+        paths["version"] = 2
+        for line in lines:
+            if line.startswith("0::"):
+                relative = line[3:].strip()
+                base = "/sys/fs/cgroup" + relative
+                paths["cpu"] = base
+                paths["memory"] = base
+                paths["pids"] = base
+        return paths
+
+    paths["version"] = 1
+    for line in lines:
+        parts = line.split(":")
+        if len(parts) < 3:
+            continue
+        controllers = parts[1].split(",")
+        relative = parts[2].strip()
+        for controller in controllers:
+            if controller == "cpuacct" or controller == "cpu":
+                if paths["cpu"] is None:
+                    paths["cpu"] = "/sys/fs/cgroup/" + parts[1] + relative
+            if controller == "memory":
+                paths["memory"] = "/sys/fs/cgroup/memory" + relative
+            if controller == "pids":
+                paths["pids"] = "/sys/fs/cgroup/pids" + relative
+    return paths
+
+
+def read_cpu_seconds(paths):
+    """Total CPU seconds this container has used since it started."""
+    if paths["cpu"] is None:
+        return None
+
+    if paths["version"] == 2:
+        values = read_keyed_file(paths["cpu"] + "/cpu.stat")
+        micro = values.get("usage_usec")
+        if micro is None:
+            return None
+        return micro / 1000000.0
+
+    nano = read_int_file(paths["cpu"] + "/cpuacct.usage")
+    if nano is None:
+        return None
+    return nano / 1000000000.0
+
+
+def read_throttling(paths):
+    """How often the CPU limit stopped this container, and for how long.
+
+    A node that looks idle may simply have been throttled, so this has to
+    be recorded to keep the CPU numbers honest.
+    """
+    if paths["cpu"] is None:
+        return None, None
+    values = read_keyed_file(paths["cpu"] + "/cpu.stat")
+    count = values.get("nr_throttled")
+    if paths["version"] == 2:
+        micro = values.get("throttled_usec")
+        if micro is None:
+            return count, None
+        return count, micro / 1000.0
+    nano = values.get("throttled_time")
+    if nano is None:
+        return count, None
+    return count, nano / 1000000.0
+
+
+def read_memory(paths, host_total_bytes):
+    """Working set memory in bytes, the limit, and the percentage used.
+
+    Page cache is subtracted so the figure matches what 'docker stats'
+    shows rather than counting cached file data as memory in use.
+    """
+    if paths["memory"] is None:
+        return None, None, None
+
+    if paths["version"] == 2:
+        usage = read_int_file(paths["memory"] + "/memory.current")
+        limit = read_int_file(paths["memory"] + "/memory.max")
+        details = read_keyed_file(paths["memory"] + "/memory.stat")
+        cache = details.get("inactive_file", 0)
+    else:
+        usage = read_int_file(paths["memory"] + "/memory.usage_in_bytes")
+        limit = read_int_file(paths["memory"] + "/memory.limit_in_bytes")
+        details = read_keyed_file(paths["memory"] + "/memory.stat")
+        cache = details.get("total_inactive_file", 0)
+        # cgroup v1 writes a huge number instead of "max" for no limit.
+        if limit is not None and limit > host_total_bytes * 2:
+            limit = None
+
+    if usage is None:
+        return None, None, None
+
+    used = usage - cache
+    if used < 0:
+        used = 0
+
+    if limit is None:
+        limit = host_total_bytes
+
+    percent = 0.0
+    if limit > 0:
+        percent = used * 100.0 / limit
+    return used, limit, percent
+
+
+def read_process_count(paths):
+    if paths["pids"] is None:
+        return None
+    return read_int_file(paths["pids"] + "/pids.current")
+
+
+# ==========================================
+# Network counters inside the node
+# ==========================================
+def read_net_dev(pid):
+    """Read /proc/<pid>/net/dev, which is the node's own interface table.
+
+    Because the container has its own network namespace, this file shows
+    exactly the counters of that node's links.  No 'docker exec' needed.
+    """
+    interfaces = {}
+    text = read_text_file("/proc/" + str(pid) + "/net/dev")
+    if text is None:
+        return interfaces
+
+    lines = text.split("\n")
+    for line in lines:
+        if ":" not in line:
+            continue
+        head, _, tail = line.partition(":")
+        name = head.strip()
+        if name in SKIP_INTERFACES:
+            continue
+        parts = tail.split()
+        if len(parts) < 16:
+            continue
+
+        numbers = []
+        index = 0
+        while index < 16:
+            try:
+                numbers.append(int(parts[index]))
+            except ValueError:
+                numbers.append(0)
+            index = index + 1
+
+        counters = {}
+        counters["rx_bytes"] = numbers[0]
+        counters["rx_packets"] = numbers[1]
+        counters["rx_errors"] = numbers[2]
+        counters["rx_dropped"] = numbers[3]
+        counters["tx_bytes"] = numbers[8]
+        counters["tx_packets"] = numbers[9]
+        counters["tx_errors"] = numbers[10]
+        counters["tx_dropped"] = numbers[11]
+        interfaces[name] = counters
+
+    return interfaces
+
+
+def sum_interfaces(interfaces, skip=None):
+    """Add up the lab interfaces of one node into a single set of counters.
+
+    'skip' is the list of interface names to leave out, normally the
+    Containerlab management link.  Management traffic is not lab traffic
+    and it would otherwise show up as a floor under every packet rate.
+    """
+    if skip is None:
+        skip = []
+    totals = {"rx_bytes": 0, "rx_packets": 0, "rx_errors": 0, "rx_dropped": 0,
+              "tx_bytes": 0, "tx_packets": 0, "tx_errors": 0, "tx_dropped": 0}
+    for name in interfaces:
+        if name in skip:
+            continue
+        counters = interfaces[name]
+        for key in totals:
+            totals[key] = totals[key] + counters[key]
+    return totals
+
+
+def read_ip6_counters(pid):
+    """IPv6 forwarding and drop counters for this node's namespace.
+
+    /proc/<pid>/net/snmp6 is per network namespace, so unlike the softirq
+    backlog counter these really do describe the one node.  Ip6InNoRoutes
+    and Ip6InTooBigErrors are the two that usually explain a broken SRv6
+    path: no matching route for a SID, or an encapsulated packet that no
+    longer fits the link MTU.
+    """
+    values = {}
+    for column in IP6_COUNTERS.values():
+        values[column] = None
+
+    text = read_text_file("/proc/" + str(pid) + "/net/snmp6")
+    if text is None:
+        return values
+
+    lines = text.split("\n")
+    for line in lines:
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        column = IP6_COUNTERS.get(parts[0])
+        if column is None:
+            continue
         try:
-            self.handle.close()
-        except Exception:
+            values[column] = int(parts[1])
+        except ValueError:
             pass
+    return values
 
 
-class CsvWriter:
-    """Tidy one-row-per-node-per-sample CSV; host columns repeat on each row."""
+def read_host_backlog_drops():
+    """Packets dropped by the kernel receive backlog, host wide.
 
-    def __init__(self, path):
+    This is the first place drops appear when a software dataplane cannot
+    keep up, so it is an early warning that the lab is overloaded.
+
+    Note that /proc/net/softnet_stat is NOT per network namespace: reading
+    it through /proc/<pid>/net of a container returns the identical
+    host-wide number for every node.  It is therefore collected once per
+    sample and written to the host columns, not to a per-node column.
+    """
+    text = read_text_file("/proc/net/softnet_stat")
+    if text is None:
+        return None
+    total = 0
+    lines = text.split("\n")
+    for line in lines:
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        try:
+            total = total + int(parts[1], 16)
+        except ValueError:
+            pass
+    return total
+
+
+# ==========================================
+# Turning counters into rates
+# ==========================================
+def rate_per_second(current_value, previous_value, seconds):
+    if current_value is None or previous_value is None or seconds <= 0:
+        return None
+    delta = current_value - previous_value
+    if delta < 0:
+        return None
+    return delta / seconds
+
+
+def bytes_to_mbps(byte_rate):
+    if byte_rate is None:
+        return None
+    return byte_rate * 8.0 / 1000000.0
+
+
+def format_number(value, digits):
+    """Format a number for the CSV, or return an empty cell if unknown."""
+    if value is None:
+        return ""
+    return round(value, digits)
+
+
+# ==========================================
+# Output files
+# ==========================================
+class CsvFile:
+    """A very small wrapper around csv.DictWriter."""
+
+    def __init__(self, path, fields):
         self.path = path
-        self.handle = path.open("w", newline="", encoding="utf-8")
-        self.writer = csv.DictWriter(self.handle, fieldnames=CSV_FIELDS)
+        self.handle = open(path, "w", newline="", encoding="utf-8")
+        self.writer = csv.DictWriter(self.handle, fieldnames=fields)
         self.writer.writeheader()
 
     def write_rows(self, rows):
@@ -456,375 +772,633 @@ class CsvWriter:
             pass
 
 
+def write_summary(path, totals, samples, started, ended, context):
+    """Write a short human readable summary at the end of the run."""
+    handle = open(path, "w", encoding="utf-8")
+    handle.write("Containerlab SRv6 resource monitor - summary\n")
+    handle.write("=" * 60 + "\n\n")
+    handle.write("Started  : " + started + "\n")
+    handle.write("Ended    : " + ended + "\n")
+    handle.write("Samples  : " + str(samples) + "\n")
+    handle.write("Interval : " + str(context["interval"]) + " s\n")
+    handle.write("Lab      : " + str(context["lab"]) + "\n")
+    handle.write("Marker   : " + str(context["marker_file"]) + "\n")
+    handle.write("Totals   : " + context["totals_scope"] + "\n")
+    if context["phases"]:
+        handle.write("Phases   : " + ", ".join(context["phases"]) + "\n")
+    handle.write("\n")
+
+    if not totals:
+        handle.write("No node samples were collected.\n")
+        handle.close()
+        return
+
+    header = ("NODE".ljust(28) + "CPUavg%".rjust(9) + "CPUmax%".rjust(9)
+              + "MEMmax MB".rjust(12) + "PeakRXpps".rjust(12)
+              + "PeakTXpps".rjust(12) + "IfDrops".rjust(10)
+              + "IP6Drops".rjust(10) + "Thrtl ms".rjust(10))
+    handle.write(header + "\n")
+    handle.write("-" * len(header) + "\n")
+
+    names = sorted(totals.keys())
+    for name in names:
+        item = totals[name]
+        count = item["count"]
+        if count < 1:
+            count = 1
+        average_cpu = item["cpu_sum"] / count
+        line = (name.ljust(28)
+                + ("%.1f" % average_cpu).rjust(9)
+                + ("%.1f" % item["cpu_max"]).rjust(9)
+                + ("%.1f" % (item["mem_max"] / MB)).rjust(12)
+                + ("%.0f" % item["rx_pps_max"]).rjust(12)
+                + ("%.0f" % item["tx_pps_max"]).rjust(12)
+                + str(item["dropped_total"]).rjust(10)
+                + str(item["ip6_drops_total"]).rjust(10)
+                + ("%.0f" % item["throttled_ms"]).rjust(10))
+        handle.write(line + "\n")
+
+    handle.write("\nHost peaks\n")
+    handle.write("-" * 28 + "\n")
+    handle.write("CPU              : "
+                 + ("%.1f" % context["host_cpu_max"]) + " %\n")
+    handle.write("softirq          : "
+                 + ("%.1f" % context["host_softirq_max"]) + " %\n")
+    handle.write("busiest core     : "
+                 + ("%.1f" % context["host_core_max"]) + " %\n")
+    handle.write("backlog drops    : "
+                 + str(context["backlog_drops_total"]) + " (host wide)\n")
+
+    handle.write("\nNotes\n")
+    handle.write("-" * 28 + "\n")
+    handle.write("The CPU columns above are container CPU, which in a\n")
+    handle.write("Containerlab lab is mostly control plane cost (FRR/IS-IS).\n")
+    handle.write("SRv6 forwarding cost appears in the host softirq columns\n")
+    handle.write("of the CSV file.\n\n")
+    handle.write("IfDrops is rx_dropped + tx_dropped summed over the node's\n")
+    handle.write("interfaces.  IP6Drops is Ip6InNoRoutes + Ip6InDiscards +\n")
+    handle.write("Ip6OutDiscards + Ip6InTooBigErrors + Ip6InHdrErrors, which\n")
+    handle.write("is what usually explains a broken SRv6 path.\n\n")
+    handle.write("Backlog drops are host wide, not per node: the kernel does\n")
+    handle.write("not keep /proc/net/softnet_stat per network namespace.\n")
+    handle.close()
+
+
 # ==========================================
-# Monitor
+# Main sampling loop
 # ==========================================
-def _now_str():
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+def read_phase(marker_file, started_at):
+    """Read the current experiment phase written by the load generator.
+
+    A marker file left behind by an earlier ladder is ignored.  Without
+    this check the first samples of a run get labelled with the previous
+    run's last phase (usually "done"), and those mislabelled rows then
+    sit inside whatever phase the analysis groups by.  Anything not
+    rewritten since this monitor started is treated as absent.
+    """
+    if marker_file is None:
+        return ""
+    try:
+        if os.path.getmtime(marker_file) < started_at:
+            return ""
+    except OSError:
+        return ""
+    text = read_text_file(marker_file)
+    if text is None:
+        return ""
+    return text.strip()
 
 
-class ResourceMonitor:
-    """Discovers Containerlab nodes and drives the sampling loop."""
+def collect_node_row(node, previous, seconds, host_total_bytes, skip_interfaces):
+    """Gather every metric for one node.
 
-    def __init__(self, interval=1.0, duration=None, lab=None, node_filter=None,
-                 output_dir=DEFAULT_OUTPUT_DIR, prefix=None, quiet=False,
-                 write_text=True, write_csv=True):
-        self.interval = interval
-        self.duration = duration
-        self.lab = lab
-        self.node_filter = set(node_filter or [])
-        self.output_dir = Path(output_dir)
-        self.prefix = prefix or "resource"
-        self.quiet = quiet
-        self.write_text = write_text
-        self.write_csv = write_csv
+    Returns (node_row_values, interface_rows_values, new_previous_state).
+    """
+    pid = node["pid"]
+    values = {"status": "running"}
 
-        self.client = None
-        self.workers = {}          # container id -> StatsWorker
-        self.stop_event = threading.Event()
-        self.text_writer = None
-        self.csv_writer = None
-        self.samples = 0
-        self.node_stats = {}       # node name -> running aggregates
+    if not os.path.exists("/proc/" + str(pid)):
+        values["status"] = "gone"
+        return values, {}, None
 
-    # -- setup ------------------------------------------------------------
-    def connect(self):
-        """Open the Docker connection, failing with an actionable message."""
-        try:
-            self.client = docker.from_env()
-            self.client.ping()
-        except DockerException as e:
-            raise SystemExit(
-                f"Cannot reach the Docker daemon: {e}\n"
-                "Check that Docker is running and that this user is in the "
-                "'docker' group (or re-run with sudo)."
-            )
+    # --- CPU -------------------------------------------------------------
+    cpu_seconds = read_cpu_seconds(node["cgroup"])
+    cpu_percent = None
+    if cpu_seconds is not None and previous is not None:
+        old = previous.get("cpu_seconds")
+        if old is not None and seconds > 0:
+            delta = cpu_seconds - old
+            if delta >= 0:
+                cpu_percent = delta * 100.0 / seconds
+    values["cpu_percent"] = cpu_percent
 
-    def discover(self):
-        """List running Containerlab containers, honouring --lab/--filter."""
-        filters = {"status": "running", "label": CLAB_LABEL}
-        if self.lab:
-            filters["label"] = f"{CLAB_LABEL}={self.lab}"
-        try:
-            containers = self.client.containers.list(filters=filters)
-        except DockerException as e:
-            print(f"[warn] container discovery failed: {e}", file=sys.stderr)
-            return []
+    throttled_count, throttled_ms = read_throttling(node["cgroup"])
+    values["cpu_throttled_count"] = throttled_count
+    values["cpu_throttled_ms"] = throttled_ms
 
-        if not self.node_filter:
-            return containers
+    # The raw throttle counters run since the container started, so on
+    # their own they say nothing about the phase being measured.  The
+    # delta is what shows that THIS load step hit the CPU limit.
+    values["cpu_throttled_delta_ms"] = None
+    if throttled_ms is not None and previous is not None:
+        old_ms = previous.get("cpu_throttled_ms")
+        if old_ms is not None and throttled_ms >= old_ms:
+            values["cpu_throttled_delta_ms"] = throttled_ms - old_ms
 
-        selected = []
-        for c in containers:
-            labels = (c.attrs or {}).get("Config", {}).get("Labels") or {}
-            short = labels.get(CLAB_NODE_NAME_LABEL, "")
-            if c.name in self.node_filter or short in self.node_filter:
-                selected.append(c)
-        return selected
+    # --- memory ----------------------------------------------------------
+    mem_used, mem_limit, mem_percent = read_memory(node["cgroup"],
+                                                   host_total_bytes)
+    values["mem_used"] = mem_used
+    values["mem_limit"] = mem_limit
+    values["mem_percent"] = mem_percent
+    values["processes"] = read_process_count(node["cgroup"])
 
-    def sync_workers(self):
-        """Start workers for new containers, drop those that disappeared."""
-        containers = self.discover()
-        seen = set()
+    # --- network ---------------------------------------------------------
+    interfaces = read_net_dev(pid)
+    totals = sum_interfaces(interfaces, skip_interfaces)
+    values["totals"] = totals
 
-        for container in containers:
-            seen.add(container.id)
-            if container.id in self.workers:
-                continue
-            worker = StatsWorker(container, self.stop_event)
-            self.workers[container.id] = worker
-            worker.start()
-            if not self.quiet:
-                print(f"[+] monitoring {container.name}")
+    ip6 = read_ip6_counters(pid)
+    values["ip6"] = ip6
 
-        for cid in list(self.workers):
-            if cid not in seen:
-                worker = self.workers.pop(cid)
-                worker.close()
-                if not self.quiet:
-                    print(f"[-] {worker.name_} is no longer running")
+    previous_totals = None
+    previous_interfaces = {}
+    previous_ip6 = None
+    if previous is not None:
+        previous_totals = previous.get("totals")
+        previous_interfaces = previous.get("interfaces", {})
+        previous_ip6 = previous.get("ip6")
 
-    def open_outputs(self):
-        """Create the output directory and open the run's files."""
-        try:
-            self.output_dir.mkdir(parents=True, exist_ok=True)
-        except OSError as e:
-            raise SystemExit(f"Cannot create output directory "
-                             f"{self.output_dir}: {e}")
+    values["rates"] = compute_rates(totals, previous_totals, seconds)
+    values["ip6_forward_pps"] = None
+    values["ip6_drops_delta"] = None
+    if previous_ip6 is not None:
+        values["ip6_forward_pps"] = rate_per_second(
+            ip6.get("ip6_out_forwarded"), previous_ip6.get("ip6_out_forwarded"),
+            seconds)
+        values["ip6_drops_delta"] = ip6_drops_delta(ip6, previous_ip6)
 
-        run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
-        if self.write_text:
-            path = self.output_dir / f"{self.prefix}_{run_id}.txt"
-            self.text_writer = TextWriter(path)
-        if self.write_csv:
-            path = self.output_dir / f"{self.prefix}_{run_id}.csv"
-            self.csv_writer = CsvWriter(path)
+    interface_values = {}
+    for name in interfaces:
+        old_counters = previous_interfaces.get(name)
+        interface_values[name] = {
+            "counters": interfaces[name],
+            "rates": compute_rates(interfaces[name], old_counters, seconds),
+        }
 
-    # -- sampling ---------------------------------------------------------
-    @staticmethod
-    def host_sample():
-        """Host CPU/RAM. cpu_percent(None) measures since the previous call."""
-        mem = psutil.virtual_memory()
-        return HostSample(psutil.cpu_percent(interval=None),
-                          float(mem.total), float(mem.used),
-                          float(mem.available))
+    new_previous = {"cpu_seconds": cpu_seconds, "totals": totals,
+                    "interfaces": interfaces, "ip6": ip6,
+                    "cpu_throttled_ms": throttled_ms}
+    return values, interface_values, new_previous
 
-    def build_rows(self, stamp, host):
-        """One CSV-shaped dict per monitored node, sorted by name."""
-        rows = []
-        for worker in sorted(self.workers.values(), key=lambda w: w.name_):
-            sample, status = worker.snapshot()
-            row = {
-                "timestamp": stamp,
-                "node": worker.name_,
-                "clab_node": worker.clab_node,
-                "kind": worker.kind,
-                "status": status,
-                "cpu_percent": "",
-                "mem_used_mb": "",
-                "mem_limit_mb": "",
-                "mem_percent": "",
-                "cpus_assigned": worker.cpus,
-                "net_rx_bytes": "",
-                "net_tx_bytes": "",
-                "blk_read_bytes": "",
-                "blk_write_bytes": "",
-                "processes": "",
-                "host_cpu_percent": round(host.cpu_percent, 2),
-                "host_mem_total_mb": round(host.mem_total / MB, 2),
-                "host_mem_used_mb": round(host.mem_used / MB, 2),
-                "host_mem_available_mb": round(host.mem_available / MB, 2),
-            }
-            if sample is not None:
-                row.update({
-                    "cpu_percent": round(sample.cpu_percent, 2),
-                    "mem_used_mb": round(sample.mem_used / MB, 2),
-                    "mem_limit_mb": round(sample.mem_limit / MB, 2),
-                    "mem_percent": round(sample.mem_percent, 2),
-                    "net_rx_bytes": sample.net_rx,
-                    "net_tx_bytes": sample.net_tx,
-                    "blk_read_bytes": sample.blk_read,
-                    "blk_write_bytes": sample.blk_write,
-                    "processes": sample.processes
-                    if sample.processes is not None else "",
-                })
-                self._accumulate(worker.name_, sample)
-            rows.append(row)
-        return rows
 
-    def _accumulate(self, node, sample):
-        acc = self.node_stats.setdefault(
-            node, {"count": 0, "cpu_sum": 0.0, "cpu_max": 0.0,
-                   "mem_sum": 0.0, "mem_max": 0.0})
-        acc["count"] += 1
-        acc["cpu_sum"] += sample.cpu_percent
-        acc["cpu_max"] = max(acc["cpu_max"], sample.cpu_percent)
-        acc["mem_sum"] += sample.mem_used
-        acc["mem_max"] = max(acc["mem_max"], sample.mem_used)
+def ip6_drops_delta(current, previous):
+    """How many IPv6 packets this node threw away since the last sample."""
+    total = None
+    for column in IP6_DROP_COUNTERS:
+        now_value = current.get(column)
+        old_value = previous.get(column)
+        if now_value is None or old_value is None:
+            continue
+        delta = now_value - old_value
+        if delta < 0:
+            continue
+        if total is None:
+            total = 0
+        total = total + delta
+    return total
 
-    def wait_for_samples(self, timeout=5.0):
-        """Block until every worker has a usable sample, or the timeout lapses.
 
-        A stats stream's first frame has no CPU delta, so the second frame --
-        about a second later -- is the earliest real datapoint. Waiting for it
-        keeps the first written sample from being a row of blanks.
-        """
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            pending = [w for w in self.workers.values()
-                       if w.snapshot()[0] is None]
-            if not pending:
-                return True
-            if self.stop_event.wait(0.1):
-                return False
-        return False
+def compute_rates(counters, previous_counters, seconds):
+    """Packets per second and megabits per second between two samples."""
+    rates = {"rx_pps": None, "tx_pps": None, "rx_mbps": None,
+             "tx_mbps": None, "dropped_delta": None}
+    if previous_counters is None:
+        return rates
 
-    # -- main loop --------------------------------------------------------
-    def run(self):
-        self.connect()
-        self.open_outputs()
-        self.sync_workers()
+    rates["rx_pps"] = rate_per_second(counters["rx_packets"],
+                                      previous_counters["rx_packets"], seconds)
+    rates["tx_pps"] = rate_per_second(counters["tx_packets"],
+                                      previous_counters["tx_packets"], seconds)
+    rates["rx_mbps"] = bytes_to_mbps(
+        rate_per_second(counters["rx_bytes"],
+                        previous_counters["rx_bytes"], seconds))
+    rates["tx_mbps"] = bytes_to_mbps(
+        rate_per_second(counters["tx_bytes"],
+                        previous_counters["tx_bytes"], seconds))
 
-        if not self.workers:
-            scope = f"label '{CLAB_LABEL}={self.lab}'" if self.lab \
-                else f"label '{CLAB_LABEL}'"
-            if self.node_filter:
-                scope += f", names {sorted(self.node_filter)}"
-            print(f"No running Containerlab containers matched {scope}. "
-                  "Is the lab deployed?", file=sys.stderr)
-            self.shutdown()
-            return 1
+    dropped_now = counters["rx_dropped"] + counters["tx_dropped"]
+    dropped_before = (previous_counters["rx_dropped"]
+                      + previous_counters["tx_dropped"])
+    delta = dropped_now - dropped_before
+    if delta >= 0:
+        rates["dropped_delta"] = delta
+    return rates
 
-        # Prime psutil so the first CPU reading is a real delta, then let the
-        # stats streams settle so sample 1 carries actual numbers.
-        psutil.cpu_percent(interval=None)
-        if not self.quiet:
-            print("Waiting for stats streams...")
-        if not self.wait_for_samples() and not self.quiet:
-            stale = [w.name_ for w in self.workers.values()
-                     if w.snapshot()[0] is None]
-            print(f"[warn] no stats yet from: {', '.join(sorted(stale))}")
 
-        started = _now_str()
-        start = time.monotonic()
-        next_tick = start
-        last_discover = start
+def build_node_row(stamp, elapsed, phase, node, values, host, monitor_cpu):
+    """Put one node's numbers into the dictionary the CSV writer expects."""
+    row = {}
+    row["timestamp"] = stamp
+    row["elapsed_s"] = round(elapsed, 3)
+    row["phase"] = phase
+    row["node"] = node["name"]
+    row["clab_node"] = node["clab_node"]
+    row["kind"] = node["kind"]
+    row["status"] = values["status"]
 
-        if not self.quiet:
-            targets = ", ".join(str(p) for p in (
-                self.text_writer.path if self.text_writer else None,
-                self.csv_writer.path if self.csv_writer else None) if p)
-            print(f"Sampling {len(self.workers)} node(s) every "
-                  f"{self.interval:g}s -> {targets}")
-            print("Press Ctrl+C to stop.\n")
+    if values["status"] != "running":
+        for field in NODE_FIELDS:
+            if field not in row:
+                row[field] = ""
+        add_host_columns(row, host, monitor_cpu)
+        return row
 
-        try:
-            while not self.stop_event.is_set():
-                now = time.monotonic()
-                if self.duration is not None and now - start >= self.duration:
+    row["cpu_percent"] = format_number(values["cpu_percent"], 2)
+    row["cpu_throttled_count"] = format_number(values["cpu_throttled_count"], 0)
+    row["cpu_throttled_ms"] = format_number(values["cpu_throttled_ms"], 1)
+    row["cpu_throttled_delta_ms"] = format_number(
+        values["cpu_throttled_delta_ms"], 1)
+
+    mem_used = values["mem_used"]
+    mem_limit = values["mem_limit"]
+    if mem_used is None:
+        row["mem_used_mb"] = ""
+        row["mem_limit_mb"] = ""
+        row["mem_percent"] = ""
+    else:
+        row["mem_used_mb"] = round(mem_used / MB, 2)
+        row["mem_limit_mb"] = round(mem_limit / MB, 2)
+        row["mem_percent"] = round(values["mem_percent"], 2)
+
+    row["processes"] = format_number(values["processes"], 0)
+
+    totals = values["totals"]
+    row["rx_packets"] = totals["rx_packets"]
+    row["tx_packets"] = totals["tx_packets"]
+    row["rx_bytes"] = totals["rx_bytes"]
+    row["tx_bytes"] = totals["tx_bytes"]
+    row["rx_dropped"] = totals["rx_dropped"]
+    row["tx_dropped"] = totals["tx_dropped"]
+    row["rx_errors"] = totals["rx_errors"]
+    row["tx_errors"] = totals["tx_errors"]
+
+    rates = values["rates"]
+    row["rx_pps"] = format_number(rates["rx_pps"], 1)
+    row["tx_pps"] = format_number(rates["tx_pps"], 1)
+    row["rx_mbps"] = format_number(rates["rx_mbps"], 3)
+    row["tx_mbps"] = format_number(rates["tx_mbps"], 3)
+    row["dropped_delta"] = format_number(rates["dropped_delta"], 0)
+
+    ip6 = values["ip6"]
+    for column in IP6_COUNTERS.values():
+        row[column] = format_number(ip6.get(column), 0)
+    row["ip6_forward_pps"] = format_number(values["ip6_forward_pps"], 1)
+    row["ip6_drops_delta"] = format_number(values["ip6_drops_delta"], 0)
+
+    add_host_columns(row, host, monitor_cpu)
+    return row
+
+
+def add_host_columns(row, host, monitor_cpu):
+    row["host_cpu_percent"] = round(host["cpu_percent"], 2)
+    row["host_softirq_percent"] = round(host["softirq_percent"], 2)
+    row["host_busiest_core_percent"] = round(host["busiest_core_percent"], 2)
+    row["host_busiest_core_softirq_percent"] = round(
+        host["busiest_core_softirq_percent"], 2)
+    row["host_mem_used_mb"] = round(host["mem_used"] / MB, 1)
+    row["host_mem_available_mb"] = round(host["mem_available"] / MB, 1)
+    row["host_backlog_drops"] = format_number(host["backlog_drops"], 0)
+    row["host_backlog_drops_delta"] = format_number(
+        host["backlog_drops_delta"], 0)
+    row["monitor_cpu_percent"] = format_number(monitor_cpu, 2)
+
+
+def build_interface_rows(stamp, elapsed, phase, node, interface_values):
+    rows = []
+    names = sorted(interface_values.keys())
+    for name in names:
+        item = interface_values[name]
+        counters = item["counters"]
+        rates = item["rates"]
+        row = {}
+        row["timestamp"] = stamp
+        row["elapsed_s"] = round(elapsed, 3)
+        row["phase"] = phase
+        row["node"] = node["name"]
+        row["clab_node"] = node["clab_node"]
+        row["interface"] = name
+        row["rx_packets"] = counters["rx_packets"]
+        row["tx_packets"] = counters["tx_packets"]
+        row["rx_bytes"] = counters["rx_bytes"]
+        row["tx_bytes"] = counters["tx_bytes"]
+        row["rx_dropped"] = counters["rx_dropped"]
+        row["tx_dropped"] = counters["tx_dropped"]
+        row["rx_errors"] = counters["rx_errors"]
+        row["tx_errors"] = counters["tx_errors"]
+        row["rx_pps"] = format_number(rates["rx_pps"], 1)
+        row["tx_pps"] = format_number(rates["tx_pps"], 1)
+        row["rx_mbps"] = format_number(rates["rx_mbps"], 3)
+        row["tx_mbps"] = format_number(rates["tx_mbps"], 3)
+        rows.append(row)
+    return rows
+
+
+def update_summary(summary, node_name, values):
+    """Keep running totals so the final .txt summary can be printed."""
+    if node_name not in summary:
+        summary[node_name] = {"count": 0, "cpu_sum": 0.0, "cpu_max": 0.0,
+                              "mem_max": 0.0, "rx_pps_max": 0.0,
+                              "tx_pps_max": 0.0, "dropped_total": 0,
+                              "ip6_drops_total": 0, "throttled_ms": 0.0}
+    item = summary[node_name]
+
+    if values.get("cpu_percent") is not None:
+        item["count"] = item["count"] + 1
+        item["cpu_sum"] = item["cpu_sum"] + values["cpu_percent"]
+        if values["cpu_percent"] > item["cpu_max"]:
+            item["cpu_max"] = values["cpu_percent"]
+
+    if values.get("mem_used") is not None:
+        if values["mem_used"] > item["mem_max"]:
+            item["mem_max"] = values["mem_used"]
+
+    if values.get("cpu_throttled_delta_ms"):
+        item["throttled_ms"] = (item["throttled_ms"]
+                                + values["cpu_throttled_delta_ms"])
+
+    if values.get("ip6_drops_delta"):
+        item["ip6_drops_total"] = (item["ip6_drops_total"]
+                                   + values["ip6_drops_delta"])
+
+    rates = values.get("rates")
+    if rates is not None:
+        if rates["rx_pps"] is not None and rates["rx_pps"] > item["rx_pps_max"]:
+            item["rx_pps_max"] = rates["rx_pps"]
+        if rates["tx_pps"] is not None and rates["tx_pps"] > item["tx_pps_max"]:
+            item["tx_pps_max"] = rates["tx_pps"]
+        if rates["dropped_delta"] is not None:
+            item["dropped_total"] = (item["dropped_total"]
+                                     + rates["dropped_delta"])
+
+
+def monitor_loop(args, nodes, node_csv, interface_csv):
+    """Sample every node at a fixed interval until the run is finished."""
+    summary = {}
+    samples = 0
+    started = now_string()
+
+    skip_interfaces = list(SKIP_INTERFACES)
+    if not args.include_mgmt:
+        skip_interfaces.append(MGMT_INTERFACE)
+
+    context = {
+        "interval": args.interval,
+        "lab": args.lab if args.lab else "all labs",
+        "marker_file": args.marker_file if args.marker_file else "none",
+        "totals_scope": ("all interfaces except " + ", ".join(skip_interfaces)),
+        "phases": [],
+        "host_cpu_max": 0.0,
+        "host_softirq_max": 0.0,
+        "host_core_max": 0.0,
+        "backlog_drops_total": 0,
+    }
+
+    previous_state = {}
+    previous_cpu_times = read_cpu_times()
+    previous_self_cpu = read_self_cpu_seconds()
+    previous_backlog = read_host_backlog_drops()
+    previous_wall = time.monotonic()
+
+    # Wall clock, to compare against the marker file's modification time.
+    started_at = time.time()
+    start = time.monotonic()
+    next_tick = start + args.interval
+
+    print("Sampling " + str(len(nodes)) + " node(s) every "
+          + str(args.interval) + "s. Press Ctrl+C to stop.")
+
+    try:
+        while True:
+            if args.duration is not None:
+                if time.monotonic() - start >= args.duration:
                     break
 
-                stamp = _now_str()
-                host = self.host_sample()
-                rows = self.build_rows(stamp, host)
+            # Sleep first so the very first sample already has a delta.
+            wait_for = next_tick - time.monotonic()
+            if wait_for > 0:
+                time.sleep(wait_for)
+            next_tick = next_tick + args.interval
 
-                if self.text_writer:
-                    self.text_writer.write_sample(stamp, host, rows)
-                if self.csv_writer:
-                    self.csv_writer.write_rows(rows)
-                self.samples += 1
+            now_wall = time.monotonic()
+            seconds = now_wall - previous_wall
+            if seconds <= 0:
+                seconds = args.interval
 
-                if not self.quiet:
-                    print(f"\r[{stamp}] sample {self.samples} | "
-                          f"{len(rows)} nodes | host CPU "
-                          f"{host.cpu_percent:5.1f}%", end="", flush=True)
+            stamp = now_string()
+            elapsed = now_wall - start
+            phase = read_phase(args.marker_file, started_at)
 
-                if now - last_discover >= REDISCOVER_INTERVAL:
-                    self.sync_workers()
-                    last_discover = now
+            current_cpu_times = read_cpu_times()
+            host = host_cpu_summary(previous_cpu_times, current_cpu_times)
+            total_mem, used_mem, available_mem = read_meminfo()
+            host["mem_used"] = used_mem
+            host["mem_available"] = available_mem
 
-                # Absolute deadlines keep the cadence from drifting with the
-                # cost of each write.
-                next_tick += self.interval
-                sleep_for = next_tick - time.monotonic()
-                if sleep_for <= 0:
-                    next_tick = time.monotonic()
-                    continue
-                if self.stop_event.wait(sleep_for):
-                    break
-        except KeyboardInterrupt:
-            # Reached only if a signal handler is not installed.
-            pass
-        finally:
-            ended = _now_str()
-            if not self.quiet:
-                print()
-            if self.text_writer:
-                self.text_writer.write_summary(self.node_stats, self.samples,
-                                               started, ended)
-            self.shutdown()
+            # Host wide, because the kernel does not namespace this counter.
+            backlog = read_host_backlog_drops()
+            host["backlog_drops"] = backlog
+            host["backlog_drops_delta"] = None
+            if backlog is not None and previous_backlog is not None:
+                delta = backlog - previous_backlog
+                if delta >= 0:
+                    host["backlog_drops_delta"] = delta
+                    context["backlog_drops_total"] = (
+                        context["backlog_drops_total"] + delta)
 
-        if not self.quiet:
-            print(f"Collected {self.samples} sample(s).")
-            if self.text_writer:
-                print(f"  text : {self.text_writer.path}")
-            if self.csv_writer:
-                print(f"  csv  : {self.csv_writer.path}")
-        return 0
+            if host["cpu_percent"] > context["host_cpu_max"]:
+                context["host_cpu_max"] = host["cpu_percent"]
+            if host["softirq_percent"] > context["host_softirq_max"]:
+                context["host_softirq_max"] = host["softirq_percent"]
+            if host["busiest_core_percent"] > context["host_core_max"]:
+                context["host_core_max"] = host["busiest_core_percent"]
+            if phase and phase not in context["phases"]:
+                context["phases"].append(phase)
 
-    def shutdown(self):
-        """Stop the workers and close every file handle exactly once."""
-        self.stop_event.set()
+            current_self_cpu = read_self_cpu_seconds()
+            monitor_cpu = None
+            if current_self_cpu is not None and previous_self_cpu is not None:
+                monitor_cpu = ((current_self_cpu - previous_self_cpu)
+                               * 100.0 / seconds)
 
-        for worker in self.workers.values():
-            worker.close()
-        for worker in self.workers.values():
-            worker.join(timeout=1.0)
+            node_rows = []
+            interface_rows = []
 
-        if self.text_writer:
-            self.text_writer.close()
-        if self.csv_writer:
-            self.csv_writer.close()
-        if self.client is not None:
-            try:
-                self.client.close()
-            except Exception:
-                pass
+            for node in nodes:
+                name = node["name"]
+                values, interface_values, new_state = collect_node_row(
+                    node, previous_state.get(name), seconds, total_mem,
+                    skip_interfaces)
+
+                node_rows.append(build_node_row(stamp, elapsed, phase, node,
+                                                values, host, monitor_cpu))
+                if interface_csv is not None:
+                    rows = build_interface_rows(stamp, elapsed, phase, node,
+                                                interface_values)
+                    for row in rows:
+                        interface_rows.append(row)
+
+                update_summary(summary, name, values)
+                if new_state is not None:
+                    previous_state[name] = new_state
+
+            node_csv.write_rows(node_rows)
+            if interface_csv is not None and interface_rows:
+                interface_csv.write_rows(interface_rows)
+
+            samples = samples + 1
+            previous_cpu_times = current_cpu_times
+            previous_self_cpu = current_self_cpu
+            if backlog is not None:
+                previous_backlog = backlog
+            previous_wall = now_wall
+
+            if not args.quiet:
+                message = ("\r[" + stamp + "] sample " + str(samples)
+                           + " | host CPU " + ("%5.1f" % host["cpu_percent"])
+                           + "% | softirq "
+                           + ("%5.1f" % host["softirq_percent"]) + "%")
+                if phase:
+                    message = message + " | phase " + phase
+                sys.stdout.write(message + "   ")
+                sys.stdout.flush()
+
+            # If the loop fell behind, give up on catching up rather than
+            # firing a burst of samples back to back.
+            if next_tick < time.monotonic():
+                next_tick = time.monotonic() + args.interval
+
+    except KeyboardInterrupt:
+        pass
+
+    if not args.quiet:
+        print("")
+    return summary, samples, started, context
 
 
-# ==========================================
-# Entry point
-# ==========================================
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Monitor CPU/memory/network/IO of Containerlab nodes "
-                    "during an SRv6 experiment.")
+        description="Monitor CPU, memory and packet counters of Containerlab "
+                    "nodes during an SRv6 load test.")
     parser.add_argument("-i", "--interval", type=float, default=1.0,
-                        help="seconds between samples (default: 1.0). Docker "
-                             "emits stats at ~1 Hz, so intervals below 1s "
-                             "repeat the last frame's container values while "
-                             "host metrics stay fresh")
+                        help="seconds between samples (default 1.0; 0.2 is "
+                             "fine because /proc reads are very cheap)")
     parser.add_argument("-d", "--duration", type=float, default=None,
-                        help="stop after N seconds (default: run until Ctrl+C)")
+                        help="stop after N seconds (default: until Ctrl+C)")
     parser.add_argument("-l", "--lab", default=None,
-                        help="restrict to one Containerlab lab name, "
-                             "e.g. uSID-lab")
+                        help="restrict to one Containerlab lab, e.g. uSID-lab")
     parser.add_argument("-f", "--filter", default=None,
-                        help="comma-separated node names to monitor; accepts "
-                             "either the short clab name (R1) or the full "
-                             "container name (clab-uSID-lab-R1)")
+                        help="comma separated node names to monitor")
     parser.add_argument("-o", "--output-dir", default=DEFAULT_OUTPUT_DIR,
-                        type=Path,
-                        help=f"output directory (default: {DEFAULT_OUTPUT_DIR})")
+                        help="output directory (default: " + DEFAULT_OUTPUT_DIR
+                             + ")")
     parser.add_argument("-p", "--prefix", default="resource",
                         help="output filename prefix (default: resource)")
-    parser.add_argument("--no-text", action="store_true",
-                        help="skip the human-readable .txt output")
-    parser.add_argument("--no-csv", action="store_true",
-                        help="skip the .csv output")
+    parser.add_argument("--run-id", default=None,
+                        help="tag for the output filenames (default: the "
+                             "current timestamp). Pass the same value to "
+                             "'Load ladder.py' to name a paired run")
+    parser.add_argument("-m", "--marker-file", default=DEFAULT_MARKER_FILE,
+                        help="file written by 'Load ladder.py' holding the "
+                             "current experiment phase; its contents are "
+                             "copied into the 'phase' column (default "
+                             + DEFAULT_MARKER_FILE + ")")
+    parser.add_argument("--no-marker", action="store_true",
+                        help="ignore the marker file and leave 'phase' empty")
+    parser.add_argument("--include-mgmt", action="store_true",
+                        help="include the Containerlab management interface ("
+                             + MGMT_INTERFACE + ") in the per-node totals; by "
+                             "default it is excluded so mgmt traffic does not "
+                             "inflate the packet rates")
+    parser.add_argument("--no-interfaces", action="store_true",
+                        help="skip the per-interface CSV")
     parser.add_argument("-q", "--quiet", action="store_true",
-                        help="suppress progress output on stdout")
+                        help="do not print progress on screen")
 
     args = parser.parse_args(argv)
     if args.interval <= 0:
         parser.error("--interval must be greater than 0")
     if args.duration is not None and args.duration <= 0:
         parser.error("--duration must be greater than 0")
-    if args.no_text and args.no_csv:
-        parser.error("--no-text and --no-csv cannot both be given")
+    if args.no_marker:
+        args.marker_file = None
     return args
 
 
 def main(argv=None):
     args = parse_args(argv)
 
-    node_filter = None
+    if os.geteuid() != 0:
+        print("Warning: not running as root. Reading another container's "
+              "network counters usually needs sudo.", file=sys.stderr)
+
+    node_filter = []
     if args.filter:
-        node_filter = [n.strip() for n in args.filter.split(",") if n.strip()]
+        pieces = args.filter.split(",")
+        for piece in pieces:
+            piece = piece.strip()
+            if piece:
+                node_filter.append(piece)
 
-    monitor = ResourceMonitor(
-        interval=args.interval,
-        duration=args.duration,
-        lab=args.lab,
-        node_filter=node_filter,
-        output_dir=args.output_dir,
-        prefix=args.prefix,
-        quiet=args.quiet,
-        write_text=not args.no_text,
-        write_csv=not args.no_csv,
-    )
+    nodes = discover_nodes(args.lab, node_filter)
+    if not nodes:
+        print("No running Containerlab nodes matched. Is the lab deployed?",
+              file=sys.stderr)
+        return 1
 
-    # Ctrl+C and `kill` both unwind through the normal loop exit so the
-    # summary is written and every file is closed cleanly.
-    def handle_signal(signum, _frame):
-        if not monitor.quiet:
-            print(f"\nReceived {signal.Signals(signum).name}, stopping...")
-        monitor.stop_event.set()
+    print("Monitoring " + str(len(nodes)) + " node(s):")
+    for node in nodes:
+        print("  " + node["name"] + "  (pid " + str(node["pid"]) + ")")
 
-    signal.signal(signal.SIGINT, handle_signal)
-    signal.signal(signal.SIGTERM, handle_signal)
+    if args.marker_file:
+        print("Marker file: " + args.marker_file)
+    if not args.include_mgmt:
+        print("Per-node totals exclude the mgmt interface ("
+              + MGMT_INTERFACE + ").")
 
-    return monitor.run()
+    if not os.path.isdir(args.output_dir):
+        os.makedirs(args.output_dir)
+
+    run_id = args.run_id
+    if not run_id:
+        run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+    base = os.path.join(args.output_dir, args.prefix + "_" + run_id)
+    node_path = base + "_nodes.csv"
+    interface_path = base + "_interfaces.csv"
+    summary_path = base + "_summary.txt"
+
+    node_csv = CsvFile(node_path, NODE_FIELDS)
+    interface_csv = None
+    if not args.no_interfaces:
+        interface_csv = CsvFile(interface_path, INTERFACE_FIELDS)
+
+    try:
+        summary, samples, started, context = monitor_loop(
+            args, nodes, node_csv, interface_csv)
+    finally:
+        node_csv.close()
+        if interface_csv is not None:
+            interface_csv.close()
+
+    write_summary(summary_path, summary, samples, started, now_string(),
+                  context)
+
+    print("Collected " + str(samples) + " sample(s).")
+    print("  nodes      : " + node_path)
+    if interface_csv is not None:
+        print("  interfaces : " + interface_path)
+    print("  summary    : " + summary_path)
+    return 0
 
 
 if __name__ == "__main__":

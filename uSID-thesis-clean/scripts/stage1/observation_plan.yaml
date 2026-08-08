@@ -42,11 +42,11 @@ environment:
   mode:
     name: usid
     encoding: NEXT-CSID
-    determined_by: 13 of 13 locators declare `behavior usid`, and 10 declared local SID(s) carry a compressed-encoding
+    determined_by: 13 of 13 locators declare `behavior usid`, and 11 declared local SID(s) carry a compressed-encoding
       flavor
     locators_declared: 13
     usid_locators_declared: 13
-    compressed_localsids: 10
+    compressed_localsids: 11
     uncompressed_localsids: 2
   topology:
     name: uSID-lab
@@ -616,10 +616,8 @@ environment:
         source: deployment/usid/R7.sh
         localsids:
         - sid: fcbb:3000:7::/48
-          behaviour: uA
-          action_keyword: End.X
-          interface: eth5
-          nh6: fc00:1000:0809::2
+          behaviour: uN
+          action_keyword: End
           flavors:
           - next-csid
           lblen: 32
@@ -628,10 +626,18 @@ environment:
         source: deployment/usid/R1.sh
         localsids:
         - sid: fcbb:3000:1::/48
-          behaviour: uA
-          action_keyword: End.X
-          interface: eth4
-          nh6: fc00:1000:208::2
+          behaviour: uN
+          action_keyword: End
+          flavors:
+          - next-csid
+          lblen: 32
+          nflen: 16
+      R4:
+        source: deployment/usid/R4.sh
+        localsids:
+        - sid: fcbb:3000:4::/48
+          behaviour: uN
+          action_keyword: End
           flavors:
           - next-csid
           lblen: 32
@@ -660,10 +666,8 @@ environment:
         source: deployment/usid/R8.sh
         localsids:
         - sid: fcbb:3000:8::/48
-          behaviour: uA
-          action_keyword: End.X
-          interface: eth4
-          nh6: fc00:1000:f1a2::1
+          behaviour: uN
+          action_keyword: End
           flavors:
           - next-csid
           lblen: 32
@@ -704,24 +708,24 @@ environment:
       edge1:
         source: deployment/usid/edge1.sh
         policies:
-        - name: Explicit
+        - name: Policy 1
           description: client → Site B servers
           scenario: null
           destination: fc00:1000:1213::10/128
           mode: encap
           segments:
-          - 'fcbb:3000:1:7:8:10:100::'
+          - 'fcbb:3000:7:6:10:100::'
           interface: eth2
       edge4:
         source: deployment/usid/edge4.sh
         policies:
-        - name: Explicit
+        - name: Policy 1
           description: server → Site A clients
           scenario: null
           destination: fc00:1000:1101::/64
           mode: encap
           segments:
-          - 'fcbb:3000:8:7:1:11:100::'
+          - 'fcbb:3000:6:7:11:100::'
           interface: eth1
   hosts:
     client1:
@@ -802,45 +806,6 @@ behaviour_catalogue:
       control_plane:
       - IGP
       - BGP-LS
-      observes:
-      - Packet Path
-      - Destination Address
-      - SRH
-      - Routing State
-    uA:
-      title: End.X with NEXT-CSID flavor
-      specification: RFC 9800
-      section: 4.1.2
-      iana_codepoint: 52
-      summary: The compressed-encoding form of End.X. Shifts the uSID carrier as uN does, then forwards
-        the packet to a bound Layer-3 adjacency (member of set J) instead of looking up the shifted Destination
-        Address.
-      forwards_carrier: true
-      binds_interface: true
-      compression: NEXT-CSID
-      list_position: any
-      last_segment_must_be_last: false
-      sid_structure:
-        container_form: fully formed 128-bit SID as for uN
-        required_support: LBL=32, LNFL=16
-        AL: 128 - LBL - LNFL
-        bound_property: set J of one or more L3 adjacencies
-      parameters:
-      - lblen
-      - nflen
-      flavors_supported:
-      - PSP
-      - USP
-      - USD
-      flavor_codepoints:
-        End.X with NEXT-CSID: 52
-        End.X with NEXT-CSID & PSP: 53
-        End.X with NEXT-CSID & USP: 54
-        End.X with NEXT-CSID, PSP & USP: 55
-        End.X with NEXT-CSID & USD: 56
-        End.X with NEXT-CSID, PSP & USD: 57
-        End.X with NEXT-CSID, USP & USD: 58
-        End.X with NEXT-CSID, PSP, USP & USD: 59
       observes:
       - Packet Path
       - Destination Address
@@ -959,7 +924,7 @@ experiments:
 - id: OBS-001
   scenario: null
   policy:
-    name: Explicit
+    name: Policy 1
     intent: client → Site B servers
     headend: edge1
     source:
@@ -970,10 +935,10 @@ experiments:
     - webserver
     steers: fc00:1000:1213::10/128
     segment_list:
-    - 'fcbb:3000:1:7:8:10:100::'
+    - 'fcbb:3000:7:6:10:100::'
   behaviours:
   - H.Encaps
-  - uA
+  - uN
   - End.DX6
   observation_points:
   - Ingress
@@ -987,7 +952,7 @@ experiments:
 - id: OBS-002
   scenario: null
   policy:
-    name: Explicit
+    name: Policy 1
     intent: server → Site A clients
     headend: edge4
     source:
@@ -1000,10 +965,10 @@ experiments:
     - client3
     steers: fc00:1000:1101::/64
     segment_list:
-    - 'fcbb:3000:8:7:1:11:100::'
+    - 'fcbb:3000:6:7:11:100::'
   behaviours:
   - H.Encaps
-  - uA
+  - uN
   - End.DX6
   observation_points:
   - Ingress

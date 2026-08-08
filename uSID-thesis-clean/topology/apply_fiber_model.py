@@ -144,6 +144,15 @@ TOPOLOGY_FILE = SCRIPT_DIR / "uSID.yml"
 #LAB_NAME = "IPv6-lab"
 LAB_NAME = "uSID-lab"
 
+# The SRv6 lab is the same wiring under a different SID encoding: identical
+# nodes, identical endpoints, so the LINKS table above describes it exactly.
+# --lab selects which of the two deployed labs gets shaped, so a comparison
+# between them can be made on one impairment model rather than two.
+LAB_TARGETS = {
+    "usid": ("uSID-lab", SCRIPT_DIR / "uSID.yml"),
+    "srv6": ("srv6-lab", SCRIPT_DIR / "SRv6_lab.yml"),
+}
+
 # Used only if bridge detection finds nothing in the topology (e.g. the
 # switch nodes stopped declaring their bridge in `exec`).
 SWITCH_FALLBACK = {"sw1", "sw2"}
@@ -425,13 +434,19 @@ Model = namedtuple("Model", "links switches endpoints")
 # Topology loader
 # ============================================================================
 
-def load_model(path=TOPOLOGY_FILE):
+def load_model(path=None):
     """Pair the built-in LINKS table with the topology facts from uSID.yml.
 
     uSID.yml supplies only which nodes are bridges (never shaped) and which
     endpoints are really wired (so a typo in LINKS is caught). If it cannot
     be read, the model is still complete — we just lose those two checks.
+
+    Defaults to whichever topology --lab selected, read at call time rather
+    than bound at import, so the override actually reaches here.
     """
+    if path is None:
+        path = TOPOLOGY_FILE
+
     if not LINKS:
         log.error("LINKS table is empty — nothing to shape")
         sys.exit(1)
@@ -1001,6 +1016,15 @@ def main():
         help="Show installed qdiscs on all link interfaces",
     )
     parser.add_argument(
+        "--lab", choices=sorted(LAB_TARGETS), default="usid",
+        help=(
+            "Which deployed lab to shape (default: usid). Both labs have the "
+            "same wiring, so the same model applies to either; shaping both "
+            "is what makes a uSID-vs-SRv6 measurement a comparison of the "
+            "encoding rather than of two different impairment states."
+        ),
+    )
+    parser.add_argument(
         "--loss-scale", type=float, default=1.0, metavar="FACTOR",
         help=(
             "Multiply the modelled packet loss (default: 1.0, the calibrated "
@@ -1023,6 +1047,10 @@ def main():
 
     if args.loss_scale < 0:
         parser.error("--loss-scale must be non-negative")
+
+    global LAB_NAME, TOPOLOGY_FILE
+    LAB_NAME, TOPOLOGY_FILE = LAB_TARGETS[args.lab]
+    log.info("target lab: %s (%s)", LAB_NAME, TOPOLOGY_FILE.name)
 
     if args.no_loss:
         args.loss_scale = 0.0
