@@ -1,0 +1,93 @@
+==============================================================================
+edge1 - Data Plane Observation
+==============================================================================
+Stage               : Stage 2 - Observation (per-node evidence)
+Produced by         : scripts/stage2/node_exporter.py
+Node                : edge1
+Node kind           : linux
+Roles in this run   : encap, decap, headend
+Journeys            : OBS-001, OBS-002
+Topology            : uSID-lab
+Mode                : usid
+SID encoding        : NEXT-CSID
+Generated           : 2026-08-09T01:01:20+02:00
+Note                : Collected state only. Nothing in this file is compared against expectation; that comparison is Stage 3's.
+
+------------------------------------------------------------------------------
+1. Declared part in each journey
+------------------------------------------------------------------------------
+| Journey | Hop | Role | Behaviour | DA in | DA out | Active SID in | Active SID out | Next node |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OBS-001 | 1/9 | encap | H.Encaps | - | fcbb:3000:82:1:2:4:7:8 | - | 82 | ids1 |
+| OBS-002 | 9/9 | decap | End.DX6 | fcbb:3000:11:100:: | - | 11 | - | client1 |
+
+An empty active-SID column means the encoding carries no compressed SID
+in the destination address; the segment list travels in the SRH instead.
+
+------------------------------------------------------------------------------
+2. Capture points on this node
+------------------------------------------------------------------------------
+| Interface | Capture file | Status | IPv6 packets | Error |
+| --- | --- | --- | --- | --- |
+| eth1 | evidence/pcaps/edge1_eth1.pcap | captured | 80 | - |
+| eth2 | evidence/pcaps/edge1_eth2.pcap | captured | 80 | - |
+
+
+------------------------------------------------------------------------------
+3. Observed destination addresses
+------------------------------------------------------------------------------
+
+In a compressed encoding the destination address is the program counter:
+it changes at each node that executes a behaviour. Reading the same address
+on the way in and a different one on the way out is the observation.
+
+| Interface | Destination address | Packets |
+| --- | --- | --- |
+| eth1 | fc00:1000:1213::10 | 20 |
+| eth1 | fc00:1000:1101::10 | 40 |
+| eth1 | fc00:1000:1213::20 | 20 |
+| eth2 | fcbb:3000:82:1:2:4:7:8 | 20 |
+| eth2 | fcbb:3000:11:100:: | 40 |
+| eth2 | fc00:1000:1213::20 | 20 |
+
+
+------------------------------------------------------------------------------
+4. Observed segment routing headers
+------------------------------------------------------------------------------
+| Interface | Destination address | SRH | Type | Segments left | Last entry | Segment list | Next header | Packets |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| eth1 | fc00:1000:1213::10 | no | - | - | - | - | ICMPv6 | 20 |
+| eth1 | fc00:1000:1101::10 | no | - | - | - | - | ICMPv6 | 40 |
+| eth1 | fc00:1000:1213::20 | no | - | - | - | - | ICMPv6 | 20 |
+| eth2 | fcbb:3000:82:1:2:4:7:8 | yes | 4 | 1 | 1 | fcbb:3000:77:10:100::, fcbb:3000:82:1:2:4:7:8 | IPv6 | 20 |
+| eth2 | fcbb:3000:11:100:: | yes | 4 | 0 | 1 | fcbb:3000:82:11:100::, fcbb:3000:77:8:7:4:2:1 | IPv6 | 40 |
+| eth2 | fc00:1000:1213::20 | no | - | - | - | - | ICMPv6 | 20 |
+
+A row with SRH 'no' is a packet that carried no routing header at this
+point - which is what an exposed packet after a decapsulation looks like.
+
+------------------------------------------------------------------------------
+5. Interface packet counters over the observation window
+------------------------------------------------------------------------------
+
+Read with `ip -s -d link show` immediately before and immediately after the
+traffic, so the difference belongs to this experiment rather than to the
+whole lifetime of the container. A blank cell means the counter could not be
+differenced - usually because no pre-traffic reading was taken.
+
+| Interface | State | RX packets | RX bytes | TX packets | TX bytes | RX errors | RX dropped | TX dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| eth0 | UP | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| eth1 | UP | 52 | 43906 | 55 | 54326 | 0 | 0 | 0 |
+| eth2 | UP | 53 | 47960 | 53 | 45542 | 0 | 0 | 0 |
+| lo | UNKNOWN | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Cumulative totals since the container started, for reference:
+| Interface | MTU | RX packets | RX bytes | TX packets | TX bytes |
+| --- | --- | --- | --- | --- | --- |
+| eth0 | 1500 | 249 | 39660 | 11 | 1070 |
+| eth1 | 9500 | 2192 | 11987645 | 2192 | 12016312 |
+| eth2 | 9500 | 2172 | 12039542 | 2186 | 12039269 |
+| lo | 65536 | 0 | 0 | 0 | 0 |
+
+

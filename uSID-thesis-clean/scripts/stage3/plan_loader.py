@@ -20,6 +20,7 @@ from common.sids import (  # noqa: E402
 from common.usid import (  # noqa: E402  (path bootstrap must precede this)
     DEFAULT_BLOCK_LEN,
     DEFAULT_NODE_LEN,
+    END_OF_CARRIER,
     MAX_CARRIER_HOPS,
     active_usid,
     bare_address,
@@ -302,8 +303,9 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators,
         raise PlanError(f"Experiment {experiment.get('id')} declares no segment list")
     if len(segments) > 1 and compressed:
         notes.append(
-            f"policy declares {len(segments)} segments; only the first is carried in the "
-            "destination address, the remainder require SRH evidence to verify"
+            f"policy declares {len(segments)} uSID carriers; each is carried in the "
+            "destination address in turn, the next becoming the DA when the "
+            "previous one is exhausted (its uSIDs consumed down to the reserved 0)"
         )
     elif len(segments) > 1:
         notes.append(
@@ -315,6 +317,13 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators,
     headend_behaviour = _headend_behaviour(experiment, catalogue)
     headend_traits = _behaviour_traits(catalogue, headend_behaviour)
     carrier = segments[0]
+
+    # Position in the declared carrier list. A program longer than one carrier
+    # (six uSIDs at the 32/16 geometry) is encoded as several, and the walk below
+    # steps from one to the next when a carrier runs out. See the matching note
+    # in stage2/journey_builder.build_hop_model: both stages must model this the
+    # same way, or Stage 3 reports a mismatch that only exists in its own model.
+    segment_index = 0
 
     # The first hop is the headend that encapsulates the packet.
     headend_section = None
@@ -376,6 +385,15 @@ def derive_expected_hops(experiment, policy, sid_index, catalogue, locators,
             shifted = None
         elif compressed:
             shifted = shift_carrier(carrier, block_len, node_len)
+            # End of this carrier: the shift has consumed the last uSID and left
+            # the reserved 0 in the active position. The address says nothing
+            # more — End with NEXT-CSID falls through to plain End and takes the
+            # DA from the next SRH entry, so the next declared carrier is what
+            # this node actually forwards on.
+            if int(active_usid(shifted, block_len, node_len), 16) == END_OF_CARRIER:
+                if segment_index + 1 < len(segments):
+                    segment_index = segment_index + 1
+                    shifted = segments[segment_index]
         elif position + 1 < len(segments):
             # The next declared segment becomes the destination address; the SRH
             # holds it already, so nothing is derived from the current address.

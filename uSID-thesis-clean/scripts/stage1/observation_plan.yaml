@@ -708,24 +708,26 @@ environment:
       edge1:
         source: deployment/usid/edge1.sh
         policies:
-        - name: Policy 1
-          description: client → Site B servers
+        - name: Policy 5
+          description: COMPLEXITY / SCALABILITY LADDER — C1 through C5
           scenario: null
           destination: fc00:1000:1213::10/128
           mode: encap
           segments:
-          - 'fcbb:3000:7:6:10:100::'
+          - fcbb:3000:82:1:2:4:7:8
+          - 'fcbb:3000:77:10:100::'
           interface: eth2
       edge4:
         source: deployment/usid/edge4.sh
         policies:
-        - name: Policy 1
-          description: server → Site A clients
+        - name: Policy 5 — RETURN
+          description: COMPLEXITY LADDER C1-C5
           scenario: null
           destination: fc00:1000:1101::/64
           mode: encap
           segments:
-          - 'fcbb:3000:6:7:11:100::'
+          - fcbb:3000:77:8:7:4:2:1
+          - 'fcbb:3000:82:11:100::'
           interface: eth1
   hosts:
     client1:
@@ -924,8 +926,8 @@ experiments:
 - id: OBS-001
   scenario: null
   policy:
-    name: Policy 1
-    intent: client → Site B servers
+    name: Policy 5
+    intent: COMPLEXITY / SCALABILITY LADDER — C1 through C5
     headend: edge1
     source:
     - client1
@@ -935,7 +937,8 @@ experiments:
     - webserver
     steers: fc00:1000:1213::10/128
     segment_list:
-    - 'fcbb:3000:7:6:10:100::'
+    - fcbb:3000:82:1:2:4:7:8
+    - 'fcbb:3000:77:10:100::'
   behaviours:
   - H.Encaps
   - uN
@@ -952,8 +955,8 @@ experiments:
 - id: OBS-002
   scenario: null
   policy:
-    name: Policy 1
-    intent: server → Site A clients
+    name: Policy 5 — RETURN
+    intent: COMPLEXITY LADDER C1-C5
     headend: edge4
     source:
     - backup-server
@@ -965,7 +968,8 @@ experiments:
     - client3
     steers: fc00:1000:1101::/64
     segment_list:
-    - 'fcbb:3000:6:7:11:100::'
+    - fcbb:3000:77:8:7:4:2:1
+    - 'fcbb:3000:82:11:100::'
   behaviours:
   - H.Encaps
   - uN

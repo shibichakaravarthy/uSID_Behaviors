@@ -54,6 +54,64 @@ class SrhEvolution(unittest.TestCase):
                 return entry
         self.fail("no header for " + address + " at " + point)
 
+    # -- anchors, derived from the fixture ---------------------------------
+    #
+    # These used to be literal addresses and interface names from whichever
+    # policy the lab ran when the tests were written. That coupled every
+    # mutation test to one era of the deployment: when the lab moved to the
+    # two-carrier Policy 5 program, nine of these tests broke on
+    # "no header for fcbb:3000:8:10:100:: at R7:eth5" - a stale constant, not a
+    # real regression. Deriving the anchors from the plan and the evidence keeps
+    # the tests pinned to the CONTRACT rather than to a particular segment list.
+
+    def plain_transit_hop(self):
+        """A NEXT-CSID transit hop that is not a carrier boundary.
+
+        The boundary hop is held to the opposite Segments Left contract, so the
+        "must not move" mutations have to be aimed away from it.
+        """
+        for hop in self.experiment.hops:
+            if hop.role != "transit" or hop.compression != "NEXT-CSID":
+                continue
+            if verifier._ends_carrier(hop, self.experiment):
+                continue
+            if self.points_for(hop.node, hop.da_in) and self.points_for(hop.node, hop.da_out):
+                return hop
+        self.fail("the fixture has no plain NEXT-CSID transit hop with evidence on both sides")
+
+    def carrier_transition_hop(self):
+        """The hop where one carrier is exhausted and the next takes over."""
+        for hop in self.experiment.hops:
+            if hop.role == "transit" and verifier._ends_carrier(hop, self.experiment):
+                return hop
+        return None
+
+    def points_for(self, node, address):
+        """Capture points on `node` that recorded a header for `address`."""
+        found = []
+        for point, capture in self.evidence.captures.items():
+            if capture.node != node:
+                continue
+            for entry in capture.srh["headers"]:
+                if entry.get("destination_address") == address:
+                    found.append(point)
+                    break
+        return sorted(found)
+
+    def entry_point(self, hop):
+        """Where the carrier entering `hop` was captured."""
+        points = self.points_for(hop.node, hop.da_in)
+        if not points:
+            self.fail("no capture of " + str(hop.da_in) + " at " + hop.node)
+        return points[0]
+
+    def exit_point(self, hop):
+        """Where the carrier leaving `hop` was captured."""
+        points = self.points_for(hop.node, hop.da_out)
+        if not points:
+            self.fail("no capture of " + str(hop.da_out) + " at " + hop.node)
+        return points[0]
+
     # -- the baseline ------------------------------------------------------
 
     def test_unmodified_evidence_passes(self):
@@ -61,9 +119,10 @@ class SrhEvolution(unittest.TestCase):
         self.assertEqual(result.status, verifier.PASS, result.reason)
         self.assertEqual(result.details["contradictions"], [])
 
-        # And it decided something: four hops past the headend, all read.
+        # And it decided something: every hop past the headend was read.
         hops = result.details["hops"]
-        self.assertEqual(len(hops), 4)
+        self.assertEqual(len(hops), len(self.experiment.hops) - 1)
+        self.assertTrue(hops, "the plan declares no hop past the headend")
         for hop in hops:
             self.assertEqual(hop["status"], verifier.PASS)
 
@@ -72,11 +131,31 @@ class SrhEvolution(unittest.TestCase):
         # advances while Segments Left does not move. Assert the rule records
         # both halves, so the report is evidence for the claim.
         hops = self.run_rule().details["hops"]
-        transit = [h for h in hops if h["encoding"] == "NEXT-CSID"]
-        self.assertEqual(len(transit), 3)
+        transit = [h for h in hops
+                   if h["encoding"] == "NEXT-CSID" and not h["carrier_transition"]]
+        self.assertTrue(transit, "no plain NEXT-CSID hop was recorded")
         for hop in transit:
             self.assertEqual(hop["segments_left_in"], hop["segments_left_out"])
             self.assertEqual(hop["segment_list_in"], hop["segment_list_out"])
+
+    def test_the_carrier_boundary_is_recorded_as_the_exception(self):
+        # RFC 9800: at the end of a carrier the NEXT-CSID behaviour falls
+        # through to plain End - Segments Left decrements and the destination
+        # comes from the next SRH entry. This is the one hop where the
+        # invariant above does NOT hold, and a multi-carrier program is only
+        # observable because of it. If the fixture is a single-carrier program
+        # there is nothing to assert.
+        boundary = self.carrier_transition_hop()
+        if boundary is None:
+            self.skipTest("the recorded program fits in a single carrier")
+
+        hops = self.run_rule().details["hops"]
+        recorded = [h for h in hops if h["node"] == boundary.node and h["carrier_transition"]]
+        self.assertTrue(recorded, "the carrier boundary at %s was not recorded" % boundary.node)
+        for hop in recorded:
+            self.assertEqual(int(hop["segments_left_out"]), int(hop["segments_left_in"]) - 1)
+            self.assertEqual(hop["segment_list_in"], hop["segment_list_out"])
+            self.assertEqual(hop["status"], verifier.PASS)
 
     # -- NEXT-CSID contract ------------------------------------------------
 
@@ -85,39 +164,48 @@ class SrhEvolution(unittest.TestCase):
         # list instead of shifting the carrier - the exact confusion between the
         # two encodings that this rule exists to catch.
         #
-        # The lab's policy carries a single segment, so a Segments Left of 1
-        # would also be structurally malformed and would be caught by the weaker
-        # check first. Give both sides a well-formed two-segment list, so the
+        # Aimed at a hop that is NOT a carrier boundary: at a boundary the
+        # decrement is required rather than forbidden.
+        hop = self.plain_transit_hop()
+        entering = self.header_at(self.entry_point(hop), hop.da_in)
+        leaving = self.header_at(self.exit_point(hop), hop.da_out)
+
+        # Move Segments Left by one while keeping the value a legal index into
+        # the recorded list, so the structural check cannot fire first and the
         # only thing wrong is the change itself.
-        two_segments = ["fcbb:3000:1:7:8:10:100:0", "fcbb:3000:1:7:8:10:100:0"]
-        for point, address, left in (
-            ("R1:eth1", "fcbb:3000:1:7:8:10:100:0", 1),
-            ("R1:eth4", "fcbb:3000:7:8:10:100::", 0),
-        ):
-            header = self.header_at(point, address)
-            header["segment_list"] = list(two_segments)
-            header["last_entry"] = 1
-            header["segments_left"] = left
+        left_in = int(entering["segments_left"])
+        if left_in > 0:
+            leaving["segments_left"] = left_in - 1
+            expected = "changed Segments Left %d -> %d" % (left_in, left_in - 1)
+        else:
+            entering["segments_left"] = 1
+            expected = "changed Segments Left 1 -> 0"
 
         result = self.run_rule()
         self.assertEqual(result.status, verifier.FAIL)
-        self.assertIn("changed Segments Left 1 -> 0", result.reason)
+        self.assertIn(expected, result.reason)
         self.assertIn("must leave Segments Left unchanged", result.reason)
-        self.assertIn("R1", result.reason)
+        self.assertIn(hop.node, result.reason)
 
     def test_a_structurally_malformed_header_is_reported_before_the_contract(self):
-        # Segments Left of 1 on a single-segment list is malformed whatever the
-        # encoding intended, and that is the more basic finding to report.
-        header = self.header_at("R1:eth4", "fcbb:3000:7:8:10:100::")
-        header["segments_left"] = 1
+        # Segments Left that indexes past the list is malformed whatever the
+        # encoding intended, and that is the more basic finding to report - even
+        # though this same mutation also breaks the NEXT-CSID contract.
+        hop = self.plain_transit_hop()
+        header = self.header_at(self.exit_point(hop), hop.da_out)
+        header["segments_left"] = len(header["segment_list"]) + 2
 
         result = self.run_rule()
         self.assertEqual(result.status, verifier.FAIL)
         self.assertIn("indexes past", result.reason)
 
     def test_fails_when_a_hop_rewrites_the_segment_list(self):
-        header = self.header_at("R1:eth4", "fcbb:3000:7:8:10:100::")
-        header["segment_list"] = ["fcbb:3000:dead:beef::"]
+        hop = self.plain_transit_hop()
+        header = self.header_at(self.exit_point(hop), hop.da_out)
+        # Same length, different contents: shortening the list would trip the
+        # structural check (Segments Left indexing past it) before the contract
+        # check this test is aiming at.
+        header["segment_list"] = ["fcbb:3000:dead:beef::"] * len(header["segment_list"])
 
         result = self.run_rule()
         self.assertEqual(result.status, verifier.FAIL)
@@ -126,13 +214,14 @@ class SrhEvolution(unittest.TestCase):
     def test_fails_when_the_carrier_loses_its_header_mid_program(self):
         # A carrier-forwarding behaviour does not decapsulate. Losing the SRH
         # here would mean something else acted on the packet.
-        header = self.header_at("R7:eth5", "fcbb:3000:8:10:100::")
+        hop = self.plain_transit_hop()
+        header = self.header_at(self.exit_point(hop), hop.da_out)
         header["srh_present"] = False
 
         result = self.run_rule()
         self.assertEqual(result.status, verifier.FAIL)
         self.assertIn("no routing header", result.reason)
-        self.assertIn("R7", result.reason)
+        self.assertIn(hop.node, result.reason)
 
     # -- decapsulation contract --------------------------------------------
 
@@ -154,23 +243,26 @@ class SrhEvolution(unittest.TestCase):
     # -- structural contract (RFC 8754) ------------------------------------
 
     def test_fails_on_a_last_entry_that_does_not_index_the_list(self):
-        header = self.header_at("R1:eth1", "fcbb:3000:1:7:8:10:100:0")
-        header["last_entry"] = 3          # a 1-segment list must declare 0
+        hop = self.plain_transit_hop()
+        header = self.header_at(self.entry_point(hop), hop.da_in)
+        header["last_entry"] = len(header["segment_list"]) + 2
 
         result = self.run_rule()
         self.assertEqual(result.status, verifier.FAIL)
         self.assertIn("Last Entry", result.reason)
 
     def test_fails_on_segments_left_indexing_past_the_list(self):
-        header = self.header_at("R1:eth1", "fcbb:3000:1:7:8:10:100:0")
-        header["segments_left"] = 5
+        hop = self.plain_transit_hop()
+        header = self.header_at(self.entry_point(hop), hop.da_in)
+        header["segments_left"] = len(header["segment_list"]) + 3
 
         result = self.run_rule()
         self.assertEqual(result.status, verifier.FAIL)
         self.assertIn("indexes past", result.reason)
 
     def test_fails_on_a_routing_header_that_is_not_an_srh(self):
-        header = self.header_at("R1:eth1", "fcbb:3000:1:7:8:10:100:0")
+        hop = self.plain_transit_hop()
+        header = self.header_at(self.entry_point(hop), hop.da_in)
         header["routing_type"] = 2        # Type 2, not the Type 4 SRH
 
         result = self.run_rule()
@@ -183,7 +275,8 @@ class SrhEvolution(unittest.TestCase):
         # Stage 3's central distinction: evidence that contradicts the plan is a
         # FAIL, evidence that was never collected is INCOMPLETE. Dropping one
         # side of a hop must not manufacture a failure.
-        capture = self.evidence.captures["R1:eth4"]
+        hop = self.plain_transit_hop()
+        capture = self.evidence.captures[self.exit_point(hop)]
         capture.srh = copy.deepcopy(capture.srh)
         capture.srh["headers"] = []
 
@@ -192,7 +285,8 @@ class SrhEvolution(unittest.TestCase):
         self.assertIn("could not be read", result.reason)
 
     def test_a_hop_with_no_header_evidence_at_all_is_incomplete(self):
-        for point in ("R7:eth1", "R7:eth5"):
+        hop = self.plain_transit_hop()
+        for point in (self.entry_point(hop), self.exit_point(hop)):
             capture = self.evidence.captures[point]
             capture.srh = copy.deepcopy(capture.srh)
             capture.srh["headers"] = []

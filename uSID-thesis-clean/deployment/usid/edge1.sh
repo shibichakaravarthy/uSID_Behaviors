@@ -13,9 +13,9 @@ ip -6 route add fcbb:3000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # Path: edge1 → R7(uN) → R6(uN) → edge4(End.DX6 func 0100)
 # uSID: fcbb:3000 | 0007 | 0006 | 0010 | 0100
 # WAN leg: R6→FW (200 km, degraded)
-ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
+#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 
-ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:7:6:10:100:: dev eth2
+#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:7:6:10:100:: dev eth2
 
 # ── Site A → Site B (server subnet fc00:1000:1213::/64) ─────────────────────
 
@@ -30,7 +30,7 @@ ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:7:6:
 # the IS-IS route to the /64. Widening this to a /64 static silently steers
 # them through the same SR policy, and every "native vs SRv6" measurement
 # then compares SRv6 against itself.
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
+
 #ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 
 #ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:1:7:8:10:100:: dev eth2
@@ -162,53 +162,8 @@ ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:7:6:
 # ═══════════════════════════════════════════════════════════════════════════════
 # [Policy 5]  COMPLEXITY / SCALABILITY LADDER — C1 through C5
 # ═══════════════════════════════════════════════════════════════════════════════
-#
-# Same source, same destination, same traffic profile. The ONLY variable is the
-# number of explicitly programmed uSIDs. Enable one rung at a time and record:
-#
-#     uSID count → carrier utilisation → carrier count → SRH size
-#                → on-wire packet size → RTT → loss → throughput
-#
-# The interesting non-linearity is between C4 and C5: C4 fills a single 128-bit
-# carrier exactly, C5 needs a second one. The SRH grows by 16 bytes in one step
-# while the uSID count grows by three. Encapsulation overhead in this lab is
-# therefore a STEP function of program length, not a linear one. That is the
-# headline scalability result — it is what the ladder exists to produce.
-#
-# ── [C1] 3 uSIDs — 1 carrier, 3 of 6 slots ────────────────────────────────────
-# Path : edge1 → R7(0007) → edge4(End.DX6)
-# uSID : fcbb:3000 | 0007 | 0010 | 0100 | ---- | ---- | ----
-# R7→edge4 is resolved by IS-IS shortest path (via R6 or R8, then fw).
-#
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:7:10:100:: dev eth2
-#
-# ── [C2] 4 uSIDs — 1 carrier, 4 of 6 slots ────────────────────────────────────
-# Path : edge1 → R1(0001) → R7(0007) → edge4(End.DX6)
-# uSID : fcbb:3000 | 0001 | 0007 | 0010 | 0100 | ---- | ----
-#
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:1:7:10:100:: dev eth2
-#
-# ── [C3] 5 uSIDs — 1 carrier, 5 of 6 slots ────────────────────────────────────
-# Path : edge1 → R1(0001) → R7(0007) → R8(0008) → edge4(End.DX6)
-# uSID : fcbb:3000 | 0001 | 0007 | 0008 | 0010 | 0100 | ----
-# (This is your Policy 2 path — keep it in the ladder as the C3 rung so the
-#  ladder and the policy set share a calibration point.)
-#
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:1:7:8:10:100:: dev eth2
-#
-# ── [C4] 6 uSIDs — 1 carrier, EXACTLY FULL (6 of 6) ───────────────────────────
-# Path : edge1 → ids1(0082) → R1(0001) → R7(0007) → R8(0008) → edge4(End.DX6)
-# uSID : fcbb:3000 | 0082 | 0001 | 0007 | 0008 | 0010 | 0100
-# No trailing zero slots. This is the maximum program length that still fits in
-# a single 128-bit carrier — the last data point before the SRH has to grow.
-#
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:82:1:7:8:10:100 dev eth2
-#
-# ── [C5] 9 uSIDs — 2 carriers, SRH grows by one 128-bit segment ───────────────
+
+# 9 uSIDs — 2 carriers, SRH grows by one 128-bit segment ───────────────
 # Path : edge1 → ids1(0082) → R1(0001) → R2(0002) → R4(0004) → R7(0007)
 #              → R8(0008) → fw1(0077) → edge4(End.DX6)
 # Carrier 1: fcbb:3000 | 0082 | 0001 | 0002 | 0004 | 0007 | 0008
@@ -224,8 +179,8 @@ ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:7:6:
 # zigzag. Every hop is a real adjacency in uSID.yml; it is not the shortest
 # path, which is exactly why it demonstrates programmability.
 #
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:82:1:2:4:7:8,fcbb:3000:77:10:100:: dev eth2
+ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
+ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:82:1:2:4:7:8,fcbb:3000:77:10:100:: dev eth2
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

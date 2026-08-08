@@ -9,8 +9,8 @@ ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # Path: edge4 → FW(uN) → R6(uN) → R7(uN) → R4(uN) → edge1(End.DX6 func 0100)
 # uSID: fcbb:3000 | 0006 | 0007 | 0004 | 0011 | 0100
 # WAN leg: FW→R6 (200 km, degraded)
-ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:6:7:11:100:: dev eth1
+#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
+#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:6:7:11:100:: dev eth1
 
 # ── Site B → Site A (client hosts fc00:1000:1101::/64) ──────────────────────
 
@@ -111,35 +111,7 @@ ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:6:7:11:
 # [Policy 5 — RETURN]  COMPLEXITY LADDER C1-C5
 # ═══════════════════════════════════════════════════════════════════════════════
 #
-# Mirrors the forward ladder in edge1.sh. Enable the matching rung on both ends
-# so RTT reflects a symmetric program; if you only lengthen one direction, half
-# the added latency and overhead is invisible in a ping measurement.
-#
-# ── [C1-RETURN] 3 uSIDs — 1 carrier ──────────────────────────────────────────
-# Path : edge4 → R7(0007) → edge1(End.DX6)
-#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:7:11:100:: dev eth1
-#
-# ── [C2-RETURN] 4 uSIDs — 1 carrier ──────────────────────────────────────────
-# Path : edge4 → R8(0008) → R7(0007) → edge1(End.DX6)
-#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:8:7:11:100:: dev eth1
-#
-# ── [C3-RETURN] 5 uSIDs — 1 carrier ──────────────────────────────────────────
-# Path : edge4 → R8(0008) → R7(0007) → R1(0001) → edge1(End.DX6)
-# (This is the Policy 2 return path — shared calibration point.)
-#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:8:7:1:11:100:: dev eth1
-#
-# ── [C4-RETURN] 6 uSIDs — 1 carrier, EXACTLY FULL ────────────────────────────
-# Path : edge4 → fw1(0077) → R8(0008) → R7(0007) → R1(0001) → edge1(End.DX6)
-# uSID : fcbb:3000 | 0077 | 0008 | 0007 | 0001 | 0011 | 0100
-# Longest program that still fits one 128-bit carrier. Last data point before
-# the SRH has to grow.
-#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:77:8:7:1:11:100 dev eth1
-#
-# ── [C5-RETURN] 9 uSIDs — 2 carriers, SRH grows by 16 bytes ──────────────────
+#9 uSIDs — 2 carriers, SRH grows by 16 bytes ──────────────────
 # Path : edge4 → fw1(0077) → R8(0008) → R7(0007) → R4(0004) → R2(0002)
 #              → R1(0001) → ids1(0082) → edge1(End.DX6)
 # Carrier 1: fcbb:3000 | 0077 | 0008 | 0007 | 0004 | 0002 | 0001
@@ -153,8 +125,8 @@ ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:6:7:11:
 # Every hop is a real adjacency: fw→R8, R8→R7, R7→R4, R4→R2, R2→R1, R1→ids1,
 # ids1→edge1. The leaf-spine zigzag is deliberate and is not the shortest path.
 #
-#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:77:8:7:4:2:1,fcbb:3000:82:11:100:: dev eth1
+ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
+ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:77:8:7:4:2:1,fcbb:3000:82:11:100:: dev eth1
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

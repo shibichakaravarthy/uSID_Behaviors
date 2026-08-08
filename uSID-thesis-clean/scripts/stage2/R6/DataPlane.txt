@@ -1,0 +1,77 @@
+==============================================================================
+R6 - Data Plane Observation
+==============================================================================
+Stage               : Stage 2 - Observation (per-node evidence)
+Produced by         : scripts/stage2/node_exporter.py
+Node                : R6
+Node kind           : linux
+Roles in this run   : off-path
+Journeys            : -
+Topology            : uSID-lab
+Mode                : usid
+SID encoding        : NEXT-CSID
+Generated           : 2026-08-09T01:01:20+02:00
+Note                : Collected state only. Nothing in this file is compared against expectation; that comparison is Stage 3's.
+
+------------------------------------------------------------------------------
+1. Declared part in each journey
+------------------------------------------------------------------------------
+
+  No journey in this run traverses this node.
+  It is questioned anyway: state that was installed but never exercised
+  is a different observation from state that was never installed.
+
+------------------------------------------------------------------------------
+2. Capture points on this node
+------------------------------------------------------------------------------
+  (no capture point on this node in this run)
+
+
+------------------------------------------------------------------------------
+3. Observed destination addresses
+------------------------------------------------------------------------------
+
+In a compressed encoding the destination address is the program counter:
+it changes at each node that executes a behaviour. Reading the same address
+on the way in and a different one on the way out is the observation.
+
+  (no IPv6 packets were recorded on this node)
+
+
+------------------------------------------------------------------------------
+4. Observed segment routing headers
+------------------------------------------------------------------------------
+  (no IPv6 packets were recorded on this node)
+
+A row with SRH 'no' is a packet that carried no routing header at this
+point - which is what an exposed packet after a decapsulation looks like.
+
+------------------------------------------------------------------------------
+5. Interface packet counters over the observation window
+------------------------------------------------------------------------------
+
+Read with `ip -s -d link show` immediately before and immediately after the
+traffic, so the difference belongs to this experiment rather than to the
+whole lifetime of the container. A blank cell means the counter could not be
+differenced - usually because no pre-traffic reading was taken.
+
+| Interface | State | RX packets | RX bytes | TX packets | TX bytes | RX errors | RX dropped | TX dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| eth0 | UP | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| eth1 | UP | 12 | 40018 | 9 | 39067 | 0 | 0 | 0 |
+| eth2 | UP | 10 | 39135 | 12 | 40018 | 0 | 0 | 0 |
+| eth3 | UP | 12 | 40018 | 9 | 48281 | 0 | 0 | 0 |
+| eth4 | UP | 15 | 40206 | 14 | 39914 | 0 | 0 | 0 |
+| lo | UNKNOWN | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Cumulative totals since the container started, for reference:
+| Interface | MTU | RX packets | RX bytes | TX packets | TX bytes |
+| --- | --- | --- | --- | --- | --- |
+| eth0 | 1500 | 386 | 52886 | 11 | 1070 |
+| eth1 | 9500 | 1789 | 11970316 | 1361 | 11748443 |
+| eth2 | 9500 | 1388 | 11760437 | 1747 | 11946095 |
+| eth3 | 9500 | 1799 | 11971804 | 1330 | 11744097 |
+| eth4 | 9500 | 1850 | 11970547 | 1903 | 11989477 |
+| lo | 65536 | 0 | 0 | 0 | 0 |
+
+

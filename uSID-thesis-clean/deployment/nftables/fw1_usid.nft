@@ -70,5 +70,21 @@ table ip6 usid_shift {
         # R6:eth3↔R7:eth4, R1:eth4↔R7:eth1.
         ip6 daddr fcbb:3000:77:6:7:1:11:100 \
             ip6 daddr set fcbb:3000:6:7:1:11:100:0
+
+        # ── [Policy 5 / C5] return path, carrier 1 of 2 ──────────────────────
+        # edge4 encaps  fcbb:3000:0077:0008:0007:0004:0002:0001  (carrier FULL)
+        #             + fcbb:3000:0082:0011:0100                  (carrier 2)
+        # fw1 is the first hop of the return program, so 0077 is active here.
+        # fcbb:3000:77:8:7:4:2:1 → fcbb:3000:8:7:4:2:1:0
+        #   (fw1 → R8 → R7 → R4 → R2 → R1, then carrier 2 takes over at R1:
+        #    ids1(0082) → edge1 End.DX6 0100 → Site A clients)
+        #
+        # Without this rule the C5 return direction has no local behaviour for
+        # SID 0077: the packet falls through to the default route and leaves via
+        # eth0 (the clab management bridge). The forward direction still shows
+        # ids1 shifting correctly, so the failure looks like "edge4 never
+        # replies" — it is actually the reply dying one hop after edge4.
+        ip6 daddr fcbb:3000:77:8:7:4:2:1 \
+            ip6 daddr set fcbb:3000:8:7:4:2:1:0
     }
 }

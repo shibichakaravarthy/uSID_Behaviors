@@ -1,0 +1,72 @@
+==============================================================================
+firewall - Resource Observation
+==============================================================================
+Stage               : Stage 2 - Observation (per-node evidence)
+Produced by         : scripts/stage2/node_exporter.py
+Node                : firewall
+Node kind           : linux
+Roles in this run   : transit
+Journeys            : OBS-001, OBS-002
+Topology            : uSID-lab
+Mode                : usid
+SID encoding        : NEXT-CSID
+Generated           : 2026-08-09T01:01:20+02:00
+Note                : Collected state only. Nothing in this file is compared against expectation; that comparison is Stage 3's.
+
+------------------------------------------------------------------------------
+1. Container statistics before the traffic
+------------------------------------------------------------------------------
+
+Container: clab-uSID-lab-firewall
+| Measure | Value |
+| --- | --- |
+| CPU | 0.21% |
+| Memory used / limit | 24.01MiB / 256MiB |
+| Memory percentage | 9.38% |
+| Processes / threads | 15 |
+| Block I/O (read / write) | 4.25MB / 106kB |
+| Docker network I/O (rx / tx) | 37kB / 1.07kB |
+
+
+------------------------------------------------------------------------------
+2. Container statistics after the traffic
+------------------------------------------------------------------------------
+
+Container: clab-uSID-lab-firewall
+| Measure | Value |
+| --- | --- |
+| CPU | 0.37% |
+| Memory used / limit | 24.24MiB / 256MiB |
+| Memory percentage | 9.47% |
+| Processes / threads | 15 |
+| Block I/O (read / write) | 4.25MB / 106kB |
+| Docker network I/O (rx / tx) | 37kB / 1.07kB |
+
+
+------------------------------------------------------------------------------
+3. Interface utilisation over the observation window
+------------------------------------------------------------------------------
+
+  Window: 11.629 s (pre-traffic reading to post-traffic reading)
+
+| Interface | MTU | RX bytes | TX bytes | RX bit/s | TX bit/s |
+| --- | --- | --- | --- | --- | --- |
+| eth0 | 1500 | 0 | 0 | 0.0 | 0.0 |
+| eth1 | 9500 | 49428 | 40206 | 34003.3 | 27659.1 |
+| eth2 | 9500 | 46262 | 47256 | 31825.3 | 32509.1 |
+| eth3 | 9500 | 47256 | 46262 | 32509.1 | 31825.3 |
+| lo | 65536 | 0 | 0 | 0.0 | 0.0 |
+
+The rates average the whole window, which includes the time spent starting
+and stopping the captures. They describe the observation, not a link's
+capacity, and a throughput measurement should not be read from them.
+
+------------------------------------------------------------------------------
+4. What these figures do and do not measure
+------------------------------------------------------------------------------
+
+- The CPU and memory figures are single samples taken by `docker stats`, one before the traffic and one after it. They are not a time series and no average over the traffic itself should be read from them.
+- The Docker network I/O counters cover the container's Docker-managed interface only. Traffic across the laboratory's point-to-point links is measured by the per-interface counters in DataPlane.txt instead.
+- Every node here forwards in software, inside a container, on a shared host. These figures characterise this emulated environment; they are not evidence about hardware forwarding performance.
+- Any CPU or memory limit declared for the node in the topology file is part of the result and is recorded in the observation plan.
+

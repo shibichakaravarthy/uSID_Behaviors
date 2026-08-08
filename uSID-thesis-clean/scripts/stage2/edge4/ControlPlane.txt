@@ -1,0 +1,378 @@
+==============================================================================
+edge4 - Control Plane Observation
+==============================================================================
+Stage               : Stage 2 - Observation (per-node evidence)
+Produced by         : scripts/stage2/node_exporter.py
+Node                : edge4
+Node kind           : linux
+Roles in this run   : decap, encap, headend
+Journeys            : OBS-001, OBS-002
+Topology            : uSID-lab
+Mode                : usid
+SID encoding        : NEXT-CSID
+Generated           : 2026-08-09T01:01:20+02:00
+Note                : Collected state only. Nothing in this file is compared against expectation; that comparison is Stage 3's.
+
+------------------------------------------------------------------------------
+1. Declared programme for this node
+------------------------------------------------------------------------------
+
+  Configuration source      : configs/uSID/edge4.conf
+  Routing protocols         : isis
+  SRv6 capable              : yes
+  Loopback                  : fc00:1000:10::1/128
+  Interfaces                : eth1, eth2
+  Locator prefix            : fcbb:3000:10::/48
+  Locator block length      : 32
+  Locator node length       : 16
+  Locator behavior          : usid
+  SIDs per 128-bit carrier  : 6  (floor((128 - 32) / 16))
+
+Declared local SIDs (from the observation plan)
+| SID | Behaviour | Flavors | Interface | Next hop | lblen | nflen |
+| --- | --- | --- | --- | --- | --- | --- |
+| fcbb:3000:10:100::/128 | End.DX6 | - | eth2 | fc00:1000:c210::2 | - | - |
+
+Declared SRv6 policies (from the observation plan)
+| Policy | Steers | Mode | Segment list | Interface |
+| --- | --- | --- | --- | --- |
+| Policy 5 — RETURN | fc00:1000:1101::/64 | encap | fcbb:3000:77:8:7:4:2:1, fcbb:3000:82:11:100:: | eth1 |
+
+
+------------------------------------------------------------------------------
+2. Routing daemon
+------------------------------------------------------------------------------
+
+Version and build
+Command: vtysh -c 'show version'
+
+    FRRouting 10.6.0-usid (edge4) on Linux(7.0.0-28-generic).
+    Copyright 1996-2005 Kunihiro Ishiguro, et al.
+    configured with:
+        '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'
+
+------------------------------------------------------------------------------
+3. IPv6 routing table
+------------------------------------------------------------------------------
+
+Full IPv6 RIB
+Command: vtysh -c 'show ipv6 route'
+
+    Codes: K - kernel route, C - connected, L - local, S - static,
+           R - RIPng, O - OSPFv3, I - IS-IS, B - BGP, N - NHRP,
+           T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+           f - OpenFabric, t - Table-Direct,
+           > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+           t - trapped, o - offload failure
+    
+    IPv6 unicast VRF default:
+    K>* ::/0 [0/1024] via 3fff:172:20:20::1, eth0, weight 1, 00:58:35
+    C>* 3fff:172:20:20::/64 is directly connected, eth0, weight 1, 00:58:35
+    L>* 3fff:172:20:20::2/128 is directly connected, eth0, weight 1, 00:58:35
+    I>* fc00:1000:1::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:2::1/128 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:3::1/128 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:4::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:5::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:6::1/128 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:7::1/128 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:8::1/128 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:9::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    L * fc00:1000:10::1/128 is directly connected, lo, weight 1, 00:58:35
+    C>* fc00:1000:10::1/128 is directly connected, lo, weight 1, 00:58:35
+    I>* fc00:1000:11::1/128 [115/70] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:82::1/128 [115/60] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:99::1/128 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:04
+    I>* fc00:1000:c1::1/128 [115/80] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:c2::1/128 [115/20] via fe80::a8c1:abff:fe5a:2ed5, eth2, weight 1, 00:58:04
+    I>* fc00:1000:203::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:204::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:208::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:306::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:307::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:309::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:310::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:406::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:407::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:409::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:410::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:503::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:504::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:508::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:806::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:807::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:809::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:810::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I   fc00:1000:1101::/64 [115/80] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    K>* fc00:1000:1101::/64 [0/1024] is directly connected, eth1 linkdown, seg6 fcbb:3000:77:8:7:4:2:1,fcbb:3000:82:11:100::, weight 1, 00:58:35
+    I>* fc00:1000:1213::/64 [115/20] via fe80::a8c1:abff:fe5a:2ed5, eth2, weight 1, 00:58:02
+    I>* fc00:1000:c111::/64 [115/70] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    C>* fc00:1000:c210::/64 is directly connected, eth2, weight 1, 00:58:33
+    L>* fc00:1000:c210::1/128 is directly connected, eth2, weight 1, 00:58:33
+    I>* fc00:1000:f1a1::/64 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f1a2::/64 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    C>* fc00:1000:f1a3::/64 is directly connected, eth1, weight 1, 00:58:33
+    L>* fc00:1000:f1a3::2/128 is directly connected, eth1, weight 1, 00:58:33
+    I>* fc00:1000:f2a1::/64 [115/60] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f2a2::/64 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f2a3::/64 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:1::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:2::/48 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:3::/48 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:4::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:5::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:6::/48 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:7::/48 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:8::/48 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:9::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    K>* fcbb:3000:10:100::/128 [0/1024] is directly connected, eth2 linkdown, seg6local End.DX6 nh6 fc00:1000:c210::2, weight 1, 00:58:35
+    I>* fcbb:3000:11::/48 [115/60] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:77::/48 [115/10] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:04
+    I>* fcbb:3000:82::/48 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    C * fe80::/64 is directly connected, eth2, weight 1, 00:58:32
+    C * fe80::/64 is directly connected, eth1, weight 1, 00:58:32
+    C>* fe80::/64 is directly connected, eth0, weight 1, 00:58:35
+
+RIB size by source
+Command: vtysh -c 'show ipv6 route summary'
+
+    Route Source         Routes               FIB  (vrf default)
+    kernel               3                    3                    
+    connected            7                    7                    
+    local                4                    4                    
+    isis                 52                   51                   
+    ------
+    Totals               66                   65
+
+Routes learned from isis
+Command: vtysh -c 'show ipv6 route isis'
+
+    Codes: K - kernel route, C - connected, L - local, S - static,
+           R - RIPng, O - OSPFv3, I - IS-IS, B - BGP, N - NHRP,
+           T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+           f - OpenFabric, t - Table-Direct,
+           > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+           t - trapped, o - offload failure
+    
+    IPv6 unicast VRF default:
+    I>* fc00:1000:1::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:2::1/128 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:3::1/128 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:4::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:5::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:6::1/128 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:7::1/128 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:8::1/128 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:9::1/128 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:11::1/128 [115/70] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:82::1/128 [115/60] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:99::1/128 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:04
+    I>* fc00:1000:c1::1/128 [115/80] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:c2::1/128 [115/20] via fe80::a8c1:abff:fe5a:2ed5, eth2, weight 1, 00:58:04
+    I>* fc00:1000:203::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:204::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:208::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:306::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:307::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:309::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:310::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:406::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:407::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:409::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:410::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:503::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:504::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:508::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:806::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:807::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:809::/64 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:810::/64 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I   fc00:1000:1101::/64 [115/80] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:1213::/64 [115/20] via fe80::a8c1:abff:fe5a:2ed5, eth2, weight 1, 00:58:02
+    I>* fc00:1000:c111::/64 [115/70] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f1a1::/64 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f1a2::/64 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f2a1::/64 [115/60] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f2a2::/64 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fc00:1000:f2a3::/64 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:1::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:2::/48 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:3::/48 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:4::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:5::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:6::/48 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:7::/48 [115/30] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:8::/48 [115/20] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:9::/48 [115/40] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:11::/48 [115/60] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+    I>* fcbb:3000:77::/48 [115/10] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:04
+    I>* fcbb:3000:82::/48 [115/50] via fe80::a8c1:abff:fe1c:ca41, eth1, weight 1, 00:58:01
+
+------------------------------------------------------------------------------
+4. Routing protocol state
+------------------------------------------------------------------------------
+
+isis neighbours
+Command: vtysh -c 'show isis neighbor'
+
+    Area CORE:
+     System Id           Interface   L  State         Holdtime SNPA
+     firewall            eth1        2  Up            29       2020.2020.2020
+     ce2                 eth2        2  Up            30       2020.2020.2020
+
+isis interfaces
+Command: vtysh -c 'show isis interface'
+
+    Area CORE:
+      Interface   CircId   State    Type     Level
+      eth1        0x0      Up       p2p      L2       
+      eth2        0x0      Up       p2p      L2       
+      lo          0x0      Up       loopback L2
+
+isis summary
+Command: vtysh -c 'show isis summary'
+
+    vrf             : default
+    Process Id      : 77
+    System Id       : 0000.0000.0010
+    Up time         : 00:58:35 ago
+    Number of areas : 1
+    Area CORE:
+      Net: 49.0001.0000.0000.0010.00
+      TX counters per PDU type:
+        P2P IIH: 2469
+         L2 LSP: 181
+        L2 CSNP: 781
+        L2 PSNP: 119
+       LSP RXMT: 0
+      RX counters per PDU type:
+        P2P IIH: 2469
+         L2 LSP: 169
+        L2 CSNP: 781
+        L2 PSNP: 125
+      Drop counters per PDU type:
+        P2P IIH: 2
+      Advertise high metrics: Disabled
+      Level-2:
+        LSP0 regenerated: 6
+             LSPs purged: 0
+        SPF:
+          minimum interval  : 1
+        IPv6 route computation:
+          last run elapsed  : 00:00:04 ago
+          last run duration : 1198 usec
+          run count         : 133
+
+------------------------------------------------------------------------------
+5. SRv6 control plane
+------------------------------------------------------------------------------
+
+Locators
+Command: vtysh -c 'show segment-routing srv6 locator'
+
+    Locator:
+    Name                 ID      Prefix                   Status
+    -------------------- ------- ------------------------ -------
+    loc10                      1 fcbb:3000:10::/48        Up
+
+SRv6 manager parameters
+Command: vtysh -c 'show segment-routing srv6 manager'
+
+    Parameters:
+      Encapsulation:
+        Source Address:
+          Configured: ::
+
+SID table
+Command: vtysh -c 'show segment-routing srv6 sid'
+
+     SID  Behavior    Context    Daemon/Instance    Locator    AllocationType
+
+------------------------------------------------------------------------------
+6. Kernel forwarding state
+------------------------------------------------------------------------------
+
+  Source: ip -6 route show table all, ip -6 rule show, ip nexthop show,
+          ip -6 sr tunsrc show, ip -6 sr hmac show (Stage 2 kernel collector)
+
+  FIB entries        : 78
+  Local SIDs         : 1
+  Policy routes      : 1
+  Policy rules       : 2
+  Nexthop objects    : 2
+
+Kernel local SIDs (seg6local routes - the behaviours this node executes)
+| Prefix | Action | Flavors | Device | Next hop | lblen | nflen |
+| --- | --- | --- | --- | --- | --- | --- |
+| fcbb:3000:10:100:: | End.DX6 | - | eth2 | fc00:1000:c210::2 | - | - |
+
+Kernel SRv6 policy routes (seg6 encap - the SRH this node imposes)
+| Prefix | Mode | Segment list | Device |
+| --- | --- | --- | --- |
+| fc00:1000:1101::/64 | encap | fcbb:3000:77:8:7:4:2:1, fcbb:3000:82:11:100:: | eth1 |
+
+SRv6 kernel configuration
+| Setting | Value | Read with |
+| --- | --- | --- |
+| tunsrc | tunsrc addr :: | ip -6 sr tunsrc show |
+
+Policy routing rules
+| Priority | Rule |
+| --- | --- |
+| 0 | 0:	from all lookup local |
+| 32766 | 32766:	from all lookup main |
+
+Nexthop objects
+| Id | Via | Device | Group members |
+| --- | --- | --- | --- |
+| 24 | fe80::a8c1:abff:fe1c:ca41 | eth1 | - |
+| 25 | fe80::a8c1:abff:fe5a:2ed5 | eth2 | - |
+
+Address resolution performed by this node (ip -6 route get)
+
+These are the addresses this run's journeys put on the wire. The answer is
+the path this node would actually choose for each of them.
+
+| Address | Status | Via | Device | Protocol | Metric |
+| --- | --- | --- | --- | --- | --- |
+| fc00:1000:1101::10 | resolved | - | eth1 | - | 1024 |
+| fc00:1000:1213::10 | resolved | fe80::a8c1:abff:fe5a:2ed5 | eth2 | isis | 20 |
+| fcbb:3000:10:100:: | resolved | - | eth2 | - | 1024 |
+| fcbb:3000:11:100:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:1:2:4:7:8:0 | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:1:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:2:1:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:2:4:7:8:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:4:2:1:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:4:7:8:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:77:10:100:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:77:8:7:4:2:1 | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:7:4:2:1:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:7:8:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:82:11:100:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:82:1:2:4:7:8 | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:8:7:4:2:1:0 | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+| fcbb:3000:8:: | resolved | fe80::a8c1:abff:fe1c:ca41 | eth1 | isis | 20 |
+
+
+------------------------------------------------------------------------------
+7. Questions put to this node
+------------------------------------------------------------------------------
+
+A question a node could not answer is recorded here rather than omitted, so
+an absent observation can be told apart from one that was never requested.
+
+| Command | Status | Detail |
+| --- | --- | --- |
+| vtysh -c 'show version' | answered | - |
+| vtysh -c 'show ipv6 route' | answered | - |
+| vtysh -c 'show ipv6 route summary' | answered | - |
+| vtysh -c 'show isis neighbor' | answered | - |
+| vtysh -c 'show isis interface' | answered | - |
+| vtysh -c 'show isis summary' | answered | - |
+| vtysh -c 'show ipv6 route isis' | answered | - |
+| vtysh -c 'show segment-routing srv6 locator' | answered | - |
+| vtysh -c 'show segment-routing srv6 manager' | answered | - |
+| vtysh -c 'show segment-routing srv6 sid' | answered | - |
+
+

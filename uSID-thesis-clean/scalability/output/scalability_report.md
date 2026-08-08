@@ -143,16 +143,16 @@ visible in the results.
 
 | Type | Segments | SIDs on wire | Packet size | SRH | Effective MTU | RTT (mean) | Loss | Throughput | Verification |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| SRv6 | 2 | 2 | 184 B | 40 B | 9420 B | 26.64 ms | 0.0% | 1144 ± 35 Mbit/s | PASS |
-| SRv6 | 3 | 3 | 200 B | 56 B | 9404 B | 27.13 ms | 0.0% | 988 ± 16 Mbit/s | PASS |
-| SRv6 | 4 | 4 | 216 B | 72 B | 9388 B | 34.55 ms | 0.0% | 830 ± 16 Mbit/s | PASS |
-| SRv6 | 5 | 5 | 232 B | 88 B | 9372 B | 34.31 ms | 0.0% | 829 ± 18 Mbit/s | PASS |
-| SRv6 | 6 | 6 | 248 B | 104 B | 9356 B | 35.01 ms | 0.0% | 825 ± 19 Mbit/s | PASS |
-| uSID | 2 | 1 | 168 B | 24 B | 9436 B | 27.55 ms | 0.0% | 1180 ± 26 Mbit/s | PASS |
-| uSID | 3 | 1 | 168 B | 24 B | 9436 B | 30.70 ms | 0.0% | 1027 ± 25 Mbit/s | PASS |
-| uSID | 4 | 1 | 168 B | 24 B | 9436 B | 36.48 ms | 0.0% | 878 ± 21 Mbit/s | PASS |
-| uSID | 5 | 1 | 168 B | 24 B | 9436 B | 38.28 ms | 0.0% | 828 ± 18 Mbit/s | PASS |
-| uSID | 6 | 2 | 184 B | 40 B | 9420 B | 38.05 ms | 0.0% | 812 ± 18 Mbit/s | PASS |
+| SRv6 | 2 | 2 | 184 B | 40 B | 9420 B | 27.12 ms | 0.0% | 1192 ± 33 Mbit/s | PASS |
+| SRv6 | 3 | 3 | 200 B | 56 B | 9404 B | 27.11 ms | 0.0% | 1055 ± 24 Mbit/s | PASS |
+| SRv6 | 4 | 4 | 216 B | 72 B | 9388 B | 34.75 ms | 0.0% | 864 ± 26 Mbit/s | PASS |
+| SRv6 | 5 | 5 | 232 B | 88 B | 9372 B | 34.78 ms | 0.0% | 823 ± 18 Mbit/s | PASS |
+| SRv6 | 6 | 6 | 248 B | 104 B | 9356 B | 34.83 ms | 0.0% | 847 ± 17 Mbit/s | PASS |
+| uSID | 2 | 1 | 168 B | 24 B | 9436 B | 0.36 ms | 0.0% | 5208 ± 187 Mbit/s | PASS |
+| uSID | 3 | 1 | 168 B | 24 B | 9436 B | 0.24 ms | 0.0% | 5176 ± 171 Mbit/s | PASS |
+| uSID | 4 | 1 | 168 B | 24 B | 9436 B | 0.39 ms | 0.0% | 4542 ± 157 Mbit/s | PASS |
+| uSID | 5 | 1 | 168 B | 24 B | 9436 B | 0.38 ms | 0.0% | 4542 ± 158 Mbit/s | PASS |
+| uSID | 6 | 2 | 184 B | 40 B | 9420 B | 0.42 ms | 0.0% | 4476 ± 149 Mbit/s | PASS |
 
 Full table with every recorded column: `scalability_results.csv`.
 Raw evidence (pcaps, ping output, iperf3 JSON): `output/raw/`.
@@ -241,8 +241,8 @@ sizes.
 
 ### 7.5 Does increasing the number of segments noticeably affect RTT?
 
-- **SRv6**: rises from 26.64 to 35.01 ms (+8.37 ms).
-- **uSID**: rises from 27.55 to 38.05 ms (+10.49 ms).
+- **SRv6**: rises from 27.12 to 34.83 ms (+7.71 ms).
+- **uSID**: 0.36 ms at the smallest program, 0.42 ms at the largest - a change of +0.06 ms, inside the measurement's own scatter (+/-0.24 ms). No significant trend was observed under the tested conditions.
 
 RTT here is an end-to-end network measurement, not a per-node
 processing time, and it is dominated by the modelled propagation delay
@@ -255,8 +255,8 @@ result that matters here - the encoding does not change the delay.
 
 ### 7.6 Does increasing the number of segments noticeably affect throughput?
 
-- **SRv6**: falls from 1144 to 825 Mbit/s (-319 Mbit/s).
-- **uSID**: falls from 1180 to 812 Mbit/s (-368 Mbit/s).
+- **SRv6**: falls from 1192 to 847 Mbit/s (-345 Mbit/s).
+- **uSID**: falls from 5208 to 4476 Mbit/s (-733 Mbit/s).
 
 Throughput falls as RTT rises, which is what a single TCP flow does on
 a longer path (goodput scales roughly as 1/RTT at fixed loss). As with
@@ -277,11 +277,11 @@ The representation difference is measurable end to end, not only
 in the header: the effective forward MTU moves by -64 B for SRv6 and -16 B for uSID
 across the same range of programs.
 
-RTT moved by +8.37 ms (SRv6) and +10.49 ms (uSID) over the same range;
+RTT moved by +7.71 ms (SRv6) and +0.06 ms (uSID) over the same range;
 see the Limitations section on path length before reading either
 figure as an effect of the segment count alone.
 
-TCP throughput moved by -319 Mbit/s (SRv6) and -368 Mbit/s (uSID) over the same range;
+TCP throughput moved by -345 Mbit/s (SRv6) and -733 Mbit/s (uSID) over the same range;
 see the Limitations section on path length before reading either
 figure as an effect of the segment count alone.
 

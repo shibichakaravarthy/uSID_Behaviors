@@ -16,6 +16,7 @@ if str(_SCRIPTS_ROOT) not in sys.path:
 from common.usid import (  # noqa: E402  (path bootstrap must precede this)
     DEFAULT_BLOCK_LEN,
     DEFAULT_NODE_LEN,
+    END_OF_CARRIER,
     MAX_CARRIER_HOPS,
     active_usid,
     bare_address,
@@ -150,6 +151,30 @@ def build_hop_model(headend, carrier, sid_index, dst_host, default_block_len,
     chain = []
     current = normalize_addr(carrier)
 
+    # A uSID program may need more than one carrier. A 128-bit carrier with a
+    # 32-bit block holds six 16-bit uSIDs, so a program longer than that is
+    # encoded as several carriers in the SRH, and `segments` holds them in order.
+    #
+    # Within a carrier the walk is a shift. At the END of a carrier the shift
+    # produces a block with nothing but zeroes after it - uSID 0 is the reserved
+    # end-of-carrier marker (RFC 9800 Section 2) - and the next destination is
+    # not derivable from the address at all: End with NEXT-CSID falls through to
+    # plain End, which decrements Segments Left and takes the DA from the next
+    # SRH entry. So at that point the walk must step to the next declared
+    # segment instead of shifting again.
+    #
+    # Without this the walk shifted off the end of carrier 1 into the bare block
+    # (fcbb:3000::), matched no local SID, and every multi-carrier program - the
+    # C5 rung of Policy 5 and its return policy - failed to build a journey.
+    carrier_list = [normalize_addr(segment) for segment in (segments or [carrier])]
+    try:
+        segment_index = carrier_list.index(current)
+    except ValueError:
+        # The starting carrier was not in the declared list; treat it as the
+        # whole program rather than guessing at a position in it.
+        carrier_list = [current]
+        segment_index = 0
+
     # Keep track of the carriers we have already seen, to detect loops.
     seen = set()
     seen.add(current)
@@ -195,6 +220,16 @@ def build_hop_model(headend, carrier, sid_index, dst_host, default_block_len,
 
         # Otherwise this is a transit hop: compute the next carrier by shifting.
         nxt = usid_shift(current, block_len, usid_len)
+
+        # End of this carrier? Then the shift said nothing; the SRH does. Step
+        # to the next declared carrier, which is the destination the endpoint
+        # will actually write. Running out of carriers here is a real error and
+        # is reported below by the usual "no local SID matches" path.
+        if int(active_usid(nxt, block_len, usid_len), 16) == END_OF_CARRIER:
+            if segment_index + 1 < len(carrier_list):
+                segment_index = segment_index + 1
+                nxt = carrier_list[segment_index]
+
         transit_hop = {
             "node": node,
             "role": "transit",

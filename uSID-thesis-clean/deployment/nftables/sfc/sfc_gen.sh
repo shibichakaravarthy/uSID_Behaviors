@@ -43,6 +43,7 @@ lookup() {
 }
 
 declare -A USID CLASS
+SVCS=("$@")
 for svc in "$@"; do
     if ! read -r u c < <(lookup "$svc"); then
         echo "sfc_gen: service '$svc' is not in $REGISTRY" >&2; exit 1
@@ -81,16 +82,38 @@ for svc in "$@"; do
 done
 echo "    }"
 
-# L1 — dispatch: run the service for its SID, else forward normally
-echo
-echo "    chain dispatch {"
-echo "        type filter hook forward priority 0; policy accept;"
-echo "        counter name c_sfc_total"
-for svc in "$@"; do
-    u="${USID[$svc]}"
-    printf '        meta mark 0x%s jump svc_%s   # %s SID was active → run service\n' \
-        "$u" "$svc" "$svc"
-done
-echo "        accept   # not my SID → plain SRv6 transit, no inspection"
-echo "    }"
+# L1 — dispatch. Two hooks, chosen by the service's registry class:
+#
+#   inspect → prerouting priority -200.  Between the classifier (raw, -300) and
+#             the End.uN shift (mangle, -150), so the observer sees the packet
+#             EXACTLY as it arrived: its own uSID still active in the IPv6 DA.
+#             That matters because an IDS reports on the outer SRv6 header — if
+#             it ran after the shift it would log the NEXT hop's uSID and the
+#             evidence would name the wrong node.
+#   filter  → forward priority 0. Needs the routing decision and conntrack
+#             state, and may drop/reject, so it belongs in the forward path.
+#
+# Both are fed by the same mark, so the SID→service binding stays in one place.
+emit_dispatch() {
+    local want="$1" chain="$2" hook="$3" prio="$4"
+    local any=0 svc u
+    for svc in "${SVCS[@]}"; do [ "${CLASS[$svc]}" = "$want" ] && any=1; done
+    [ "$any" = 1 ] || return 0
+    echo
+    echo "    chain $chain {"
+    echo "        type filter hook $hook priority $prio; policy accept;"
+    echo "        counter name c_sfc_total"
+    for svc in "${SVCS[@]}"; do
+        [ "${CLASS[$svc]}" = "$want" ] || continue
+        u="${USID[$svc]}"
+        printf '        meta mark 0x%s jump svc_%s   # %s SID was active → run service\n' \
+            "$u" "$svc" "$svc"
+    done
+    echo "        accept   # not my SID → plain SRv6 transit, no inspection"
+    echo "    }"
+}
+
+emit_dispatch inspect dispatch_observe prerouting -200
+emit_dispatch filter  dispatch         forward     0
+emit_dispatch rewrite dispatch_rewrite prerouting mangle
 echo "}"

@@ -19,6 +19,7 @@ from common.status import (  # noqa: E402
 from common.status import worst as _worst_status  # noqa: E402
 from evidence_loader import EvidenceError, EvidenceModel, ObservedJourney, load_evidence  # noqa: E402
 from plan_loader import (  # noqa: E402
+    END_OF_CARRIER,
     PlanError,
     PlanModel,
     PlannedExperiment,
@@ -28,6 +29,43 @@ from plan_loader import (  # noqa: E402
     normalize,
     shift_carrier,
 )
+
+
+def _ends_carrier(hop, experiment):
+    """Whether this hop is a CARRIER TRANSITION in a multi-carrier program.
+
+    RFC 9800 Section 4.1.1: a NEXT-CSID endpoint normally advances the program
+    inside the destination address and leaves the SRH alone. But when the shift
+    would leave the reserved uSID 0 in the active position, the carrier is
+    spent: the behaviour falls through to plain End, decrements Segments Left,
+    and takes the destination from the next SRH entry.
+
+    So Segments Left changing at this one hop is not a violation - it is the
+    carrier transition, and it is the observable that a multi-carrier program
+    exists at all. Checking "Segments Left never moves" everywhere would fail
+    every program longer than six uSIDs, which is exactly what the C5 rung of
+    Policy 5 is built to exercise.
+    """
+    if not getattr(hop, "da_in", None) or not getattr(hop, "da_out", None):
+        return False
+
+    # Exhausting a carrier is only a TRANSITION when another carrier follows.
+    # On the LAST carrier of a program the shift is just the end of the walk:
+    # the SRH is never re-indexed, Segments Left must still hold, and the
+    # ordinary NEXT-CSID contract applies. The two are told apart by where the
+    # next destination came from - at a real transition it is the next entry of
+    # the declared segment list, which is what the SRH hands the endpoint.
+    declared = set()
+    for segment in getattr(experiment, "segment_list", ()) or ():
+        declared.add(normalize(segment))
+    if normalize(hop.da_out) not in declared:
+        return False
+
+    try:
+        shifted = shift_carrier(hop.da_in, hop.block_len, hop.node_len)
+        return int(active_usid(shifted, hop.block_len, hop.node_len), 16) == END_OF_CARRIER
+    except (ValueError, TypeError):
+        return False
 
 RULE_ORDER = (
     "path",
@@ -520,6 +558,10 @@ def verify_srh_evolution(experiment, journey, evidence):
             "node": hop.node,
             "behaviour": hop.behaviour,
             "encoding": hop.compression,
+            # Recorded on every hop, not only where it is true, so a reader can
+            # tell "not a carrier boundary" from "this report predates the
+            # multi-carrier check" - see _ends_carrier.
+            "carrier_transition": _ends_carrier(hop, experiment),
             "observed_in": [point for point, _h in inbound],
             "observed_out": [point for point, _h in outbound],
         }
@@ -608,6 +650,29 @@ def verify_srh_evolution(experiment, journey, evidence):
             left_out = after["segments_left"]
             if left_in is None or left_out is None:
                 record["note"] = "the evidence records no Segments Left for this hop"
+            elif hop.compression in ("NEXT-CSID", "REPLACE-CSID") and _ends_carrier(hop, experiment):
+                # The carrier is spent here, so the compressed behaviour falls
+                # through to plain End: Segments Left decrements by one and the
+                # destination becomes the segment it now indexes - the next
+                # carrier. See _ends_carrier.
+                if int(left_out) != int(left_in) - 1:
+                    hop_findings.append(
+                        f"{hop.behaviour} at {hop.node} exhausted its carrier but changed "
+                        f"Segments Left {left_in} -> {left_out}; at a carrier boundary a "
+                        f"{hop.compression} behaviour falls through to End and must "
+                        "decrement it by exactly one"
+                    )
+                else:
+                    segments = after["segment_list"]
+                    index = int(left_out)
+                    if 0 <= index < len(segments):
+                        indexed = segments[index]
+                        if indexed != normalize(hop.da_out):
+                            hop_findings.append(
+                                f"{hop.behaviour} at {hop.node} exhausted its carrier and "
+                                f"left with destination {hop.da_out}, but Segment "
+                                f"List[{index}] is {indexed}"
+                            )
             elif hop.compression in ("NEXT-CSID", "REPLACE-CSID"):
                 # RFC 9800 4.1.1: the shift happens in the destination address.
                 # The SRH is untouched, so Segments Left must not move. This is
@@ -646,7 +711,15 @@ def verify_srh_evolution(experiment, journey, evidence):
             statuses.append(FAIL)
         else:
             record["status"] = PASS
-            if hop.compression in ("NEXT-CSID", "REPLACE-CSID"):
+            if record.get("carrier_transition"):
+                record["note"] = (
+                    f"carrier boundary: the carrier was exhausted here, so Segments Left "
+                    f"decremented {record['segments_left_in']} -> "
+                    f"{record['segments_left_out']} and the destination became the next "
+                    "carrier in the segment list, as RFC 9800 requires at the end of a "
+                    "carrier"
+                )
+            elif hop.compression in ("NEXT-CSID", "REPLACE-CSID"):
                 record["note"] = (
                     f"Segments Left held at {record['segments_left_out']} and the segment "
                     "list was unchanged, as the compressed encoding requires"
