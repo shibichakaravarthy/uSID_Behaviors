@@ -26,9 +26,9 @@ FORWARD PATH AS PROGRAMMED (ip -6 route get, on the ingress PE)
   Web Server     SRv6
     fc00:1000:1213::10 from ::  encap seg6 mode encap segs 2 [ fcbb:3000:82:1:2:4:7:8 fcbb:3000:77:10:100:: ] dev eth2 src fc00:1000:f2a1::1 metric 1024 pref medium
   Cloud Server   native IPv6
-    fc00:1000:1213::30 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1 metric 20 pref medium
+    fc00:1000:1213::30 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1 metric 20 pref medium
   Backup Server  native IPv6
-    fc00:1000:1213::20 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1 metric 20 pref medium
+    fc00:1000:1213::20 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1 metric 20 pref medium
 
 -----------------------------------------------------------
 EFFECTIVE FORWARD MTU (one-way UDP size sweep)
@@ -57,9 +57,9 @@ The clamp sits below every measured forward MTU, so no path
 black-holes here and the comparison is like-for-like.
 
 Destination    Forward           MSS     Mean   95%CI  Retr  Valid
-Web Server     SRv6             9216     54.2    15.6  1812  NO - did not deliver, not a throughput
-Cloud Server   native IPv6      9216    556.9    92.6   945  yes
-Backup Server  native IPv6      9216    473.4    86.4   988  yes
+Web Server     SRv6             9216    102.1    18.5  1348  yes
+Cloud Server   native IPv6      9216    591.2   104.8   970  yes
+Backup Server  native IPv6      9216    459.0    78.1   859  yes
 
 -----------------------------------------------------------
 DEFAULT-MSS BLACK-HOLE CHECK (full-size segments)
@@ -69,8 +69,8 @@ the receiver took delivery of, so a path that drops every full-size
 segment reads ~0 even though the sender kept retransmitting.
 
   Web Server     SRv6                0.0 Mbit/s  BLACK-HOLED
-  Cloud Server   native IPv6       475.6 Mbit/s  flows
-  Backup Server  native IPv6       367.5 Mbit/s  flows
+  Cloud Server   native IPv6       364.1 Mbit/s  flows
+  Backup Server  native IPv6       564.0 Mbit/s  flows
 
 -----------------------------------------------------------
 WHY IT IS PERMANENT: ICMPv6 PTB DURING THE DEFAULT-MSS RUN

@@ -646,10 +646,9 @@ document and the catalogue the tool executes are the same artefact and cannot dr
 descriptor file itself is citable evidence in the thesis of exactly what was collected.
 
 **Parsers are pure functions with golden fixtures.** Each parser gets a directory of real captured
-outputs and expected records under `tests/fixtures/nodeobs/`. This follows the existing
-`test_srh_evolution.py` pattern (mutate real evidence, assert the rule reacts) and means parser
-correctness is testable without a running lab — preserving the property that 79 of the
-repository's tests need no laboratory.
+outputs and expected records. Keeping the parsers pure means parser correctness is checkable
+without a running lab, whatever harness is used to check it. (The repository's own test suite was
+removed on 9 August 2026; this remains a property of the design, not a description of the tree.)
 
 **Transport isolation.** Every command goes through `transport.py`. Consequences: a single place
 to enforce timeouts; a single place to record the exact argv (so the thesis can state precisely

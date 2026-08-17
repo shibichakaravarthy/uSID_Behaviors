@@ -3,7 +3,7 @@
 - **Observation plan:** `scripts/stage1/observation_plan.yaml`
 - **Verified results:** `scripts/stage3/verification_report.yaml`
 - **Source status:** PASS
-- **Generated:** 2026-08-09T01:01:42+02:00
+- **Generated:** 2026-08-09T17:45:51+02:00
 - **Programs interpreted:** 2
 
 This report interprets only the Stage 1 plan and Stage 3 verified results. It performs no new verification.

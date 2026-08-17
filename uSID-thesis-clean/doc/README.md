@@ -43,10 +43,3 @@ The repository is centered on one workflow:
 - interpret the result.
 
 The main entrypoint is [run.sh](../run.sh).
-
-For repeatable thesis-style reporting, the lightweight automation wrapper is available at [scripts/automation/automate_srv6_runs.py](../scripts/automation/automate_srv6_runs.py). It reuses the existing workflow and writes CSV tables plus PNG plots into an output directory for either a single run or a batch of repeated runs.
-
-Examples:
-
-- Single run: python scripts/automation/automate_srv6_runs.py --mode single --output-dir runs/automation-demo
-- Multiple runs: python scripts/automation/automate_srv6_runs.py --mode multiple --runs 20 --output-dir runs/automation-batch

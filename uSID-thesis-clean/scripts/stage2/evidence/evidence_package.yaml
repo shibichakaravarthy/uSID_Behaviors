@@ -3,7 +3,7 @@ evidence_package:
   produced_by: scripts/stage2/observer.py
   inputs:
     observation_plan: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/scripts/stage1/observation_plan.yaml
-  generated: '2026-08-09T01:01:20+02:00'
+  generated: '2026-08-09T17:45:28+02:00'
   pcap_dir: pcaps
   note: Captured evidence only; nothing here is compared against expectation.
 journeys:
@@ -123,28 +123,28 @@ journeys:
     - edge4:eth1
     - edge4:eth2
     mandatory:
-    - R8:eth3
-    - R4:eth2
     - R8:eth4
-    - ids1:eth1
-    - R1:eth1
-    - R7:eth5
-    - firewall:eth2
-    - firewall:eth3
-    - R2:eth2
-    - R4:eth4
-    - edge4:eth2
-    - edge4:eth1
-    - edge1:eth1
-    - edge1:eth2
-    - R1:eth2
-    - R7:eth2
     - ids1:eth2
+    - R1:eth2
+    - R1:eth1
     - R2:eth1
+    - R4:eth2
+    - edge1:eth2
+    - firewall:eth2
+    - ids1:eth1
+    - R4:eth4
+    - R2:eth2
+    - R7:eth2
+    - R8:eth3
+    - edge1:eth1
+    - edge4:eth1
+    - firewall:eth3
+    - R7:eth5
+    - edge4:eth2
     ecmp_alternatives: []
 - id: OBS-002
   policy:
-    name: "Policy 5 \u2014 RETURN"
+    name: Policy 2
     headend: edge4
     steers: fc00:1000:1101::/64
     segments:
@@ -258,24 +258,24 @@ journeys:
     - edge1:eth2
     - edge1:eth1
     mandatory:
-    - R8:eth3
-    - R4:eth2
     - R8:eth4
-    - ids1:eth1
-    - R1:eth1
-    - R7:eth5
-    - firewall:eth2
-    - firewall:eth3
-    - R2:eth2
-    - R4:eth4
-    - edge4:eth2
-    - edge4:eth1
-    - edge1:eth1
-    - edge1:eth2
-    - R1:eth2
-    - R7:eth2
     - ids1:eth2
+    - R1:eth2
+    - R1:eth1
     - R2:eth1
+    - R4:eth2
+    - edge1:eth2
+    - firewall:eth2
+    - ids1:eth1
+    - R4:eth4
+    - R2:eth2
+    - R7:eth2
+    - R8:eth3
+    - edge1:eth1
+    - edge4:eth1
+    - firewall:eth3
+    - R7:eth5
+    - edge4:eth2
     ecmp_alternatives: []
 captures:
 - point: R1:eth1
@@ -400,15 +400,14 @@ captures:
   interface: eth2
   file: pcaps/R2_eth2.pcap
   file_created: true
-  packet_count: 80
+  packet_count: 60
   destination_addresses:
     'fcbb:3000:4:7:8::': 20
     'fcbb:3000:2:1::': 40
-    fc00:1000:1213::20: 20
   srh:
-    packets_examined: 80
+    packets_examined: 60
     with_srh: 60
-    without_srh: 20
+    without_srh: 0
     headers:
     - destination_address: 'fcbb:3000:4:7:8::'
       srh_present: true
@@ -434,25 +433,20 @@ captures:
       - fcbb:3000:77:8:7:4:2:1
       next_header: IPv6
       packets: 40
-    - destination_address: fc00:1000:1213::20
-      srh_present: false
-      next_header: ICMPv6
-      packets: 20
   error: null
 - point: R4:eth2
   node: R4
   interface: eth2
   file: pcaps/R4_eth2.pcap
   file_created: true
-  packet_count: 80
+  packet_count: 60
   destination_addresses:
     'fcbb:3000:4:7:8::': 20
     'fcbb:3000:2:1::': 40
-    fc00:1000:1213::20: 20
   srh:
-    packets_examined: 80
+    packets_examined: 60
     with_srh: 60
-    without_srh: 20
+    without_srh: 0
     headers:
     - destination_address: 'fcbb:3000:4:7:8::'
       srh_present: true
@@ -478,24 +472,21 @@ captures:
       - fcbb:3000:77:8:7:4:2:1
       next_header: IPv6
       packets: 40
-    - destination_address: fc00:1000:1213::20
-      srh_present: false
-      next_header: ICMPv6
-      packets: 20
   error: null
 - point: R4:eth4
   node: R4
   interface: eth4
   file: pcaps/R4_eth4.pcap
   file_created: true
-  packet_count: 60
+  packet_count: 80
   destination_addresses:
     'fcbb:3000:7:8::': 20
     'fcbb:3000:4:2:1::': 40
+    fc00:1000:1213::20: 20
   srh:
-    packets_examined: 60
+    packets_examined: 80
     with_srh: 60
-    without_srh: 0
+    without_srh: 20
     headers:
     - destination_address: 'fcbb:3000:7:8::'
       srh_present: true
@@ -521,20 +512,25 @@ captures:
       - fcbb:3000:77:8:7:4:2:1
       next_header: IPv6
       packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R7:eth2
   node: R7
   interface: eth2
   file: pcaps/R7_eth2.pcap
   file_created: true
-  packet_count: 60
+  packet_count: 80
   destination_addresses:
     'fcbb:3000:7:8::': 20
     'fcbb:3000:4:2:1::': 40
+    fc00:1000:1213::20: 20
   srh:
-    packets_examined: 60
+    packets_examined: 80
     with_srh: 60
-    without_srh: 0
+    without_srh: 20
     headers:
     - destination_address: 'fcbb:3000:7:8::'
       srh_present: true
@@ -560,20 +556,25 @@ captures:
       - fcbb:3000:77:8:7:4:2:1
       next_header: IPv6
       packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R7:eth5
   node: R7
   interface: eth5
   file: pcaps/R7_eth5.pcap
   file_created: true
-  packet_count: 60
+  packet_count: 80
   destination_addresses:
     'fcbb:3000:8::': 20
     'fcbb:3000:7:4:2:1::': 40
+    fc00:1000:1213::20: 20
   srh:
-    packets_examined: 60
+    packets_examined: 80
     with_srh: 60
-    without_srh: 0
+    without_srh: 20
     headers:
     - destination_address: 'fcbb:3000:8::'
       srh_present: true
@@ -599,20 +600,25 @@ captures:
       - fcbb:3000:77:8:7:4:2:1
       next_header: IPv6
       packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R8:eth3
   node: R8
   interface: eth3
   file: pcaps/R8_eth3.pcap
   file_created: true
-  packet_count: 60
+  packet_count: 80
   destination_addresses:
     'fcbb:3000:8::': 20
     'fcbb:3000:7:4:2:1::': 40
+    fc00:1000:1213::20: 20
   srh:
-    packets_examined: 60
+    packets_examined: 80
     with_srh: 60
-    without_srh: 0
+    without_srh: 20
     headers:
     - destination_address: 'fcbb:3000:8::'
       srh_present: true
@@ -638,6 +644,10 @@ captures:
       - fcbb:3000:77:8:7:4:2:1
       next_header: IPv6
       packets: 40
+    - destination_address: fc00:1000:1213::20
+      srh_present: false
+      next_header: ICMPv6
+      packets: 20
   error: null
 - point: R8:eth4
   node: R8
@@ -1015,306 +1025,306 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fe57:ca5b
+      via: fe80::a8c1:abff:fe00:90e2
       dev: eth1
       proto: isis
       src: fc00:1000:f2a2::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe24:2d6b dev eth3 proto isis src fc00:1000:203::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fe24:2d6b
+      via: fe80::a8c1:abff:fec4:aa0f
+      dev: eth4
+      proto: isis
+      src: fc00:1000:203::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    command: 'ip -6 route get fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fec9:2d1d dev eth3 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:10:100::'
+      from: '::'
+      via: fe80::a8c1:abff:fec9:2d1d
       dev: eth3
       proto: isis
       src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe24:2d6b dev eth3 proto isis src fc00:1000:203::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:10:100::'
-    command: 'ip -6 route get fcbb:3000:10:100::'
-    resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:10:100::'
-      from: '::'
-      via: fe80::a8c1:abff:fe54:ce02
-      dev: eth4
-      proto: isis
-      src: fc00:1000:208::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fec9:2d1d dev eth3 proto isis src fc00:1000:203::1
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe57:ca5b
+      via: fe80::a8c1:abff:fe00:90e2
       dev: eth1
       proto: isis
       src: fc00:1000:f2a2::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
     result: 'fcbb:3000:1:2:4:7:8:0 from ::  encap seg6local action End flavors next-csid lblen 32 nflen
-      16 dev eth0 src 3fff:172:20:20::5 metric 1024 pref medium'
+      16 dev eth0 src 3fff:172:20:20::f metric 1024 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
       encap: seg6local
       dev: eth0
-      src: 3fff:172:20:20::5
+      src: 3fff:172:20:20::f
       metric: '1024'
       pref: medium
       srv6_encap: true
       raw: 'fcbb:3000:1:2:4:7:8:0 from ::  encap seg6local action End flavors next-csid lblen 32 nflen
-        16 dev eth0 src 3fff:172:20:20::5 metric 1024 pref medium'
+        16 dev eth0 src 3fff:172:20:20::f metric 1024 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
     result: 'fcbb:3000:1:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev
-      eth0 src 3fff:172:20:20::5 metric 1024 pref medium'
+      eth0 src 3fff:172:20:20::f metric 1024 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
       encap: seg6local
       dev: eth0
-      src: 3fff:172:20:20::5
+      src: 3fff:172:20:20::f
       metric: '1024'
       pref: medium
       srv6_encap: true
       raw: 'fcbb:3000:1:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev
-        eth0 src 3fff:172:20:20::5 metric 1024 pref medium'
+        eth0 src 3fff:172:20:20::f metric 1024 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe9c:25cf dev eth2 proto isis src fc00:1000:203::1
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:feb9:3510 dev eth2 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe9c:25cf
+      via: fe80::a8c1:abff:feb9:3510
       dev: eth2
       proto: isis
       src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe9c:25cf dev eth2 proto isis src fc00:1000:203::1
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:feb9:3510 dev eth2 proto isis src fc00:1000:203::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:4:7:8::'
     command: 'ip -6 route get fcbb:3000:2:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe9c:25cf dev eth2 proto isis src fc00:1000:203::1
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:feb9:3510 dev eth2 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe9c:25cf
+      via: fe80::a8c1:abff:feb9:3510
       dev: eth2
       proto: isis
       src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe9c:25cf dev eth2 proto isis src fc00:1000:203::1
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:feb9:3510 dev eth2 proto isis src fc00:1000:203::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe57:ca5b
-      dev: eth1
+      via: fe80::a8c1:abff:fec4:aa0f
+      dev: eth4
       proto: isis
-      src: fc00:1000:f2a2::2
+      src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe57:ca5b
-      dev: eth1
+      via: fe80::a8c1:abff:fec4:aa0f
+      dev: eth4
       proto: isis
-      src: fc00:1000:f2a2::2
+      src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe9c:25cf dev eth2 proto isis src fc00:1000:203::1
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:feb9:3510 dev eth2 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe9c:25cf
+      via: fe80::a8c1:abff:feb9:3510
       dev: eth2
       proto: isis
       src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe9c:25cf dev eth2 proto isis src fc00:1000:203::1
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:feb9:3510 dev eth2 proto isis src fc00:1000:203::1
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fec9:2d1d dev eth3 proto isis src fc00:1000:203::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fe54:ce02
-      dev: eth4
-      proto: isis
-      src: fc00:1000:208::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:7:4:2:1::'
-    command: 'ip -6 route get fcbb:3000:7:4:2:1::'
-    resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:7:4:2:1::'
-      from: '::'
-      via: fe80::a8c1:abff:fe54:ce02
-      dev: eth4
-      proto: isis
-      src: fc00:1000:208::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:7:8::'
-    command: 'ip -6 route get fcbb:3000:7:8::'
-    resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:7:8::'
-      from: '::'
-      via: fe80::a8c1:abff:fe54:ce02
-      dev: eth4
-      proto: isis
-      src: fc00:1000:208::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:82:11:100::'
-    command: 'ip -6 route get fcbb:3000:82:11:100::'
-    resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:82:11:100::'
-      from: '::'
-      via: fe80::a8c1:abff:fe57:ca5b
-      dev: eth1
-      proto: isis
-      src: fc00:1000:f2a2::2
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
-        metric 20 pref medium'
-  - address: fcbb:3000:82:1:2:4:7:8
-    command: ip -6 route get fcbb:3000:82:1:2:4:7:8
-    resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
-      metric 20 pref medium'
-    resolution:
-      prefix: fcbb:3000:82:1:2:4:7:8
-      from: '::'
-      via: fe80::a8c1:abff:fe57:ca5b
-      dev: eth1
-      proto: isis
-      src: fc00:1000:f2a2::2
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe57:ca5b dev eth1 proto isis src fc00:1000:f2a2::2
-        metric 20 pref medium'
-  - address: fcbb:3000:8:7:4:2:1:0
-    command: ip -6 route get fcbb:3000:8:7:4:2:1:0
-    resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-      metric 20 pref medium'
-    resolution:
-      prefix: fcbb:3000:8:7:4:2:1:0
-      from: '::'
-      via: fe80::a8c1:abff:fe54:ce02
-      dev: eth4
-      proto: isis
-      src: fc00:1000:208::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe54:ce02 dev eth4 proto isis src fc00:1000:208::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:8::'
-    command: 'ip -6 route get fcbb:3000:8::'
-    resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe24:2d6b dev eth3 proto isis src fc00:1000:203::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:8::'
-      from: '::'
-      via: fe80::a8c1:abff:fe24:2d6b
+      via: fe80::a8c1:abff:fec9:2d1d
       dev: eth3
       proto: isis
       src: fc00:1000:203::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe24:2d6b dev eth3 proto isis src fc00:1000:203::1
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fec9:2d1d dev eth3 proto isis src fc00:1000:203::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:7:4:2:1::'
+    command: 'ip -6 route get fcbb:3000:7:4:2:1::'
+    resolved: true
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:208::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:7:4:2:1::'
+      from: '::'
+      via: fe80::a8c1:abff:fec4:aa0f
+      dev: eth4
+      proto: isis
+      src: fc00:1000:208::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:208::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:7:8::'
+    command: 'ip -6 route get fcbb:3000:7:8::'
+    resolved: true
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:7:8::'
+      from: '::'
+      via: fe80::a8c1:abff:fec4:aa0f
+      dev: eth4
+      proto: isis
+      src: fc00:1000:203::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:203::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:82:11:100::'
+    command: 'ip -6 route get fcbb:3000:82:11:100::'
+    resolved: true
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:82:11:100::'
+      from: '::'
+      via: fe80::a8c1:abff:fe00:90e2
+      dev: eth1
+      proto: isis
+      src: fc00:1000:f2a2::2
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
+        metric 20 pref medium'
+  - address: fcbb:3000:82:1:2:4:7:8
+    command: ip -6 route get fcbb:3000:82:1:2:4:7:8
+    resolved: true
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
+      metric 20 pref medium'
+    resolution:
+      prefix: fcbb:3000:82:1:2:4:7:8
+      from: '::'
+      via: fe80::a8c1:abff:fe00:90e2
+      dev: eth1
+      proto: isis
+      src: fc00:1000:f2a2::2
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe00:90e2 dev eth1 proto isis src fc00:1000:f2a2::2
+        metric 20 pref medium'
+  - address: fcbb:3000:8:7:4:2:1:0
+    command: ip -6 route get fcbb:3000:8:7:4:2:1:0
+    resolved: true
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fec9:2d1d dev eth3 proto isis src fc00:1000:203::1
+      metric 20 pref medium'
+    resolution:
+      prefix: fcbb:3000:8:7:4:2:1:0
+      from: '::'
+      via: fe80::a8c1:abff:fec9:2d1d
+      dev: eth3
+      proto: isis
+      src: fc00:1000:203::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fec9:2d1d dev eth3 proto isis src fc00:1000:203::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:8::'
+    command: 'ip -6 route get fcbb:3000:8::'
+    resolved: true
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:208::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:8::'
+      from: '::'
+      via: fe80::a8c1:abff:fec4:aa0f
+      dev: eth4
+      proto: isis
+      src: fc00:1000:208::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fec4:aa0f dev eth4 proto isis src fc00:1000:208::1
         metric 20 pref medium'
   error: null
 - node: R2
@@ -1333,104 +1343,104 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fecf:6e68
-      dev: eth2
+      via: fe80::a8c1:abff:fed0:6b67
+      dev: eth1
       proto: isis
-      src: fc00:1000:503::2
+      src: fc00:1000:203::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe2e:a22 dev eth5 proto isis src fc00:1000:307::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe17:bd85 dev eth5 proto isis src fc00:1000:307::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fe2e:a22
+      via: fe80::a8c1:abff:fe17:bd85
       dev: eth5
       proto: isis
       src: fc00:1000:307::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe2e:a22 dev eth5 proto isis src fc00:1000:307::1
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe17:bd85 dev eth5 proto isis src fc00:1000:307::1
         metric 20 pref medium'
   - address: 'fcbb:3000:10:100::'
     command: 'ip -6 route get fcbb:3000:10:100::'
     resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe02:8310 dev eth4 proto isis src fc00:1000:307::1
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fee6:2596 dev eth4 proto isis src fc00:1000:307::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe02:8310
+      via: fe80::a8c1:abff:fee6:2596
       dev: eth4
       proto: isis
       src: fc00:1000:307::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe02:8310 dev eth4 proto isis src fc00:1000:307::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fee6:2596 dev eth4 proto isis src fc00:1000:307::1
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:503::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fecf:6e68
-      dev: eth2
+      via: fe80::a8c1:abff:fed0:6b67
+      dev: eth1
       proto: isis
       src: fc00:1000:503::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:503::2
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fea8:2d89 dev eth1 proto isis src fc00:1000:203::2
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:fea8:2d89
+      via: fe80::a8c1:abff:fed0:6b67
       dev: eth1
       proto: isis
       src: fc00:1000:203::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fea8:2d89 dev eth1 proto isis src fc00:1000:203::2
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fea8:2d89 dev eth1 proto isis src fc00:1000:203::2
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:503::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:fea8:2d89
+      via: fe80::a8c1:abff:fed0:6b67
       dev: eth1
       proto: isis
-      src: fc00:1000:203::2
+      src: fc00:1000:503::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fea8:2d89 dev eth1 proto isis src fc00:1000:203::2
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:503::2
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
@@ -1467,172 +1477,172 @@ routing_state:
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe90:bd2a dev eth2 proto isis src fc00:1000:503::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fecf:6e68
+      via: fe80::a8c1:abff:fe90:bd2a
       dev: eth2
       proto: isis
       src: fc00:1000:503::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe90:bd2a dev eth2 proto isis src fc00:1000:503::2
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe90:bd2a dev eth2 proto isis src fc00:1000:503::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fecf:6e68
+      via: fe80::a8c1:abff:fe90:bd2a
       dev: eth2
       proto: isis
       src: fc00:1000:503::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe90:bd2a dev eth2 proto isis src fc00:1000:503::2
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe02:8310 dev eth4 proto isis src fc00:1000:307::1
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fee6:2596 dev eth4 proto isis src fc00:1000:307::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe02:8310
+      via: fe80::a8c1:abff:fee6:2596
       dev: eth4
       proto: isis
       src: fc00:1000:307::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe02:8310 dev eth4 proto isis src fc00:1000:307::1
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fee6:2596 dev eth4 proto isis src fc00:1000:307::1
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe02:8310 dev eth4 proto isis src fc00:1000:307::1
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fee6:2596 dev eth4 proto isis src fc00:1000:307::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fe02:8310
+      via: fe80::a8c1:abff:fee6:2596
       dev: eth4
       proto: isis
       src: fc00:1000:307::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe02:8310 dev eth4 proto isis src fc00:1000:307::1
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fee6:2596 dev eth4 proto isis src fc00:1000:307::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fee4:daab dev eth3 proto isis src fc00:1000:203::2
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fee4:daab
-      dev: eth3
-      proto: isis
-      src: fc00:1000:203::2
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fee4:daab dev eth3 proto isis src fc00:1000:203::2
-        metric 20 pref medium'
-  - address: 'fcbb:3000:7:8::'
-    command: 'ip -6 route get fcbb:3000:7:8::'
-    resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:7:8::'
-      from: '::'
-      via: fe80::a8c1:abff:fecf:6e68
-      dev: eth2
-      proto: isis
-      src: fc00:1000:503::2
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
-        metric 20 pref medium'
-  - address: 'fcbb:3000:82:11:100::'
-    command: 'ip -6 route get fcbb:3000:82:11:100::'
-    resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fea8:2d89 dev eth1 proto isis src fc00:1000:203::2
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:82:11:100::'
-      from: '::'
-      via: fe80::a8c1:abff:fea8:2d89
+      via: fe80::a8c1:abff:fed0:6b67
       dev: eth1
       proto: isis
       src: fc00:1000:203::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fea8:2d89 dev eth1 proto isis src fc00:1000:203::2
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
         metric 20 pref medium'
-  - address: fcbb:3000:82:1:2:4:7:8
-    command: ip -6 route get fcbb:3000:82:1:2:4:7:8
+  - address: 'fcbb:3000:7:8::'
+    command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fef2:df9f dev eth6 proto isis src fc00:1000:306::1
       metric 20 pref medium'
     resolution:
-      prefix: fcbb:3000:82:1:2:4:7:8
+      prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fecf:6e68
+      via: fe80::a8c1:abff:fef2:df9f
+      dev: eth6
+      proto: isis
+      src: fc00:1000:306::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fef2:df9f dev eth6 proto isis src fc00:1000:306::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:82:11:100::'
+    command: 'ip -6 route get fcbb:3000:82:11:100::'
+    resolved: true
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe90:bd2a dev eth2 proto isis src fc00:1000:503::2
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:82:11:100::'
+      from: '::'
+      via: fe80::a8c1:abff:fe90:bd2a
       dev: eth2
       proto: isis
       src: fc00:1000:503::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fecf:6e68 dev eth2 proto isis src fc00:1000:503::2
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe90:bd2a dev eth2 proto isis src fc00:1000:503::2
+        metric 20 pref medium'
+  - address: fcbb:3000:82:1:2:4:7:8
+    command: ip -6 route get fcbb:3000:82:1:2:4:7:8
+    resolved: true
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
+      metric 20 pref medium'
+    resolution:
+      prefix: fcbb:3000:82:1:2:4:7:8
+      from: '::'
+      via: fe80::a8c1:abff:fed0:6b67
+      dev: eth1
+      proto: isis
+      src: fc00:1000:203::2
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fed0:6b67 dev eth1 proto isis src fc00:1000:203::2
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe2e:a22 dev eth5 proto isis src fc00:1000:307::1
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe17:bd85 dev eth5 proto isis src fc00:1000:309::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fe2e:a22
+      via: fe80::a8c1:abff:fe17:bd85
       dev: eth5
       proto: isis
-      src: fc00:1000:307::1
+      src: fc00:1000:309::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe2e:a22 dev eth5 proto isis src fc00:1000:307::1
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe17:bd85 dev eth5 proto isis src fc00:1000:309::1
         metric 20 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe2e:a22 dev eth5 proto isis src fc00:1000:307::1
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe17:bd85 dev eth5 proto isis src fc00:1000:307::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe2e:a22
+      via: fe80::a8c1:abff:fe17:bd85
       dev: eth5
       proto: isis
       src: fc00:1000:307::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe2e:a22 dev eth5 proto isis src fc00:1000:307::1
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe17:bd85 dev eth5 proto isis src fc00:1000:307::1
         metric 20 pref medium'
   error: null
 - node: R3
@@ -1665,306 +1675,306 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fe4c:4d66
+      via: fe80::a8c1:abff:fedc:d3f2
       dev: eth1
       proto: isis
       src: fc00:1000:f2a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe72:52a7 dev eth3 proto isis src fc00:1000:508::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fe72:52a7
-      dev: eth3
-      proto: isis
-      src: fc00:1000:508::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe72:52a7 dev eth3 proto isis src fc00:1000:508::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:10:100::'
-    command: 'ip -6 route get fcbb:3000:10:100::'
-    resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:503::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:10:100::'
-      from: '::'
-      via: fe80::a8c1:abff:fee3:3b98
+      via: fe80::a8c1:abff:fecc:3c86
       dev: eth2
       proto: isis
       src: fc00:1000:503::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:503::1
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
         metric 20 pref medium'
-  - address: 'fcbb:3000:11:100::'
-    command: 'ip -6 route get fcbb:3000:11:100::'
+  - address: 'fcbb:3000:10:100::'
+    command: 'ip -6 route get fcbb:3000:10:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:508::1
       metric 20 pref medium'
     resolution:
-      prefix: 'fcbb:3000:11:100::'
+      prefix: 'fcbb:3000:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe4c:4d66
-      dev: eth1
-      proto: isis
-      src: fc00:1000:f2a3::2
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
-        metric 20 pref medium'
-  - address: fcbb:3000:1:2:4:7:8:0
-    command: ip -6 route get fcbb:3000:1:2:4:7:8:0
-    resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe72:52a7 dev eth3 proto isis src fc00:1000:508::1
-      metric 20 pref medium'
-    resolution:
-      prefix: fcbb:3000:1:2:4:7:8:0
-      from: '::'
-      via: fe80::a8c1:abff:fe72:52a7
-      dev: eth3
-      proto: isis
-      src: fc00:1000:508::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe72:52a7 dev eth3 proto isis src fc00:1000:508::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:1::'
-    command: 'ip -6 route get fcbb:3000:1::'
-    resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:1::'
-      from: '::'
-      via: fe80::a8c1:abff:fe8d:42c2
+      via: fe80::a8c1:abff:fe9d:715b
       dev: eth4
       proto: isis
       src: fc00:1000:508::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:508::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:11:100::'
+    command: 'ip -6 route get fcbb:3000:11:100::'
+    resolved: true
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:11:100::'
+      from: '::'
+      via: fe80::a8c1:abff:fedc:d3f2
+      dev: eth1
+      proto: isis
+      src: fc00:1000:f2a3::2
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
+        metric 20 pref medium'
+  - address: fcbb:3000:1:2:4:7:8:0
+    command: ip -6 route get fcbb:3000:1:2:4:7:8:0
+    resolved: true
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:504::1
+      metric 20 pref medium'
+    resolution:
+      prefix: fcbb:3000:1:2:4:7:8:0
+      from: '::'
+      via: fe80::a8c1:abff:fedc:d3f2
+      dev: eth1
+      proto: isis
+      src: fc00:1000:504::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:504::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:1::'
+    command: 'ip -6 route get fcbb:3000:1::'
+    resolved: true
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe3c:4db7 dev eth3 proto isis src fc00:1000:504::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:1::'
+      from: '::'
+      via: fe80::a8c1:abff:fe3c:4db7
+      dev: eth3
+      proto: isis
+      src: fc00:1000:504::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe3c:4db7 dev eth3 proto isis src fc00:1000:504::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:508::1
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fee3:3b98
-      dev: eth2
-      proto: isis
-      src: fc00:1000:508::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:508::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:2:4:7:8::'
-    command: 'ip -6 route get fcbb:3000:2:4:7:8::'
-    resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:503::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:2:4:7:8::'
-      from: '::'
-      via: fe80::a8c1:abff:fee3:3b98
+      via: fe80::a8c1:abff:fecc:3c86
       dev: eth2
       proto: isis
       src: fc00:1000:503::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:503::1
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:2:4:7:8::'
+    command: 'ip -6 route get fcbb:3000:2:4:7:8::'
+    resolved: true
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:2:4:7:8::'
+      from: '::'
+      via: fe80::a8c1:abff:fecc:3c86
+      dev: eth2
+      proto: isis
+      src: fc00:1000:503::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
     result: 'fcbb:3000:4:2:1:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16
-      dev eth0 src 3fff:172:20:20::e metric 1024 pref medium'
+      dev eth0 src 3fff:172:20:20::14 metric 1024 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
       encap: seg6local
       dev: eth0
-      src: 3fff:172:20:20::e
+      src: 3fff:172:20:20::14
       metric: '1024'
       pref: medium
       srv6_encap: true
       raw: 'fcbb:3000:4:2:1:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16
-        dev eth0 src 3fff:172:20:20::e metric 1024 pref medium'
+        dev eth0 src 3fff:172:20:20::14 metric 1024 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
     result: 'fcbb:3000:4:7:8:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16
-      dev eth0 src 3fff:172:20:20::e metric 1024 pref medium'
+      dev eth0 src 3fff:172:20:20::14 metric 1024 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
       encap: seg6local
       dev: eth0
-      src: 3fff:172:20:20::e
+      src: 3fff:172:20:20::14
       metric: '1024'
       pref: medium
       srv6_encap: true
       raw: 'fcbb:3000:4:7:8:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16
-        dev eth0 src 3fff:172:20:20::e metric 1024 pref medium'
+        dev eth0 src 3fff:172:20:20::14 metric 1024 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe3c:4db7 dev eth3 proto isis src fc00:1000:504::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe8d:42c2
-      dev: eth4
+      via: fe80::a8c1:abff:fe3c:4db7
+      dev: eth3
       proto: isis
-      src: fc00:1000:508::1
+      src: fc00:1000:504::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe3c:4db7 dev eth3 proto isis src fc00:1000:504::1
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:508::1
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:504::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fee3:3b98
-      dev: eth2
+      via: fe80::a8c1:abff:fe9d:715b
+      dev: eth4
       proto: isis
-      src: fc00:1000:508::1
+      src: fc00:1000:504::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:508::1
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:504::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:508::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe8d:42c2
+      via: fe80::a8c1:abff:fe9d:715b
       dev: eth4
       proto: isis
       src: fc00:1000:508::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:508::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:8::'
     command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:508::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe8d:42c2
+      via: fe80::a8c1:abff:fe9d:715b
       dev: eth4
       proto: isis
       src: fc00:1000:508::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe8d:42c2 dev eth4 proto isis src fc00:1000:508::1
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:508::1
         metric 20 pref medium'
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe4c:4d66
+      via: fe80::a8c1:abff:fedc:d3f2
       dev: eth1
       proto: isis
       src: fc00:1000:f2a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
         metric 20 pref medium'
   - address: fcbb:3000:82:1:2:4:7:8
     command: ip -6 route get fcbb:3000:82:1:2:4:7:8
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:82:1:2:4:7:8
       from: '::'
-      via: fe80::a8c1:abff:fe4c:4d66
+      via: fe80::a8c1:abff:fedc:d3f2
       dev: eth1
       proto: isis
       src: fc00:1000:f2a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe4c:4d66 dev eth1 proto isis src fc00:1000:f2a3::2
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fedc:d3f2 dev eth1 proto isis src fc00:1000:f2a3::2
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:503::1
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:504::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fee3:3b98
+      via: fe80::a8c1:abff:fe9d:715b
+      dev: eth4
+      proto: isis
+      src: fc00:1000:504::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe9d:715b dev eth4 proto isis src fc00:1000:504::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:8::'
+    command: 'ip -6 route get fcbb:3000:8::'
+    resolved: true
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:8::'
+      from: '::'
+      via: fe80::a8c1:abff:fecc:3c86
       dev: eth2
       proto: isis
       src: fc00:1000:503::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fee3:3b98 dev eth2 proto isis src fc00:1000:503::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:8::'
-    command: 'ip -6 route get fcbb:3000:8::'
-    resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe72:52a7 dev eth3 proto isis src fc00:1000:508::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:8::'
-      from: '::'
-      via: fe80::a8c1:abff:fe72:52a7
-      dev: eth3
-      proto: isis
-      src: fc00:1000:508::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe72:52a7 dev eth3 proto isis src fc00:1000:508::1
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fecc:3c86 dev eth2 proto isis src fc00:1000:503::1
         metric 20 pref medium'
   error: null
 - node: R5
@@ -2011,206 +2021,206 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:508::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fef9:2e94
-      dev: eth2
+      via: fe80::a8c1:abff:feb0:285a
+      dev: eth1
       proto: isis
       src: fc00:1000:508::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:508::2
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe34:cce3 dev eth4 proto isis src fc00:1000:807::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe24:7fd5 dev eth5 proto isis src fc00:1000:809::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fe34:cce3
+      via: fe80::a8c1:abff:fe24:7fd5
+      dev: eth5
+      proto: isis
+      src: fc00:1000:809::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe24:7fd5 dev eth5 proto isis src fc00:1000:809::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:10:100::'
+    command: 'ip -6 route get fcbb:3000:10:100::'
+    resolved: true
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe2c:7dab dev eth4 proto isis src fc00:1000:807::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:10:100::'
+      from: '::'
+      via: fe80::a8c1:abff:fe2c:7dab
       dev: eth4
       proto: isis
       src: fc00:1000:807::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe34:cce3 dev eth4 proto isis src fc00:1000:807::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:10:100::'
-    command: 'ip -6 route get fcbb:3000:10:100::'
-    resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:10:100::'
-      from: '::'
-      via: fe80::a8c1:abff:fe0d:1403
-      dev: eth5
-      proto: isis
-      src: fc00:1000:809::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe2c:7dab dev eth4 proto isis src fc00:1000:807::1
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:508::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fef9:2e94
-      dev: eth2
+      via: fe80::a8c1:abff:feb0:285a
+      dev: eth1
       proto: isis
       src: fc00:1000:508::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:508::2
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:208::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:febe:20d1
+      via: fe80::a8c1:abff:feb0:285a
       dev: eth1
       proto: isis
       src: fc00:1000:208::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:208::2
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:208::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:febe:20d1
+      via: fe80::a8c1:abff:feb0:285a
       dev: eth1
       proto: isis
       src: fc00:1000:208::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:208::2
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe51:fe4 dev eth3 proto isis src fc00:1000:806::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:febe:20d1
-      dev: eth1
+      via: fe80::a8c1:abff:fe51:fe4
+      dev: eth3
       proto: isis
-      src: fc00:1000:208::2
+      src: fc00:1000:806::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe51:fe4 dev eth3 proto isis src fc00:1000:806::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:4:7:8::'
     command: 'ip -6 route get fcbb:3000:2:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:feb2:c05e dev eth3 proto isis src fc00:1000:208::2
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:806::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:feb2:c05e
-      dev: eth3
+      via: fe80::a8c1:abff:feb0:285a
+      dev: eth1
       proto: isis
-      src: fc00:1000:208::2
+      src: fc00:1000:806::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:feb2:c05e dev eth3 proto isis src fc00:1000:208::2
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:806::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe34:be81 dev eth2 proto isis src fc00:1000:508::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fef9:2e94
+      via: fe80::a8c1:abff:fe34:be81
       dev: eth2
       proto: isis
       src: fc00:1000:508::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe34:be81 dev eth2 proto isis src fc00:1000:508::2
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe34:be81 dev eth2 proto isis src fc00:1000:508::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fef9:2e94
+      via: fe80::a8c1:abff:fe34:be81
       dev: eth2
       proto: isis
       src: fc00:1000:508::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe34:be81 dev eth2 proto isis src fc00:1000:508::2
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe2c:7dab dev eth4 proto isis src fc00:1000:807::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe0d:1403
-      dev: eth5
+      via: fe80::a8c1:abff:fe2c:7dab
+      dev: eth4
       proto: isis
-      src: fc00:1000:809::1
+      src: fc00:1000:807::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe2c:7dab dev eth4 proto isis src fc00:1000:807::1
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe2c:7dab dev eth4 proto isis src fc00:1000:807::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fe0d:1403
-      dev: eth5
+      via: fe80::a8c1:abff:fe2c:7dab
+      dev: eth4
       proto: isis
-      src: fc00:1000:809::1
+      src: fc00:1000:807::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe2c:7dab dev eth4 proto isis src fc00:1000:807::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
@@ -2247,70 +2257,70 @@ routing_state:
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe34:be81 dev eth2 proto isis src fc00:1000:508::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:febe:20d1
-      dev: eth1
-      proto: isis
-      src: fc00:1000:208::2
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:febe:20d1 dev eth1 proto isis src fc00:1000:208::2
-        metric 20 pref medium'
-  - address: fcbb:3000:82:1:2:4:7:8
-    command: ip -6 route get fcbb:3000:82:1:2:4:7:8
-    resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
-      metric 20 pref medium'
-    resolution:
-      prefix: fcbb:3000:82:1:2:4:7:8
-      from: '::'
-      via: fe80::a8c1:abff:fef9:2e94
+      via: fe80::a8c1:abff:fe34:be81
       dev: eth2
       proto: isis
       src: fc00:1000:508::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fef9:2e94 dev eth2 proto isis src fc00:1000:508::2
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe34:be81 dev eth2 proto isis src fc00:1000:508::2
+        metric 20 pref medium'
+  - address: fcbb:3000:82:1:2:4:7:8
+    command: ip -6 route get fcbb:3000:82:1:2:4:7:8
+    resolved: true
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:508::2
+      metric 20 pref medium'
+    resolution:
+      prefix: fcbb:3000:82:1:2:4:7:8
+      from: '::'
+      via: fe80::a8c1:abff:feb0:285a
+      dev: eth1
+      proto: isis
+      src: fc00:1000:508::2
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:feb0:285a dev eth1 proto isis src fc00:1000:508::2
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe24:7fd5 dev eth5 proto isis src fc00:1000:807::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fe0d:1403
+      via: fe80::a8c1:abff:fe24:7fd5
       dev: eth5
       proto: isis
-      src: fc00:1000:809::1
+      src: fc00:1000:807::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe24:7fd5 dev eth5 proto isis src fc00:1000:807::1
         metric 20 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe24:7fd5 dev eth5 proto isis src fc00:1000:809::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe0d:1403
+      via: fe80::a8c1:abff:fe24:7fd5
       dev: eth5
       proto: isis
       src: fc00:1000:809::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe0d:1403 dev eth5 proto isis src fc00:1000:809::1
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe24:7fd5 dev eth5 proto isis src fc00:1000:809::1
         metric 20 pref medium'
   error: null
 - node: R8
@@ -2329,307 +2339,307 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fef9:e2eb dev eth2 proto isis src fc00:1000:809::2
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fef9:e2eb
-      dev: eth2
+      via: fe80::a8c1:abff:fe2a:5254
+      dev: eth3
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fef9:e2eb dev eth2 proto isis src fc00:1000:809::2
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fea8:37cd
+      via: fe80::a8c1:abff:fe1c:33fa
       dev: eth4
       proto: isis
       src: fc00:1000:f1a2::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
         metric 20 pref medium'
   - address: 'fcbb:3000:10:100::'
     command: 'ip -6 route get fcbb:3000:10:100::'
     resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fea8:37cd
+      via: fe80::a8c1:abff:fe1c:33fa
       dev: eth4
       proto: isis
       src: fc00:1000:f1a2::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
-      dev: eth1
+      via: fe80::a8c1:abff:fed2:abb0
+      dev: eth2
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fef9:e2eb dev eth2 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:fef9:e2eb
-      dev: eth2
+      via: fe80::a8c1:abff:fe2a:5254
+      dev: eth3
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fef9:e2eb dev eth2 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fee3:65a5 dev eth3 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe4d:1838 dev eth1 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:fee3:65a5
-      dev: eth3
+      via: fe80::a8c1:abff:fe4d:1838
+      dev: eth1
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fee3:65a5 dev eth3 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe4d:1838 dev eth1 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe4d:1838 dev eth1 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
+      via: fe80::a8c1:abff:fe4d:1838
       dev: eth1
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe4d:1838 dev eth1 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: 'fcbb:3000:2:4:7:8::'
     command: 'ip -6 route get fcbb:3000:2:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe4d:1838 dev eth1 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
+      via: fe80::a8c1:abff:fe4d:1838
       dev: eth1
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe4d:1838 dev eth1 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
-      dev: eth1
+      via: fe80::a8c1:abff:fed2:abb0
+      dev: eth2
       proto: isis
-      src: fc00:1000:809::2
+      src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:309::2
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
-      dev: eth1
+      via: fe80::a8c1:abff:fed2:abb0
+      dev: eth2
       proto: isis
       src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:309::2
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fea8:37cd
+      via: fe80::a8c1:abff:fe1c:33fa
       dev: eth4
       proto: isis
       src: fc00:1000:f1a2::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fea8:37cd
+      via: fe80::a8c1:abff:fe1c:33fa
       dev: eth4
       proto: isis
       src: fc00:1000:f1a2::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fea8:37cd dev eth4 proto isis src fc00:1000:f1a2::2
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe1c:33fa dev eth4 proto isis src fc00:1000:f1a2::2
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fee3:65a5 dev eth3 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:809::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fee3:65a5
+      via: fe80::a8c1:abff:fe2a:5254
       dev: eth3
       proto: isis
       src: fc00:1000:809::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fee3:65a5 dev eth3 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:809::2
         metric 20 pref medium'
   - address: 'fcbb:3000:7:8::'
     command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fee3:65a5 dev eth3 proto isis src fc00:1000:809::2
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:809::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fee3:65a5
+      via: fe80::a8c1:abff:fe2a:5254
       dev: eth3
       proto: isis
       src: fc00:1000:809::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fee3:65a5 dev eth3 proto isis src fc00:1000:809::2
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe2a:5254 dev eth3 proto isis src fc00:1000:809::2
         metric 20 pref medium'
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:309::2
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
-      dev: eth1
+      via: fe80::a8c1:abff:fed2:abb0
+      dev: eth2
       proto: isis
       src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:309::2
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: fcbb:3000:82:1:2:4:7:8
     command: ip -6 route get fcbb:3000:82:1:2:4:7:8
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:309::2
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:82:1:2:4:7:8
       from: '::'
-      via: fe80::a8c1:abff:fe25:3aaf
-      dev: eth1
+      via: fe80::a8c1:abff:fed2:abb0
+      dev: eth2
       proto: isis
       src: fc00:1000:309::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe25:3aaf dev eth1 proto isis src fc00:1000:309::2
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fed2:abb0 dev eth2 proto isis src fc00:1000:309::2
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
     result: 'fcbb:3000:8:7:4:2:1:0 from ::  encap seg6local action End flavors next-csid lblen 32 nflen
-      16 dev eth0 src 3fff:172:20:20::3 metric 1024 pref medium'
+      16 dev eth0 src 3fff:172:20:20::11 metric 1024 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
       encap: seg6local
       dev: eth0
-      src: 3fff:172:20:20::3
+      src: 3fff:172:20:20::11
       metric: '1024'
       pref: medium
       srv6_encap: true
       raw: 'fcbb:3000:8:7:4:2:1:0 from ::  encap seg6local action End flavors next-csid lblen 32 nflen
-        16 dev eth0 src 3fff:172:20:20::3 metric 1024 pref medium'
+        16 dev eth0 src 3fff:172:20:20::11 metric 1024 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
     result: 'fcbb:3000:8:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev
-      eth0 src 3fff:172:20:20::3 metric 1024 pref medium'
+      eth0 src 3fff:172:20:20::11 metric 1024 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
       encap: seg6local
       dev: eth0
-      src: 3fff:172:20:20::3
+      src: 3fff:172:20:20::11
       metric: '1024'
       pref: medium
       srv6_encap: true
       raw: 'fcbb:3000:8:: from ::  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev
-        eth0 src 3fff:172:20:20::3 metric 1024 pref medium'
+        eth0 src 3fff:172:20:20::11 metric 1024 pref medium'
   error: null
 - node: R9
   collected: true
@@ -2658,19 +2668,19 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fea4:3ea6 dev eth1 proto isis src fc00:1000:c111::1
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe3d:5254 dev eth1 proto isis src fc00:1000:c111::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fea4:3ea6
+      via: fe80::a8c1:abff:fe3d:5254
       dev: eth1
       proto: isis
       src: fc00:1000:c111::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fea4:3ea6 dev eth1 proto isis src fc00:1000:c111::1
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe3d:5254 dev eth1 proto isis src fc00:1000:c111::1
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
@@ -2691,19 +2701,19 @@ routing_state:
   - address: 'fcbb:3000:10:100::'
     command: 'ip -6 route get fcbb:3000:10:100::'
     resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
@@ -2724,240 +2734,240 @@ routing_state:
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:4:7:8::'
     command: 'ip -6 route get fcbb:3000:2:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:8::'
     command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: fcbb:3000:82:1:2:4:7:8
     command: ip -6 route get fcbb:3000:82:1:2:4:7:8
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:82:1:2:4:7:8
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe4b:5208
+      via: fe80::a8c1:abff:fe52:2f8a
       dev: eth2
       proto: isis
       src: fc00:1000:f2a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe4b:5208 dev eth2 proto isis src fc00:1000:f2a1::1
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe52:2f8a dev eth2 proto isis src fc00:1000:f2a1::1
         metric 20 pref medium'
   error: null
 - node: edge4
@@ -2989,19 +2999,19 @@ routing_state:
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe5a:2ed5 dev eth2 proto isis src fc00:1000:c210::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe30:825f dev eth2 proto isis src fc00:1000:c210::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fe5a:2ed5
+      via: fe80::a8c1:abff:fe30:825f
       dev: eth2
       proto: isis
       src: fc00:1000:c210::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe5a:2ed5 dev eth2 proto isis src fc00:1000:c210::1
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe30:825f dev eth2 proto isis src fc00:1000:c210::1
         metric 20 pref medium'
   - address: 'fcbb:3000:10:100::'
     command: 'ip -6 route get fcbb:3000:10:100::'
@@ -3022,257 +3032,257 @@ routing_state:
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:2:4:7:8::'
     command: 'ip -6 route get fcbb:3000:2:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:7:8::'
     command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: fcbb:3000:82:1:2:4:7:8
     command: ip -6 route get fcbb:3000:82:1:2:4:7:8
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:82:1:2:4:7:8
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe1c:ca41
+      via: fe80::a8c1:abff:fe27:f71b
       dev: eth1
       proto: isis
       src: fc00:1000:f1a3::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe1c:ca41 dev eth1 proto isis src fc00:1000:f1a3::2
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe27:f71b dev eth1 proto isis src fc00:1000:f1a3::2
         metric 20 pref medium'
   error: null
 - node: firewall
@@ -3282,306 +3292,306 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe9f:9150 dev eth3 proto isis src fc00:1000:f1a3::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe12:c54a dev eth3 proto isis src fc00:1000:f1a3::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fe9f:9150
+      via: fe80::a8c1:abff:fe12:c54a
       dev: eth3
       proto: isis
       src: fc00:1000:f1a3::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe9f:9150 dev eth3 proto isis src fc00:1000:f1a3::1
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fe12:c54a dev eth3 proto isis src fc00:1000:f1a3::1
         metric 20 pref medium'
   - address: 'fcbb:3000:10:100::'
     command: 'ip -6 route get fcbb:3000:10:100::'
     resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe9f:9150 dev eth3 proto isis src fc00:1000:f1a3::1
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe12:c54a dev eth3 proto isis src fc00:1000:f1a3::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe9f:9150
+      via: fe80::a8c1:abff:fe12:c54a
       dev: eth3
       proto: isis
       src: fc00:1000:f1a3::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe9f:9150 dev eth3 proto isis src fc00:1000:f1a3::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe12:c54a dev eth3 proto isis src fc00:1000:f1a3::1
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
-      src: fc00:1000:f1a2::1
+      src: fc00:1000:f1a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a1::1
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a1::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
-      src: fc00:1000:f1a2::1
+      src: fc00:1000:f1a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fefc:d53f dev eth1 proto isis src fc00:1000:f1a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe7b:e526
-      dev: eth2
+      via: fe80::a8c1:abff:fefc:d53f
+      dev: eth1
       proto: isis
-      src: fc00:1000:f1a2::1
+      src: fc00:1000:f1a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fefc:d53f dev eth1 proto isis src fc00:1000:f1a1::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fefc:d53f dev eth1 proto isis src fc00:1000:f1a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe7b:e526
+      via: fe80::a8c1:abff:fefc:d53f
+      dev: eth1
+      proto: isis
+      src: fc00:1000:f1a1::1
+      metric: '20'
+      pref: medium
+      srv6_encap: false
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fefc:d53f dev eth1 proto isis src fc00:1000:f1a1::1
+        metric 20 pref medium'
+  - address: 'fcbb:3000:2:4:7:8::'
+    command: 'ip -6 route get fcbb:3000:2:4:7:8::'
+    resolved: true
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
+      metric 20 pref medium'
+    resolution:
+      prefix: 'fcbb:3000:2:4:7:8::'
+      from: '::'
+      via: fe80::a8c1:abff:fe9f:ce1a
       dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
-        metric 20 pref medium'
-  - address: 'fcbb:3000:2:4:7:8::'
-    command: 'ip -6 route get fcbb:3000:2:4:7:8::'
-    resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
-      metric 20 pref medium'
-    resolution:
-      prefix: 'fcbb:3000:2:4:7:8::'
-      from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
-      proto: isis
-      src: fc00:1000:f1a2::1
-      metric: '20'
-      pref: medium
-      srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::18 metric
+    result: 'fcbb:3000:77:10:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::5 metric
       1024 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
       via: 3fff:172:20:20::1
       dev: eth0
-      src: 3fff:172:20:20::18
+      src: 3fff:172:20:20::5
       metric: '1024'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::18 metric
+      raw: 'fcbb:3000:77:10:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::5 metric
         1024 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::18 metric
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::5 metric
       1024 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
       via: 3fff:172:20:20::1
       dev: eth0
-      src: 3fff:172:20:20::18
+      src: 3fff:172:20:20::5
       metric: '1024'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::18 metric
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::5 metric
         1024 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:8::'
     command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fefc:d53f dev eth1 proto isis src fc00:1000:f1a1::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe7b:e526
-      dev: eth2
+      via: fe80::a8c1:abff:fefc:d53f
+      dev: eth1
       proto: isis
-      src: fc00:1000:f1a2::1
+      src: fc00:1000:f1a1::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:82:11:100:: from :: via fe80::a8c1:abff:fefc:d53f dev eth1 proto isis src fc00:1000:f1a1::1
         metric 20 pref medium'
   - address: fcbb:3000:82:1:2:4:7:8
     command: ip -6 route get fcbb:3000:82:1:2:4:7:8
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:82:1:2:4:7:8
       from: '::'
-      via: fe80::a8c1:abff:fe8e:dab0
-      dev: eth1
+      via: fe80::a8c1:abff:fe9f:ce1a
+      dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe8e:dab0 dev eth1 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fe7b:e526
+      via: fe80::a8c1:abff:fe9f:ce1a
       dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
-      via: fe80::a8c1:abff:fe7b:e526
+      via: fe80::a8c1:abff:fe9f:ce1a
       dev: eth2
       proto: isis
       src: fc00:1000:f1a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe7b:e526 dev eth2 proto isis src fc00:1000:f1a2::1
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fe9f:ce1a dev eth2 proto isis src fc00:1000:f1a2::1
         metric 20 pref medium'
   error: null
 - node: ids1
@@ -3591,305 +3601,305 @@ routing_state:
   - address: fc00:1000:1101::10
     command: ip -6 route get fc00:1000:1101::10
     resolved: true
-    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe8a:82b1 dev eth1 proto isis src fc00:1000:f2a1::2
+    result: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe55:8db5 dev eth1 proto isis src fc00:1000:f2a1::2
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1101::10
       from: '::'
-      via: fe80::a8c1:abff:fe8a:82b1
+      via: fe80::a8c1:abff:fe55:8db5
       dev: eth1
       proto: isis
       src: fc00:1000:f2a1::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe8a:82b1 dev eth1 proto isis src fc00:1000:f2a1::2
+      raw: 'fc00:1000:1101::10 from :: via fe80::a8c1:abff:fe55:8db5 dev eth1 proto isis src fc00:1000:f2a1::2
         metric 20 pref medium'
   - address: fc00:1000:1213::10
     command: ip -6 route get fc00:1000:1213::10
     resolved: true
-    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: fc00:1000:1213::10
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fc00:1000:1213::10 from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:10:100::'
     command: 'ip -6 route get fcbb:3000:10:100::'
     resolved: true
-    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe29:e165
+      via: fe80::a8c1:abff:fe83:f597
       dev: eth2
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:10:100:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:11:100::'
     command: 'ip -6 route get fcbb:3000:11:100::'
     resolved: true
-    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe8a:82b1 dev eth1 proto isis src fc00:1000:f2a1::2
+    result: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe55:8db5 dev eth1 proto isis src fc00:1000:f2a1::2
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:11:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe8a:82b1
+      via: fe80::a8c1:abff:fe55:8db5
       dev: eth1
       proto: isis
       src: fc00:1000:f2a1::2
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe8a:82b1 dev eth1 proto isis src fc00:1000:f2a1::2
+      raw: 'fcbb:3000:11:100:: from :: via fe80::a8c1:abff:fe55:8db5 dev eth1 proto isis src fc00:1000:f2a1::2
         metric 20 pref medium'
   - address: fcbb:3000:1:2:4:7:8:0
     command: ip -6 route get fcbb:3000:1:2:4:7:8:0
     resolved: true
-    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:1:2:4:7:8:0
       from: '::'
-      via: fe80::a8c1:abff:fe29:e165
+      via: fe80::a8c1:abff:fe83:f597
       dev: eth2
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:1:2:4:7:8:0 from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:1::'
     command: 'ip -6 route get fcbb:3000:1::'
     resolved: true
-    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe29:e165
+      via: fe80::a8c1:abff:fe83:f597
       dev: eth2
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:1:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:1::'
     command: 'ip -6 route get fcbb:3000:2:1::'
     resolved: true
-    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fe29:e165
+      via: fe80::a8c1:abff:fe83:f597
       dev: eth2
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:2:1:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:2:4:7:8::'
     command: 'ip -6 route get fcbb:3000:2:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:2:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:2:4:7:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:2:1::'
     command: 'ip -6 route get fcbb:3000:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:4:2:1:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:4:7:8::'
     command: 'ip -6 route get fcbb:3000:4:7:8::'
     resolved: true
-    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a3::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:4:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
-      src: fc00:1000:f2a2::1
+      src: fc00:1000:f2a3::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:4:7:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a3::1
         metric 20 pref medium'
   - address: 'fcbb:3000:77:10:100::'
     command: 'ip -6 route get fcbb:3000:77:10:100::'
     resolved: true
-    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:77:10:100::'
       from: '::'
-      via: fe80::a8c1:abff:fe29:e165
+      via: fe80::a8c1:abff:fe83:f597
       dev: eth2
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:77:10:100:: from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: fcbb:3000:77:8:7:4:2:1
     command: ip -6 route get fcbb:3000:77:8:7:4:2:1
     resolved: true
-    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:77:8:7:4:2:1
       from: '::'
-      via: fe80::a8c1:abff:fe29:e165
+      via: fe80::a8c1:abff:fe83:f597
       dev: eth2
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe29:e165 dev eth2 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:77:8:7:4:2:1 from :: via fe80::a8c1:abff:fe83:f597 dev eth2 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:4:2:1::'
     command: 'ip -6 route get fcbb:3000:7:4:2:1::'
     resolved: true
-    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:4:2:1::'
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:7:4:2:1:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:7:8::'
     command: 'ip -6 route get fcbb:3000:7:8::'
     resolved: true
-    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a3::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:7:8::'
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
-      src: fc00:1000:f2a2::1
+      src: fc00:1000:f2a3::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:7:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a3::1
         metric 20 pref medium'
   - address: 'fcbb:3000:82:11:100::'
     command: 'ip -6 route get fcbb:3000:82:11:100::'
     resolved: true
-    result: 'fcbb:3000:82:11:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::11 metric
+    result: 'fcbb:3000:82:11:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::17 metric
       1024 pref medium'
     resolution:
       prefix: 'fcbb:3000:82:11:100::'
       from: '::'
       via: 3fff:172:20:20::1
       dev: eth0
-      src: 3fff:172:20:20::11
+      src: 3fff:172:20:20::17
       metric: '1024'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:11:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::11 metric
+      raw: 'fcbb:3000:82:11:100:: from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::17 metric
         1024 pref medium'
   - address: fcbb:3000:82:1:2:4:7:8
     command: ip -6 route get fcbb:3000:82:1:2:4:7:8
     resolved: true
-    result: 'fcbb:3000:82:1:2:4:7:8 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::11 metric
+    result: 'fcbb:3000:82:1:2:4:7:8 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::17 metric
       1024 pref medium'
     resolution:
       prefix: fcbb:3000:82:1:2:4:7:8
       from: '::'
       via: 3fff:172:20:20::1
       dev: eth0
-      src: 3fff:172:20:20::11
+      src: 3fff:172:20:20::17
       metric: '1024'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::11 metric
+      raw: 'fcbb:3000:82:1:2:4:7:8 from :: via 3fff:172:20:20::1 dev eth0 src 3fff:172:20:20::17 metric
         1024 pref medium'
   - address: fcbb:3000:8:7:4:2:1:0
     command: ip -6 route get fcbb:3000:8:7:4:2:1:0
     resolved: true
-    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: fcbb:3000:8:7:4:2:1:0
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:8:7:4:2:1:0 from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   - address: 'fcbb:3000:8::'
     command: 'ip -6 route get fcbb:3000:8::'
     resolved: true
-    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+    result: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
       metric 20 pref medium'
     resolution:
       prefix: 'fcbb:3000:8::'
       from: '::'
-      via: fe80::a8c1:abff:fed9:d143
+      via: fe80::a8c1:abff:fefb:291c
       dev: eth3
       proto: isis
       src: fc00:1000:f2a2::1
       metric: '20'
       pref: medium
       srv6_encap: false
-      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fed9:d143 dev eth3 proto isis src fc00:1000:f2a2::1
+      raw: 'fcbb:3000:8:: from :: via fe80::a8c1:abff:fefb:291c dev eth3 proto isis src fc00:1000:f2a2::1
         metric 20 pref medium'
   error: null

@@ -26,8 +26,8 @@ from common.usid import walk_carrier  # noqa: E402  (path bootstrap first)
 
 # The RFC catalogue and the declared-file parsers live beside this module. They
 # are imported by name rather than re-implemented here, and re-exported below so
-# that `info_collector.parse_frr_config` keeps working for preflight and the
-# tests, which reach for it by that name.
+# that `info_collector.parse_frr_config` keeps working for preflight, which
+# reaches for it by that name.
 from catalogue import (  # noqa: E402,F401
     CSID_COMPRESSION,
     UNKNOWN_BEHAVIOUR,

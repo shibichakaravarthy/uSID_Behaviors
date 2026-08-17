@@ -10,7 +10,7 @@ Journeys            : OBS-001, OBS-002
 Topology            : uSID-lab
 Mode                : usid
 SID encoding        : NEXT-CSID
-Generated           : 2026-08-09T01:01:20+02:00
+Generated           : 2026-08-09T17:45:28+02:00
 Note                : Collected state only. Nothing in this file is compared against expectation; that comparison is Stage 3's.
 
 ------------------------------------------------------------------------------
@@ -30,7 +30,7 @@ in the destination address; the segment list travels in the SRH instead.
 | Interface | Capture file | Status | IPv6 packets | Error |
 | --- | --- | --- | --- | --- |
 | eth1 | evidence/pcaps/R2_eth1.pcap | captured | 60 | - |
-| eth2 | evidence/pcaps/R2_eth2.pcap | captured | 80 | - |
+| eth2 | evidence/pcaps/R2_eth2.pcap | captured | 60 | - |
 
 
 ------------------------------------------------------------------------------
@@ -47,7 +47,6 @@ on the way in and a different one on the way out is the observation.
 | eth1 | fcbb:3000:1:: | 40 |
 | eth2 | fcbb:3000:4:7:8:: | 20 |
 | eth2 | fcbb:3000:2:1:: | 40 |
-| eth2 | fc00:1000:1213::20 | 20 |
 
 
 ------------------------------------------------------------------------------
@@ -59,7 +58,6 @@ on the way in and a different one on the way out is the observation.
 | eth1 | fcbb:3000:1:: | yes | 4 | 1 | 1 | fcbb:3000:82:11:100::, fcbb:3000:77:8:7:4:2:1 | IPv6 | 40 |
 | eth2 | fcbb:3000:4:7:8:: | yes | 4 | 1 | 1 | fcbb:3000:77:10:100::, fcbb:3000:82:1:2:4:7:8 | IPv6 | 20 |
 | eth2 | fcbb:3000:2:1:: | yes | 4 | 1 | 1 | fcbb:3000:82:11:100::, fcbb:3000:77:8:7:4:2:1 | IPv6 | 40 |
-| eth2 | fc00:1000:1213::20 | no | - | - | - | - | ICMPv6 | 20 |
 
 A row with SRH 'no' is a packet that carried no routing header at this
 point - which is what an exposed packet after a decapsulation looks like.
@@ -76,24 +74,24 @@ differenced - usually because no pre-traffic reading was taken.
 | Interface | State | RX packets | RX bytes | TX packets | TX bytes | RX errors | RX dropped | TX dropped |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | eth0 | UP | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| eth1 | UP | 32 | 43775 | 51 | 47150 | 0 | 0 | 0 |
-| eth2 | UP | 71 | 49511 | 33 | 44000 | 0 | 0 | 0 |
-| eth3 | UP | 10 | 39651 | 10 | 39135 | 0 | 0 | 0 |
-| eth4 | UP | 10 | 48581 | 12 | 40018 | 0 | 0 | 0 |
-| eth5 | UP | 10 | 39651 | 28 | 41151 | 0 | 0 | 0 |
-| eth6 | UP | 10 | 48581 | 12 | 40018 | 0 | 0 | 0 |
+| eth1 | UP | 28 | 43348 | 46 | 46140 | 0 | 0 | 0 |
+| eth2 | UP | 46 | 46140 | 28 | 52278 | 0 | 0 | 0 |
+| eth3 | UP | 6 | 39224 | 4 | 38056 | 0 | 0 | 0 |
+| eth4 | UP | 5 | 38640 | 4 | 38056 | 0 | 0 | 0 |
+| eth5 | UP | 4 | 38056 | 6 | 39224 | 0 | 0 | 0 |
+| eth6 | UP | 6 | 39224 | 4 | 38056 | 0 | 0 | 0 |
 | lo | UNKNOWN | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Cumulative totals since the container started, for reference:
 | Interface | MTU | RX packets | RX bytes | TX packets | TX bytes |
 | --- | --- | --- | --- | --- | --- |
-| eth0 | 1500 | 258 | 40450 | 12 | 1140 |
-| eth1 | 9500 | 1976 | 12023758 | 1728 | 11825246 |
-| eth2 | 9500 | 1801 | 11824372 | 2033 | 12015274 |
-| eth3 | 9500 | 1733 | 11972406 | 1356 | 11729760 |
-| eth4 | 9500 | 1361 | 11748443 | 1789 | 11970316 |
-| eth5 | 9500 | 1746 | 11955016 | 1453 | 11739500 |
-| eth6 | 9500 | 1381 | 11762229 | 1793 | 11961147 |
+| eth0 | 1500 | 282 | 29728 | 11 | 1070 |
+| eth1 | 9500 | 170 | 737113 | 170 | 719326 |
+| eth2 | 9500 | 164 | 718559 | 176 | 737528 |
+| eth3 | 9500 | 128 | 720436 | 122 | 710382 |
+| eth4 | 9500 | 131 | 720595 | 117 | 700264 |
+| eth5 | 9500 | 115 | 708996 | 139 | 722439 |
+| eth6 | 9500 | 131 | 720833 | 124 | 710558 |
 | lo | 65536 | 0 | 0 | 0 | 0 |
 
 

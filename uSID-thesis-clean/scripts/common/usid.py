@@ -12,8 +12,7 @@ implementation:
 
 If Stage 1 and Stage 3 ever computed the shift differently, Stage 3 would be
 verifying its own arithmetic rather than the router's, and the disagreement
-would present as a PASS. Keeping one implementation removes that failure mode;
-`tests/test_usid.py` pins the behaviour.
+would present as a PASS. Keeping one implementation removes that failure mode.
 
 Reference: RFC 9800 Sections 4.1.1 (uN) and 4.1.2 (uA). A uSID carrier is a
 128-bit IPv6 address made of a Locator-Block of `block_len` bits followed by
@@ -166,7 +165,7 @@ def walk_carrier(segment, block_len=DEFAULT_BLOCK_LEN, node_len=DEFAULT_NODE_LEN
     0, and bits beyond it are dropped rather than shifted along - which is the
     one respect in which this is stricter than repeatedly calling
     `shift_carrier`. On a well-formed carrier (nothing but zeroes after the last
-    uSID) the two agree, and `tests/test_usid.py` pins that.
+    uSID) the two agree.
 
     Returns:
         A list of (int usid, IPv6Address carrier) pairs; empty when `segment` is

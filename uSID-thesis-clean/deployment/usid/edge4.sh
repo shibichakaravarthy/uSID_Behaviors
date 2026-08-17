@@ -22,35 +22,7 @@ ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 #ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:8:7:1:11:100:: dev eth1
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# RETURN-PATH POLICIES (P3 / P4 / P5) — ALL DISABLED
-# ═══════════════════════════════════════════════════════════════════════════════
-#
-# These mirror the forward policies in edge1.sh. Enable the edge4 block whose
-# number matches the edge1 block you enabled, so the forward and return programs
-# are the same shape. Re-run after uncommenting:
-#
-#     docker exec clab-uSID-lab-edge4 bash /deployment/usid/edge4.sh
-#
-# ── KNOWN ASYMMETRY — carried over from Policy 1/2, read before measuring ─────
-# edge1 installs its SR policy on fc00:1000:1213::10/128 (web server only), but
-# edge4 installs on the whole fc00:1000:1101::/64. So the return leg is
-# SRv6-encapsulated for ALL Site B → Site A traffic, including traffic from the
-# backup (::20) and cloud (::30) servers that the forward direction deliberately
-# leaves on native IS-IS.
-#
-# Consequence: those two hosts are a HALF-native control group, not a native
-# one. Native forward + SRv6 return. That is defensible as a controlled
-# comparison only if you state it explicitly. If you want a clean native
-# control, narrow these to fc00:1000:1101::10/128 style /128s and give ::20/::30
-# no SR policy in either direction.
-#
-# ── Discrepancy in Policy 1 above (not changed, flagged only) ────────────────
-# The Policy 1 comment lists five transit uSIDs (0006 0007 0004 0011 0100) but
-# the segs actually encode four (0006 0007 0011 0100) — R4 is absent from the
-# real program. Either the comment or the segs is wrong. Fix before the viva:
-# an examiner reading the script will spot it.
-#
+
 # ── uSID identifiers (same allocation as edge1.sh) ────────────────────────────
 #     0001 = R1     0002 = R2     0003 = R3     0004 = R4
 #     0005 = R5     0006 = R6     0007 = R7     0008 = R8     0009 = R9
@@ -59,12 +31,11 @@ ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 #
 # A 128-bit carrier holds six uSIDs. The pair 0011:0100 (edge1 + End.DX6) always
 # consumes the last two, leaving four programmable transit uSIDs per carrier.
-#
-# ═══════════════════════════════════════════════════════════════════════════════
 
 
+
 # ═══════════════════════════════════════════════════════════════════════════════
-# [Policy 3 — RETURN]  SERVICE POLICY — explicitly name firewall and IDS
+# [Policy 3 
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # Path : edge4 → fw1(0077) → R8(0008) → R7(0007) → ids1(0082) → edge1(End.DX6)
@@ -83,7 +54,7 @@ ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# [Policy 4 — RETURN]  RESILIENCE — primary and backup programs
+# [Policy 4
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # ── [P4-RETURN-PRIMARY] via exit leaf R8, spine R7 ───────────────────────────
@@ -98,17 +69,13 @@ ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # Path : edge4 → FW → R6(0006) → R2(0002) → edge1(End.DX6 func 0100)
 # uSID : fcbb:3000 | 0006 | 0002 | 0011 | 0100 | ---- | ----
 # WAN leg: FW→R6 (200 km, degraded)
-#
-# Link-disjoint from the primary inside the fabric: different exit leaf (R6 vs
-# R8) and different spine (R2 vs R7). Pair this with P4-BACKUP in edge1.sh so
-# both directions fail over together — otherwise you are measuring a hybrid.
-#
+
 #ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
 #ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:6:2:11:100:: dev eth1
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# [Policy 5 — RETURN]  COMPLEXITY LADDER C1-C5
+# [Policy 5 — 
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 #9 uSIDs — 2 carriers, SRH grows by 16 bytes ──────────────────
@@ -116,25 +83,9 @@ ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 #              → R1(0001) → ids1(0082) → edge1(End.DX6)
 # Carrier 1: fcbb:3000 | 0077 | 0008 | 0007 | 0004 | 0002 | 0001
 # Carrier 2: fcbb:3000 | 0082 | 0011 | 0100 | ---- | ---- | ----
-#
-# Carrier 1 is full, so at R1 the remaining Argument is all zero and End with
-# NEXT-CSID falls through to plain End: Segments Left decrements and the DA is
-# taken from carrier 2. Capture that packet at R1 on the return leg, exactly as
-# you capture the R8 transition on the forward leg.
-#
+
 # Every hop is a real adjacency: fw→R8, R8→R7, R7→R4, R4→R2, R2→R1, R1→ids1,
 # ids1→edge1. The leaf-spine zigzag is deliberate and is not the shortest path.
 #
 ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
 ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:3000:77:8:7:4:2:1,fcbb:3000:82:11:100:: dev eth1
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# QUICK VERIFICATION
-# ═══════════════════════════════════════════════════════════════════════════════
-#
-#   ip -6 route show fc00:1000:1101::/64
-#   docker exec clab-uSID-lab-webserver ping6 -c 5 fc00:1000:1101::10
-#   docker exec clab-uSID-lab-R7 tcpdump -ni any -vv 'ip6 and dst net fcbb:3000::/32'
-#
-# Only ONE return policy for fc00:1000:1101::/64 may be active at a time.

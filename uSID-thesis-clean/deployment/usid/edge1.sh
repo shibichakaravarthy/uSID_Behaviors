@@ -23,27 +23,13 @@ ip -6 route add fcbb:3000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # Path: edge1 → R1(uA) → R7(uA) → R8(uA) → FW → edge4(End.DX6 func 0300)
 # uSID: fcbb:3000 | 0001 | 0007 | 0008 | 0010 | 0300
 # WAN leg: R8→FW (150 km, normal)
-#
-# Scope: /128 for the web server ONLY, never the whole /64.
-# The other hosts in fc00:1000:1213::/64 (backup ::20, cloud ::30) are the
-# native-IPv6 control group for the throughput comparison: they must stay on
-# the IS-IS route to the /64. Widening this to a /64 static silently steers
-# them through the same SR policy, and every "native vs SRv6" measurement
-# then compares SRv6 against itself.
+
 
 #ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 
 #ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:1:7:8:10:100:: dev eth2
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# ADDITIONAL POLICIES (P3 / P4 / P5) — ALL DISABLED
-# ═══════════════════════════════════════════════════════════════════════════════
-#
-# Everything below this line is commented out. Uncomment exactly ONE policy
-# block at a time, then re-run this script inside the container:
-#
-#     docker exec clab-uSID-lab-edge1 bash /deployment/usid/edge1.sh
 #
 # All policies below deliberately target the SAME destination
 # (fc00:1000:1213::10/128, the web server) so that P1..P5 form a controlled
@@ -76,45 +62,22 @@ ip -6 route add fcbb:3000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # uSID : fcbb:3000 | 0082 | 0007 | 0008 | 0077 | 0010 | 0100
 # Carrier: exactly FULL (6 of 6 slots used, no trailing zero slots)
 # WAN leg: R8→FW (150 km, normal)
-#
-# WHY THIS POLICY EXISTS
-# ----------------------
-# ids1 and fw1 are physically inline in this lab — every packet from Site A
-# already traverses them regardless of the SID list. So P1 and P2 do NOT prove
-# service steering; they only prove that traffic happens to pass through a box.
-#
-# The difference P3 isolates is that the service nodes are NAMED in the network
-# program. Both ids1.sh and fw1.sh install SID-gated nftables dispatch chains
-# that enqueue a packet to the service ONLY when the ACTIVE uSID equals that
-# node's own locator. Under P1 and P2 the active uSID at ids1/fw1 is some other
-# node, so the gate never fires and the service engines sit idle — correctly
-# built, never invoked.
-#
-# Under P3 the active uSID on arrival really is 0082 at ids1 and 0077 at fw1,
-# so Suricata (NFQUEUE 0) and the nftables firewall chain both execute. This is
-# the policy that makes "service programming" an observable event rather than a
-# topological accident.
-#
+
+
 # WHAT TO OBSERVE
 # ---------------
 #   ids1 : nft list table ip6 srv6_sfc          (counters must increment)
 #          /var/log/suricata/eve.json           (packets must appear)
 #   fw1  : nft list table ip6 srv6_sfc          (counters must increment)
 #   Compare the same counters under P1/P2 — they should stay at zero.
-#
-# CAVEAT
-# ------
-# RFC 9800 does NOT define "IDS" or "Firewall" behaviours. ids1 and fw1 execute
-# End with NEXT-CSID at the SRv6 layer; the inspection/filtering is an ordinary
-# service function bound to that SID. Write it that way in the thesis:
-# SRv6 supplies the steering, the service function supplies the processing.
-#
+
+
 #ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 #ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:82:7:8:77:10:100 dev eth2
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# [Policy 4]  RESILIENCE POLICY — primary and backup programs
+# [Policy 4] 
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # Two link-disjoint programs across the Clos fabric, both encoded with
@@ -148,19 +111,13 @@ ip -6 route add fcbb:3000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # Path : edge1 → R2(0002) → R6(0006) → FW → edge4(End.DX6 func 0100)
 # uSID : fcbb:3000 | 0002 | 0006 | 0010 | 0100 | ---- | ----
 # WAN leg: R6→FW (200 km, degraded)
-#
-# Fully disjoint from P4-PRIMARY inside the fabric: different spine (R2 vs R7)
-# AND different exit leaf (R6 vs R8). The two programs share only the mandatory
-# head (edge1→ids1→R1/R4) and the mandatory tail (fw→edge4). The degraded
-# 200 km WAN leg means the backup should measurably cost more RTT — that
-# difference is itself a result worth reporting.
-#
+
 #ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 #ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:2:6:10:100:: dev eth2
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# [Policy 5]  COMPLEXITY / SCALABILITY LADDER — C1 through C5
+# [Policy 5]  
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # 9 uSIDs — 2 carriers, SRH grows by one 128-bit segment ───────────────
@@ -181,15 +138,3 @@ ip -6 route add fcbb:3000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 #
 ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
 ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:3000:82:1:2:4:7:8,fcbb:3000:77:10:100:: dev eth2
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# QUICK VERIFICATION (run after enabling any policy above)
-# ═══════════════════════════════════════════════════════════════════════════════
-#
-#   ip -6 route show fc00:1000:1213::10/128
-#   docker exec clab-uSID-lab-client1 ping6 -c 5 fc00:1000:1213::10
-#   docker exec clab-uSID-lab-R7 tcpdump -ni any -vv 'ip6 and dst net fcbb:3000::/32'
-#
-# Reminder: exactly ONE policy for fc00:1000:1213::10/128 may be active at a
-# time. They all install the same /128, so the last one to run wins.

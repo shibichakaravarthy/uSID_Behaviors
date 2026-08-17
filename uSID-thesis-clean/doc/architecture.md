@@ -130,8 +130,7 @@ performance/{Throughput, Delay, resource_monitor, Execution graph} ──▶ (no
 | `stage1/program_graph.py`         | 282   | `observation_plan.yaml`                                                                                                                | `stage1/output/program_graph.png` | matplotlib only            |
 | `stage1/observation_plan.yaml`    | ~1008 | generated                                                                                                                              | Stages 2, 3, 4, preflight         | —                          |
 
-**Imported by:** `setup/preflight.py` (`read_topology_file`), `tests/test_mode.py`,
-`tests/test_usid.py`.
+**Imported by:** `setup/preflight.py` (`read_topology_file`).
 
 **Internal responsibilities of `info_collector.py`** (the largest module in the repository —
 five distinct jobs in one file):
@@ -221,9 +220,9 @@ Stage 2 runs anywhere. This is deliberate and worth keeping.
 | `common/__init__.py`    | 8   | package marker                                                                                                                                                                                                        | —                                        |
 
 **This is the whole shared library today: two modules.** `usid.py` is the single NEXT-CSID
-implementation and is well covered by tests. Everything else that is shared between stages —
+implementation. Everything else that is shared between stages —
 YAML reading, YAML writing, status vocabulary, SID indexing, path resolution — is **not**
-here, and is duplicated instead (§9).
+here, and is duplicated instead (§10).
 
 ---
 
@@ -256,26 +255,7 @@ computes header overhead**, which is the headline quantitative uSID result.
 
 ---
 
-## 9. Test modules
-
-| Module                           | L   | Covers                                                                                                                      | Imports                                                           |
-| -------------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `tests/run_all.py`               | 28  | discovery + runner (79 tests)                                                                                               | —                                                                 |
-| `tests/test_usid.py`             | 211 | `common/usid.py`; asserts planning and verification arithmetic agree; asserts every stage imports the shared implementation | `common.usid`, `info_collector`, `journey_builder`, `plan_loader` |
-| `tests/test_srh_evolution.py`    | 311 | the `srh_evolution` rule, by mutating real evidence (16 negative tests)                                                     | `verifier`, `evidence_loader`, `plan_loader`                      |
-| `tests/test_mode.py`             | 231 | Stage 1 mode classification across all three labs                                                                           | `info_collector`                                                  |
-| `tests/test_evidence_package.py` | 196 | Stage 2 writes what Stage 3 reads (round trip)                                                                              | `evidence_collector`, `evidence_exporter`, `evidence_loader`      |
-| `tests/test_preflight.py`        | 166 | route matching, severity, declared-file checks                                                                              | `preflight`                                                       |
-
-**Baseline: 79 tests, 1.9 s, no laboratory required.** This is the safety net for every
-refactor in Phases 1 and 4.
-
-**Coverage gap:** there is no test for Stage 4 at all, and none for the exporters other than
-the Stage 2 round trip.
-
----
-
-## 10. Setup and reporting modules
+## 9. Setup and reporting modules
 
 | Module                             | L   | Inputs                                 | Outputs                                          | Imports                                                                                    |
 | ---------------------------------- | --- | -------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
@@ -289,7 +269,7 @@ duplication analysis in `doc/data_flow.md`.
 
 ---
 
-## 11. Duplication inventory (input to Tasks 2, 3, 4, 12)
+## 10. Duplication inventory (input to Tasks 2, 3, 4, 12)
 
 Found mechanically, then confirmed by reading each site.
 
@@ -314,7 +294,7 @@ independently — and it has not been closed yet.
 
 ---
 
-## 12. Dead and orphaned code (input to Task 14)
+## 11. Dead and orphaned code (input to Task 14)
 
 | Path                                                                                    | Status              | Evidence                                                                                                |
 | --------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -323,16 +303,13 @@ independently — and it has not been closed yet.
 | `unused/stage4/characterizer.py`                                                        | dead                | superseded by `stage4/interpreter.py`                                                                   |
 | `unused/deployment/srv6_bash/*.sh`, `unused/configs/`                                   | dead                | superseded                                                                                              |
 | `behaviors/behaviors.json`, `behaviors/observation_methodology.json`                    | **stale duplicate** | duplicates `behaviour_catalogue.yaml` + `behaviour_registry.yaml` with an older schema; read by nothing |
-| `stage2/evidence/` (committed evidence + 30 pcaps)                                      | stale artefact      | superseded by `runs/`; `test_srh_evolution.py` still reads it as a fixture                              |
+| `stage2/evidence/` (committed evidence + 30 pcaps)                                      | stale artefact      | superseded by `runs/`                                                                                   |
 | `stage3/verification_report.yaml`, `stage4/*.yaml`, `stage4/characterization_report.md` | stale artefacts     | in-tree copies of what now belongs in `runs/<id>/`                                                      |
-| `stage1/observation_plan.yaml`                                                          | **fixture, in use** | read by `test_srh_evolution.py` and `test_usid.py`                                                      |
-
-Note the tension: several "stale artefacts" are load-bearing **test fixtures**. They cannot
-simply be deleted; they must be moved to `tests/fixtures/` first (Task 14).
+| `stage1/observation_plan.yaml`                                                          | **in use**          | generated by Stage 1; read by Stages 2, 3, 4 and preflight                                              |
 
 ---
 
-## 13. What the architecture gets right
+## 12. What the architecture gets right
 
 Stated plainly, because the simplification work must not damage it:
 

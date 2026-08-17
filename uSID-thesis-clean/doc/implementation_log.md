@@ -9,6 +9,10 @@ then continue here.
 **7 August 2026** — Part F steps 1, 2, 3, 4 and 6.
 **7 August 2026 (later)** — the architecture-and-simplification pass; see
 [Simplification pass](#simplification-pass-7-august-2026) at the end of this file.
+**9 August 2026** — `scripts/tests/` (79 tests) and `scripts/automation/` were removed from
+the repository. Entries dated before this describe the suite in the present tense; read those
+as a record of how the work was checked at the time, not as a description of the tree today.
+No stage module imported either directory, so the four-stage pipeline is unaffected.
 
 ## Current project map
 
@@ -31,7 +35,6 @@ so a later run can be compared with an earlier one without overwriting the previ
 ./run.sh                                # the uSID lab
 ./run.sh -t "topology/IPv6 only.yml"    # another variant
 ./run.sh -n 50                          # 50 probes per journey
-python3 scripts/tests/run_all.py        # 79 tests, no lab needed
 ```
 
 Everything lands in one directory per run:
@@ -280,7 +283,7 @@ divide, not by length:
 
 The parsers were a clean cut: five of the seven had no internal calls at all, and their only
 callers were the five `collect_*` functions. `info_collector` re-exports the moved names, so
-`info_collector.parse_frr_config` still resolves for preflight and the tests.
+`info_collector.parse_frr_config` still resolves for preflight.
 
 **`verifier.py` (1366 L), `journey_builder.py` (806 L) and `resource_monitor.py` (831 L) were
 reviewed and deliberately left whole.** Each is long but cohesive — six verification rules,

@@ -709,7 +709,7 @@ environment:
         source: deployment/usid/edge1.sh
         policies:
         - name: Policy 5
-          description: COMPLEXITY / SCALABILITY LADDER — C1 through C5
+          description: null
           scenario: null
           destination: fc00:1000:1213::10/128
           mode: encap
@@ -720,8 +720,8 @@ environment:
       edge4:
         source: deployment/usid/edge4.sh
         policies:
-        - name: Policy 5 — RETURN
-          description: COMPLEXITY LADDER C1-C5
+        - name: Policy 2
+          description: server → Site A clients
           scenario: null
           destination: fc00:1000:1101::/64
           mode: encap
@@ -927,7 +927,7 @@ experiments:
   scenario: null
   policy:
     name: Policy 5
-    intent: COMPLEXITY / SCALABILITY LADDER — C1 through C5
+    intent: null
     headend: edge1
     source:
     - client1
@@ -955,8 +955,8 @@ experiments:
 - id: OBS-002
   scenario: null
   policy:
-    name: Policy 5 — RETURN
-    intent: COMPLEXITY LADDER C1-C5
+    name: Policy 2
+    intent: server → Site A clients
     headend: edge4
     source:
     - backup-server
