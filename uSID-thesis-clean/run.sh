@@ -58,7 +58,7 @@ TMP_PLAN="$(mktemp)"
 trap 'rm -f "$TMP_PLAN"' EXIT
 
 step "Stage 1 - Information Collection"
-"$PYTHON" "$REPO/scripts/stage1/info_collector.py" -t "$TOPOLOGY" -o "$TMP_PLAN"
+"$PYTHON" "$REPO/scripts/declaration/info_collector.py" -t "$TOPOLOGY" -o "$TMP_PLAN"
 
 MODE="$("$PYTHON" -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['environment']['mode']['name'])" "$TMP_PLAN")"
 
@@ -93,7 +93,7 @@ echo "run directory: $RUN"
 # ---------------------------------------------------------------------------
 if [[ "$SKIP_PREFLIGHT" -eq 0 ]]; then
     step "Preflight"
-    if ! "$PYTHON" "$REPO/scripts/setup/preflight.py" \
+    if ! "$PYTHON" "$REPO/scripts/preflight/preflight.py" \
             -t "$TOPOLOGY" -p "$RUN/observation_plan.yaml" -r "$RUN/preflight.yaml"; then
         echo
         echo "preflight failed; the lab is not in a state worth observing." >&2
@@ -108,7 +108,7 @@ fi
 # directory at any time without touching it.
 # ---------------------------------------------------------------------------
 step "Stage 2 - Observation"
-"$PYTHON" "$REPO/scripts/stage2/observer.py" \
+"$PYTHON" "$REPO/scripts/collectors/observer.py" \
     --plan "$RUN/observation_plan.yaml" \
     --output-dir "$RUN/evidence" \
     --target-count "$PROBES" \
@@ -116,7 +116,7 @@ step "Stage 2 - Observation"
 
 step "Stage 3 - Verification"
 set +e
-"$PYTHON" "$REPO/scripts/stage3/verifier.py" \
+"$PYTHON" "$REPO/scripts/verification/verifier.py" \
     -p "$RUN/observation_plan.yaml" \
     -e "$RUN/evidence/evidence_package.yaml" \
     -o "$RUN/verification_report.yaml"
@@ -129,7 +129,7 @@ set -e
     echo "Stage 3 wrote no report (exit $VERIFY_RC)" >&2; exit 1; }
 
 step "Stage 4 - Interpretation"
-"$PYTHON" "$REPO/scripts/stage4/main.py" \
+"$PYTHON" "$REPO/scripts/characterization/main.py" \
     --report "$RUN/verification_report.yaml" \
     --plan "$RUN/observation_plan.yaml" \
     --output-dir "$RUN"

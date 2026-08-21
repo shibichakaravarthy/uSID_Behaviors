@@ -15,11 +15,11 @@ WHAT IS REUSED, AND WHY THIS FILE IS SHORT
 Nothing here measures anything the repository could not already measure. This
 file is a driver: it walks the segment-count axis and calls the existing tools.
 
-    packet capture / SRH parsing  scripts/stage2/evidence_collector.py
+    packet capture / SRH parsing  scripts/collectors/packet/evidence_collector.py
                                   (CaptureSession, inspect_pcap, summarise_headers)
-    RTT                           scripts/performance/Delay.py      (run_ping)
-    effective forward MTU         scripts/performance/Throughput.py (find_forward_mtu)
-    TCP throughput                scripts/performance/Throughput.py (require_iperf3,
+    RTT                           scripts/metrics/performance/Delay.py      (run_ping)
+    effective forward MTU         scripts/metrics/performance/Throughput.py (find_forward_mtu)
+    TCP throughput                scripts/metrics/performance/Throughput.py (require_iperf3,
                                   steady_state_samples, summarise)
     uSID decoding                 scripts/common/usid.py
 
@@ -205,15 +205,18 @@ def load_module(name, relative_path):
 
 # evidence_collector imports its sibling experiment_runner, so Stage 2's own
 # directory has to be importable before it is loaded.
-for extra_path in (REPO_ROOT / "scripts" / "stage2", REPO_ROOT / "scripts"):
+for extra_path in (REPO_ROOT / "scripts" / "collectors" / "packet",
+                   REPO_ROOT / "scripts" / "collectors" / "cli",
+                   REPO_ROOT / "scripts" / "collectors",
+                   REPO_ROOT / "scripts"):
     if str(extra_path) not in sys.path:
         sys.path.insert(0, str(extra_path))
 
 import evidence_collector as collector  # noqa: E402  (path bootstrap first)
 from common.usid import active_usid_in_block  # noqa: E402
 
-delay_tool = load_module("delay_tool", "scripts/performance/Delay.py")
-throughput_tool = load_module("throughput_tool", "scripts/performance/Throughput.py")
+delay_tool = load_module("delay_tool", "scripts/metrics/performance/Delay.py")
+throughput_tool = load_module("throughput_tool", "scripts/metrics/performance/Throughput.py")
 
 
 def bind_measurement_tools(encoding):
@@ -428,7 +431,7 @@ def restore_return_policy(encoding, route_line):
 def verify_installed(encoding, segments):
     """Is the program the FIB will actually execute the one we asked for?
 
-    Reads `ip -6 route get`, the same check scripts/performance/Throughput.py
+    Reads `ip -6 route get`, the same check scripts/metrics/performance/Throughput.py
     makes before it trusts a number: a policy that failed to install, or
     installed under a wider prefix, produces measurements of something else.
     """
@@ -457,7 +460,7 @@ def observe_encapsulation(encoding, segments, segment_count, probes=4):
     """Capture the program on the wire at the ingress PE.
 
     Two capture points, which is how the repository already measures overhead
-    (see scripts/performance/overhead.py): the access interface carries the
+    (see scripts/metrics/performance/overhead.py): the access interface carries the
     packet the client sent, the core interface carries the same packet with the
     program attached. The difference between them is the encapsulation
     overhead, measured rather than computed from assumed header sizes.
@@ -586,7 +589,7 @@ def measure_rtt(encoding, segment_count):
     """Mean RTT and loss, from the existing Delay experiment's ping routine.
 
     Same probe count, same client, same destination for every configuration -
-    scripts/performance/Delay.py's PING_COUNT is the campaign-wide constant.
+    scripts/metrics/performance/Delay.py's PING_COUNT is the campaign-wide constant.
     """
     filename = f"{encoding.name.lower()}_{segment_count}seg_ping.txt"
     sequences, rtts = delay_tool.run_ping(DESTINATION, filename)
@@ -622,7 +625,7 @@ def measure_rtt(encoding, segment_count):
 def measure_effective_mtu(encoding, segment_count, client_mtu, port_counter):
     """Effective forward MTU, by the existing one-way UDP sweep.
 
-    scripts/performance/Throughput.py explains at length why this is measured
+    scripts/metrics/performance/Throughput.py explains at length why this is measured
     one-way rather than with a DF-ping sweep: the return path is encapsulated
     too, so a ping sweep reports min(forward, return) and attributes nothing.
     """
