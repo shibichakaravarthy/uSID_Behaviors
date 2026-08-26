@@ -346,6 +346,24 @@ def execute_run(policy_id: str, representation: str, repo_root: Path,
         write_yaml(run_dir / "run.yaml", run_document)
         write_json(run_dir / "run_summary.json", summary)
         write_manifest(run_dir)
+        
+        # Generate Excel reports
+        import json
+        events_list = []
+        events_file = run_dir / "derived" / "events.jsonl"
+        if events_file.exists():
+            with open(events_file, "r") as f:
+                for line in f:
+                    if line.strip():
+                        events_list.append(json.loads(line))
+        
+        from srv6obs.excel import write_run_report, update_master_report
+        write_run_report(summary, events_list, run_dir / "reports" / f"run_report_{run_id}.xlsx")
+        
+        # Find the root of results to write the master report
+        # run_dir is results/P01/run_001
+        results_root = run_dir.parent.parent
+        update_master_report(summary, events_list, results_root / "master_report.xlsx")
 
     return summary
 

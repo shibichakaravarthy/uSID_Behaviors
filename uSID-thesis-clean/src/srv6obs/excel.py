@@ -29,7 +29,20 @@ def write_run_report(run_summary: Dict[str, Any], events: List[Dict[str, Any]], 
     ws_overview.append(["Performance"])
     ws_overview.append(["Mean RTT (ms)", perf.get("mean_rtt")])
     ws_overview.append(["RTT StdDev (ms)", perf.get("sample_stddev")])
-    ws_overview.append(["IPDV Mean", perf.get("ipdv_mean")])
+    ws_overview.append(["Jitter (IPDV Mean ms)", perf.get("ipdv_mean")])
+    
+    # Calculate throughput from ping output (if present)
+    tx = delivery.get("transmitted", 0)
+    throughput_mbps = "N/A"
+    if tx > 0:
+        # standard payload 56 + ICMP (8) + IPv6 (40) = 104 bytes = 832 bits.
+        # Total bits = tx * 832. Typically 10 packets per second -> 8.32 kbps
+        bits = tx * 832
+        duration = tx * 0.1 # assuming default 0.1s interval
+        if duration > 0:
+            throughput_mbps = (bits / duration) / 1000000.0
+            
+    ws_overview.append(["Estimated Throughput (Mbps)", throughput_mbps])
     
     ws_overview.append([""])
     ws_overview.append(["Delivery (Ratio components retained)"])
@@ -84,7 +97,8 @@ def update_master_report(run_summary: Dict[str, Any], events: List[Dict[str, Any
         ws.title = "Master Database"
         ws.append([
             "Run ID", "Policy", "Representation", "Status",
-            "Mean RTT (ms)", "RTT StdDev", "IPDV Mean",
+            "Mean RTT (ms)", "RTT StdDev", "Jitter (ms)",
+            "Throughput (Mbps)",
             "Transmitted", "Received", "PLR", "PDR",
             "Valid Events"
         ])
@@ -100,6 +114,13 @@ def update_master_report(run_summary: Dict[str, Any], events: List[Dict[str, Any
     
     valid_events = sum(1 for e in events if e.get("correlation_status") == "unique")
     
+    throughput_mbps = "N/A"
+    if tx > 0:
+        bits = tx * 832
+        duration = tx * 0.1
+        if duration > 0:
+            throughput_mbps = (bits / duration) / 1000000.0
+
     ws.append([
         run_summary.get("run_id"),
         run_summary.get("policy_id"),
@@ -108,6 +129,7 @@ def update_master_report(run_summary: Dict[str, Any], events: List[Dict[str, Any
         perf.get("mean_rtt"),
         perf.get("sample_stddev"),
         perf.get("ipdv_mean"),
+        throughput_mbps,
         tx, rx, plr, pdr,
         valid_events
     ])

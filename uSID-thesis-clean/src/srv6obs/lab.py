@@ -71,6 +71,14 @@ def run_in_node(container: str, command: list[str], check: bool = True,
     return result
 
 
+def run_in_node_background(container: str, command: list[str]) -> subprocess.Popen:
+    """Run *command* inside *container* via ``docker exec`` in the background and return the Popen object."""
+    return subprocess.Popen(
+        ["docker", "exec", container, *command],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+
+
 def copy_from_node(container: str, remote_path: str, local_path: Path) -> None:
     """``docker cp`` *remote_path* out of *container* to *local_path* on the host."""
     subprocess.run(

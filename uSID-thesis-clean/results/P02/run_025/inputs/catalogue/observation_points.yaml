@@ -1,0 +1,208 @@
+schema: observation-points-v1
+derived_from: topology/SRv6_lab.yml
+points:
+  edge1:
+    node_id: edge1
+    interfaces:
+    - name: eth1
+      connects_to: ce1
+    - name: eth2
+      connects_to: ids1
+  edge4:
+    node_id: edge4
+    interfaces:
+    - name: eth1
+      connects_to: firewall
+    - name: eth2
+      connects_to: ce2
+  R2:
+    node_id: R2
+    interfaces:
+    - name: eth1
+      connects_to: R1
+    - name: eth2
+      connects_to: R4
+    - name: eth3
+      connects_to: R5
+    - name: eth4
+      connects_to: R6
+    - name: eth5
+      connects_to: R8
+    - name: eth6
+      connects_to: R9
+  R3:
+    node_id: R3
+    interfaces:
+    - name: eth1
+      connects_to: R1
+    - name: eth2
+      connects_to: R4
+    - name: eth3
+      connects_to: R5
+    - name: eth4
+      connects_to: R6
+    - name: eth5
+      connects_to: R8
+    - name: eth6
+      connects_to: R9
+  R7:
+    node_id: R7
+    interfaces:
+    - name: eth1
+      connects_to: R1
+    - name: eth2
+      connects_to: R4
+    - name: eth3
+      connects_to: R5
+    - name: eth4
+      connects_to: R6
+    - name: eth5
+      connects_to: R8
+    - name: eth6
+      connects_to: R9
+  R1:
+    node_id: R1
+    interfaces:
+    - name: eth1
+      connects_to: ids1
+    - name: eth2
+      connects_to: R2
+    - name: eth3
+      connects_to: R3
+    - name: eth4
+      connects_to: R7
+  R4:
+    node_id: R4
+    interfaces:
+    - name: eth1
+      connects_to: ids1
+    - name: eth2
+      connects_to: R2
+    - name: eth3
+      connects_to: R3
+    - name: eth4
+      connects_to: R7
+  R5:
+    node_id: R5
+    interfaces:
+    - name: eth1
+      connects_to: R2
+    - name: eth2
+      connects_to: R3
+    - name: eth3
+      connects_to: R7
+  R6:
+    node_id: R6
+    interfaces:
+    - name: eth1
+      connects_to: R2
+    - name: eth2
+      connects_to: R3
+    - name: eth3
+      connects_to: R7
+    - name: eth4
+      connects_to: firewall
+  R8:
+    node_id: R8
+    interfaces:
+    - name: eth1
+      connects_to: R2
+    - name: eth2
+      connects_to: R3
+    - name: eth3
+      connects_to: R7
+    - name: eth4
+      connects_to: firewall
+  R9:
+    node_id: R9
+    interfaces:
+    - name: eth1
+      connects_to: R2
+    - name: eth2
+      connects_to: R3
+    - name: eth3
+      connects_to: R7
+  firewall:
+    node_id: firewall
+    interfaces:
+    - name: eth1
+      connects_to: R6
+    - name: eth2
+      connects_to: R8
+    - name: eth3
+      connects_to: edge4
+  ids1:
+    node_id: ids1
+    interfaces:
+    - name: eth1
+      connects_to: edge1
+    - name: eth2
+      connects_to: R1
+    - name: eth3
+      connects_to: R4
+  client1:
+    node_id: client1
+    interfaces:
+    - name: eth1
+      connects_to: sw1
+  client2:
+    node_id: client2
+    interfaces:
+    - name: eth1
+      connects_to: sw1
+  client3:
+    node_id: client3
+    interfaces:
+    - name: eth1
+      connects_to: sw1
+  webserver:
+    node_id: webserver
+    interfaces:
+    - name: eth1
+      connects_to: sw2
+  backup-server:
+    node_id: backup-server
+    interfaces:
+    - name: eth1
+      connects_to: sw2
+  cloudserver:
+    node_id: cloudserver
+    interfaces:
+    - name: eth1
+      connects_to: sw2
+  ce1:
+    node_id: ce1
+    interfaces:
+    - name: eth1
+      connects_to: sw1
+    - name: eth2
+      connects_to: edge1
+  ce2:
+    node_id: ce2
+    interfaces:
+    - name: eth2
+      connects_to: edge4
+    - name: eth1
+      connects_to: sw2
+  sw1:
+    node_id: sw1
+    interfaces:
+    - name: eth1
+      connects_to: client1
+    - name: eth2
+      connects_to: client2
+    - name: eth3
+      connects_to: client3
+    - name: eth4
+      connects_to: ce1
+  sw2:
+    node_id: sw2
+    interfaces:
+    - name: eth1
+      connects_to: ce2
+    - name: eth2
+      connects_to: webserver
+    - name: eth3
+      connects_to: backup-server
+    - name: eth4
+      connects_to: cloudserver

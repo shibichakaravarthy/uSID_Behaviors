@@ -1,0 +1,54 @@
+# P02 — Service Chaining
+#
+# The same source, destination and egress behaviour as P01, but the program
+# routes the packet through the two service nodes before it leaves the domain.
+# Both ids1 and firewall carry a SID-gated nftables chain (table ip6 srv6_sfc)
+# and ids1 additionally runs Suricata, so their counters are independent
+# corroboration that the packet really traversed the service — evidence the
+# packet capture alone cannot give.
+#
+# Under uSID this program fills a NEXT-CSID carrier exactly: five instructions
+# occupy ids1, R7, R8, firewall, edge4 and the End.DX6 function, which is 6 of
+# the 6 available 16-bit slots. That boundary is itself a result for
+# Experiment 3.
+schema: policy-v1
+policy_id: P02
+application: service_chaining
+description: >-
+  Steer Site A client traffic through the IDS and the firewall, in that order,
+  before decapsulating at the egress PE toward the Site B server subnet.
+
+representations: [classic, usid]
+
+source_node: client1
+destination_node: webserver
+source_address: fc00:1000:1101::10
+destination_address: fc00:1000:1213::10
+headend: edge1
+
+behaviours:
+  - node: R1
+    behaviour: End
+  - node: ids1
+    behaviour: End
+  - node: R7
+    behaviour: End
+  - node: R8
+    behaviour: End
+  - node: firewall
+    behaviour: End
+  - node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2
+
+traffic:
+  - kind: icmpv6-echo
+    count: 100
+    interval_seconds: 0.1
+    payload_bytes: 56
+
+repetitions: 10
+
+capture:
+  mode: policy_path

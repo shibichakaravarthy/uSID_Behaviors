@@ -1,0 +1,160 @@
+{
+  "run_id": "exp4-P01-usid-run_041",
+  "run_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP4/P01/usid/run_20260826_134638",
+  "status": "failed",
+  "captures": 15,
+  "correlation": {
+    "unique": 1324,
+    "ambiguous": 1088,
+    "no_key": 586
+  },
+  "events": {
+    "schema": "execution-event-summary-v1",
+    "run_id": "exp4-P01-usid-run_041",
+    "policy_id": "P01",
+    "representation": "usid",
+    "packets_correlated": 385,
+    "packets_ambiguous": 124,
+    "frames_without_correlation_key": 586,
+    "execution_events": 507,
+    "events_per_node": {
+      "R1": 133,
+      "R6": 4,
+      "R7": 118,
+      "edge4": 112,
+      "ids1": 140
+    },
+    "pairs_rejected_same_link": 116,
+    "pairs_rejected_not_bracketed": 316,
+    "events_path": "derived/execution_events.jsonl",
+    "dataset_path": "derived/execution_event_rows.jsonl"
+  },
+  "failure_record": {
+    "event": "failure_injection",
+    "node": "R7",
+    "interface": "eth4",
+    "method": "interface_shutdown",
+    "wall_clock_timestamp": "2026-08-26T11:46:56Z",
+    "monotonic_timestamp": 137097.947636072,
+    "stdout": "",
+    "stderr": ""
+  },
+  "restoration_record": {
+    "event": "failure_restoration",
+    "node": "R7",
+    "interface": "eth4",
+    "method": "interface_startup",
+    "wall_clock_timestamp": "2026-08-26T11:47:06Z",
+    "monotonic_timestamp": 137108.009332111,
+    "stdout": "",
+    "stderr": ""
+  },
+  "config": {
+    "experiment": {
+      "id": "EXP4",
+      "name": "Failure-Induced SRv6 Network-Program Execution",
+      "baseline_duration": 5,
+      "failure_time": 5,
+      "failure_duration": 10,
+      "recovery_observation_duration": 10,
+      "repetitions": 1
+    },
+    "topology": {
+      "policy": "P01",
+      "failed_node": "R7",
+      "failed_interface": "eth4"
+    },
+    "traffic": {
+      "source": "client1",
+      "destination": "fc00:1000:1213::10",
+      "protocol": "icmpv6-echo",
+      "packet_size": 56,
+      "packet_rate": 0.1
+    },
+    "observation": {
+      "capture_points": [
+        {
+          "node": "edge1",
+          "interface": "eth2"
+        },
+        {
+          "node": "R1",
+          "interface": "eth1"
+        },
+        {
+          "node": "R1",
+          "interface": "eth2"
+        },
+        {
+          "node": "R1",
+          "interface": "eth3"
+        },
+        {
+          "node": "R1",
+          "interface": "eth4"
+        },
+        {
+          "node": "R2",
+          "interface": "eth4"
+        },
+        {
+          "node": "R3",
+          "interface": "eth4"
+        },
+        {
+          "node": "R4",
+          "interface": "eth4"
+        },
+        {
+          "node": "R5",
+          "interface": "eth3"
+        },
+        {
+          "node": "R6",
+          "interface": "eth1"
+        },
+        {
+          "node": "R6",
+          "interface": "eth2"
+        },
+        {
+          "node": "R6",
+          "interface": "eth3"
+        },
+        {
+          "node": "R7",
+          "interface": "eth4"
+        },
+        {
+          "node": "edge4",
+          "interface": "eth1"
+        },
+        {
+          "node": "edge4",
+          "interface": "eth2"
+        }
+      ],
+      "capture_filters": "",
+      "node_state_commands": [
+        "ip -6 route show table all",
+        "ip -6 rule show",
+        "ip -6 sr tunsrc show",
+        "ip -6 sr hmac show",
+        "ip -d link show",
+        "ip -6 addr show",
+        "vtysh -c 'show isis neighbor'",
+        "vtysh -c 'show segment-routing srv6 locator'"
+      ]
+    },
+    "recovery": {
+      "min_consecutive_packets": 3,
+      "required_pdr": 0.8,
+      "path_stability_window": 2
+    },
+    "analysis": {
+      "correlation_window": 1.0,
+      "timestamp_tolerance": 0.1
+    }
+  },
+  "error": "name 'write_json' is not defined"
+}

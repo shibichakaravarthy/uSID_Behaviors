@@ -228,6 +228,15 @@ def _plan_policy_path(policy: Policy, topology: Topology,
                 ),
             )
 
+    # Add capture points for traffic source and destination (to capture the actual egress/ingress interfaces).
+    for endpoint, role in ((policy.source_node, "traffic_source"), (policy.destination_node, "traffic_destination")):
+        if endpoint in topology.nodes:
+            for interface in topology.nodes[endpoint].interfaces:
+                _add_point(
+                    points, seen, topology, endpoint, interface.name, role=role,
+                    rationale=f"{endpoint} is the {role}; capturing its interfaces"
+                )
+
     # A declared failure moves traffic off the primary path. The link the
     # traffic is expected to move *to* must be instrumented before the failure,
     # or the reroute is invisible.

@@ -1,0 +1,33 @@
+{
+  "action": "install_headend_policy",
+  "node": "edge1",
+  "container": "clab-srv6-lab-edge1",
+  "representation": "classic",
+  "encapsulation_mode": "encap",
+  "mode_rationale": "classic uses `mode encap` so all n segments occupy the SRH (Eq. 4.5); usid uses `mode encap.red` so only the m-1 non-active carriers do (Eq. 4.6). Author decision D1.",
+  "install_command": "ip -6 route replace fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:2000:0004:0005:0:0:0:0,fcbb:2000:0007:0005:0:0:0:0,fcbb:2000:0006:0005:0:0:0:0,fcbb:2000:0010:0100:0:0:0:0 dev eth2",
+  "install_stdout": "",
+  "confirm_command": "ip -6 route show fc00:1000:1213::10/128",
+  "raw_output": "fc00:1000:1213::10  encap seg6 mode encap segs 4 [ fcbb:2000:4:5:: fcbb:2000:7:5:: fcbb:2000:6:5:: fcbb:2000:10:100:: ] dev eth2 metric 1024 pref medium\n",
+  "declared_segments": [
+    "fcbb:2000:0004:0005:0:0:0:0",
+    "fcbb:2000:0007:0005:0:0:0:0",
+    "fcbb:2000:0006:0005:0:0:0:0",
+    "fcbb:2000:0010:0100:0:0:0:0"
+  ],
+  "intended_segments": [
+    "fcbb:2000:0004:0005:0:0:0:0",
+    "fcbb:2000:0007:0005:0:0:0:0",
+    "fcbb:2000:0006:0005:0:0:0:0",
+    "fcbb:2000:0010:0100:0:0:0:0"
+  ],
+  "installed_segments": [
+    "fcbb:2000:4:5::",
+    "fcbb:2000:7:5::",
+    "fcbb:2000:6:5::",
+    "fcbb:2000:10:100::"
+  ],
+  "installed_mode": "encap",
+  "fault_mutation": null,
+  "match": true
+}

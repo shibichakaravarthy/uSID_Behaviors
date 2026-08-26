@@ -1,0 +1,29 @@
+# Logical Program Definition for Experiment 3
+# Based on P01 (Traffic Steering)
+schema: logical-program-v1
+program_id: EXP3_P01
+description: >-
+  Logical network program representing the P01 traffic steering policy, 
+  independent of any SRv6 packet representation.
+
+source_node: client1
+destination_node: webserver
+source_address: fc00:1000:1101::10
+destination_address: fc00:1000:1213::10
+headend: edge1
+
+instructions:
+  - index: 1
+    node: R4
+    behaviour: End.X
+  - index: 2
+    node: R7
+    behaviour: End.X
+  - index: 3
+    node: R6
+    behaviour: End.X
+  - index: 4
+    node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2

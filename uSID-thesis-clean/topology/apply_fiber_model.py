@@ -138,10 +138,10 @@ import yaml
 # still carries its own legacy in-YAML fiber_model, which this script no
 # longer reads.)
 SCRIPT_DIR = Path(__file__).resolve().parent
-#TOPOLOGY_FILE = SCRIPT_DIR / "IPv6 only.yml"
+TOPOLOGY_FILE = SCRIPT_DIR / "IPv6 only.yml"
 TOPOLOGY_FILE = SCRIPT_DIR / "uSID.yml"
 
-#LAB_NAME = "IPv6-lab"
+LAB_NAME = "IPv6-lab"
 LAB_NAME = "uSID-lab"
 
 # The SRv6 lab is the same wiring under a different SID encoding: identical

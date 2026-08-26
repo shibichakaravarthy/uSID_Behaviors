@@ -1,0 +1,106 @@
+variants:
+  V01:
+    class: "A - Length"
+    policy: P01
+    description: "Length 2 program (1 transit + 1 decap)"
+    instructions:
+      - node: R4
+        behaviour: End.X
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
+
+  V02:
+    class: "A - Length"
+    policy: P01
+    description: "Length 3 program (2 transit + 1 decap)"
+    instructions:
+      - node: R4
+        behaviour: End.X
+      - node: R6
+        behaviour: End.X
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
+
+  V03:
+    class: "A - Length"
+    policy: P01
+    description: "Length 4 program (3 transit + 1 decap) - Baseline"
+    instructions:
+      - node: R4
+        behaviour: End.X
+      - node: R7
+        behaviour: End.X
+      - node: R6
+        behaviour: End.X
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
+
+  V04:
+    class: "B - Order"
+    policy: P01
+    description: "Baseline Order (R4, R7, R6)"
+    instructions:
+      - node: R4
+        behaviour: End.X
+      - node: R7
+        behaviour: End.X
+      - node: R6
+        behaviour: End.X
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
+
+  V05:
+    class: "B - Order"
+    policy: P01
+    description: "Reordered (R7, R4, R6)"
+    instructions:
+      - node: R7
+        behaviour: End.X
+      - node: R4
+        behaviour: End.X
+      - node: R6
+        behaviour: End.X
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
+
+  V06:
+    class: "C - Composition"
+    policy: P01
+    description: "All End Behaviours"
+    instructions:
+      - node: R4
+        behaviour: End
+      - node: R7
+        behaviour: End
+      - node: R6
+        behaviour: End
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
+
+  V07:
+    class: "C - Composition"
+    policy: P01
+    description: "Mixed End and End.X"
+    instructions:
+      - node: R4
+        behaviour: End.X
+      - node: R7
+        behaviour: End
+      - node: R6
+        behaviour: End.X
+      - node: edge4
+        behaviour: End.DX6
+        arguments:
+          nexthop: fc00:1000:c210::2
