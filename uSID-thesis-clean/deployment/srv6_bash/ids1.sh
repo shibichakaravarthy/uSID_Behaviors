@@ -26,17 +26,31 @@
 #
 # ── WHAT CHANGED FROM THE uSID VERSION ──────────────────────────────────────
 # 1. Locator block is fcbb:2000::/32, not fcbb:3000::/32.
-# 2. 'action End' has no flavors and no lblen/nflen. The old iproute2 >= 5.19
-#    requirement is GONE — next-csid was the only thing that needed it. Plain
-#    seg6local End works on the 5.15 that Ubuntu 22.04 ships, so the "node
-#    degrades to plain IPv6 transit" warning path no longer applies and the
-#    install is treated as mandatory rather than best-effort.
+# 2. 'action End' has no flavors and no lblen/nflen, so classic End needs no
+#    iproute2 version check at all. (The uSID side needs iproute2 >= 5.19 for
+#    'flavors next-csid'; usid-ids:1.0 is Alpine 3.22 with iproute2 6.15.0, so
+#    that requirement is met and the destination-rewrite fallback both scripts
+#    used to carry was never necessary. It is gone from both — see below.)
 # 3. The route anchor is eth1, a real data link, not eth0 (management).
+#
+# ── NO nftables FALLBACK ────────────────────────────────────────────────────
+# A destination rewrite performed by nftables produces packet evidence that
+# cannot be distinguished from a kernel seg6local endpoint that never ran. Under
+# Thesis §4.8 that is fabricated execution evidence, so there is no fallback
+# path here and none in deployment/usid/ids1.sh: the kernel route installs or
+# the node is not fit to observe. nftables is used only for SID-gated service
+# dispatch, never as a substitute for a forwarding behaviour.
 #
 # ── ACTION REQUIRED ELSEWHERE ───────────────────────────────────────────────
 # deployment/nftables/sfc/registry.conf binds SIDs to services. It still refers
-# to fcbb:3000:82::/48. Update it to fcbb:2000:82::/48 or the dispatch chain
-# will never match and Suricata will receive nothing even under Policy 3.
+# to fcbb:3000:82::/48, and sfc_gen.sh defaults LOCATOR_BLOCK to fcbb:3000, so
+# in this lab the dispatch chain never matches and Suricata receives nothing
+# even under Policy 3. Forwarding is unaffected — that is the seg6local End
+# route below — but the service does not run, which means the two mandatory
+# transit service nodes of §4.3 do not behave alike across the two
+# representations. This is an OPEN DECISION, recorded as Q-E in
+# ai_workbench/ARCHITECTURE.md §13. Do not change registry.conf or sfc_gen.sh
+# to work around it before that decision is made.
 # ════════════════════════════════════════════════════════════════════════════════
 
 set -e
@@ -52,18 +66,10 @@ sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Bootstrap: ensure nft is present ──────────────────────────────────────────
-# The usid-ids:1.0 image ships Suricata but NOT nftables, so the SID-gating
-# dispatch (which enqueues SID-82 packets to NFQUEUE 0) has no engine without
-# this. Install it once if missing; harmless/instant when already present.
-# (Permanent fix: add `nftables` to deployment/docker/Dockerfile.ids.)
-if ! command -v nft >/dev/null 2>&1; then
-    echo "[ids1] nft missing — installing nftables via apt..."
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq >/dev/null 2>&1 && apt-get install -y -qq nftables >/dev/null 2>&1 \
-        && echo "[ids1] nftables installed" \
-        || echo "[ids1] WARNING: nftables install failed — IDS gating will be INACTIVE"
-fi
+# nftables is installed in the image (deployment/docker/Dockerfile.ids) and is
+# used only for SID-gated service dispatch, never as a substitute for the SRv6
+# forwarding behaviour. There is no install-at-deploy-time bootstrap: a node
+# that has to fetch its own tooling is not a node whose state was declared.
 
 # ── Layer 2a: SRv6 SFC service engine (SID-gated IDS) ─────────────────────────
 # The dispatch chain enqueues to NFQUEUE 0 ONLY packets whose ACTIVE segment is
@@ -92,7 +98,7 @@ fi
 # (Requires a Suricata build with NFQUEUE support: `suricata --build-info | grep -i nfq`.)
 if ! command -v suricata >/dev/null 2>&1; then
     echo "[ids1] WARNING: suricata not found — is image usid-ids:1.0 in use?"
-    echo "[ids1] Run: apt-get install -y suricata"
+    echo "[ids1] Rebuild the service image with Suricata installed"
     exit 0
 fi
 

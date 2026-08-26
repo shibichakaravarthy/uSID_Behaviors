@@ -28,54 +28,23 @@
 set -e
 
 # ── Layer 1: SRv6 End.uN ─────────────────────────────────────────────────────
-# iproute2 >= 5.19 required for 'End flavors next-csid'; Ubuntu 22.04 (the base
-# of usid-ids:1.0) ships 5.15.0, which rejects it — fall back to the nftables
-# destination rewrite, exactly as fw1.sh does.
+# iproute2 >= 5.19 is required for the kernel NEXT-CSID endpoint. A destination
+# rewrite is not equivalent evidence and is therefore not a valid fallback.
 #
-# Without one of the two, ids1 has NO route for its own locator: a packet whose
-# ACTIVE uSID is 0082 hits the container default route and leaves via eth0 (the
-# clab management bridge), off-fabric and unanswered. That silently breaks every
-# policy that NAMES ids1 in the SID list (Policy 3, and the C4/C5 rungs of the
-# Policy 5 ladder). Paths where ids1 is merely inline are unaffected.
+# Without the kernel route, a packet whose ACTIVE uSID is 0082 cannot be accepted
+# as a valid thesis execution. This invalidates every policy that names ids1.
 ip -6 route del fcbb:3000:82::/48 2>/dev/null || true
-if ip -6 route add fcbb:3000:82::/48 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 2>/dev/null; then
-    echo "[ids1] End.uN installed via seg6local (iproute2 next-csid)"
-else
-    echo "[ids1] seg6local next-csid unsupported; loading nftables uSID shift"
-    _USID_NFT_PENDING=1
-fi
+ip -6 route add fcbb:3000:82::/48 encap seg6local action End \
+    flavors next-csid lblen 32 nflen 16 dev eth0
+echo "[ids1] End.uN installed via kernel seg6local (iproute2 next-csid)"
 
 # ── Enable IPv6 forwarding ────────────────────────────────────────────────────
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
 sysctl -w net.ipv6.conf.all.seg6_enabled=1 >/dev/null
 sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 
-# ── Bootstrap: ensure nft is present ──────────────────────────────────────────
-# The usid-ids:1.0 image ships Suricata but NOT nftables, so the SID-gating
-# dispatch (which enqueues SID-82 packets to NFQUEUE 0) has no engine without
-# this. Install it once if missing; harmless/instant when already present.
-# (Permanent fix: add `nftables` to deployment/docker/Dockerfile.ids.)
-if ! command -v nft >/dev/null 2>&1; then
-    echo "[ids1] nft missing — installing nftables via apt..."
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq >/dev/null 2>&1 && apt-get install -y -qq nftables >/dev/null 2>&1 \
-        && echo "[ids1] nftables installed" \
-        || echo "[ids1] WARNING: nftables install failed — IDS gating will be INACTIVE"
-fi
-
-# ── Layer 1 (fallback): nftables uSID shift ───────────────────────────────────
-# Deferred until here because it needs nft, which the bootstrap above installs.
-# Owns table `ip6 usid_shift` at prerouting/mangle (-150), which runs AFTER the
-# srv6_sfc classifier at prerouting/raw (-300) — so the IDS still gates on the
-# pre-shift destination, i.e. the active segment.
-if [ "${_USID_NFT_PENDING:-0}" = "1" ]; then
-    if command -v nft >/dev/null 2>&1 && [ -f /deployment/nftables/ids1_usid.nft ]; then
-        nft -f /deployment/nftables/ids1_usid.nft
-        echo "[ids1] nftables uSID shift loaded from ids1_usid.nft ($(nft list chain ip6 usid_shift prerouting 2>/dev/null | grep -c 'daddr set') shift rules)"
-    else
-        echo "[ids1] WARNING: no End.uN and no nftables fallback — SID 0082 traffic will be BLACKHOLED"
-    fi
-fi
+# nftables is installed in the image and is used only for SID-gated service
+# dispatch, never as a substitute for the SRv6 forwarding behaviour.
 
 # ── Layer 2a: SRv6 SFC service engine (SID-gated IDS) ─────────────────────────
 # The IDS is now an SRv6 service function. The dispatch chain enqueues to
@@ -105,7 +74,7 @@ fi
 # (Requires a Suricata build with NFQUEUE support: `suricata --build-info | grep -i nfq`.)
 if ! command -v suricata >/dev/null 2>&1; then
     echo "[ids1] WARNING: suricata not found — is image usid-ids:1.0 in use?"
-    echo "[ids1] Run: apt-get install -y suricata"
+    echo "[ids1] Rebuild the service image with Suricata installed"
     exit 0
 fi
 

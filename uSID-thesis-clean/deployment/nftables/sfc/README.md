@@ -36,8 +36,8 @@ defaults everything else to `accept`.
 `meta mark` (set from the pre-shift DA in `raw`, evaluated in `forward` after the
 shift) is what carries *"this SID was active"* across the End.uN rewrite.
 
-The forwarding core (`fw1_usid.nft` / `seg6local End.uN`, table `usid_shift`) is
-**separate and untouched**, so a service can never break forwarding.
+The forwarding core is the kernel `seg6local` NEXT-CSID route. Destination
+rewriting by an nftables emulation ruleset is not admissible execution evidence.
 
 ## Files
 
@@ -76,9 +76,11 @@ nft list table ip6 srv6_sfc
 
 ## Evolution → kernel-native dispatch (`seg6local End.BPF`)
 
-The nftables classifier is the pragmatic backend for Ubuntu 22.04 / iproute2 5.15.
-The **truly SRv6-native** form binds a BPF program directly to the SID, so the kernel
-dispatches on the active segment:
+The nftables classifier is the pragmatic backend for the *service* layer. It is not a
+forwarding backend and never was: the images run Alpine 3.22 with iproute2 6.15.0, well
+above the 5.19 that `flavors next-csid` needs, so the SRv6 behaviour is always the kernel
+`seg6local` route. The **truly SRv6-native** form of the service dispatch binds a BPF
+program directly to the SID, so the kernel dispatches on the active segment:
 
 ```bash
 ip -6 route add fcbb:3000:77::/48 encap seg6local action End.BPF \

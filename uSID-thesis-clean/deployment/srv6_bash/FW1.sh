@@ -23,18 +23,32 @@
 #
 # ── WHAT CHANGED FROM THE uSID VERSION ──────────────────────────────────────
 # 1. Locator block is fcbb:2000::/32, not fcbb:3000::/32.
-# 2. 'action End' has no flavors and no lblen/nflen. Classic End is supported
-#    by every iproute2 that has seg6local at all, so the version check and the
-#    nftables uSID-shift fallback (fw1_usid.nft) are GONE. That fallback existed
-#    only because Ubuntu 22.04 ships iproute2 5.15, which predates next-csid.
-#    Nothing rewrites the destination address by hand any more — the kernel
-#    does the whole End behaviour.
+# 2. 'action End' has no flavors and no lblen/nflen, so classic End needs no
+#    iproute2 version check at all. (The uSID side needs iproute2 >= 5.19 for
+#    'flavors next-csid'; usid-fw:1.0 is Alpine 3.22 with iproute2 6.15.0, so
+#    that requirement is met.)
 # 3. The route anchor is eth1, a real data link, not eth0 (management).
+#
+# ── NO nftables FALLBACK ────────────────────────────────────────────────────
+# The nftables uSID-shift fallback (fw1_usid.nft) is gone from this script and
+# from deployment/usid/fw1.sh, and both rulesets are archived under
+# archive/pre-redesign/unused/deployment/nftables/. A destination rewrite
+# performed by nftables produces packet evidence that cannot be distinguished
+# from a kernel seg6local endpoint that never ran; under Thesis §4.8 that is
+# fabricated execution evidence. Nothing rewrites the destination address by
+# hand any more — the kernel does the whole End behaviour, or the node is not
+# fit to observe. nftables is used only for the service layer below.
 #
 # ── ACTION REQUIRED ELSEWHERE ───────────────────────────────────────────────
 # deployment/nftables/sfc/registry.conf binds SIDs to services. It still refers
-# to fcbb:3000:77::/48. Update it to fcbb:2000:77::/48 or the dispatch chain
-# will never match and the firewall service will stay silent even under Policy 3.
+# to fcbb:3000:77::/48, and sfc_gen.sh defaults LOCATOR_BLOCK to fcbb:3000, so
+# in this lab the dispatch chain never matches and the firewall service stays
+# silent even under Policy 3. Forwarding is unaffected — that is the seg6local
+# End route below — but the service does not run, which means the two mandatory
+# transit service nodes of §4.3 do not behave alike across the two
+# representations. This is an OPEN DECISION, recorded as Q-E in
+# ai_workbench/ARCHITECTURE.md §13. Do not change registry.conf or sfc_gen.sh
+# to work around it before that decision is made.
 # ════════════════════════════════════════════════════════════════════════════════
 
 set -e

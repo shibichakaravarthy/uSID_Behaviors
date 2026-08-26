@@ -58,8 +58,8 @@ echo "[R2] Verify: ip -6 route show fcbb:2000:2::/48"
 # NEXT-HOP ADDRESSES ARE UNVERIFIED. Find the real link-local or global address
 # of the neighbour on that interface before enabling:
 #     ip -6 neigh show dev ethN
-#     vtysh -c "show ipv6 route" | grep <neighbour locator>
+#     vtysh -c "show ipv6 route" | grep fc00:1000:0000::1
 #
 # fcbb:2000:2:4:: → cross-connect out eth4 toward R6  (P4 backup leg)
 #ip -6 route del fcbb:2000:2:4:: 2>/dev/null || true
-#ip -6 route add fcbb:2000:2:4:: encap seg6local action End.X nh6 <R6-address-on-R2-eth4> dev eth4
+ip -6 route add fcbb:2000:2:4:: encap seg6local action End.X nh6 fc00:1000:0000::1 dev eth4

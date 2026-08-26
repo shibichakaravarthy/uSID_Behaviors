@@ -9,18 +9,16 @@
 # Usage in Containerlab (topology/uSID.yml):
 #   image: usid-ids:1.0
 #
-# Suricata 7 is installed from the official OISF PPA (Ubuntu 22.04 / Jammy).
-# This provides SRv6 header decoding and EVE JSON output.
+# The base image is Alpine, like the router image. Keeping the same base makes
+# the service image reproducible and provides the iproute2 version required by
+# NEXT-CSID.
 # ────────────────────────────────────────────────────────────────────────────────
 
 FROM frr-usid:10.6.0
 
-# NOTE: the running usid-ids:1.0 image is Ubuntu 22.04 (apt-based). nftables is
-# required for the SID-gated SFC dispatch (NFQUEUE 0 → Suricata); without it the
-# IDS cannot be triggered by its SID. ids1.sh also installs it at deploy time as
-# a fallback for pre-built images that predate this line.
-RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+# nftables is required for the SID-gated service dispatch. The service SID
+# forwarding path itself remains the kernel seg6local NEXT-CSID route.
+RUN apk add --no-cache \
         suricata \
         nftables \
         curl \
@@ -30,7 +28,6 @@ RUN apt-get update \
         iputils-ping \
         wget \
         jq \
-    && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /var/log/suricata /var/lib/suricata/rules /etc/suricata
 
 LABEL maintainer="SRv6 Thesis Lab" \

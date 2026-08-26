@@ -10,12 +10,13 @@ ip -6 route add fcbb:2000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 
 # ── Site A → Site B (server subnet fc00:1000:1213::/64) ─────────────────────
 
-# [BASIC]  client → Site B servers
+# [BASIC]  client → Site B servers -- ACTIVE: realises experiments/programs/P1.yaml
+# (R7 End, R6 End, edge4 End.DX6) for the classic-vs-uSID P1 comparison.
 # Path: edge1 → R7(End.X) → R6(End.X) → edge4(End.DX6 func 0100)
 # SID list: fcbb:2000:7:: | fcbb:2000:6:: | fcbb:2000:10:100::
 # WAN leg: R6→FW (200 km, degraded)
-#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:2000:7::,fcbb:2000:6::,fcbb:2000:10:100:: dev eth2
+ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
+ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:2000:7::,fcbb:2000:6::,fcbb:2000:10:100:: dev eth2
 
 # ── Site A → Site B (server subnet fc00:1000:1213::/64) ─────────────────────
 
@@ -29,8 +30,8 @@ ip -6 route add fcbb:2000:11:100:: encap seg6local action End.DX6 nh6 fc00:1000:
 # decapsulates via edge4's func 0100 (End.DX6). This conversion preserves
 # what was actually configured (func 0100) rather than the stale comment —
 # worth double-checking which one is the intended behavior for your topology.
-ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
-ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:2000:1::,fcbb:2000:7::,fcbb:2000:8::,fcbb:2000:10:100:: dev eth2
+#ip -6 route del fc00:1000:1213::10/128 2>/dev/null || true
+#ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:2000:1::,fcbb:2000:7::,fcbb:2000:8::,fcbb:2000:10:100:: dev eth2
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -53,14 +54,14 @@ ip -6 route add fc00:1000:1213::10/128 encap seg6 mode encap segs fcbb:2000:1::,
 # as the native-IPv6 control group.
 #
 # ── SID allocation ────────────────────────────────────────────────────────────
-#   Node SIDs (End)      : fcbb:2000:<id>::         routed lookup toward next SID
+#   Node SIDs (End)      : fcbb:2000:fc00:1000:0000::1::         routed lookup toward next SID
 #     R1 fcbb:2000:1::     R2 fcbb:2000:2::     R3 fcbb:2000:3::
 #     R4 fcbb:2000:4::     R5 fcbb:2000:5::     R6 fcbb:2000:6::
 #     R7 fcbb:2000:7::     R8 fcbb:2000:8::     R9 fcbb:2000:9::
 #     ids1 fcbb:2000:82::  fw1 fcbb:2000:77::
 #   End.DX6              : fcbb:2000:10:100::  at edge4 (toward ce2)
 #                          fcbb:2000:11:100::  at edge1 (toward ce1)
-#   Adjacency SIDs (End.X): fcbb:2000:<id>:<ifnum>::  — see the router scripts,
+#   Adjacency SIDs (End.X): fcbb:2000:fc00:1000:0000::1:fc00:1000:0000::1::  — see the router scripts,
 #                          all currently disabled.
 #
 # ── WHAT THE PATH COMMENTS SAY vs WHAT ACTUALLY EXECUTES ─────────────────────

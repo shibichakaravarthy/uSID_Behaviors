@@ -3,6 +3,43 @@
 ip -6 route del fcbb:3000:10:100:: 2>/dev/null || true
 ip -6 route add fcbb:3000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2
 
+# ── Local uDT6 SID — VRF-aware egress (thesis policy P03) ────────────────────
+#
+# fcbb:3000:10:200:: → decapsulate and look the INNER destination up in VRF
+# table 100, instead of cross-connecting to a fixed nexthop the way End.DX6
+# does. That difference is the whole point of P03: End.DX6 ignores the inner
+# destination when it forwards, End.DT6 forwards *by* it. Three servers sit
+# behind ce2 (webserver ::10, backup-server ::20, cloudserver ::30), so a table
+# lookup can separate them and a cross-connect cannot.
+#
+# Function 0200 is the End.DT6/uDT6 allocation in catalogue/sid_allocation.yaml.
+# It does NOT carry `flavors next-csid`: uDT6 terminates the carrier, so there
+# is no next micro-SID to shift to.
+#
+# WHY THE `unreachable default` LINE IS NOT OPTIONAL
+# --------------------------------------------------
+# Verified on this lab, 2026-08-26, kernel 7.1.8, iproute2-6.15.0: without it,
+# a VRF-table lookup that finds nothing FALLS THROUGH to the main table and the
+# packet is delivered anyway. End.DT6 then looks like it is working while doing
+# no VRF isolation at all — with table 100 emptied, ping still succeeded 3/3.
+# With the guard installed and the server route removed, ping correctly fails
+# 0/3, and with the server route present it succeeds 3/3. The guard is what
+# makes the VRF table authoritative, and therefore what makes P03 mean anything.
+# This kernel does not install it automatically when the VRF device is created.
+sysctl -w net.vrf.strict_mode=1 >/dev/null
+
+ip link del vrf10 2>/dev/null || true
+ip link add vrf10 type vrf table 100
+ip link set vrf10 up
+
+ip -6 route add table 100 unreachable default metric 4278198272 2>/dev/null || true
+ip -6 route replace table 100 fc00:1000:1213::/64 via fc00:1000:c210::2 dev eth2
+
+ip -6 route del fcbb:3000:10:200:: 2>/dev/null || true
+ip -6 route add fcbb:3000:10:200:: encap seg6local action End.DT6 vrftable 100 dev vrf10
+
+echo "[edge4] uDT6 installed: fcbb:3000:10:200:: -> VRF table 100"
+
 # ── Site B → Site A (client hosts fc00:1000:1101::/64) ──────────────────────
 
 # [Policy 1]  server → Site A clients

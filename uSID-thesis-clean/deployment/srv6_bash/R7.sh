@@ -58,15 +58,15 @@ echo "[R7] Verify: ip -6 route show fcbb:2000:7::/48"
 # NEXT-HOP ADDRESSES ARE UNVERIFIED. Find the real link-local or global address
 # of the neighbour on that interface before enabling:
 #     ip -6 neigh show dev ethN
-#     vtysh -c "show ipv6 route" | grep <neighbour locator>
+#     vtysh -c "show ipv6 route" | grep fc00:1000:0000::1
 #
 # fcbb:2000:7:5:: → cross-connect out eth5 toward R8  (P2 / P4-primary leg)
 #ip -6 route del fcbb:2000:7:5:: 2>/dev/null || true
-#ip -6 route add fcbb:2000:7:5:: encap seg6local action End.X nh6 fc00:1000:0809::2 dev eth5
+ip -6 route add fcbb:2000:7:5:: encap seg6local action End.X nh6 fc00:1000:0809::2 dev eth5
 #
 # fcbb:2000:7:4:: → cross-connect out eth4 toward R6  (P1 leg)
 #ip -6 route del fcbb:2000:7:4:: 2>/dev/null || true
-#ip -6 route add fcbb:2000:7:4:: encap seg6local action End.X nh6 <R6-address-on-R7-eth4> dev eth4
+ip -6 route add fcbb:2000:7:4:: encap seg6local action End.X nh6 fc00:1000:0607::1 dev eth4
 #
 # R7 is the busiest node in the policy set. P1 leaves via eth4 (R6) and P2 /
 # P4-primary leave via eth5 (R8). Two separate adjacency SIDs are therefore

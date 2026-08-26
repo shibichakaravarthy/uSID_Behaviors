@@ -5,6 +5,42 @@
 ip -6 route del fcbb:2000:10:100:: 2>/dev/null || true
 ip -6 route add fcbb:2000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2
 
+# ── Local End.DT6 SID — VRF-aware egress (thesis policy P03) ─────────────────
+#
+# fcbb:2000:10:200:: → decapsulate and look the INNER destination up in VRF
+# table 100, instead of cross-connecting to a fixed nexthop the way End.DX6
+# does. That difference is the whole point of P03: End.DX6 ignores the inner
+# destination when it forwards, End.DT6 forwards *by* it. Three servers sit
+# behind ce2 (webserver ::10, backup-server ::20, cloudserver ::30), so a table
+# lookup can separate them and a cross-connect cannot.
+#
+# This is the Classic (RFC 8986) encoding of exactly the same logical
+# instruction the uSID lab installs as uDT6 at fcbb:3000:10:200::. Function
+# 0200 is the End.DT6 allocation in catalogue/sid_allocation.yaml. Both labs
+# must install it, or the paired Classic/uSID comparison of Experiment 3 would
+# be comparing a program that exists in one lab and not the other.
+#
+# WHY THE `unreachable default` LINE IS NOT OPTIONAL
+# --------------------------------------------------
+# Verified on this lab, 2026-08-26, kernel 7.1.8, iproute2-6.15.0: without it,
+# a VRF-table lookup that finds nothing FALLS THROUGH to the main table and the
+# packet is delivered anyway. End.DT6 then looks like it is working while doing
+# no VRF isolation at all. The guard is what makes the VRF table authoritative.
+# This kernel does not install it automatically when the VRF device is created.
+sysctl -w net.vrf.strict_mode=1 >/dev/null
+
+ip link del vrf10 2>/dev/null || true
+ip link add vrf10 type vrf table 100
+ip link set vrf10 up
+
+ip -6 route add table 100 unreachable default metric 4278198272 2>/dev/null || true
+ip -6 route replace table 100 fc00:1000:1213::/64 via fc00:1000:c210::2 dev eth2
+
+ip -6 route del fcbb:2000:10:200:: 2>/dev/null || true
+ip -6 route add fcbb:2000:10:200:: encap seg6local action End.DT6 vrftable 100 dev vrf10
+
+echo "[edge4] End.DT6 installed: fcbb:2000:10:200:: -> VRF table 100"
+
 # ── Site B → Site A (client hosts fc00:1000:1101::/64) ──────────────────────
 
 # [BASIC]  server → Site A clients
@@ -59,7 +95,7 @@ ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:2000:8::,fcb
 #   N=2  80 B   N=3  96 B   N=4 112 B   N=5 128 B   N=8 176 B
 #
 # ── SID allocation ───────────────────────────────────────────────────────────
-#   Node SIDs (End) : fcbb:2000:<id>::
+#   Node SIDs (End) : fcbb:2000:fc00:1000:0000::1::
 #     R1 :1  R2 :2  R3 :3  R4 :4  R5 :5  R6 :6  R7 :7  R8 :8  R9 :9
 #     ids1 :82   fw1 :77
 #   End.DX6         : fcbb:2000:11:100::  at edge1 (toward ce1)

@@ -23,8 +23,10 @@
 set -e
 
 # ── Wait for IS-IS convergence ────────────────────────────────────────────────
-# The nftables uSID shift rewrites dst to fcbb:3000:10::/48; if IS-IS hasn't
-# announced that route yet the rewritten packet is dropped immediately.
+# The End.uN behaviour installed below rewrites the destination address to the
+# next uSID in the carrier — fcbb:3000:10::/48 on the primary path. If IS-IS has
+# not announced that route yet, the packet is dropped immediately after the
+# shift, so the local SID is not installed until the route is present.
 _wait_isis() {
     local route="fcbb:3000:10::/48"
     local elapsed=0
@@ -43,16 +45,12 @@ _wait_isis
 
 # ── Layer 1: SRv6 End.uN ─────────────────────────────────────────────────────
 # FRR 10.6.0 does NOT auto-install kernel seg6local routes.
-# iproute2 >= 5.19 supports 'End flavors next-csid'; Ubuntu 22.04 ships 5.15.0
-# which does not — fall back to nftables destination rewrite in that case.
+# iproute2 >= 5.19 is required for the kernel NEXT-CSID endpoint. A destination
+# rewrite is not equivalent evidence and is therefore not a valid fallback.
 ip -6 route del fcbb:3000:77::/48 2>/dev/null || true
-if ip -6 route add fcbb:3000:77::/48 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 2>/dev/null; then
-    echo "[fw1] End.uN installed via seg6local (iproute2 next-csid)"
-else
-    echo "[fw1] seg6local next-csid unsupported; loading nftables uSID shift"
-    nft -f /deployment/nftables/fw1_usid.nft
-    echo "[fw1] nftables uSID shift loaded from fw1_usid.nft ($(nft list chain ip6 usid_shift prerouting 2>/dev/null | grep -c 'daddr set') shift rules)"
-fi
+ip -6 route add fcbb:3000:77::/48 encap seg6local action End \
+    flavors next-csid lblen 32 nflen 16 dev eth0
+echo "[fw1] End.uN installed via kernel seg6local (iproute2 next-csid)"
 
 # ── Enable IPv6 forwarding (required for transit node) ───────────────────────
 sysctl -w net.ipv6.conf.all.forwarding=1 >/dev/null
@@ -65,7 +63,7 @@ sysctl -w net.ipv6.conf.default.seg6_enabled=1 >/dev/null
 # transit traffic is forwarded untouched. The SID→service binding lives in
 # deployment/nftables/sfc/registry.conf; sfc_gen.sh emits the classify+dispatch
 # engine plus the service chain into its own table (ip6 srv6_sfc), separate from
-# the usid_shift forwarding core above.
+# the kernel seg6local NEXT-CSID forwarding route.
 #
 # Superseded: fw1_policy.nft (the old "inspect every forwarded packet" model).
 # Delete any stale srv6_fw table so its policy-drop forward chain cannot
@@ -96,7 +94,7 @@ if command -v dmesg >/dev/null 2>&1; then
 fi
 
 echo "[fw1] Deployment complete."
-echo "[fw1] SRv6 End.uN (forwarding core): fcbb:3000:77::/48  (table ip6 usid_shift)"
+echo "[fw1] SRv6 End.uN forwarding core: kernel seg6local route fcbb:3000:77::/48"
 echo "[fw1] SRv6 firewall service SID  : fcbb:3000:77::/48  (table ip6 srv6_sfc / svc_fw)"
 echo "[fw1] Logs    : /var/log/nftables/dropped.log"
 echo "[fw1] Counters: nft list table ip6 srv6_sfc"
