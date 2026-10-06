@@ -29,9 +29,16 @@ representations:
     node_len: 16
     function_len: 16
     encoding: NEXT-CSID
-    # This is a substrate assumption, not part of Eq. 4.6. Linux is currently
-    # configured with `encap seg6 mode encap`; reduced-SRH behaviour is not used.
-    headend_encapsulation: linux-seg6-mode-encap
+    # This is a substrate assumption, not part of Eq. 4.6. VERIFIED against the
+    # deployment manifests of every admitted run, 2026-08-29: the uSID headend
+    # is installed with `encap seg6 mode encap.red`, NOT plain `mode encap`.
+    # (An earlier revision of this comment asserted the opposite.) Reduced
+    # encapsulation omits the first segment from the SRH, so a single-carrier
+    # uSID program carries no SRH at all - which is what P03-uSID shows on the
+    # wire. Classic is installed with `mode encap`; the two representations
+    # therefore differ in encapsulation mode as well as in SID encoding, and
+    # that confound is stated in the EXP1 interpretation's Limitations.
+    headend_encapsulation: linux-seg6-mode-encap-red
 
 # Node identifiers, from the locator each node is configured with.
 nodes:
@@ -68,10 +75,16 @@ behaviour_aliases:
     End: "0000"
     End.X: "0005"
     End.DX6: "0100"
-    # The same logical instruction in NEXT-CSID form, installed by
-    # deployment/usid/edge4.sh as fcbb:3000:10:200:: (uDT6). It carries no
-    # `flavors next-csid`: uDT6 terminates the carrier, so there is no next
-    # micro-SID to shift to.
+    # The terminal local SID is the unflavoured RFC 8986 End.DT6 action. RFC
+    # 9800 §4.1 defines the NEXT-CSID flavor for End, End.X, End.T,
+    # End.B6.Encaps(.Red) and End.BM only; the decapsulation behaviours appear
+    # in RFC 9800 solely under REPLACE-CSID (§4.2.7). The affirmative basis is
+    # RFC 9800 §4.1 paragraph 2: the last CSID of a NEXT-CSID sequence "is not
+    # required to have the NEXT-CSID flavor ... It can be bound to any SRv6
+    # endpoint behavior, including [RFC8986] behaviors ... as long as the
+    # updated Destination Address resulting from the processing of the previous
+    # CSID in the sequence is a valid form for that last SID". Observed here:
+    # the packet reaches edge4 as fcbb:3000:10:200:: with no SRH.
     End.DT6: "0200"
 # Stage 3 (expect.py) needs the catalogue entry name that carries the
 # transition.rules map for a declared instruction under each representation -
@@ -89,8 +102,11 @@ catalogue_entry:
   usid:
     End: uN
     End.X: uA
-    End.DX6: uDX6
-    End.DT6: uDT6
+    # RFC 9800 has no NEXT-CSID flavour for either decapsulation behaviour.
+    # They remain RFC 8986 terminal behaviours in a program otherwise encoded
+    # with NEXT-CSID; do not relabel them as uDX6/uDT6.
+    End.DX6: End.DX6
+    End.DT6: End.DT6
 functions:
   End.DX6: "0100"
   End.DT6: "0200"

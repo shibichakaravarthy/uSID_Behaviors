@@ -1,0 +1,29 @@
+{
+  "schema": "campaign-declaration-v1",
+  "campaign_id": "EXP1_FINAL_20260829",
+  "experiment": "E1",
+  "declared_at": "2026-08-29T13:26:33.816019+00:00",
+  "epoch": "2026-08-29T12:00:00Z",
+  "design": {
+    "policies": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "representations": [
+      "classic",
+      "usid"
+    ],
+    "repetitions": 10,
+    "declared_slots": 60,
+    "probes_per_run": 100
+  },
+  "membership_rule": "a run directory under results/P0N belongs to this campaign iff its frozen run.yaml declares experiment == 'E1' AND status == 'complete' AND started >= epoch",
+  "slot_rule": "slots are assigned within a (policy, representation) condition in ascending order of the run's frozen start time. The run.yaml 'repetition' field is NOT the slot index: it counts repetitions within one invocation of run_experiment.py and restarts at 1 on the next invocation, so it repeats across a condition assembled from more than one invocation",
+  "acquisition_shape": "this campaign was acquired as one run per condition followed by a nine-repetition top-up per condition (1 + 9 = 10), and the policies were acquired in sequence P01 -> P02 -> P03",
+  "limitations": [
+    "campaign_id was declared after acquisition began, not before transmission: the pipeline carries no campaign field. Membership rests on each run's frozen started timestamp, corroborated by the generation_start of its own immutable pre-transmission traffic manifest",
+    "the run.yaml repetition field is invocation-local and does not identify a design slot; slot identity is assigned by frozen start order within the condition",
+    "policies were acquired sequentially (P01 -> P02 -> P03), so run order is confounded with policy"
+  ]
+}

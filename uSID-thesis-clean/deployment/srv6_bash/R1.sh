@@ -28,8 +28,7 @@
 # lookup after the DA is rewritten, so this device is not the actual egress
 # port — it only anchors the route. It is set to eth1, a real data link,
 # rather than eth0 which is the Containerlab management interface.
-ip -6 route del fcbb:2000:1::/48 2>/dev/null || true
-ip -6 route add fcbb:2000:1::/48 encap seg6local action End dev eth1
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 
 echo "[R1] End installed (classic SRv6): fcbb:2000:1::/48"
 echo "[R1] Verify: ip -6 route show fcbb:2000:1::/48"
@@ -62,4 +61,3 @@ echo "[R1] Verify: ip -6 route show fcbb:2000:1::/48"
 #
 # fcbb:2000:1:4:: → cross-connect out eth4 toward R7
 #ip -6 route del fcbb:2000:1:4:: 2>/dev/null || true
-ip -6 route add fcbb:2000:1:4:: encap seg6local action End.X nh6 fc00:1000:208::2 dev eth4

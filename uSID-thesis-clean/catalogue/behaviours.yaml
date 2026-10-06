@@ -566,6 +566,14 @@ catalogue:
       pushed IPv6 Destination Address.
     forwards_carrier: true
     binds_interface: true
+    # RFC 8986 section 5.2: the first SID is carried only in the outer DA.
+    # SRH presence and its residual segment list are derived from the program
+    # in expect.py; a single segment without flags/tag/TLV needs no SRH here.
+    # Source: https://www.rfc-editor.org/rfc/rfc8986.html#section-5.2
+    transition:
+      terminates: false
+      forwarding_basis: sends the first instruction towards the SRv6 domain using reduced encapsulation
+      rules: {srh_present: UNCONSTRAINED, packet_length: GROWS, ipv6_destination: UNCONSTRAINED, segments_left: UNCONSTRAINED, segment_list: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
     compression: none
     list_position: headend
     last_segment_must_be_last: false

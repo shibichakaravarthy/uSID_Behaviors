@@ -1,0 +1,18 @@
+{
+  "tool": "srv6obs.extract --help",
+  "argv": [
+    "-m",
+    "srv6obs.extract",
+    "--help"
+  ],
+  "status": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_seconds": 0.521,
+  "expected": "zero",
+  "reported_error_text": false,
+  "stdout_bytes": 1758,
+  "stderr_bytes": 0,
+  "stdout_tail": "es.jsonl`). Every\nframe in every capture gets a record \u2014 not just the ones that look interesting\n\u2014 so the dataset preserves the capture's own evidence provenance rather than a\ncurated subset of it. Each record is built twice, independently: once via\nscapy's packet dissection, once via a byte-level struct parser written in this\nmodule that does not call into scapy's dissectors at all. Where the two\ndisagree on a field, both values are kept and the field is marked unreliable \u2014\nnever silently resolved to one reader's answer.\n`derived/extraction_check.json` aggregates that agreement across the whole\nrun. This module does NOT: - infer which node executed a behaviour (step 11,\n`events.py`); - reconstruct an execution event, or decide what a change means;\n- open anything under `expected/` \u2014 nothing here compares a value to a\nprediction, only to the same packet's bytes read a second way. The one piece\nof interpretation performed is mechanical: splitting a uSID/NEXT-CSID address\ninto its 16-bit micro-SID groups, using the locator geometry\n`catalogue/sid_allocation.yaml` declares (established knowledge, read the same\nway every other stage reads the catalogue). It records the raw groups and\nwhere the trailing zero group begins; it makes no claim about which group is\n\"active\" or what behaviour it names \u2014 that is reconstruction, not extraction.\n\npositional arguments:\n  run_dir     a run directory produced by srv6obs.run (stages 1-6)\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "stderr_tail": ""
+}

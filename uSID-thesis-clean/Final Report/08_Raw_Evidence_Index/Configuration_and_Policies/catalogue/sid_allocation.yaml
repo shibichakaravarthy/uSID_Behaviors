@@ -1,0 +1,148 @@
+# How the laboratory allocates the fields of a SID, for both representations.
+#
+# This is the only place that knows a node's identifier or a behaviour's local
+# function number, and it is what makes rep() and dec() a pair: an encoder that
+# invented identifiers would produce segment lists nothing could decode back to
+# the logical program, and the equivalence check the comparison rests on would
+# be checking the encoder against itself.
+#
+# Every identifier is written as it appears in the laboratory's own
+# configuration - a hexadecimal field value, not a decimal number. "0010" is
+# edge4, the sixteenth value, exactly as deployment/usid/edge1.sh writes it in
+# fcbb:3000:7:6:10:100::.
+schema: sid-allocation-v1
+
+representations:
+
+  classic:
+    # RFC 8986. Each instruction is one full 128-bit SID and the SRH carries
+    # every one of them.
+    locator_block: fcbb:2000::/32
+    node_len: 16
+    function_len: 16
+    encoding: uncompressed
+
+  usid:
+    # RFC 9800 NEXT-CSID. The RFC REQUIRES support for LBL=32, LNFL=16 and
+    # PERMITS other widths; this laboratory uses two, so there is no single
+    # "the" geometry here and node_len/function_len below are per-slot widths,
+    # not the CSID width:
+    #
+    #   End / uN   function 0000 -> node identifier only  -> ONE 16-bit slot
+    #              installed `lblen 32 nflen 16`, a /48 local SID, AL=80, K=6
+    #   End.X / uA non-zero function -> node + function   -> TWO 16-bit slots
+    #              installed `lblen 32 nflen 32`, a /64 local SID, AL=64, K=3
+    #
+    # P01 is uniformly nflen 32, P02 uniformly nflen 16, and P03 MIXES both
+    # inside one carrier (R6 shifts 16 bits, R7 shifts 32). VERIFIED against the
+    # frozen node state and the observed DA progression of every admitted run:
+    # the observed shift width equals the installed nflen at 10/10 nodes.
+    # expect.py derives this width from the allocation below with the same rule
+    # control.py installs the SID with; it is never hard-coded.
+    locator_block: fcbb:3000::/32
+    node_len: 16
+    function_len: 16
+    encoding: NEXT-CSID
+    # This is a substrate assumption, not part of Eq. 4.6. VERIFIED against the
+    # deployment manifests of every admitted run, 2026-08-29: the uSID headend
+    # is installed with `encap seg6 mode encap.red`, NOT plain `mode encap`.
+    # (An earlier revision of this comment asserted the opposite.) Reduced
+    # encapsulation omits the first segment from the SRH, so a single-carrier
+    # uSID program carries no SRH at all - which is what P03-uSID shows on the
+    # wire. Classic is installed with `mode encap`; the two representations
+    # therefore differ in encapsulation mode as well as in SID encoding, and
+    # that confound is stated in the EXP1 interpretation's Limitations.
+    headend_encapsulation: linux-seg6-mode-encap-red
+
+# Node identifiers, from the locator each node is configured with.
+nodes:
+  R1: "0001"
+  R2: "0002"
+  R3: "0003"
+  R4: "0004"
+  R5: "0005"
+  R6: "0006"
+  R7: "0007"
+  R8: "0008"
+  R9: "0009"
+  edge4: "0010"
+  edge1: "0011"
+  firewall: "0077"
+  ids1: "0082"
+
+# Local functions. A behaviour that needs no function of its own - a transit
+# End, and its NEXT-CSID form uN - runs at function 0000, which is the node
+# identifier alone and costs no extra uSID slot.
+default_behaviour: End
+# The logical program names behaviour semantics. This data maps those semantics
+# to the representation-specific local SID form without putting per-behaviour
+# logic in the encoder.
+behaviour_aliases:
+  classic:
+    End: "0000"
+    End.X: "0005"
+    End.DX6: "0100"
+    # VRF-aware egress, installed by deployment/srv6_bash/edge4.sh as
+    # fcbb:2000:10:200:: (End.DT6 vrftable 100). Thesis policy P03.
+    End.DT6: "0200"
+  usid:
+    End: "0000"
+    End.X: "0005"
+    End.DX6: "0100"
+    # The terminal local SID is the unflavoured RFC 8986 End.DT6 action. RFC
+    # 9800 §4.1 defines the NEXT-CSID flavor for End, End.X, End.T,
+    # End.B6.Encaps(.Red) and End.BM only; the decapsulation behaviours appear
+    # in RFC 9800 solely under REPLACE-CSID (§4.2.7). The affirmative basis is
+    # RFC 9800 §4.1 paragraph 2: the last CSID of a NEXT-CSID sequence "is not
+    # required to have the NEXT-CSID flavor ... It can be bound to any SRv6
+    # endpoint behavior, including [RFC8986] behaviors ... as long as the
+    # updated Destination Address resulting from the processing of the previous
+    # CSID in the sequence is a valid form for that last SID". Observed here:
+    # the packet reaches edge4 as fcbb:3000:10:200:: with no SRH.
+    End.DT6: "0200"
+# Stage 3 (expect.py) needs the catalogue entry name that carries the
+# transition.rules map for a declared instruction under each representation -
+# the NEXT-CSID form is a different catalogue entry (`End` -> `uN`), not the
+# same entry re-encoded. Covers the exercised set B plus End.T/H.Encaps
+# (ARCHITECTURE.md §1); an instruction naming any other logical behaviour is
+# rejected by stage 3, not defaulted.
+catalogue_entry:
+  classic:
+    End: End
+    End.X: End.X
+    End.T: End.T
+    End.DX6: End.DX6
+    End.DT6: End.DT6
+  usid:
+    End: uN
+    End.X: uA
+    # RFC 9800 has no NEXT-CSID flavour for either decapsulation behaviour.
+    # They remain RFC 8986 terminal behaviours in a program otherwise encoded
+    # with NEXT-CSID; do not relabel them as uDX6/uDT6.
+    End.DX6: End.DX6
+    End.DT6: End.DT6
+functions:
+  End.DX6: "0100"
+  End.DT6: "0200"
+  uDX6: "0100"
+  uDT6: "0200"
+
+# How each catalogue behaviour appears in this laboratory's data plane, so that
+# the "local SID and behaviour association" evidence of Table 4.2 can be checked
+# against the expected behaviour rather than merely recorded. Data, not code:
+# adding a behaviour means adding an entry here, never a branch in a module.
+#
+# `action` is the Linux seg6local action string; `flavor` is the substring that
+# must also appear on the route for the compressed forms; `encap` names an
+# `encap seg6` headend policy, which is not a local SID at all.
+kernel_local_sid:
+  H.Encaps: {encap: "encap seg6 mode encap"}
+  End:      {action: "End"}
+  End.X:    {action: "End.X"}
+  End.T:    {action: "End.T"}
+  End.DX6:  {action: "End.DX6"}
+  End.DT6:  {action: "End.DT6"}
+  uN:       {action: "End",    flavor: "next-csid"}
+  uA:       {action: "End.X",  flavor: "next-csid"}
+  uDX6:     {action: "End.DX6"}
+  uDT6:     {action: "End.DT6"}

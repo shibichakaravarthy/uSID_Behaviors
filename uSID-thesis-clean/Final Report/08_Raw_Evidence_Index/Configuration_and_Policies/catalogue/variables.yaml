@@ -1,0 +1,196 @@
+schema: variables-v1
+description: Formal catalogue of all packet-state research variables extracted and used in SRv6 methodology experiments.
+
+variables:
+  # IPv6 State
+  - name: ipv6.source
+    category: ipv6_state
+    description: "The IPv6 Source Address field."
+    source: "IPv6 Header"
+    unit: "address"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: ipv6.destination
+    category: ipv6_state
+    description: "The IPv6 Destination Address field."
+    source: "IPv6 Header"
+    unit: "address"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: ipv6.hop_limit
+    category: ipv6_state
+    description: "The IPv6 Hop Limit field."
+    source: "IPv6 Header"
+    unit: "hops"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: true
+
+  - name: ipv6.traffic_class
+    category: ipv6_state
+    description: "The IPv6 Traffic Class field."
+    source: "IPv6 Header"
+    unit: "class"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: ipv6.flow_label
+    category: ipv6_state
+    description: "The IPv6 Flow Label field."
+    source: "IPv6 Header"
+    unit: "label"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: ipv6.next_header
+    category: ipv6_state
+    description: "The IPv6 Next Header field."
+    source: "IPv6 Header"
+    unit: "protocol"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: ipv6.payload_length
+    category: ipv6_state
+    description: "The IPv6 Payload Length field."
+    source: "IPv6 Header"
+    unit: "bytes"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from outermost SRv6-bearing IPv6 header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: true
+
+  # SRH State
+  - name: srh.present
+    category: srh_state
+    description: "Boolean indicating whether an SRH is present."
+    source: "Extension Headers"
+    unit: "boolean"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Presence check for Routing Header type 4."
+    missing_value_semantics: "false"
+    numeric_delta_meaningful: false
+
+  - name: srh.size_bytes
+    category: srh_state
+    description: "The size of the SRH in bytes."
+    source: "SRH"
+    unit: "bytes"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Parsed from Hdr Ext Len field."
+    missing_value_semantics: "0"
+    numeric_delta_meaningful: true
+
+  - name: srh.routing_type
+    category: srh_state
+    description: "The Routing Type field (4 for SRH)."
+    source: "SRH"
+    unit: "type"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from Routing Header."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: srh.segments_left
+    category: srh_state
+    description: "The Segments Left field in the SRH."
+    source: "SRH"
+    unit: "segments"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from SRH."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: true
+
+  - name: srh.last_entry
+    category: srh_state
+    description: "The Last Entry field in the SRH."
+    source: "SRH"
+    unit: "index"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Direct read from SRH."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: true
+
+  - name: srh.segment_list
+    category: srh_state
+    description: "The full Segment List contained in the SRH."
+    source: "SRH"
+    unit: "list"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Parsed from SRH segment list array."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: srh.tlvs
+    category: srh_state
+    description: "Any TLVs present in the SRH."
+    source: "SRH"
+    unit: "list"
+    applicable_representation: ["classic", "usid"]
+    extraction_method: "Parsed from SRH TLV section."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  # uSID State
+  - name: usid.carrier
+    category: usid_state
+    description: "The full raw uSID carrier (usually Destination Address)."
+    source: "IPv6 Header (Destination)"
+    unit: "address"
+    applicable_representation: ["usid"]
+    extraction_method: "Evaluated from Destination Address."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: usid.block
+    category: usid_state
+    description: "The locator block of the uSID carrier."
+    source: "uSID carrier"
+    unit: "prefix"
+    applicable_representation: ["usid"]
+    extraction_method: "Extracted using allocation schema."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: usid.active_microsid
+    category: usid_state
+    description: "The currently active micro-SID."
+    source: "uSID carrier"
+    unit: "microsid"
+    applicable_representation: ["usid"]
+    extraction_method: "Extracted from current uSID position."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: false
+
+  - name: usid.remaining_microsids
+    category: usid_state
+    description: "The count of remaining micro-SIDs in the carrier."
+    source: "uSID carrier"
+    unit: "count"
+    applicable_representation: ["usid"]
+    extraction_method: "Count of non-zero active groups."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: true
+
+  - name: usid.position
+    category: usid_state
+    description: "The position index of the active micro-SID within the carrier."
+    source: "uSID carrier"
+    unit: "index"
+    applicable_representation: ["usid"]
+    extraction_method: "Derived from shift distance."
+    missing_value_semantics: "null"
+    numeric_delta_meaningful: true

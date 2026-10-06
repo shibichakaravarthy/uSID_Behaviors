@@ -1,0 +1,97 @@
+    # ═══════════════════════════════════════════════════════════════════════════
+    # service: fw — SRv6-aware stateful firewall            (registry class=filter)
+    # ═══════════════════════════════════════════════════════════════════════════
+    # SERVICE INTERFACE CONTRACT
+    #   • This chain is entered ONLY when the firewall uSID was the packet's active
+    #     segment (the classifier set  meta mark 0x77  from the pre-shift DA).
+    #     It therefore NEVER sees plain-transit traffic — no per-packet SID logic
+    #     lives here; that is the engine's job (sfc_gen.sh / classify+dispatch).
+    #   • By this point the End.uN forwarding core (table usid_shift) has already
+    #     shifted the outer DA to the next segment. The header layout is unchanged,
+    #     so inner-packet fields sit at fixed offsets from the outer IPv6 base —
+    #     but those offsets depend on HOW MANY SRH SEGMENTS (uSID carriers) the
+    #     program uses, because the SRH sits between the outer and inner headers:
+    #
+    #       carriers  SRH Hdr Ext Len  SRH size  inner nexthdr   inner L4 dport
+    #       (segs)     @nh,328,8       (bytes)   (bits from nh)  (bits from nh)
+    #          1            2             24          560             848
+    #          2            4             40          688             976
+    #          3            6             56          816            1104
+    #
+    #     (offset = 40B outer IPv6 + SRH + 6B into inner IPv6 for nexthdr;
+    #      + 40B inner IPv6 + 2B into L4 for dport.)
+    #
+    #     A single hardcoded offset set is therefore WRONG the moment a policy
+    #     needs a second carrier: the inner-header matches all miss, and the
+    #     default-deny below silently eats the flow. That is exactly what killed
+    #     the 2-carrier C5 rung of Policy 5. svc_fw now dispatches on the SRH
+    #     Hdr Ext Len field first and only then reads the inner headers.
+    #   • MUST end by emitting a verdict (accept / drop / reject). It MUST NOT touch
+    #     the SRH or DA — forwarding behaviour is owned entirely by the core.
+    #
+    # To swap the engine for seg6local End.BPF later, this file does not change:
+    # the BPF dispatcher would tail-call an equivalent verdict, same contract.
+    # ───────────────────────────────────────────────────────────────────────────
+    counter c_fw_http    { comment "allowed inner TCP/80" }
+    counter c_fw_https   { comment "allowed inner TCP/443" }
+    counter c_fw_icmpv6  { comment "allowed inner ICMPv6" }
+    counter c_fw_telnet  { comment "blocked inner TCP/23" }
+    counter c_fw_ssh     { comment "blocked inner TCP/22" }
+    counter c_fw_drop    { comment "dropped by default-deny" }
+
+    # ── Per-geometry inner-packet policy ────────────────────────────────────────
+    # One chain per SRH segment count. The policy is identical in all of them;
+    # only the payload offsets differ (see the table in the header comment).
+    # A chain that falls through without a verdict RETURNS to svc_fw, where the
+    # default-deny rule catches it — so an unrecognised inner protocol is still
+    # denied, exactly as before.
+
+    # 1 carrier — SRH 24B: inner nexthdr @nh,560,8   inner dport @nh,848,16
+    chain svc_fw_c1 {
+        ip6 nexthdr 43 @nh,560,8 == 6  @nh,848,16 == 23  counter name c_fw_telnet log prefix "[FW-BLOCK-TELNET] " reject with icmpv6 type admin-prohibited
+        ip6 nexthdr 43 @nh,560,8 == 6  @nh,848,16 == 22  counter name c_fw_ssh    log prefix "[FW-BLOCK-SSH] "    reject with icmpv6 type admin-prohibited
+        ip6 nexthdr 43 @nh,560,8 == 6  @nh,848,16 == 80  counter name c_fw_http   accept
+        ip6 nexthdr 43 @nh,560,8 == 6  @nh,848,16 == 443 counter name c_fw_https  accept
+        ip6 nexthdr 43 @nh,560,8 == 6  accept
+        ip6 nexthdr 43 @nh,560,8 == 58 counter name c_fw_icmpv6 accept
+        ip6 nexthdr 43 @nh,560,8 == 17 accept
+    }
+
+    # 2 carriers — SRH 40B: inner nexthdr @nh,688,8   inner dport @nh,976,16
+    chain svc_fw_c2 {
+        ip6 nexthdr 43 @nh,688,8 == 6  @nh,976,16 == 23  counter name c_fw_telnet log prefix "[FW-BLOCK-TELNET] " reject with icmpv6 type admin-prohibited
+        ip6 nexthdr 43 @nh,688,8 == 6  @nh,976,16 == 22  counter name c_fw_ssh    log prefix "[FW-BLOCK-SSH] "    reject with icmpv6 type admin-prohibited
+        ip6 nexthdr 43 @nh,688,8 == 6  @nh,976,16 == 80  counter name c_fw_http   accept
+        ip6 nexthdr 43 @nh,688,8 == 6  @nh,976,16 == 443 counter name c_fw_https  accept
+        ip6 nexthdr 43 @nh,688,8 == 6  accept
+        ip6 nexthdr 43 @nh,688,8 == 58 counter name c_fw_icmpv6 accept
+        ip6 nexthdr 43 @nh,688,8 == 17 accept
+    }
+
+    # 3 carriers — SRH 56B: inner nexthdr @nh,816,8   inner dport @nh,1104,16
+    chain svc_fw_c3 {
+        ip6 nexthdr 43 @nh,816,8 == 6  @nh,1104,16 == 23  counter name c_fw_telnet log prefix "[FW-BLOCK-TELNET] " reject with icmpv6 type admin-prohibited
+        ip6 nexthdr 43 @nh,816,8 == 6  @nh,1104,16 == 22  counter name c_fw_ssh    log prefix "[FW-BLOCK-SSH] "    reject with icmpv6 type admin-prohibited
+        ip6 nexthdr 43 @nh,816,8 == 6  @nh,1104,16 == 80  counter name c_fw_http   accept
+        ip6 nexthdr 43 @nh,816,8 == 6  @nh,1104,16 == 443 counter name c_fw_https  accept
+        ip6 nexthdr 43 @nh,816,8 == 6  accept
+        ip6 nexthdr 43 @nh,816,8 == 58 counter name c_fw_icmpv6 accept
+        ip6 nexthdr 43 @nh,816,8 == 17 accept
+    }
+
+    chain svc_fw {
+        # Stateful fast-path
+        ct state established,related accept
+        ct state invalid log prefix "[FW-INVALID] " drop
+
+        # Inner-packet policy, selected by SRH geometry (Hdr Ext Len @nh,328,8)
+        ip6 nexthdr 43 @nh,328,8 == 2 jump svc_fw_c1
+        ip6 nexthdr 43 @nh,328,8 == 4 jump svc_fw_c2
+        ip6 nexthdr 43 @nh,328,8 == 6 jump svc_fw_c3
+
+        # Default-deny — but only for SRv6 data traffic that requested the firewall
+        ip6 nexthdr 43 counter name c_fw_drop log prefix "[FW-POLICY-DROP] " drop
+
+        # Non-SRv6 (ND / IS-IS / link-local control) — never dropped by the service
+        accept
+    }

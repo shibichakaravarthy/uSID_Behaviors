@@ -1,0 +1,33 @@
+{
+  "schema": "exp4-fault-definition-v1",
+  "fault_id": "F1-P01-usid-R7-eth4",
+  "policy_id": "P01",
+  "representation": "usid",
+  "instruction": "I2:End.X@R7",
+  "instruction_order": 2,
+  "instruction_node": "R7",
+  "behaviour": "End.X",
+  "local_sid": "fcbb:3000:0007:0005::",
+  "local_sid_prefix": "fcbb:3000:0007:0005::/64",
+  "local_sid_next_hop": "fc00:1000:807::2",
+  "node": "R7",
+  "interface": "eth4",
+  "peer_node": "R6",
+  "peer_interface": "eth3",
+  "link": "R7:eth4 <-> R6:eth3",
+  "upstream_node": "R4",
+  "downstream_node": "R6",
+  "normal_role": "during baseline execution instruction I2 (End.X) at R7 cross-connects the packet out eth4 to fc00:1000:807::2 on R6, skipping the FIB lookup. The link is therefore the adjacency this one instruction is programmed to use, and no other instruction of P01 names it",
+  "fault_action": "ip link set eth4 down, in R7's network namespace",
+  "restore_action": "ip link set eth4 up, then re-assert the local SID exactly as the deployment manifest records it, because the link-down withdraws it from the kernel FIB and bringing the link up does not put it back",
+  "reason_for_selection": [
+    "the link lies on the derived execution path edge1 -> ids1 -> R4 -> R7 -> R6 -> firewall -> edge4",
+    "it is the adjacency bound to exactly one declared instruction, I2",
+    "the packet state before I2 is observable at R7's ingress from R4, which the capture scope includes",
+    "the packet state after I2 is observable during baseline at both ends of R7:eth4 / R6:eth3",
+    "injection and restoration are single deterministic commands in one namespace",
+    "downstream observation points at R6 and beyond remain captured and operational throughout, so absence of evidence there is separable from absence of observation",
+    "R7 keeps its other adjacencies, so neither the IS-IS control plane nor the management plane of the laboratory is destroyed by the fault"
+  ],
+  "route_command_to_restore": null
+}

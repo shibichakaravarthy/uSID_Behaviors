@@ -1,6 +1,142 @@
 {
   "run_id": "P03-usid-run_038",
   "run_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P03/run_038",
-  "status": "failed",
-  "error": "QualifyError: preflight failed: local_sid_installed:R7, reachable:client1->fc00:1000:1213::10"
+  "fiber_model": {
+    "fiber_model_enabled": true,
+    "fiber_model_version": "903152c2bb29d81e0e940f013dc093ae9095b5b7b4088d864d8ca518071ec6a6",
+    "fiber_model_profile": "canonical-fiber-model",
+    "requested_impairments": 60,
+    "verified_impairments": 60,
+    "application_timestamp": "2026-08-29T13:24:16Z",
+    "verification_timestamp": "2026-08-29T13:24:19Z",
+    "verification_status": "PASS",
+    "random_seed": null,
+    "evidence_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P03/run_038/raw/fiber_model"
+  },
+  "capture_manifest": "raw/pcaps/capture_manifest.json",
+  "status": "complete",
+  "preflight": {
+    "passed": true,
+    "checks": 120
+  },
+  "post_fiber_preflight": {
+    "passed": true,
+    "checks": 120
+  },
+  "captures": 50,
+  "frames": 4484,
+  "correlation": {
+    "unique": 3200,
+    "ambiguous": 0,
+    "duplicate_id": 0,
+    "no_key": 1284
+  },
+  "performance": {
+    "mean_rtt": 30.40308565039595,
+    "sample_stddev": 0.5069696071741674,
+    "ipdv_mean": 0.5243041206738027
+  },
+  "delivery": {
+    "transmitted": 100,
+    "received": 100,
+    "loss_fraction": 0.0,
+    "unanswered_packet_ids": [],
+    "note": "delivery of the probe. Never evidence that a behaviour executed, in either direction"
+  },
+  "events": {
+    "schema": "execution-event-summary-v3",
+    "experiment": "E1",
+    "experiment_declared": true,
+    "events_by_traffic_direction": {
+      "forward": 900,
+      "return": 700
+    },
+    "events_by_evidence_status": {
+      "CONFIRMED": 300,
+      "NOT_APPLICABLE": 1200,
+      "SUPPORTED": 100
+    },
+    "events_by_observed_transition": {
+      "CARRIER_ADVANCE": 200,
+      "DECAPSULATION": 100,
+      "ENCAPSULATION": 100,
+      "PLAIN_FORWARD": 1200
+    },
+    "run_id": "P03-usid-run_038",
+    "policy_id": "P03",
+    "representation": "usid",
+    "packets_correlated": 200,
+    "packets_ambiguous": 0,
+    "frames_without_correlation_key": 1284,
+    "execution_events": 1600,
+    "events_per_node": {
+      "R1": 100,
+      "R2": 100,
+      "R4": 100,
+      "R6": 200,
+      "R7": 200,
+      "R8": 100,
+      "edge1": 200,
+      "edge4": 200,
+      "firewall": 200,
+      "ids1": 200
+    },
+    "pairs_rejected_same_link": 1400,
+    "pairs_rejected_not_bracketed": 0,
+    "events_path": "derived/execution_events.jsonl",
+    "dataset_path": "derived/execution_event_rows.jsonl"
+  },
+  "capture_completeness": {
+    "interfaces_selected": 50,
+    "capture_files_produced": 50,
+    "captures_missing": [],
+    "interfaces_zero_packets": 0,
+    "interfaces_with_probe_observations": 22
+  },
+  "observed_path": [
+    "ce1",
+    "edge1",
+    "ids1",
+    "R4",
+    "R7",
+    "R6",
+    "R7",
+    "R6",
+    "firewall",
+    "edge4",
+    "ce2"
+  ],
+  "observation_findings": {
+    "NO_OBSERVATION_AT_EXPECTED_PATH_NODE": 2,
+    "OBSERVED_PATH_DIFFERS_FROM_DERIVED_PATH": 1,
+    "POSSIBLE_HAIRPIN": 2,
+    "POSSIBLE_LOOP": 2,
+    "UNEXPECTED_NODE_OBSERVATION": 2
+  },
+  "rederived": {
+    "at": "2026-08-30T19:09:16Z",
+    "note": "the derived blocks above were rebuilt from raw/ by srv6obs.rederive; raw evidence and the collection-time record are unchanged",
+    "superseded": {
+      "execution_events": 1600,
+      "correlation": {
+        "unique": 3200,
+        "ambiguous": 0,
+        "duplicate_id": 0,
+        "no_key": 1284
+      },
+      "observed_path": [
+        "ce1",
+        "edge1",
+        "ids1",
+        "R4",
+        "R7",
+        "R6",
+        "R7",
+        "R6",
+        "firewall",
+        "edge4",
+        "ce2"
+      ]
+    }
+  }
 }

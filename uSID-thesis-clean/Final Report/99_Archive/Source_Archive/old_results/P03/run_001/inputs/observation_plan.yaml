@@ -1,0 +1,207 @@
+schema: observation-plan-v1
+policy_id: P03
+representation: classic
+mode: policy_path
+condition: multi
+points:
+- node: edge1
+  interface: eth2
+  role: path_link
+  rationale: the edge1-ids1 link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/edge1_eth2.pcap
+- node: ids1
+  interface: eth2
+  role: path_link
+  rationale: the ids1-R1 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/ids1_eth2.pcap
+- node: R1
+  interface: eth2
+  role: path_link
+  rationale: the R1-R2 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R1_eth2.pcap
+- node: R2
+  interface: eth4
+  role: path_link
+  rationale: the R2-R6 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R2_eth4.pcap
+- node: R6
+  interface: eth3
+  role: path_link
+  rationale: the R6-R7 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R6_eth3.pcap
+- node: R6
+  interface: eth4
+  role: path_link
+  rationale: the R6-firewall link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/R6_eth4.pcap
+- node: R1
+  interface: eth3
+  role: ecmp_alternative
+  rationale: the R1-R3 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R1_eth3.pcap
+- node: R3
+  interface: eth4
+  role: ecmp_alternative
+  rationale: the R3-R6 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R3_eth4.pcap
+- node: R1
+  interface: eth4
+  role: ecmp_alternative
+  rationale: the R1-R7 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R1_eth4.pcap
+- node: ids1
+  interface: eth3
+  role: ecmp_alternative
+  rationale: the ids1-R4 link (equal-cost alternative); with the neighbouring link
+    it brackets the node between them
+  capture_file: raw/pcaps/ids1_eth3.pcap
+- node: R4
+  interface: eth2
+  role: ecmp_alternative
+  rationale: the R4-R2 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R4_eth2.pcap
+- node: R4
+  interface: eth3
+  role: ecmp_alternative
+  rationale: the R4-R3 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R4_eth3.pcap
+- node: R4
+  interface: eth4
+  role: ecmp_alternative
+  rationale: the R4-R7 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R4_eth4.pcap
+- node: R7
+  interface: eth5
+  role: ecmp_alternative
+  rationale: the R7-R8 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R7_eth5.pcap
+- node: R8
+  interface: eth4
+  role: ecmp_alternative
+  rationale: the R8-firewall link (equal-cost alternative); with the neighbouring
+    link it brackets the node between them
+  capture_file: raw/pcaps/R8_eth4.pcap
+- node: edge4
+  interface: eth1
+  role: path_link
+  rationale: the firewall-edge4 link, captured on edge4's own interface so that edge4
+    is bracketed between two of its own interfaces
+  capture_file: raw/pcaps/edge4_eth1.pcap
+- node: edge1
+  interface: eth1
+  role: domain_ingress
+  rationale: the edge1-ce1 link, off the SR path; together with the first/last path
+    link it brackets edge1 itself
+  capture_file: raw/pcaps/edge1_eth1.pcap
+- node: edge4
+  interface: eth2
+  role: domain_egress
+  rationale: the edge4-ce2 link, off the SR path; together with the first/last path
+    link it brackets edge4 itself
+  capture_file: raw/pcaps/edge4_eth2.pcap
+bracketed_nodes:
+- R1
+- R2
+- R3
+- R4
+- R6
+- R7
+- R8
+- edge1
+- edge4
+- firewall
+- ids1
+unbracketed_instruction_nodes: []
+expected_path:
+  waypoints:
+  - edge1
+  - R6
+  - R7
+  - edge4
+  nodes:
+  - edge1
+  - ids1
+  - R1
+  - R2
+  - R6
+  - R7
+  - R6
+  - firewall
+  - edge4
+  hop_count: 8
+  legs:
+  - from: edge1
+    to: R6
+    hops: 4
+    shortest_path_count: 6
+    path:
+    - edge1
+    - ids1
+    - R1
+    - R2
+    - R6
+    equal_cost_alternatives:
+    - - edge1
+      - ids1
+      - R1
+      - R3
+      - R6
+    - - edge1
+      - ids1
+      - R1
+      - R7
+      - R6
+    - - edge1
+      - ids1
+      - R4
+      - R2
+      - R6
+    - - edge1
+      - ids1
+      - R4
+      - R3
+      - R6
+    - - edge1
+      - ids1
+      - R4
+      - R7
+      - R6
+  - from: R6
+    to: R7
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - R6
+    - R7
+    equal_cost_alternatives: []
+  - from: R7
+    to: edge4
+    hops: 3
+    shortest_path_count: 2
+    path:
+    - R7
+    - R6
+    - firewall
+    - edge4
+    equal_cost_alternatives:
+    - - R7
+      - R8
+      - firewall
+      - edge4
+  unique: false
+  derivation: breadth-first shortest path over the declared topology graph in topology/SRv6_lab.yml
+note: One capture per link. Two captures on adjacent links bracket the node between
+  them; two captures on the same link bracket nothing.

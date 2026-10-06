@@ -1,6 +1,6 @@
 {
   "schema": "program-representation-v1",
-  "representation": "classic",
+  "representation": "usid",
   "program": {
     "identifier": "P01",
     "endpoints": {
@@ -23,10 +23,32 @@
       "nexthop": "fc00:1000:c210::2"
     }
   ],
-  "segment_list": [
-    "fcbb:2000:0004:0005:0:0:0:0",
-    "fcbb:2000:0007:0005:0:0:0:0",
-    "fcbb:2000:0006:0005:0:0:0:0",
-    "fcbb:2000:0010:0100:0:0:0:0"
+  "carriers": [
+    {
+      "destination_address": "fcbb:3000:0004:0005:0007:0005:0006:0005",
+      "slots": [
+        {
+          "node": "0004",
+          "behaviour": "0005"
+        },
+        {
+          "node": "0007",
+          "behaviour": "0005"
+        },
+        {
+          "node": "0006",
+          "behaviour": "0005"
+        }
+      ]
+    },
+    {
+      "destination_address": "fcbb:3000:0010:0100::",
+      "slots": [
+        {
+          "node": "0010",
+          "behaviour": "0100"
+        }
+      ]
+    }
   ]
 }

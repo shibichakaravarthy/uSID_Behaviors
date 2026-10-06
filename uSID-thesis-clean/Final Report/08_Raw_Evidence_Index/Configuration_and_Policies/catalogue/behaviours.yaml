@@ -1,0 +1,1762 @@
+# Behaviour catalogue — reference information for SRv6 endpoint and headend
+# behaviours.
+#
+# This file is reference data, not a judgement. Each entry records what the
+# specification says a behaviour is, together with the structural properties
+# Stage 1 needs in order to organise a segment list into an ordered set of
+# observation points, and the encoding-level facts (SID structure, whether the
+# behaviour is a compressed-encoding flavor, where it may sit in a SID list,
+# and its IANA codepoint) needed to read a SID without the RFC to hand.
+#
+# Structural properties used by Stage 1:
+#
+#   forwards_carrier : the behaviour hands the packet on inside the SRv6
+#                      encapsulation. False means it removes the encapsulation
+#                      (a decapsulation/cross-connect behaviour), which is where
+#                      a uSID carrier walk ends.
+#   binds_interface  : the behaviour's output interface (and nh6/nh4, where it
+#                      takes one) is part of the forwarding decision, so a
+#                      declared SID records it. Table- and FIB-driven behaviours
+#                      take a `table`/`dev` argument that is not itself a
+#                      forwarding decision.
+#
+# Field-level transition rules used by Stage 3:
+#
+#   transition.rules : the map T_b of Eq. 4.7 — what each observable field of the
+#                      execution state becomes when this behaviour executes. The
+#                      map is the whole of the behaviour's semantics as far as the
+#                      expected model is concerned; Stage 3 interprets it and has
+#                      no behaviour-specific branch.
+#
+#                      Rules are supplied for the exercised set B of Thesis §4.5 —
+#                      End, End.X, End.DX6, End.DT6 and their NEXT-CSID forms
+#                      uN, uA, uDX6, uDT6 — plus End.T and H.Encaps, which the
+#                      laboratory's headend and table-bound paths need. That is
+#                      10 of the 49 entries. Stage 3 must fail with a clear error
+#                      naming any other behaviour rather than assume a default:
+#                      an entry with no rules map is a behaviour this repository
+#                      models but does not predict.
+#
+#                      Rule vocabulary: UNCHANGED, DECREMENT, INDEXED (take
+#                      Segment List[Segments Left]), CSID_DESTINATION and
+#                      CSID_SEGMENTS_LEFT (the NEXT-CSID carrier shift),
+#                      REMOVED / APPEARS (the field ceases or begins to exist),
+#                      SHRINKS / GROWS, and UNCONSTRAINED (the post-state value
+#                      is not derivable from the pre-state — the field belongs to
+#                      a header this behaviour removed or created, and must be
+#                      established from evidence rather than predicted).
+#
+# Encoding-level fields:
+#
+#   compression      : the compressed-encoding flavor carried by the behaviour.
+#                      One of: none (base RFC 8986 behaviour, no CSID flavor),
+#                      NEXT-CSID, or REPLACE-CSID. NEXT-CSID and REPLACE-CSID are
+#                      the two flavors of RFC 9800 that enable a compressed
+#                      segment list; they change how the *next* SID is derived,
+#                      not the semantic of the behaviour.
+#   list_position    : where in a SID list the behaviour may appear.
+#                      "any" — may be used before the last position (topological/
+#                      transit behaviours). "last" — must be the last segment of
+#                      an SR Policy (decapsulation/service behaviours that expose
+#                      an inner packet or frame). "headend" — the ingress point,
+#                      not a SID in a My Local SID Table. "carrier-boundary" —
+#                      a Locator-Block swap used at a routing-domain boundary.
+#   last_segment_must_be_last : true where the RFC states the SID MUST be the
+#                      last segment in an SR Policy.
+#   iana_codepoint   : SRv6 Endpoint Behaviors registry value for the base
+#                      (unflavored) form. Flavored and PSP/USP/USD combinations
+#                      have their own distinct codepoints; the ranges are
+#                      recorded per behaviour under `flavor_codepoints` where a
+#                      CSID flavor exists.
+#
+# SID structure terms (RFC 8986 Section 3.1, RFC 9800 Section 2):
+#   LBL  Locator-Block length   — most significant bits, the SRv6 SID block "B".
+#   LNL  Locator-Node length    — bits identifying the endpoint node "N".
+#   FL   Function length        — bits of the local behaviour identifier.
+#   AL   Argument length        — bits carrying per-flow/service or, for CSID
+#                                 flavors, subsequent-CSID information.
+#   LNFL Locator-Node+Function length (LNL+FL), also called the "CSID length".
+#   Constraint: LBL + LNL + FL + AL <= 128; unused low bits are zero.
+#
+# Nothing here states whether a deployment conforms to the specification, and
+# nothing here is compared against an observation. Section numbers were read
+# from the published RFC texts (RFC 8986, February 2021; RFC 9800, June 2025).
+
+catalogue:
+
+  # ===================================================================
+  # RFC 8986 — Base SR Endpoint Behaviours (Section 4)
+  # No compressed encoding: each SID is a full 128-bit IPv6 address and the
+  # next SID is taken from the SRH Segment List by the Segments Left index.
+  # ===================================================================
+
+  End:
+    title: "Endpoint"
+    specification: RFC 8986
+    section: "4.1"
+    iana_codepoint: 1
+    summary: >-
+      The most basic endpoint behaviour and the SRv6 instantiation of a
+      Prefix-SID. Decrements Segments Left, updates the IPv6 Destination Address
+      with Segment List[Segments Left], and submits the packet to the egress
+      IPv6 FIB lookup.
+    forwards_carrier: true
+    binds_interface: false
+    transition:
+      terminates: false
+      forwarding_basis: IPv6 FIB lookup on the destination address
+      rules: {ipv6_destination: INDEXED, segments_left: DECREMENT, segment_list: UNCHANGED, last_entry: UNCHANGED, srh_present: UNCHANGED, ipv6_source: UNCHANGED, payload_length: UNCHANGED, hop_limit: DECREMENT}
+    compression: none
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      locator: "routable; leads to the instantiating node N"
+      argument: "optional; per-flow, constant within a flow"
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End": 1
+      "End with PSP": 2
+      "End with USP": 3
+      "End with PSP & USP": 4
+      "End with USD": 28
+      "End with PSP & USD": 29
+      "End with USP & USD": 30
+      "End with PSP, USP & USD": 31
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.X:
+    title: "L3 Cross-Connect"
+    specification: RFC 8986
+    section: "4.2"
+    iana_codepoint: 5
+    summary: >-
+      A variant of End and the SRv6 instantiation of an Adj-SID. Performs the
+      End update, then forwards the packet to a bound Layer-3 adjacency (set J)
+      rather than by a FIB lookup on the updated Destination Address. Where J
+      holds several adjacencies, one is chosen by a hash of the packet header.
+    forwards_carrier: true
+    binds_interface: true
+    transition:
+      terminates: false
+      forwarding_basis: adjacency bound to the local SID
+      rules: {ipv6_destination: INDEXED, segments_left: DECREMENT, segment_list: UNCHANGED, last_entry: UNCHANGED, srh_present: UNCHANGED, ipv6_source: UNCHANGED, payload_length: UNCHANGED, hop_limit: DECREMENT}
+    compression: none
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "set J of one or more L3 adjacencies"
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End.X": 5
+      "End.X with PSP": 6
+      "End.X with USP": 7
+      "End.X with PSP & USP": 8
+      "End.X with USD": 32
+      "End.X with PSP & USD": 33
+      "End.X with USP & USD": 34
+      "End.X with PSP, USP & USD": 35
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.T:
+    title: "Specific IPv6 Table Lookup"
+    specification: RFC 8986
+    section: "4.3"
+    iana_codepoint: 9
+    summary: >-
+      A variant of End for multi-table operation in the core. Performs the End
+      update, then sets the packet's associated FIB table to a bound IPv6 table
+      T and submits the packet to the egress IPv6 FIB lookup in that table.
+    forwards_carrier: true
+    binds_interface: false
+    transition:
+      terminates: false
+      forwarding_basis: IPv6 FIB lookup in the behaviour-bound table
+      rules: {ipv6_destination: INDEXED, segments_left: DECREMENT, segment_list: UNCHANGED, last_entry: UNCHANGED, srh_present: UNCHANGED, ipv6_source: UNCHANGED, payload_length: UNCHANGED, hop_limit: DECREMENT}
+    compression: none
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "IPv6 FIB table T (not a forwarding decision)"
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End.T": 9
+      "End.T with PSP": 10
+      "End.T with USP": 11
+      "End.T with PSP & USP": 12
+      "End.T with USD": 36
+      "End.T with PSP & USD": 37
+      "End.T with USP & USD": 38
+      "End.T with PSP, USP & USD": 39
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.DX6:
+    title: "Decapsulation and IPv6 Cross-Connect"
+    specification: RFC 8986
+    section: "4.4"
+    iana_codepoint: 16
+    summary: >-
+      A variant of End.X. On the last segment, removes the outer IPv6 header and
+      all its extension headers, then forwards the exposed inner IPv6 packet to a
+      bound L3 IPv6 adjacency (set J). Used for the L3VPNv6 per-CE case.
+    forwards_carrier: false
+    binds_interface: true
+    transition:
+      terminates: true
+      forwarding_basis: nexthop declared with the local SID
+      rules: {srh_present: REMOVED, segments_left: REMOVED, segment_list: REMOVED, packet_length: SHRINKS, ipv6_destination: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "one or more L3 IPv6 adjacencies J"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX4:
+    title: "Decapsulation and IPv4 Cross-Connect"
+    specification: RFC 8986
+    section: "4.5"
+    iana_codepoint: 17
+    summary: >-
+      A variant of End.X. On the last segment, removes the outer IPv6
+      encapsulation and forwards the exposed inner IPv4 packet to a bound L3 IPv4
+      adjacency (set J). Used for the L3VPNv4 per-CE case.
+    forwards_carrier: false
+    binds_interface: true
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "one or more L3 IPv4 adjacencies J"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT6:
+    title: "Decapsulation and Specific IPv6 Table Lookup"
+    specification: RFC 8986
+    section: "4.6"
+    iana_codepoint: 18
+    summary: >-
+      A variant of End.T. On the last segment, removes the outer IPv6
+      encapsulation, sets the FIB table to a bound IPv6 table T, and submits the
+      exposed inner IPv6 packet to the egress IPv6 FIB lookup. Used for the
+      L3VPNv6 per-VRF case; may also be the main IPv6 table (plain IPv6-in-IPv6).
+    forwards_carrier: false
+    binds_interface: false
+    transition:
+      terminates: true
+      forwarding_basis: lookup in the behaviour-bound table
+      rules: {srh_present: REMOVED, segments_left: REMOVED, segment_list: REMOVED, packet_length: SHRINKS, ipv6_destination: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "IPv6 FIB table T (not a forwarding decision)"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT4:
+    title: "Decapsulation and Specific IPv4 Table Lookup"
+    specification: RFC 8986
+    section: "4.7"
+    iana_codepoint: 19
+    summary: >-
+      A variant of End.T. On the last segment, removes the outer IPv6
+      encapsulation, sets the FIB table to a bound IPv4 table T, and submits the
+      exposed inner IPv4 packet to the egress IPv4 FIB lookup. Used for the
+      L3VPNv4 per-VRF case; may also be the main IPv4 table (plain IPv4-in-IPv6).
+    forwards_carrier: false
+    binds_interface: false
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "IPv4 FIB table T (not a forwarding decision)"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT46:
+    title: "Decapsulation and Specific IP Table Lookup"
+    specification: RFC 8986
+    section: "4.8"
+    iana_codepoint: 20
+    summary: >-
+      A variant of End.DT4 and End.DT6. On the last segment, removes the outer
+      IPv6 encapsulation and, on the exposed upper-layer type, sets the FIB table
+      to a bound IPv4 table T4 (type 4) or IPv6 table T6 (type 41) and submits
+      the inner packet to the corresponding egress FIB lookup. Single per-VRF
+      label equivalent for both address families.
+    forwards_carrier: false
+    binds_interface: false
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "IPv4 FIB table T4 and IPv6 FIB table T6"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX2:
+    title: "Decapsulation and L2 Cross-Connect"
+    specification: RFC 8986
+    section: "4.9"
+    iana_codepoint: 21
+    summary: >-
+      A variant of End. On the last segment, removes the outer IPv6
+      encapsulation and forwards the exposed Ethernet frame (upper-layer type
+      143) out of one bound outgoing interface I. Used for the L2VPN/EVPN VPWS
+      case; may also be bound to a bundle of interfaces.
+    forwards_carrier: false
+    binds_interface: true
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "one outgoing interface I (or an interface bundle)"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX2V:
+    title: "Decapsulation and VLAN L2 Table Lookup"
+    specification: RFC 8986
+    section: "4.10"
+    iana_codepoint: 22
+    summary: >-
+      A variant of End.DX2. On the last segment, removes the outer IPv6
+      encapsulation and looks up the exposed frame's VLANs in a bound L2 table T,
+      forwarding via the matched entry. Used for the EVPN Flexible Cross-connect
+      case.
+    forwards_carrier: false
+    binds_interface: true
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "L2 table T keyed by VLAN"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT2U:
+    title: "Decapsulation and Unicast MAC L2 Table Lookup"
+    specification: RFC 8986
+    section: "4.11"
+    iana_codepoint: 23
+    summary: >-
+      A variant of End. On the last segment, removes the outer IPv6
+      encapsulation, learns the exposed MAC source address in a bound L2 table T,
+      then looks up the MAC destination in T and forwards via the matched entry,
+      or floods all L2 OIFs in T on a miss. Used for EVPN Bridging Unicast.
+    forwards_carrier: false
+    binds_interface: false
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "L2 table T keyed by unicast MAC"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT2M:
+    title: "Decapsulation and L2 Table Flooding"
+    specification: RFC 8986
+    section: "4.12"
+    iana_codepoint: 24
+    summary: >-
+      A variant of End.DT2U. On the last segment, removes the outer IPv6
+      encapsulation, learns the exposed MAC source in a bound L2 table T, and
+      floods all L2 OIFs in T except those matching the Arg.FE2 split-horizon
+      identifier. Used for EVPN BUM traffic with ESI filtering and E-Tree.
+    forwards_carrier: false
+    binds_interface: false
+    compression: none
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      argument: "Arg.FE2 — local ESI mapping for split-horizon filtering"
+      bound_property: "L2 table T for flooding"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.B6.Encaps:
+    title: "Endpoint Bound to an SRv6 Policy with Encapsulation"
+    specification: RFC 8986
+    section: "4.13"
+    iana_codepoint: 14
+    summary: >-
+      A variant of End and an SRv6 instantiation of a Binding SID. Performs the
+      End update on the received packet, then pushes a new outer IPv6 header with
+      its own SRH carrying SR Policy B, sets the outer source to a bound address
+      A and the outer destination to the first SID of B, and forwards. Used for
+      scalable multi-domain traffic-engineering.
+    forwards_carrier: true
+    binds_interface: true
+    compression: none
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "SR Policy B and source address A"
+    flavors_supported: []
+    control_plane: [BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.B6.Encaps.Red:
+    title: "End.B6.Encaps with Reduced SRH"
+    specification: RFC 8986
+    section: "4.14"
+    iana_codepoint: 27
+    summary: >-
+      An optimization of End.B6.Encaps that reduces the pushed SRH by one SID:
+      the first SID of Policy B is placed only in the outer IPv6 Destination
+      Address and excluded from the pushed SRH Segment List, with Last Entry set
+      accordingly.
+    forwards_carrier: true
+    binds_interface: true
+    compression: none
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "SR Policy B and source address A"
+    flavors_supported: []
+    control_plane: [BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.BM:
+    title: "Endpoint Bound to an SR-MPLS Policy"
+    specification: RFC 8986
+    section: "4.15"
+    iana_codepoint: 15
+    summary: >-
+      A variant of End and the SRv6 instantiation of an SR-MPLS Binding SID.
+      Performs the End update, then pushes the MPLS label stack for a bound
+      SR-MPLS Policy B and submits the packet to the MPLS engine. Used to bridge
+      into MPLS domains in multi-domain TE.
+    forwards_carrier: true
+    binds_interface: false
+    compression: none
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "LOC:FUNCT:ARG, full 128-bit IPv6 address"
+      bound_property: "SR-MPLS Policy B (label stack)"
+    flavors_supported: []
+    control_plane: [BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  # ===================================================================
+  # RFC 8986 — SR Policy Headend Behaviours (Section 5)
+  # These are the ingress points where a packet enters the SRv6 domain, not
+  # SIDs installed in a My Local SID Table.
+  # ===================================================================
+
+  H.Encaps:
+    title: "SR Headend with Encapsulation in an SR Policy"
+    specification: RFC 8986
+    section: "5.1"
+    iana_codepoint: null   # headend behaviour; not in the SRv6 Endpoint Behaviors registry
+    summary: >-
+      The headend behaviour. Steers a matched transit packet into an SR Policy by
+      pushing an outer IPv6 header with its own SRH carrying the policy's segment
+      list, outer source T and outer destination the first SID. The inner packet
+      is encapsulated unmodified except for the decremented inner Hop Limit/TTL.
+      This is the ingress observation point of a journey.
+    forwards_carrier: true
+    binds_interface: true
+    transition:
+      terminates: false
+      forwarding_basis: sends the first instruction towards the SRv6 domain
+      rules: {srh_present: APPEARS, packet_length: GROWS, ipv6_destination: UNCONSTRAINED, segments_left: UNCONSTRAINED, segment_list: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
+      # `hop_limit` above scopes T_b to the header the SR domain forwards on,
+      # which at a headend is the NEWLY CREATED outer header - a header that did
+      # not exist before the transition and so has no before/after direction.
+      # That is why it is UNCONSTRAINED and not a decrement.
+      #
+      # RFC 8986 5.1 additionally specifies decrementing the INNER Hop Limit.
+      # That is a claim about a different header, so it is recorded as its own
+      # key rather than overloading `hop_limit`. Experiment 1 records the inner
+      # Hop Limit as an observation (verify.py, result 14) and asserts no
+      # expectation; Experiment 2 evaluates this key against the same evidence.
+      # Both read the SAME frozen captures, and their differing scopes are a
+      # declared methodological difference, not a disagreement about fact.
+      #
+      # OBSERVED, all 6000 headend brackets of the frozen corpus, both
+      # representations: inner 63 -> 63 and outer 62. Exactly one decrement
+      # occurs and it is carried by the outer header. See
+      # results/reports/NEXT_CSID_BIT_STRUCTURE_AUDIT.md and
+      # results/reports/FINAL_SCIENTIFIC_AUDIT.md.
+      inner_hop_limit: DECREMENT
+    compression: none
+    list_position: headend
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "not a SID; pushes a segment list <S1..Sn> with outer SA = T"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  H.Encaps.Red:
+    title: "H.Encaps with Reduced Encapsulation"
+    specification: RFC 8986
+    section: "5.2"
+    iana_codepoint: null
+    summary: >-
+      An optimization of H.Encaps that reduces the pushed SRH by excluding the
+      first SID from the SRH Segment List; the first SID is placed only in the
+      pushed IPv6 Destination Address.
+    forwards_carrier: true
+    binds_interface: true
+    transition:
+      terminates: false
+      forwarding_basis: sends the first instruction towards the SRv6 domain using reduced encapsulation
+      rules: {srh_present: APPEARS_OR_OMITTED_FOR_SINGLE_SEGMENT, packet_length: GROWS, ipv6_destination: FIRST_SEGMENT, segments_left: DECLARED_REDUCED_LIST, segment_list: DECLARED_REDUCED_LIST, hop_limit: UNCONSTRAINED}
+      # `hop_limit` was INNER_DECREMENT here while the H.Encaps entry above said
+      # UNCONSTRAINED for the same RFC operation. Two entries of one headend
+      # family cannot carry different rules for one field. INNER_DECREMENT also
+      # had no evaluator in verify.py `_rule_outcome`, so had EXP1 ever resolved
+      # this entry the field would have returned NOT_ESTABLISHED rather than a
+      # comparison. The inner-header expectation is preserved below, in the same
+      # key and with the same meaning as H.Encaps.
+      inner_hop_limit: DECREMENT
+    compression: none
+    list_position: headend
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "not a SID; pushes a reduced segment list with outer SA = T"
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  H.Encaps.L2:
+    title: "H.Encaps Applied to Received L2 Frames"
+    specification: RFC 8986
+    section: "5.3"
+    iana_codepoint: null
+    summary: >-
+      The headend behaviour applied to a received Ethernet frame (with its VLAN
+      header if present), which becomes the payload of a new IPv6 packet with an
+      SRH whose Next Header is 143. Preamble and FCS are removed on encapsulation
+      and regenerated on decapsulation.
+    forwards_carrier: true
+    binds_interface: true
+    compression: none
+    list_position: headend
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "not a SID; L2 frame encapsulated with SRH Next Header = 143"
+    flavors_supported: []
+    control_plane: [BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  H.Encaps.L2.Red:
+    title: "H.Encaps.Red Applied to Received L2 Frames"
+    specification: RFC 8986
+    section: "5.4"
+    iana_codepoint: null
+    summary: >-
+      An optimization of H.Encaps.L2 that reduces the pushed SRH by excluding the
+      first SID from the SRH Segment List; the first SID is placed only in the
+      pushed IPv6 Destination Address.
+    forwards_carrier: true
+    binds_interface: true
+    compression: none
+    list_position: headend
+    last_segment_must_be_last: false
+    sid_structure:
+      form: "not a SID; reduced L2 encapsulation with SRH Next Header = 143"
+    flavors_supported: []
+    control_plane: [BGP-LS]
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  # ===================================================================
+  # RFC 8986 — Flavors (Section 4.16)
+  # Not standalone behaviours: PSP, USP, and USD are variants applied to End,
+  # End.X, and End.T (and, per RFC 9800, combinable with the CSID flavors).
+  # They change SRH/encapsulation handling at the ultimate or penultimate node,
+  # not the next-SID semantic. Recorded for completeness.
+  # ===================================================================
+
+  PSP:
+    title: "Penultimate Segment Pop of the SRH"
+    specification: RFC 8986
+    section: "4.16.1"
+    kind: flavor
+    applies_to: [End, End.X, End.T]
+    summary: >-
+      At the penultimate SR segment endpoint node (the one that decrements
+      Segments Left from one to zero), after updating the DA the SRH is removed
+      from the IPv6 extension header chain. Deterministically selected by the SR
+      source node via a PSP-flavored SID; does not act at transit or
+      non-penultimate nodes.
+
+  USP:
+    title: "Ultimate Segment Pop of the SRH"
+    specification: RFC 8986
+    section: "4.16.2"
+    kind: flavor
+    applies_to: [End, End.X, End.T]
+    summary: >-
+      At the ultimate segment (Segments Left == 0), the consumed SRH is removed
+      from the extension header chain before the next header is processed. Used,
+      e.g., when delivering to an application on a smartNIC host.
+
+  USD:
+    title: "Ultimate Segment Decapsulation"
+    specification: RFC 8986
+    section: "4.16.3"
+    kind: flavor
+    applies_to: [End, End.X, End.T]
+    summary: >-
+      Modifies upper-layer header processing: on an inner IPv6 (type 41) or IPv4
+      (type 4) packet, the outer IPv6 header and all extension headers are
+      removed and the inner packet is submitted to the egress FIB lookup (End,
+      End.T) or forwarded to the L3 adjacency J (End.X). Used, e.g., for TI-LFA
+      decapsulation at the last node of a repair path.
+
+  # ===================================================================
+  # RFC 9800 — NEXT-CSID flavor (Section 4.1)
+  # Compressed encoding. Each CSID container is a fully formed 128-bit SID:
+  # a common Locator-Block, then the Locator-Node+Function of the FIRST CSID,
+  # with the Argument carrying the subsequent CSIDs in forward order. The
+  # endpoint shifts the carrier by copying the Argument into the bits after the
+  # Locator-Block (overwriting Loc-Node+Function) and zero-filling the low bits;
+  # only when the Argument is zero does it take the next SID from the SRH.
+  # A container holds up to K = floor((128-LBL)/LNFL) CSIDs *when all CSIDs are
+  # the same length* -- RFC 9800 4.1 states the equal-length clause as the
+  # ANTECEDENT of the capacity formula, not as a requirement that a container's
+  # CSIDs be uniform. Nothing in 4.1 constrains uniformity, and 6.2 packs a
+  # container with a PER-SID test ("the current SID LNFL is lower than or equal
+  # to the remaining capacity"), which is what admits a mixed-width carrier.
+  # P03 of this laboratory is such a carrier (16 + 32 + 32 bits + padding) and
+  # is conformant. Do not quote a single K for a heterogeneous sequence.
+  # Implementations MUST support LBL=32 and LNFL=16; MAY support others.
+  # AL = 128 - LBL - LNFL.
+  # ===================================================================
+
+  uN:
+    title: "End with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.1"
+    iana_codepoint: 43
+    summary: >-
+      The compressed-encoding form of End. When DA.Argument is non-zero, copies
+      the Argument into the bits [LBL..LBL+AL-1] of the Destination Address
+      (overwriting the active Locator-Node and Function with those of the next
+      CSID), zero-fills bits [LBL+AL..127], decrements Hop Limit, and forwards on
+      the shifted carrier. When DA.Argument is zero, the next 128-bit SRH Segment
+      List entry is copied to the DA.
+    forwards_carrier: true
+    binds_interface: false
+    transition:
+      terminates: false
+      forwarding_basis: IPv6 FIB lookup on the destination address
+      rules: {ipv6_destination: CSID_DESTINATION, segments_left: CSID_SEGMENTS_LEFT, segment_list: UNCHANGED, last_entry: UNCHANGED, srh_present: UNCHANGED, ipv6_source: UNCHANGED, payload_length: UNCHANGED, hop_limit: DECREMENT}
+    compression: NEXT-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID: Locator-Block | Loc-Node+Function of 1st CSID | Argument = subsequent CSIDs"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      csids_per_container_K: "floor((128 - LBL) / LNFL)"
+      csid_order_in_container: "forward (leverages longest-prefix match)"
+      argument_zero_fill: "unused least-significant Argument bits MUST be 0"
+    parameters: [lblen, nflen]
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End with NEXT-CSID": 43
+      "End with NEXT-CSID & PSP": 44
+      "End with NEXT-CSID & USP": 45
+      "End with NEXT-CSID, PSP & USP": 46
+      "End with NEXT-CSID & USD": 47
+      "End with NEXT-CSID, PSP & USD": 48
+      "End with NEXT-CSID, USP & USD": 49
+      "End with NEXT-CSID, PSP, USP & USD": 50
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  uA:
+    title: "End.X with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.2"
+    iana_codepoint: 52
+    summary: >-
+      The compressed-encoding form of End.X. Shifts the uSID carrier as uN does,
+      then forwards the packet to a bound Layer-3 adjacency (member of set J)
+      instead of looking up the shifted Destination Address.
+    forwards_carrier: true
+    binds_interface: true
+    transition:
+      terminates: false
+      forwarding_basis: adjacency bound to the local SID
+      rules: {ipv6_destination: CSID_DESTINATION, segments_left: CSID_SEGMENTS_LEFT, segment_list: UNCHANGED, last_entry: UNCHANGED, srh_present: UNCHANGED, ipv6_source: UNCHANGED, payload_length: UNCHANGED, hop_limit: DECREMENT}
+    compression: NEXT-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "set J of one or more L3 adjacencies"
+    parameters: [lblen, nflen]
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End.X with NEXT-CSID": 52
+      "End.X with NEXT-CSID & PSP": 53
+      "End.X with NEXT-CSID & USP": 54
+      "End.X with NEXT-CSID, PSP & USP": 55
+      "End.X with NEXT-CSID & USD": 56
+      "End.X with NEXT-CSID, PSP & USD": 57
+      "End.X with NEXT-CSID, USP & USD": 58
+      "End.X with NEXT-CSID, PSP, USP & USD": 59
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  # RFC 9800 registers NEXT-CSID codepoints for End (43), End.X (52), End.T (85),
+  # End.B6.Encaps (93), End.B6.Encaps.Red (94), End.BM (95), End.LBS (96) and
+  # End.XLBS (97) — and for no decapsulation behaviour. REPLACE-CSID, by
+  # contrast, does register them (End.DX6 with REPLACE-CSID is 116). The two
+  # entries below are therefore recorded WITHOUT an iana_codepoint rather than
+  # with a guessed one. See `note` on each, and the open decision in
+  # ai_workbench/ARCHITECTURE.md §13.
+  uDX6:
+    title: "uDX6 (implementation alias for End.DX6 ending a NEXT-CSID carrier)"
+    kind: implementation_alias
+    alias_of: End.DX6
+    specification: null
+    section: null
+    iana_codepoint: null
+    normative_behaviour: End.DX6
+    normative_specification: RFC 8986
+    normative_section: "4.4"
+    summary: >-
+      Vendor (Cisco uSID) name for a plain RFC 8986 End.DX6 that occupies the
+      final slots of a NEXT-CSID carrier. It is NOT an RFC 9800 flavor. RFC
+      9800 §4.1 defines the NEXT-CSID flavor for End, End.X, End.T,
+      End.B6.Encaps, End.B6.Encaps.Red and End.BM only; the decapsulation
+      behaviours appear in RFC 9800 only under REPLACE-CSID (§4.2.7).
+    note: >-
+      RESOLVED 2026-08-29 (was an open research decision). The normative basis
+      is RFC 9800 §4.1 paragraph 2: "When a CSID sequence compressed using the
+      NEXT-CSID flavor comprises at least two CSIDs, the last CSID in the
+      sequence is not required to have the NEXT-CSID flavor. It can be bound to
+      any SRv6 endpoint behavior, including [RFC8986] behaviors ... as long as
+      the updated Destination Address resulting from the processing of the
+      previous CSID in the sequence is a valid form for that last SID." The
+      laboratory therefore installs and reports the unflavoured RFC 8986
+      End.DX6. This entry is retained so the vendor term can be named and
+      distinguished, never cited as a normative behaviour.
+    forwards_carrier: false
+    binds_interface: true
+    transition:
+      terminates: true
+      forwarding_basis: nexthop declared with the local SID
+      rules: {srh_present: REMOVED, segments_left: REMOVED, segment_list: REMOVED, packet_length: SHRINKS, ipv6_destination: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
+    # Not a compressed behaviour in its own right: it is the unflavoured RFC
+    # 8986 behaviour permitted by RFC 9800 §4.1 to terminate a NEXT-CSID
+    # sequence. `compressed_sequence_position` records that context without
+    # claiming a flavor the RFC does not define.
+    compression: none
+    compressed_sequence_position: "last CSID of a NEXT-CSID sequence (RFC 9800 §4.1)"
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      container_form: "fully formed 128-bit SID; the terminating SID ends the carrier walk"
+      required_support: "LBL=32, LNFL=16"
+      bound_property: "one or more L3 IPv6 adjacencies J"
+    parameters: []
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  uDT6:
+    title: "uDT6 (implementation alias for End.DT6 ending a NEXT-CSID carrier)"
+    kind: implementation_alias
+    alias_of: End.DT6
+    specification: null
+    section: null
+    iana_codepoint: null
+    normative_behaviour: End.DT6
+    normative_specification: RFC 8986
+    normative_section: "4.6"
+    summary: >-
+      Vendor (Cisco uSID) name for a plain RFC 8986 End.DT6 that occupies the
+      final slots of a NEXT-CSID carrier. It is NOT an RFC 9800 flavor; see
+      uDX6 for the citation.
+    note: >-
+      RESOLVED 2026-08-29 on the same basis as uDX6 (RFC 9800 §4.1 paragraph 2).
+      Directly corroborated in this laboratory: in P03-uSID the packet reaches
+      edge4 with DA fcbb:3000:10:200:: and no SRH at all, i.e. the terminal SID
+      is a fully formed 128-bit address, which is "a valid form for that last
+      SID" in the sense §4.1 requires.
+    forwards_carrier: false
+    binds_interface: false
+    transition:
+      terminates: true
+      forwarding_basis: lookup in the behaviour-bound table
+      rules: {srh_present: REMOVED, segments_left: REMOVED, segment_list: REMOVED, packet_length: SHRINKS, ipv6_destination: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
+    # Not a compressed behaviour in its own right: it is the unflavoured RFC
+    # 8986 behaviour permitted by RFC 9800 §4.1 to terminate a NEXT-CSID
+    # sequence. `compressed_sequence_position` records that context without
+    # claiming a flavor the RFC does not define.
+    compression: none
+    compressed_sequence_position: "last CSID of a NEXT-CSID sequence (RFC 9800 §4.1)"
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      container_form: "fully formed 128-bit SID; the terminating SID ends the carrier walk"
+      required_support: "LBL=32, LNFL=16"
+      bound_property: "IPv6 FIB table T (not a forwarding decision)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.T_NEXT_CSID:
+    title: "End.T with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.3"
+    iana_codepoint: 85
+    summary: >-
+      The compressed-encoding form of End.T. Shifts the uSID carrier as uN does,
+      then sets the packet's associated FIB table to a bound IPv6 table T and
+      submits the packet to the egress IPv6 FIB lookup in that table.
+    forwards_carrier: true
+    binds_interface: false
+    compression: NEXT-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "IPv6 FIB table T (not a forwarding decision)"
+    parameters: [lblen, nflen]
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End.T with NEXT-CSID": 85
+      "End.T with NEXT-CSID & PSP": 86
+      "End.T with NEXT-CSID & USP": 87
+      "End.T with NEXT-CSID, PSP & USP": 88
+      "End.T with NEXT-CSID & USD": 89
+      "End.T with NEXT-CSID, PSP & USD": 90
+      "End.T with NEXT-CSID, USP & USD": 91
+      "End.T with NEXT-CSID, PSP, USP & USD": 92
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.B6.Encaps_NEXT_CSID:
+    title: "End.B6.Encaps with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.4"
+    iana_codepoint: 93
+    summary: >-
+      The compressed-encoding form of End.B6.Encaps. Updates the inner IPv6 DA to
+      the next SID (via the NEXT-CSID shift) before pushing a new outer IPv6
+      header with its own SRH containing SR Policy B, outer source A, outer
+      destination the first SID of B.
+    forwards_carrier: true
+    binds_interface: true
+    compression: NEXT-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "SR Policy B and source address A"
+    parameters: [lblen, nflen]
+    flavors_supported: []   # distinct codepoint; PSP/USP/USD not enumerated for this behaviour
+    flavor_codepoints:
+      "End.B6.Encaps with NEXT-CSID": 93
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.B6.Encaps.Red_NEXT_CSID:
+    title: "End.B6.Encaps.Red with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.5"
+    iana_codepoint: 94
+    summary: >-
+      An optimization of End.B6.Encaps with NEXT-CSID: the End.B6.Encaps
+      NEXT-CSID procedure with the reduced-SRH modification of RFC 8986 Section
+      4.14 (first SID of B in the outer DA only, excluded from the pushed SRH).
+    forwards_carrier: true
+    binds_interface: true
+    compression: NEXT-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "SR Policy B and source address A"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.B6.Encaps.Red with NEXT-CSID": 94
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.BM_NEXT_CSID:
+    title: "End.BM with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "4.1.6"
+    iana_codepoint: 95
+    summary: >-
+      The compressed-encoding form of End.BM. Shifts the uSID carrier as uN does,
+      then pushes the MPLS label stack for a bound SR-MPLS Policy B and submits
+      the packet to the MPLS engine.
+    forwards_carrier: true
+    binds_interface: false
+    compression: NEXT-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "SR-MPLS Policy B (label stack)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.BM with NEXT-CSID": 95
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  # ===================================================================
+  # RFC 9800 — REPLACE-CSID flavor (Section 4.2)
+  # Compressed encoding. Only the FIRST element of a CSID sequence is a fully
+  # formed 128-bit SID (common Locator-Block, Loc-Node+Function of the first
+  # CSID, Argument carrying the current CSID index, initially 0). Remaining
+  # elements are packed CSID containers: a 128-bit SRH entry split into
+  # K = floor(128/LNFL) positions of LNFL bits each, filled from the least
+  # significant position upward. The endpoint decrements the index (or, at 0,
+  # decrements Segments Left and resets the index to K-1), then copies the CSID
+  # at the selected position into the bits after the Locator-Block in the DA.
+  # Implementations MUST support LNFL=32; the flavor is defined for 16- and
+  # 32-bit CSID lengths. AL = 128 - LBL - LNFL; the index occupies the least
+  # significant X = ceiling(log2(128/LNFL)) bits of the Argument.
+  # LBL <= 128 - LNFL - ceiling(log2(128/LNFL)); 48/56/64/72/80 recommended.
+  # CSID value 0 is reserved and marks the end of a CSID container.
+  # ===================================================================
+
+  End_REPLACE_CSID:
+    title: "End with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.1"
+    iana_codepoint: 101
+    summary: >-
+      The REPLACE-CSID compressed form of End. Decrements the Argument index (or,
+      at index 0, decrements Segments Left and resets the index to K-1), then
+      writes the CSID at Segment List[Segments Left][index] into the bits
+      [LBL..LBL+LNFL-1] of the Destination Address and forwards. The next SID is
+      thus assembled from the common Locator-Block plus the selected packed CSID.
+    forwards_carrier: true
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID: Locator-Block | Loc-Node+Function of 1st CSID | Argument (index, initially 0)"
+      packed_container_form: "128-bit SRH entry split into K = floor(128/LNFL) positions of LNFL bits, filled from least-significant position"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      index_bits_X: "ceiling(log2(128/LNFL)), least-significant bits of Argument"
+      LBL_max: "128 - LNFL - ceiling(log2(128/LNFL))"
+      recommended_LBL: [48, 56, 64, 72, 80]
+      reserved_csid: "value 0 marks end of a CSID container"
+    parameters: [lblen, nflen]
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End with REPLACE-CSID": 101
+      "End with REPLACE-CSID & PSP": 102
+      "End with REPLACE-CSID & USP": 103
+      "End with REPLACE-CSID, PSP & USP": 104
+      "End with REPLACE-CSID & USD": 128
+      "End with REPLACE-CSID, PSP & USD": 129
+      "End with REPLACE-CSID, USP & USD": 130
+      "End with REPLACE-CSID, PSP, USP & USD": 131
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.X_REPLACE_CSID:
+    title: "End.X with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.2"
+    iana_codepoint: 105
+    summary: >-
+      The REPLACE-CSID compressed form of End.X. Assembles the next SID as
+      End with REPLACE-CSID does, then forwards to a bound L3 adjacency (member
+      of set J) instead of looking up the updated Destination Address.
+    forwards_carrier: true
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "set J of one or more L3 adjacencies"
+    parameters: [lblen, nflen]
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End.X with REPLACE-CSID": 105
+      "End.X with REPLACE-CSID & PSP": 106
+      "End.X with REPLACE-CSID & USP": 107
+      "End.X with REPLACE-CSID, PSP & USP": 108
+      "End.X with REPLACE-CSID & USD": 132
+      "End.X with REPLACE-CSID, PSP & USD": 133
+      "End.X with REPLACE-CSID, USP & USD": 134
+      "End.X with REPLACE-CSID, PSP, USP & USD": 135
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.T_REPLACE_CSID:
+    title: "End.T with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.3"
+    iana_codepoint: 109
+    summary: >-
+      The REPLACE-CSID compressed form of End.T. Assembles the next SID as End
+      with REPLACE-CSID does, then sets the packet's associated FIB table to a
+      bound IPv6 table T and submits the packet to the egress IPv6 FIB lookup.
+    forwards_carrier: true
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "IPv6 FIB table T (not a forwarding decision)"
+    parameters: [lblen, nflen]
+    flavors_supported: [PSP, USP, USD]
+    flavor_codepoints:
+      "End.T with REPLACE-CSID": 109
+      "End.T with REPLACE-CSID & PSP": 110
+      "End.T with REPLACE-CSID & USP": 111
+      "End.T with REPLACE-CSID, PSP & USP": 112
+      "End.T with REPLACE-CSID & USD": 136
+      "End.T with REPLACE-CSID, PSP & USD": 137
+      "End.T with REPLACE-CSID, USP & USD": 138
+      "End.T with REPLACE-CSID, PSP, USP & USD": 139
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.B6.Encaps_REPLACE_CSID:
+    title: "End.B6.Encaps with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.4"
+    iana_codepoint: 114
+    summary: >-
+      The REPLACE-CSID compressed form of End.B6.Encaps. Assembles the next SID
+      as End with REPLACE-CSID does, then pushes a new outer IPv6 header with its
+      own SRH containing SR Policy B, outer source A, outer destination the first
+      SID of B.
+    forwards_carrier: true
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "SR Policy B and source address A"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.B6.Encaps with REPLACE-CSID": 114
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.B6.Encaps.Red_REPLACE_CSID:
+    title: "End.B6.Encaps.Red with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.5"
+    iana_codepoint: 127
+    summary: >-
+      An optimization of End.B6.Encaps with REPLACE-CSID: the End.B6.Encaps
+      REPLACE-CSID procedure with the reduced-SRH modification of RFC 8986
+      Section 4.14.
+    forwards_carrier: true
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "SR Policy B and source address A"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.B6.Encaps.Red with REPLACE-CSID": 127
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.BM_REPLACE_CSID:
+    title: "End.BM with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.6"
+    iana_codepoint: 115
+    summary: >-
+      The REPLACE-CSID compressed form of End.BM. Assembles the next SID as End
+      with REPLACE-CSID does, then pushes the MPLS label stack for a bound
+      SR-MPLS Policy B and submits the packet to the MPLS engine.
+    forwards_carrier: true
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: any
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "SR-MPLS Policy B (label stack)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.BM with REPLACE-CSID": 115
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  # --- REPLACE-CSID forms of the decapsulation/service behaviours ---
+  # NEXT-CSID is NOT defined for these: they are always last in the SID list,
+  # and any SID can be the last element of a NEXT-CSID sequence, so no
+  # modification is needed. REPLACE-CSID adds only an ignored Argument to the
+  # SID structure (except End.DT2M, which derives Arg.FE2 from it).
+
+  End.DX6_REPLACE_CSID:
+    title: "End.DX6 with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 116
+    summary: >-
+      End.DX6 as defined in RFC 8986 Section 4.4, differing only by the presence
+      of an Argument in the SID structure, which the endpoint ignores. Removes
+      the outer IPv6 encapsulation and cross-connects the inner IPv6 packet to a
+      bound L3 IPv6 adjacency J.
+    forwards_carrier: false
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "one or more L3 IPv6 adjacencies J"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DX6 with REPLACE-CSID": 116
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX4_REPLACE_CSID:
+    title: "End.DX4 with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 117
+    summary: >-
+      End.DX4 as in RFC 8986 Section 4.5 with an ignored Argument. Removes the
+      outer IPv6 encapsulation and cross-connects the inner IPv4 packet to a
+      bound L3 IPv4 adjacency J.
+    forwards_carrier: false
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "one or more L3 IPv4 adjacencies J"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DX4 with REPLACE-CSID": 117
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT6_REPLACE_CSID:
+    title: "End.DT6 with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 118
+    summary: >-
+      End.DT6 as in RFC 8986 Section 4.6 with an ignored Argument. Removes the
+      outer IPv6 encapsulation and forwards the inner IPv6 packet by a lookup in
+      a bound IPv6 table T.
+    forwards_carrier: false
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "IPv6 FIB table T (not a forwarding decision)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DT6 with REPLACE-CSID": 118
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT4_REPLACE_CSID:
+    title: "End.DT4 with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 119
+    summary: >-
+      End.DT4 as in RFC 8986 Section 4.7 with an ignored Argument. Removes the
+      outer IPv6 encapsulation and forwards the inner IPv4 packet by a lookup in
+      a bound IPv4 table T.
+    forwards_carrier: false
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "IPv4 FIB table T (not a forwarding decision)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DT4 with REPLACE-CSID": 119
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT46_REPLACE_CSID:
+    title: "End.DT46 with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 120
+    summary: >-
+      End.DT46 as in RFC 8986 Section 4.8 with an ignored Argument. Removes the
+      outer IPv6 encapsulation and forwards the inner packet by a lookup in a
+      bound IPv4 table T4 or IPv6 table T6 according to the inner family.
+    forwards_carrier: false
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "IPv4 FIB table T4 and IPv6 FIB table T6"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DT46 with REPLACE-CSID": 120
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX2_REPLACE_CSID:
+    title: "End.DX2 with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 121
+    summary: >-
+      End.DX2 as in RFC 8986 Section 4.9 with an ignored Argument. Removes the
+      outer IPv6 encapsulation and forwards the inner Ethernet frame out of one
+      bound outgoing interface I.
+    forwards_carrier: false
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "one outgoing interface I (or bundle)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DX2 with REPLACE-CSID": 121
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DX2V_REPLACE_CSID:
+    title: "End.DX2V with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 122
+    summary: >-
+      End.DX2V as in RFC 8986 Section 4.10 with an ignored Argument. Removes the
+      outer IPv6 encapsulation and looks up the exposed VLANs in a bound L2 table
+      T.
+    forwards_carrier: false
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "L2 table T keyed by VLAN"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DX2V with REPLACE-CSID": 122
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT2U_REPLACE_CSID:
+    title: "End.DT2U with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 123
+    summary: >-
+      End.DT2U as in RFC 8986 Section 4.11 with an ignored Argument. Removes the
+      outer IPv6 encapsulation, learns the MAC source, and unicast-forwards by a
+      lookup in a bound L2 table T.
+    forwards_carrier: false
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID with an Argument (ignored)"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "L2 table T keyed by unicast MAC"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DT2U with REPLACE-CSID": 123
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  End.DT2M_REPLACE_CSID:
+    title: "End.DT2M with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "4.2.7"
+    iana_codepoint: 124
+    summary: >-
+      End.DT2M as in RFC 8986 Section 4.12, the one decapsulation behaviour whose
+      REPLACE-CSID form does use the Argument: the 16-bit Arg.FE2 split-horizon
+      value is taken from the 16 most significant bits of DA.Argument when the
+      index is 0, else from the 16 least significant bits of the next CSID
+      position. Removes the outer encapsulation, learns the MAC source, and
+      floods all L2 OIFs in table T except those matching Arg.FE2.
+    forwards_carrier: false
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: last
+    last_segment_must_be_last: true
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      argument: "Arg.FE2 (16 bits) — used, not ignored"
+      bound_property: "L2 table T for flooding"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.DT2M with REPLACE-CSID": 124
+    observes:
+      - Packet Path
+      - SRH
+      - Routing State
+
+  # ===================================================================
+  # RFC 9800 — Inter-Domain Compression behaviours (Section 7)
+  # New endpoint behaviours that swap the Locator-Block of the active CSID
+  # sequence at a routing-domain boundary, so a single sequence can combine
+  # CSIDs from different Locator-Blocks. Defined with both CSID flavors.
+  # ===================================================================
+
+  End.LBS_NEXT_CSID:
+    title: "End.LBS (Locator-Block Swap) with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "7.1.1"
+    iana_codepoint: 96
+    summary: >-
+      A variant of End that modifies the Locator-Block of the active CSID
+      sequence when the domain boundary is on the node. Builds the next
+      Destination Address from a bound target Locator-Block B2/m plus the shifted
+      Argument, rather than reusing the original Locator-Block.
+    forwards_carrier: true
+    binds_interface: false
+    compression: NEXT-CSID
+    list_position: carrier-boundary
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "target Locator-Block B2/m (local SID property)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.LBS with NEXT-CSID": 96
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.LBS_REPLACE_CSID:
+    title: "End.LBS (Locator-Block Swap) with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "7.1.2"
+    iana_codepoint: 140
+    summary: >-
+      As End.LBS with NEXT-CSID, but for a REPLACE-CSID sequence: initialises an
+      address A to the target Locator-Block B2, writes the selected packed CSID
+      into bits [m..m+LNFL-1] of A and the index into the least significant bits,
+      then copies A to the Destination Address.
+    forwards_carrier: true
+    binds_interface: false
+    compression: REPLACE-CSID
+    list_position: carrier-boundary
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "target Locator-Block B2/m (local SID property)"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.LBS with REPLACE-CSID": 140
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.XLBS_NEXT_CSID:
+    title: "End.XLBS (L3 Cross-Connect and Locator-Block Swap) with NEXT-CSID flavor"
+    specification: RFC 9800
+    section: "7.2.1"
+    iana_codepoint: 97
+    summary: >-
+      A variant of End.X that also swaps the Locator-Block, used when the domain
+      boundary is on a link adjacent to the node. Builds the next Destination
+      Address from a bound target Locator-Block B2/m and forwards via a member of
+      the bound adjacency set J.
+    forwards_carrier: true
+    binds_interface: true
+    compression: NEXT-CSID
+    list_position: carrier-boundary
+    last_segment_must_be_last: false
+    sid_structure:
+      container_form: "fully formed 128-bit SID as for uN"
+      required_support: "LBL=32, LNFL=16"
+      AL: "128 - LBL - LNFL"
+      bound_property: "target Locator-Block B2/m and adjacency set J"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.XLBS with NEXT-CSID": 97
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+  End.XLBS_REPLACE_CSID:
+    title: "End.XLBS (L3 Cross-Connect and Locator-Block Swap) with REPLACE-CSID flavor"
+    specification: RFC 9800
+    section: "7.2.2"
+    iana_codepoint: 141
+    summary: >-
+      As End.XLBS with NEXT-CSID, but for a REPLACE-CSID sequence: builds the
+      next Destination Address from the target Locator-Block B2/m and the
+      selected packed CSID, then forwards via a member of the bound adjacency
+      set J.
+    forwards_carrier: true
+    binds_interface: true
+    compression: REPLACE-CSID
+    list_position: carrier-boundary
+    last_segment_must_be_last: false
+    sid_structure:
+      first_element_form: "fully formed 128-bit SID as for End with REPLACE-CSID"
+      packed_container_form: "K = floor(128/LNFL) positions of LNFL bits"
+      required_support: "LNFL=32; flavor defined for LNFL in {16, 32}"
+      AL: "128 - LBL - LNFL"
+      bound_property: "target Locator-Block B2/m and adjacency set J"
+    parameters: [lblen, nflen]
+    flavors_supported: []
+    flavor_codepoints:
+      "End.XLBS with REPLACE-CSID": 141
+    observes:
+      - Packet Path
+      - Destination Address
+      - SRH
+      - Routing State
+
+# The aspects an observer records, in the order the plan lists them. Each
+# behaviour's `observes` list is drawn from this vocabulary, and an experiment's
+# expected_observations is the union of the lists of the behaviours it involves.
+#
+# These name *what will be looked at*, not what will be found: no field, value
+# or threshold appears here, and nothing states what a correct result would be.
+observation_aspects:
+  - Packet Path
+  - Destination Address
+  - SRH
+  - Routing State
+
+# Terminology used by the base and compressed encodings, recorded so a plan's
+# locator and SID-structure fields can be read without the RFCs to hand.
+terminology:
+  # RFC 8986 Section 3.1 — base SID format
+  Locator (LOC): >-
+    The L most significant bits of an SRv6 SID. Represented as B:N, where B is
+    the SRv6 SID block (Locator-Block) and N identifies the parent node. When
+    routable, the Locator leads to the instantiating node.
+  Function (FUNCT): >-
+    F bits following the Locator; an opaque identification of the local
+    behaviour bound to the SID. A source node cannot infer the behaviour from
+    the Function value alone — the SRv6 Endpoint Behavior codepoint is signalled
+    with the SID in the control plane.
+  Argument (ARG): >-
+    A bits following the Function; optional per-behaviour information (e.g.
+    per-flow or per-service). Constant among packets of a flow for routed SIDs.
+  SID length constraint: >-
+    L + F + A <= 128. When the sum is less than 128, the remaining low bits of
+    the SID are zero.
+  routed vs non-routed SID: >-
+    A SID is routed if it belongs to an IPv6 prefix advertised by a routing
+    protocol; otherwise it is non-routed and must be reached via a preceding
+    routed SID or Adj-SID. Routed and non-routed SIDs are the SRv6 instantiation
+    of global and local segments.
+  # RFC 9800 Section 2 — compressed encoding
+  Locator-Block: >-
+    The most significant bits of a SID locator representing the SRv6 SID block,
+    referred to as "B" in RFC 8986. Its width is the LBL.
+  Locator-Node: >-
+    The least significant bits of a SID locator identifying the SR segment
+    endpoint node, referred to as "N" in RFC 8986. Its width is the LNL.
+  Compressed-SID (CSID): >-
+    A compressed encoding of a SID, comprising the Locator-Node and Function
+    bits of the SID being compressed (either constituent may be zero length).
+  CSID container: >-
+    A 128-bit IPv6 address holding one or more CSIDs and the Argument (if any)
+    of the last CSID.
+  CSID sequence: >-
+    A group of one or more consecutive SID list entries encoding the common
+    Locator-Block and at least one CSID container.
+  Compressed SID list: >-
+    A segment list encoding that reduces header length via one or more CSID
+    sequences; it may also contain zero, one, or more uncompressed SIDs.
+  LNFL (CSID length): >-
+    Locator-Node + Function length (LNL + FL); the width of one CSID.
+  GIB (Global Identifiers Block): >-
+    The pool of CSID values available for global allocation. The tuple
+    (Locator-Block, CSID) identifies the same segment across all nodes; typical
+    use is a prefix segment bound to End. Prioritised for global segments.
+  LIB (Local Identifiers Block): >-
+    The pool of CSID values available for local allocation. The tuple
+    (Locator-Block, CSID) identifies a different segment on each node; typical
+    use is a non-routed adjacency segment bound to End.X. Prioritised for local
+    segments (services, cross-connects, adjacencies).
+  reserved CSID value 0: >-
+    The CSID value 0 is reserved and indicates the end of a CSID container.
+
+# Cross-cutting encoding facts, recorded so the two flavors can be told apart
+# and their length rules applied without the RFC to hand.
+encoding_notes:
+  next_csid:
+    reference: "RFC 9800 Section 4.1"
+    container: "each CSID container is a fully formed 128-bit SID; containers are independent"
+    csids_per_container_K: "floor((128 - LBL) / LNFL) when all CSIDs are equal length"
+    csid_order: "forward within a container (leverages longest-prefix match)"
+    required_support: "implementation MUST support LBL=32 and LNFL=16; MAY support others"
+    AL: "128 - LBL - LNFL"
+    next_sid_rule: >-
+      If DA.Argument != 0, copy the Argument into the bits after the
+      Locator-Block (overwriting Loc-Node+Function) and zero-fill the low LNFL
+      bits; else copy the next 128-bit SRH Segment List entry to the DA.
+    unused_argument: "remaining least-significant Argument bits MUST be 0"
+  replace_csid:
+    reference: "RFC 9800 Section 4.2"
+    first_element: "a fully formed 128-bit SID (Locator-Block, first CSID, Argument index initially 0)"
+    packed_container: "128-bit SRH entry split into K = floor(128/LNFL) positions of LNFL bits, filled from the least-significant position; leftover low bits zero-padded"
+    required_support: "implementation MUST support LNFL=32; flavor defined for LNFL in {16, 32}"
+    AL: "128 - LBL - LNFL"
+    index_bits_X: "ceiling(log2(128/LNFL)), in the least-significant Argument bits"
+    LBL_max: "128 - LNFL - ceiling(log2(128/LNFL)); recommended 48/56/64/72/80"
+    next_sid_rule: >-
+      Decrement the Argument index if non-zero; else decrement Segments Left and
+      set the index to K-1. Copy the CSID at
+      Segment List[Segments Left][index] into the bits after the Locator-Block
+      in the DA. The sequence ends at a non-REPLACE-CSID last CSID, at CSID
+      value 0, or at the end of the segment list.
+    srh_update: "RFC 9800 updates RFC 8754 so an SRH Segment List entry may be a REPLACE-CSID packed container, never copied as-is to the IPv6 DA"
+  csid_flavor_relationship: >-
+    NEXT-CSID and REPLACE-CSID change only how the next SID is derived, not the
+    semantic of the active or next SID. NEXT-CSID is not defined for the
+    End.DX*/End.DT* decapsulation behaviours because they are always last in a
+    SID list; REPLACE-CSID adds an (ignored, except End.DT2M) Argument to them.
+    PSP, USP, and USD combine unchanged with both CSID flavors.

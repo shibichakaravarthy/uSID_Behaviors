@@ -8,7 +8,8 @@
 # and a cross-connect cannot. That is the observable difference this policy
 # exists to produce.
 #
-# The VRF and the End.DT6/uDT6 SID are installed by deployment/*/edge4.sh.
+# The VRF and the RFC 8986 End.DT6 SID are installed by deployment/*/edge4.sh.
+# RFC 9800 defines no NEXT-CSID flavour for End.DT6.
 # See the note there on why the `unreachable default` guard is mandatory:
 # without it the VRF lookup silently falls through to the main table and the
 # behaviour appears to work while isolating nothing.
@@ -47,4 +48,9 @@ traffic:
 repetitions: 10
 
 capture:
-  mode: policy_path
+  # Every interface of every SR-capable node, both ends of every wire. The scope
+  # is chosen from the topology and the provisioning scripts alone, never from
+  # this policy's expected path, so an observation inside the SRv6 domain cannot
+  # land on an uninstrumented interface and "nothing was seen at node N" is a
+  # fact about the network rather than about where tcpdump happened to be.
+  mode: all_srv6_interfaces

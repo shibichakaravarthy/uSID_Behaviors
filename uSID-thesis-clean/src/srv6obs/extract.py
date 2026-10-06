@@ -41,8 +41,10 @@ from typing import Any
 import yaml
 from scapy.layers.inet6 import IPv6, IPv6ExtHdrSegmentRouting
 from scapy.layers.l2 import Ether
+from scapy.packet import NoPayload
 from scapy.utils import RawPcapReader
 
+from srv6obs import probe
 from srv6obs.evidence import sha256_bytes, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -72,10 +74,19 @@ CROSS_CHECKED_FIELDS = [
     "srh.segments_left", "srh.last_entry", "srh.flags", "srh.tag", "srh.segment_list",
     "srh.next_header", "encapsulation.present", "encapsulation.layers",
     "icmpv6_present", "icmpv6.type", "icmpv6.code", "icmpv6.identifier", "icmpv6.sequence",
-    "icmpv6.payload_sha256",
+    "icmpv6.payload_sha256", "icmpv6.payload_hex",
 ]
 
 ICMPV6_ECHO_TYPES = {128: "Echo Request", 129: "Echo Reply"}
+
+#: How many bytes of an ICMPv6 payload are kept verbatim on a frame record.
+#: The controlled probe's payload is 56 bytes (probe.DEFAULT_PAYLOAD_BYTES), so
+#: this holds every probe payload whole and the fingerprint check is exact. The
+#: cap exists for the other ICMPv6 messages a domain-wide capture meets — an
+#: error message quoting a large packet would otherwise be copied into the
+#: dataset in full. ``payload_truncated`` states when it bit, and
+#: ``payload_sha256`` always covers the WHOLE payload regardless.
+PAYLOAD_BYTES_RETAINED = 256
 
 
 def load_usid_geometry(run_dir: Path | None = None,
@@ -159,6 +170,46 @@ def micro_sid_groups(address: str, geometry: dict[str, Any]) -> dict[str, Any] |
     }
 
 
+def _payload_view(payload: bytes) -> dict[str, Any]:
+    """The retained bytes of an ICMPv6 payload, as both readers record them.
+
+    One function, called by both, so the two independent readers cannot differ
+    on how much they keep or how they render it — which is what makes
+    ``icmpv6.payload_hex`` usable as a cross-checked field.
+    """
+    retained = payload[:PAYLOAD_BYTES_RETAINED]
+    return {
+        "payload_length": len(payload),
+        "payload_hex": retained.hex(),
+        "payload_bytes_retained": len(retained),
+        "payload_truncated": len(payload) > len(retained),
+    }
+
+
+def _wire_layers(pkt: Any) -> list[Any]:
+    """The layers scapy dissected that are actually ON THE WIRE, in order.
+
+    Walks the payload chain rather than searching the whole layer tree.
+    ``Packet.getlayer()`` descends into a layer's *fields* as well as its
+    payload, and several ICMPv6 message types carry a copy of the packet that
+    triggered them inside such a field: RFC 4443's error messages (Destination
+    Unreachable, Packet Too Big, Time Exceeded, Parameter Problem) quote "as
+    much of the invoking packet as possible", and RFC 4861's Redirect carries
+    the same thing in its Redirected Header option. Those quoted headers were
+    never transmitted in this frame; reading them as if they were reports one
+    node's control-plane message about a packet as a data-plane observation of
+    that packet. Walking the payload chain leaves the quoted copy where it
+    belongs — inside the ICMPv6 body — and is what the manual reader's
+    header-chain walk sees too.
+    """
+    layers = []
+    layer = pkt
+    while layer is not None and not isinstance(layer, NoPayload):
+        layers.append(layer)
+        layer = layer.payload
+    return layers
+
+
 def _scapy_read(raw: bytes) -> dict[str, Any]:
     """Reader 1: scapy's own dissectors."""
     record: dict[str, Any] = {
@@ -176,7 +227,9 @@ def _scapy_read(raw: bytes) -> dict[str, Any]:
         "dst_mac": pkt.dst if hasattr(pkt, "dst") else None,
         "ethertype": f"0x{pkt.type:04x}" if hasattr(pkt, "type") else None,
     }
-    ipv6 = pkt.getlayer(IPv6)
+    wire = _wire_layers(pkt)
+    ipv6_on_wire = [layer for layer in wire if isinstance(layer, IPv6)]
+    ipv6 = ipv6_on_wire[0] if ipv6_on_wire else None
     if ipv6 is None:
         return record
     record["ipv6_present"] = True
@@ -188,7 +241,8 @@ def _scapy_read(raw: bytes) -> dict[str, Any]:
         "next_header": ipv6.nh,
         "next_header_name": IPV6_NEXT_HEADER_NAMES.get(ipv6.nh, str(ipv6.nh)),
     }
-    srh = pkt.getlayer(IPv6ExtHdrSegmentRouting)
+    srh = next((layer for layer in wire
+                if isinstance(layer, IPv6ExtHdrSegmentRouting)), None)
     if srh is not None:
         # scapy exposes the SRH flags byte as five separate bit fields rather
         # than one integer; reassemble it so it is directly comparable to the
@@ -213,25 +267,17 @@ def _scapy_read(raw: bytes) -> dict[str, Any]:
 
     # Encapsulated inner IPv6 header(s) — H.Encaps carries the original
     # packet inside, past the SRH, rather than replacing its addresses.
-    inner_layers = []
-    nb = 2
-    while True:
-        inner = pkt.getlayer(IPv6, nb=nb)
-        if inner is None:
-            break
-        inner_layers.append({
-            "source": inner.src,
-            "destination": inner.dst,
-            "hop_limit": inner.hlim,
-            "payload_length": inner.plen,
-            "next_header": inner.nh,
-            "next_header_name": IPV6_NEXT_HEADER_NAMES.get(inner.nh, str(inner.nh)),
-        })
-        nb += 1
+    inner_layers = [{
+        "source": inner.src,
+        "destination": inner.dst,
+        "hop_limit": inner.hlim,
+        "payload_length": inner.plen,
+        "next_header": inner.nh,
+        "next_header_name": IPV6_NEXT_HEADER_NAMES.get(inner.nh, str(inner.nh)),
+    } for inner in ipv6_on_wire[1:]]
     record["encapsulation"] = {"present": bool(inner_layers), "layers": inner_layers}
 
-    innermost_ipv6 = pkt.getlayer(IPv6, nb=nb - 1) if inner_layers else ipv6
-    upper = innermost_ipv6.payload
+    upper = ipv6_on_wire[-1].payload
     if hasattr(upper, "type") and hasattr(upper, "code"):
         # bytes(upper) is the ICMPv6 header plus payload; the fixed header is
         # 8 bytes (type, code, checksum, then 4 bytes of type-specific data),
@@ -240,11 +286,17 @@ def _scapy_read(raw: bytes) -> dict[str, Any]:
         record["icmpv6_present"] = True
         record["icmpv6"] = {
             "type": int(upper.type),
-            "type_name": ICMPV6_ECHO_TYPES.get(int(upper.type), type(upper).__name__),
+            "type_name": ICMPV6_ECHO_TYPES.get(int(upper.type), str(int(upper.type))),
             "code": int(upper.code),
-            "identifier": getattr(upper, "id", None),
-            "sequence": getattr(upper, "seq", None),
+            # Only an echo carries the identifier/sequence pair correlation
+            # keys on. Other ICMPv6 types reuse those header bytes for
+            # unrelated fields, and scapy names some of them `id`/`seq` too.
+            "identifier": getattr(upper, "id", None) if int(upper.type) in ICMPV6_ECHO_TYPES else None,
+            "sequence": getattr(upper, "seq", None) if int(upper.type) in ICMPV6_ECHO_TYPES else None,
             "payload_sha256": sha256_bytes(upper_bytes[8:]) if len(upper_bytes) > 8 else None,
+            # The payload bytes themselves, so the embedded probe fingerprint can
+            # be read and checked without going back to the pcap. Never modified.
+            **_payload_view(upper_bytes[8:] if len(upper_bytes) > 8 else b""),
         }
     else:
         record["icmpv6_present"] = False
@@ -380,6 +432,7 @@ def _manual_read(raw: bytes) -> dict[str, Any]:
             data_end = min(cursor + enclosing_payload_length, len(raw))
             payload_sha256 = sha256_bytes(raw[cursor + 8:data_end]) if data_end > cursor + 8 else None
             record["icmpv6_present"] = True
+            payload_bytes = raw[cursor + 8:data_end] if data_end > cursor + 8 else b""
             record["icmpv6"] = {
                 "type": icmpv6_type,
                 "type_name": ICMPV6_ECHO_TYPES.get(icmpv6_type, str(icmpv6_type)),
@@ -387,6 +440,7 @@ def _manual_read(raw: bytes) -> dict[str, Any]:
                 "identifier": identifier,
                 "sequence": sequence,
                 "payload_sha256": payload_sha256,
+                **_payload_view(payload_bytes),
             }
     except Exception as exc:  # noqa: BLE001 - record, never raise past a stage 7 frame
         record["parse_error"] = f"manual parser: {exc}"
@@ -412,6 +466,32 @@ def _cross_check(scapy_record: dict[str, Any], manual_record: dict[str, Any]) ->
         "disagree" if disagreements else "agree"
     )
     return {"status": status, "fields_disagreeing": disagreements}
+
+
+def read_capture_records(run_dir: Path) -> dict[str, Any]:
+    """The run's own list of what it captured.
+
+    ``capture_manifest.json`` is the authoritative record and is read first.
+    Runs archived before the manifest existed carry ``index.json`` instead, and
+    are read from that — an archived run must stay re-extractable from the
+    artefacts it actually has, so the older file is a fallback and not a
+    duplicate that both are kept in step.
+
+    The pcap directory is deliberately NOT globbed. Enumerating a list that
+    states what was *planned and produced* is what makes a missing capture
+    visible as an absence; enumerating the files that happen to be present can
+    only ever find what is there.
+    """
+    manifest_path = run_dir / "raw" / "pcaps" / "capture_manifest.json"
+    if manifest_path.is_file():
+        return json.loads(manifest_path.read_text())
+    legacy_path = run_dir / "raw" / "pcaps" / "index.json"
+    if legacy_path.is_file():
+        return json.loads(legacy_path.read_text())
+    raise FileNotFoundError(
+        f"{run_dir}: neither raw/pcaps/capture_manifest.json nor raw/pcaps/index.json "
+        "exists, so the run does not state what it captured"
+    )
 
 
 def extract_capture(capture_meta: dict[str, Any], run_dir: Path, run_id: str,
@@ -451,6 +531,9 @@ def extract_capture(capture_meta: dict[str, Any], run_dir: Path, run_id: str,
             "observation_point": {
                 "node": capture_meta.get("node"),
                 "interface": capture_meta.get("interface"),
+                # Laboratory-derived, from the capture manifest. ``None`` for a
+                # run archived before the manifest carried it.
+                "interface_role": capture_meta.get("interface_role"),
                 "capture_file": capture_meta["file"],
                 "capture_file_sha256": capture_sha256,
             },
@@ -468,6 +551,11 @@ def extract_capture(capture_meta: dict[str, Any], run_dir: Path, run_id: str,
             "encapsulation": canonical.get("encapsulation", {"present": False, "layers": []}),
             "icmpv6_present": canonical.get("icmpv6_present", False),
             "icmpv6": canonical.get("icmpv6"),
+            # The controlled-probe fingerprint, read out of the payload bytes
+            # above by the one module that owns the format. Identity only: no
+            # field of this block is ever read as evidence that a behaviour
+            # executed (srv6obs.probe, "what the fingerprint is for").
+            "probe": probe.read_frame(canonical.get("icmpv6")),
             "usid_carrier_state": usid_state,
             "reliability": {
                 **reliability,
@@ -485,7 +573,7 @@ def extract_run(run_dir: Path) -> dict[str, Any]:
     run_dir = run_dir.resolve()
     run_yaml = yaml.safe_load((run_dir / "run.yaml").read_text())
     run_id = run_yaml["run_id"]
-    index = json.loads((run_dir / "raw" / "pcaps" / "index.json").read_text())
+    index = read_capture_records(run_dir)
     geometry = load_usid_geometry(run_dir)
 
     derived_dir = run_dir / "derived"

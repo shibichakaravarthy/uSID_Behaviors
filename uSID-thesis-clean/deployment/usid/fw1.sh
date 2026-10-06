@@ -47,9 +47,7 @@ _wait_isis
 # FRR 10.6.0 does NOT auto-install kernel seg6local routes.
 # iproute2 >= 5.19 is required for the kernel NEXT-CSID endpoint. A destination
 # rewrite is not equivalent evidence and is therefore not a valid fallback.
-ip -6 route del fcbb:3000:77::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:77::/48 encap seg6local action End \
-    flavors next-csid lblen 32 nflen 16 dev eth0
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 echo "[fw1] End.uN installed via kernel seg6local (iproute2 next-csid)"
 
 # ── Enable IPv6 forwarding (required for transit node) ───────────────────────

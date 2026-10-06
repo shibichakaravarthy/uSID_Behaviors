@@ -1,71 +1,719 @@
-schema: observation-plan-v1
+schema: observation-plan-v2
 policy_id: P01
-representation: usid
-mode: policy_path
+representation: classic
+mode: all_srv6_interfaces
 condition: multi
 points:
-- node: edge1
+- node: R1
+  container: clab-srv6-lab-R1
+  interface: eth1
+  interface_role: service-facing
+  interface_role_reason: faces ids1, a service node inside the SR domain
+  peer_node: ids1
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R1 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    ids1, a service node inside the SR domain); the SRv6 domain is captured in full
+    so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R1_eth1.pcap
+- node: R1
+  container: clab-srv6-lab-R1
   interface: eth2
-  role: path_link
-  rationale: the edge1-ids1 link; with the neighbouring link it brackets the node
-    between them
-  capture_file: raw/pcaps/edge1_eth2.pcap
-- node: ids1
+  interface_role: transit
+  interface_role_reason: faces R2, an SR-capable router inside the SR domain
+  peer_node: R2
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R1 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R2, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R1_eth2.pcap
+- node: R1
+  container: clab-srv6-lab-R1
   interface: eth3
-  role: path_link
-  rationale: the ids1-R4 link; with the neighbouring link it brackets the node between
-    them
-  capture_file: raw/pcaps/ids1_eth3.pcap
+  interface_role: transit
+  interface_role_reason: faces R3, an SR-capable router inside the SR domain
+  peer_node: R3
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R1 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R3, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R1_eth3.pcap
+- node: R1
+  container: clab-srv6-lab-R1
+  interface: eth4
+  interface_role: transit
+  interface_role_reason: faces R7, an SR-capable router inside the SR domain
+  peer_node: R7
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R1 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    R7, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R1_eth4.pcap
+- node: R2
+  container: clab-srv6-lab-R2
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R1, an SR-capable router inside the SR domain
+  peer_node: R1
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R2 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R1, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R2_eth1.pcap
+- node: R2
+  container: clab-srv6-lab-R2
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R4, an SR-capable router inside the SR domain
+  peer_node: R4
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R2 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R4, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R2_eth2.pcap
+- node: R2
+  container: clab-srv6-lab-R2
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R5, an SR-capable router inside the SR domain
+  peer_node: R5
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R2 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R5, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R2_eth3.pcap
+- node: R2
+  container: clab-srv6-lab-R2
+  interface: eth4
+  interface_role: transit
+  interface_role_reason: faces R6, an SR-capable router inside the SR domain
+  peer_node: R6
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R2 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    R6, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R2_eth4.pcap
+- node: R2
+  container: clab-srv6-lab-R2
+  interface: eth5
+  interface_role: transit
+  interface_role_reason: faces R8, an SR-capable router inside the SR domain
+  peer_node: R8
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R2 is SR-capable and topology/SRv6_lab.yml declares eth5 on it (faces
+    R8, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R2_eth5.pcap
+- node: R2
+  container: clab-srv6-lab-R2
+  interface: eth6
+  interface_role: transit
+  interface_role_reason: faces R9, an SR-capable router inside the SR domain
+  peer_node: R9
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R2 is SR-capable and topology/SRv6_lab.yml declares eth6 on it (faces
+    R9, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R2_eth6.pcap
+- node: R3
+  container: clab-srv6-lab-R3
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R1, an SR-capable router inside the SR domain
+  peer_node: R1
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R3 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R1, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R3_eth1.pcap
+- node: R3
+  container: clab-srv6-lab-R3
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R4, an SR-capable router inside the SR domain
+  peer_node: R4
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R3 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R4, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R3_eth2.pcap
+- node: R3
+  container: clab-srv6-lab-R3
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R5, an SR-capable router inside the SR domain
+  peer_node: R5
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R3 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R5, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R3_eth3.pcap
+- node: R3
+  container: clab-srv6-lab-R3
+  interface: eth4
+  interface_role: transit
+  interface_role_reason: faces R6, an SR-capable router inside the SR domain
+  peer_node: R6
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R3 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    R6, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R3_eth4.pcap
+- node: R3
+  container: clab-srv6-lab-R3
+  interface: eth5
+  interface_role: transit
+  interface_role_reason: faces R8, an SR-capable router inside the SR domain
+  peer_node: R8
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R3 is SR-capable and topology/SRv6_lab.yml declares eth5 on it (faces
+    R8, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R3_eth5.pcap
+- node: R3
+  container: clab-srv6-lab-R3
+  interface: eth6
+  interface_role: transit
+  interface_role_reason: faces R9, an SR-capable router inside the SR domain
+  peer_node: R9
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R3 is SR-capable and topology/SRv6_lab.yml declares eth6 on it (faces
+    R9, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R3_eth6.pcap
 - node: R4
-  interface: eth4
-  role: path_link
-  rationale: the R4-R7 link; with the neighbouring link it brackets the node between
-    them
-  capture_file: raw/pcaps/R4_eth4.pcap
-- node: R7
-  interface: eth4
-  role: path_link
-  rationale: the R7-R6 link; with the neighbouring link it brackets the node between
-    them
-  capture_file: raw/pcaps/R7_eth4.pcap
-- node: R6
-  interface: eth4
-  role: path_link
-  rationale: the R6-firewall link; with the neighbouring link it brackets the node
-    between them
-  capture_file: raw/pcaps/R6_eth4.pcap
-- node: firewall
-  interface: eth3
-  role: path_link
-  rationale: the firewall-edge4 link; with the neighbouring link it brackets the node
-    between them
-  capture_file: raw/pcaps/firewall_eth3.pcap
-- node: edge1
+  container: clab-srv6-lab-R4
   interface: eth1
-  role: domain_ingress
-  rationale: the edge1-ce1 link, off the SR path; together with the first/last path
-    link it brackets edge1 itself
-  capture_file: raw/pcaps/edge1_eth1.pcap
-- node: edge4
+  interface_role: service-facing
+  interface_role_reason: faces ids1, a service node inside the SR domain
+  peer_node: ids1
+  peer_interface: eth3
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: R4 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    ids1, a service node inside the SR domain); the SRv6 domain is captured in full
+    so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R4_eth1.pcap
+- node: R4
+  container: clab-srv6-lab-R4
   interface: eth2
-  role: domain_egress
-  rationale: the edge4-ce2 link, off the SR path; together with the first/last path
-    link it brackets edge4 itself
+  interface_role: transit
+  interface_role_reason: faces R2, an SR-capable router inside the SR domain
+  peer_node: R2
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R4 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R2, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R4_eth2.pcap
+- node: R4
+  container: clab-srv6-lab-R4
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R3, an SR-capable router inside the SR domain
+  peer_node: R3
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R4 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R3, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R4_eth3.pcap
+- node: R4
+  container: clab-srv6-lab-R4
+  interface: eth4
+  interface_role: transit
+  interface_role_reason: faces R7, an SR-capable router inside the SR domain
+  peer_node: R7
+  peer_interface: eth2
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: R4 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    R7, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R4_eth4.pcap
+- node: R5
+  container: clab-srv6-lab-R5
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R2, an SR-capable router inside the SR domain
+  peer_node: R2
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R5 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R2, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R5_eth1.pcap
+- node: R5
+  container: clab-srv6-lab-R5
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R3, an SR-capable router inside the SR domain
+  peer_node: R3
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R5 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R3, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R5_eth2.pcap
+- node: R5
+  container: clab-srv6-lab-R5
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R7, an SR-capable router inside the SR domain
+  peer_node: R7
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R5 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R7, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R5_eth3.pcap
+- node: R6
+  container: clab-srv6-lab-R6
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R2, an SR-capable router inside the SR domain
+  peer_node: R2
+  peer_interface: eth4
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R6 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R2, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R6_eth1.pcap
+- node: R6
+  container: clab-srv6-lab-R6
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R3, an SR-capable router inside the SR domain
+  peer_node: R3
+  peer_interface: eth4
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R6 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R3, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R6_eth2.pcap
+- node: R6
+  container: clab-srv6-lab-R6
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R7, an SR-capable router inside the SR domain
+  peer_node: R7
+  peer_interface: eth4
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: R6 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R7, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R6_eth3.pcap
+- node: R6
+  container: clab-srv6-lab-R6
+  interface: eth4
+  interface_role: service-facing
+  interface_role_reason: faces firewall, a service node inside the SR domain
+  peer_node: firewall
+  peer_interface: eth1
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: R6 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    firewall, a service node inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R6_eth4.pcap
+- node: R7
+  container: clab-srv6-lab-R7
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R1, an SR-capable router inside the SR domain
+  peer_node: R1
+  peer_interface: eth4
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R7 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R1, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R7_eth1.pcap
+- node: R7
+  container: clab-srv6-lab-R7
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R4, an SR-capable router inside the SR domain
+  peer_node: R4
+  peer_interface: eth4
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: R7 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R4, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R7_eth2.pcap
+- node: R7
+  container: clab-srv6-lab-R7
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R5, an SR-capable router inside the SR domain
+  peer_node: R5
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R7 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R5, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R7_eth3.pcap
+- node: R7
+  container: clab-srv6-lab-R7
+  interface: eth4
+  interface_role: transit
+  interface_role_reason: faces R6, an SR-capable router inside the SR domain
+  peer_node: R6
+  peer_interface: eth3
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: R7 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    R6, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R7_eth4.pcap
+- node: R7
+  container: clab-srv6-lab-R7
+  interface: eth5
+  interface_role: transit
+  interface_role_reason: faces R8, an SR-capable router inside the SR domain
+  peer_node: R8
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R7 is SR-capable and topology/SRv6_lab.yml declares eth5 on it (faces
+    R8, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R7_eth5.pcap
+- node: R7
+  container: clab-srv6-lab-R7
+  interface: eth6
+  interface_role: transit
+  interface_role_reason: faces R9, an SR-capable router inside the SR domain
+  peer_node: R9
+  peer_interface: eth3
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R7 is SR-capable and topology/SRv6_lab.yml declares eth6 on it (faces
+    R9, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R7_eth6.pcap
+- node: R8
+  container: clab-srv6-lab-R8
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R2, an SR-capable router inside the SR domain
+  peer_node: R2
+  peer_interface: eth5
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R8 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R2, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R8_eth1.pcap
+- node: R8
+  container: clab-srv6-lab-R8
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R3, an SR-capable router inside the SR domain
+  peer_node: R3
+  peer_interface: eth5
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R8 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R3, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R8_eth2.pcap
+- node: R8
+  container: clab-srv6-lab-R8
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R7, an SR-capable router inside the SR domain
+  peer_node: R7
+  peer_interface: eth5
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R8 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R7, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R8_eth3.pcap
+- node: R8
+  container: clab-srv6-lab-R8
+  interface: eth4
+  interface_role: service-facing
+  interface_role_reason: faces firewall, a service node inside the SR domain
+  peer_node: firewall
+  peer_interface: eth2
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R8 is SR-capable and topology/SRv6_lab.yml declares eth4 on it (faces
+    firewall, a service node inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R8_eth4.pcap
+- node: R9
+  container: clab-srv6-lab-R9
+  interface: eth1
+  interface_role: transit
+  interface_role_reason: faces R2, an SR-capable router inside the SR domain
+  peer_node: R2
+  peer_interface: eth6
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R9 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    R2, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R9_eth1.pcap
+- node: R9
+  container: clab-srv6-lab-R9
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R3, an SR-capable router inside the SR domain
+  peer_node: R3
+  peer_interface: eth6
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R9 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R3, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R9_eth2.pcap
+- node: R9
+  container: clab-srv6-lab-R9
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R7, an SR-capable router inside the SR domain
+  peer_node: R7
+  peer_interface: eth6
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: R9 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R7, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/R9_eth3.pcap
+- node: edge1
+  container: clab-srv6-lab-edge1
+  interface: eth1
+  interface_role: host-facing
+  interface_role_reason: faces ce1 (role ce), which is outside the SR domain
+  peer_node: ce1
+  peer_interface: eth2
+  policy_relation: ingress-facing
+  role: srv6_domain_interface
+  rationale: edge1 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    ce1 (role ce), which is outside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/edge1_eth1.pcap
+- node: edge1
+  container: clab-srv6-lab-edge1
+  interface: eth2
+  interface_role: service-facing
+  interface_role_reason: faces ids1, a service node inside the SR domain
+  peer_node: ids1
+  peer_interface: eth1
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: edge1 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    ids1, a service node inside the SR domain); the SRv6 domain is captured in full
+    so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/edge1_eth2.pcap
+- node: edge4
+  container: clab-srv6-lab-edge4
+  interface: eth1
+  interface_role: service-facing
+  interface_role_reason: faces firewall, a service node inside the SR domain
+  peer_node: firewall
+  peer_interface: eth3
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: edge4 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    firewall, a service node inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/edge4_eth1.pcap
+- node: edge4
+  container: clab-srv6-lab-edge4
+  interface: eth2
+  interface_role: host-facing
+  interface_role_reason: faces ce2 (role ce), which is outside the SR domain
+  peer_node: ce2
+  peer_interface: eth2
+  policy_relation: egress-facing
+  role: srv6_domain_interface
+  rationale: edge4 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    ce2 (role ce), which is outside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
   capture_file: raw/pcaps/edge4_eth2.pcap
-- node: client1
+- node: firewall
+  container: clab-srv6-lab-firewall
   interface: eth1
-  role: traffic_source
-  rationale: client1 is the traffic_source; capturing its interfaces
-  capture_file: raw/pcaps/client1_eth1.pcap
-- node: webserver
+  interface_role: transit
+  interface_role_reason: faces R6, an SR-capable router inside the SR domain
+  peer_node: R6
+  peer_interface: eth4
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: firewall is SR-capable and topology/SRv6_lab.yml declares eth1 on it
+    (faces R6, an SR-capable router inside the SR domain); the SRv6 domain is captured
+    in full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/firewall_eth1.pcap
+- node: firewall
+  container: clab-srv6-lab-firewall
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R8, an SR-capable router inside the SR domain
+  peer_node: R8
+  peer_interface: eth4
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: firewall is SR-capable and topology/SRv6_lab.yml declares eth2 on it
+    (faces R8, an SR-capable router inside the SR domain); the SRv6 domain is captured
+    in full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/firewall_eth2.pcap
+- node: firewall
+  container: clab-srv6-lab-firewall
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces edge4, an SR-capable router inside the SR domain
+  peer_node: edge4
+  peer_interface: eth1
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: firewall is SR-capable and topology/SRv6_lab.yml declares eth3 on it
+    (faces edge4, an SR-capable router inside the SR domain); the SRv6 domain is captured
+    in full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/firewall_eth3.pcap
+- node: ids1
+  container: clab-srv6-lab-ids1
   interface: eth1
-  role: traffic_destination
-  rationale: webserver is the traffic_destination; capturing its interfaces
-  capture_file: raw/pcaps/webserver_eth1.pcap
+  interface_role: transit
+  interface_role_reason: faces edge1, an SR-capable router inside the SR domain
+  peer_node: edge1
+  peer_interface: eth2
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: ids1 is SR-capable and topology/SRv6_lab.yml declares eth1 on it (faces
+    edge1, an SR-capable router inside the SR domain); the SRv6 domain is captured
+    in full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/ids1_eth1.pcap
+- node: ids1
+  container: clab-srv6-lab-ids1
+  interface: eth2
+  interface_role: transit
+  interface_role_reason: faces R1, an SR-capable router inside the SR domain
+  peer_node: R1
+  peer_interface: eth1
+  policy_relation: off-expected-path
+  role: srv6_domain_interface
+  rationale: ids1 is SR-capable and topology/SRv6_lab.yml declares eth2 on it (faces
+    R1, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/ids1_eth2.pcap
+- node: ids1
+  container: clab-srv6-lab-ids1
+  interface: eth3
+  interface_role: transit
+  interface_role_reason: faces R4, an SR-capable router inside the SR domain
+  peer_node: R4
+  peer_interface: eth1
+  policy_relation: expected-path
+  role: srv6_domain_interface
+  rationale: ids1 is SR-capable and topology/SRv6_lab.yml declares eth3 on it (faces
+    R4, an SR-capable router inside the SR domain); the SRv6 domain is captured in
+    full so that an observation cannot fall outside the instrumented set
+  selected_by: capture-scope-v1
+  capture_file: raw/pcaps/ids1_eth3.pcap
 bracketed_nodes:
+- R1
+- R2
+- R3
 - R4
+- R5
 - R6
 - R7
+- R8
+- R9
 - edge1
 - edge4
 - firewall
@@ -123,6 +771,447 @@ expected_path:
     - edge4
     equal_cost_alternatives: []
   unique: true
-  derivation: breadth-first shortest path over the declared topology graph in topology/uSID.yml
-note: One capture per link. Two captures on adjacent links bracket the node between
-  them; two captures on the same link bracket nothing.
+  derivation: breadth-first shortest path over the declared topology graph in topology/SRv6_lab.yml
+note: Every declared interface of every SR-capable node, both ends of every wire.
+  The scope is a property of the laboratory rather than of the prediction, so no observation
+  inside the SRv6 domain can fall on an uninstrumented interface, and every SR-capable
+  node can be bracketed between two of its own interfaces.
+scope:
+  schema: capture-scope-v1
+  selection_rule: 'capture-scope-v1. Captured: every interface the declared Containerlab
+    topology file gives to a node that the provisioning scripts make SR-capable (Topology.sr_capable_nodes).
+    Selection reads the topology file and the provisioning scripts and nothing else
+    -- not the policy, not the derived path, not a SID value, not a live node -- so
+    the expected model cannot determine which interfaces are observed. Not captured:
+    interfaces the topology does not declare as links, namely the container runtime''s
+    management interface (eth0) and the loopback (lo). Neither carries a forwarded
+    data-plane frame of the emulated topology, and capturing eth0 would collect container-management
+    traffic that is not evidence about SRv6 execution. Nodes that are not SR-capable
+    (hosts, bridges, CE routers) are outside the SRv6 program and are not captured;
+    the domain edge captures already witness what enters and leaves.'
+  derived_from:
+    topology_file: topology/SRv6_lab.yml
+    deployment_dir: deployment/srv6_bash
+  nodes_considered:
+  - node: R1
+    container: clab-srv6-lab-R1
+    role: core
+    sr_capable: true
+    sr_evidence: R1.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    selected: true
+    reason: 'SR-capable: R1.sh provides router infrastructure; is an SRv6 router'
+  - node: R2
+    container: clab-srv6-lab-R2
+    role: core
+    sr_capable: true
+    sr_evidence: R2.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    - eth5
+    - eth6
+    selected: true
+    reason: 'SR-capable: R2.sh provides router infrastructure; is an SRv6 router'
+  - node: R3
+    container: clab-srv6-lab-R3
+    role: core
+    sr_capable: true
+    sr_evidence: R3.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    - eth5
+    - eth6
+    selected: true
+    reason: 'SR-capable: R3.sh provides router infrastructure; is an SRv6 router'
+  - node: R4
+    container: clab-srv6-lab-R4
+    role: core
+    sr_capable: true
+    sr_evidence: R4.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    selected: true
+    reason: 'SR-capable: R4.sh provides router infrastructure; is an SRv6 router'
+  - node: R5
+    container: clab-srv6-lab-R5
+    role: core
+    sr_capable: true
+    sr_evidence: R5.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    selected: true
+    reason: 'SR-capable: R5.sh provides router infrastructure; is an SRv6 router'
+  - node: R6
+    container: clab-srv6-lab-R6
+    role: core
+    sr_capable: true
+    sr_evidence: R6.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    selected: true
+    reason: 'SR-capable: R6.sh provides router infrastructure; is an SRv6 router'
+  - node: R7
+    container: clab-srv6-lab-R7
+    role: core
+    sr_capable: true
+    sr_evidence: R7.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    - eth5
+    - eth6
+    selected: true
+    reason: 'SR-capable: R7.sh provides router infrastructure; is an SRv6 router'
+  - node: R8
+    container: clab-srv6-lab-R8
+    role: core
+    sr_capable: true
+    sr_evidence: R8.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    selected: true
+    reason: 'SR-capable: R8.sh provides router infrastructure; is an SRv6 router'
+  - node: R9
+    container: clab-srv6-lab-R9
+    role: core
+    sr_capable: true
+    sr_evidence: R9.sh provides router infrastructure; is an SRv6 router
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    selected: true
+    reason: 'SR-capable: R9.sh provides router infrastructure; is an SRv6 router'
+  - node: backup-server
+    container: clab-srv6-lab-backup-server
+    role: endpoint
+    sr_capable: false
+    sr_evidence: configures a host address and runs no routing software
+    declared_interfaces:
+    - eth1
+    selected: false
+    reason: 'not SR-capable: configures a host address and runs no routing software'
+  - node: ce1
+    container: clab-srv6-lab-ce1
+    role: ce
+    sr_capable: false
+    sr_evidence: runs FRR but binds no provisioning script, so has no local SID
+    declared_interfaces:
+    - eth1
+    - eth2
+    selected: false
+    reason: 'not SR-capable: runs FRR but binds no provisioning script, so has no
+      local SID'
+  - node: ce2
+    container: clab-srv6-lab-ce2
+    role: ce
+    sr_capable: false
+    sr_evidence: runs FRR but binds no provisioning script, so has no local SID
+    declared_interfaces:
+    - eth2
+    - eth1
+    selected: false
+    reason: 'not SR-capable: runs FRR but binds no provisioning script, so has no
+      local SID'
+  - node: client1
+    container: clab-srv6-lab-client1
+    role: endpoint
+    sr_capable: false
+    sr_evidence: configures a host address and runs no routing software
+    declared_interfaces:
+    - eth1
+    selected: false
+    reason: 'not SR-capable: configures a host address and runs no routing software'
+  - node: client2
+    container: clab-srv6-lab-client2
+    role: endpoint
+    sr_capable: false
+    sr_evidence: configures a host address and runs no routing software
+    declared_interfaces:
+    - eth1
+    selected: false
+    reason: 'not SR-capable: configures a host address and runs no routing software'
+  - node: client3
+    container: clab-srv6-lab-client3
+    role: endpoint
+    sr_capable: false
+    sr_evidence: configures a host address and runs no routing software
+    declared_interfaces:
+    - eth1
+    selected: false
+    reason: 'not SR-capable: configures a host address and runs no routing software'
+  - node: cloudserver
+    container: clab-srv6-lab-cloudserver
+    role: endpoint
+    sr_capable: false
+    sr_evidence: configures a host address and runs no routing software
+    declared_interfaces:
+    - eth1
+    selected: false
+    reason: 'not SR-capable: configures a host address and runs no routing software'
+  - node: edge1
+    container: clab-srv6-lab-edge1
+    role: edge
+    sr_capable: true
+    sr_evidence: edge1.sh provides router infrastructure; installs a decapsulation
+      SID
+    declared_interfaces:
+    - eth1
+    - eth2
+    selected: true
+    reason: 'SR-capable: edge1.sh provides router infrastructure; installs a decapsulation
+      SID'
+  - node: edge4
+    container: clab-srv6-lab-edge4
+    role: edge
+    sr_capable: true
+    sr_evidence: edge4.sh provides router infrastructure; installs a decapsulation
+      SID
+    declared_interfaces:
+    - eth1
+    - eth2
+    selected: true
+    reason: 'SR-capable: edge4.sh provides router infrastructure; installs a decapsulation
+      SID'
+  - node: firewall
+    container: clab-srv6-lab-firewall
+    role: service
+    sr_capable: true
+    sr_evidence: FW1.sh provides router infrastructure; installs the srv6_sfc service
+      chain
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    selected: true
+    reason: 'SR-capable: FW1.sh provides router infrastructure; installs the srv6_sfc
+      service chain'
+  - node: ids1
+    container: clab-srv6-lab-ids1
+    role: service
+    sr_capable: true
+    sr_evidence: ids1.sh provides router infrastructure; installs the srv6_sfc service
+      chain
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    selected: true
+    reason: 'SR-capable: ids1.sh provides router infrastructure; installs the srv6_sfc
+      service chain'
+  - node: sw1
+    container: clab-srv6-lab-sw1
+    role: bridge
+    sr_capable: false
+    sr_evidence: declares a Linux bridge in its exec block
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    selected: false
+    reason: 'not SR-capable: declares a Linux bridge in its exec block'
+  - node: sw2
+    container: clab-srv6-lab-sw2
+    role: bridge
+    sr_capable: false
+    sr_evidence: declares a Linux bridge in its exec block
+    declared_interfaces:
+    - eth1
+    - eth2
+    - eth3
+    - eth4
+    selected: false
+    reason: 'not SR-capable: declares a Linux bridge in its exec block'
+  - node: webserver
+    container: clab-srv6-lab-webserver
+    role: endpoint
+    sr_capable: false
+    sr_evidence: configures a host address and runs no routing software
+    declared_interfaces:
+    - eth1
+    selected: false
+    reason: 'not SR-capable: configures a host address and runs no routing software'
+  nodes_selected:
+  - R1
+  - R2
+  - R3
+  - R4
+  - R5
+  - R6
+  - R7
+  - R8
+  - R9
+  - edge1
+  - edge4
+  - firewall
+  - ids1
+  interfaces_selected: 50
+  interfaces_excluded_per_node:
+    R1:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R2:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R3:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R4:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R5:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R6:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R7:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R8:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    R9:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    edge1:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    edge4:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    firewall:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+    ids1:
+    - interface: eth0
+      role: management
+      excluded_because: the container runtime's management interface; declared by
+        no link in the topology and carries no forwarded frame of the emulated data
+        plane
+    - interface: lo
+      role: loopback
+      excluded_because: the loopback; it hosts the node's SIDs but is not a wire,
+        so no frame is forwarded across it
+  interface_role_vocabulary:
+  - transit
+  - service-facing
+  - host-facing
+  - loopback
+  - management
+  - other
+  policy_relation_vocabulary:
+  - ingress-facing
+  - egress-facing
+  - expected-path
+  - ecmp-alternative
+  - failure-scope
+  - off-expected-path

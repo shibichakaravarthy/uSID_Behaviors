@@ -1,0 +1,29 @@
+{
+  "schema": "exp4-fault-point-state-v1",
+  "label": "after_cleanup",
+  "epoch": 1788039397.1856081,
+  "utc": "2026-08-29T21:36:37.185629Z",
+  "node": "R7",
+  "interface": "eth4",
+  "interface_line": "245: eth4@if246: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc netem state UP mode DEFAULT group default qlen 1000\\    link/ether aa:c1:ab:01:e2:d6 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-d468ae013f02acb8",
+  "interface_present": true,
+  "interface_flags": "BROADCAST,MULTICAST,UP,LOWER_UP",
+  "interface_state": "UP",
+  "interface_ipv6_addresses": [
+    "fc00:1000:807::1/64",
+    "fe80::a8c1:abff:fe01:e2d6/64"
+  ],
+  "peer_node": "R6",
+  "peer_interface": "eth3",
+  "peer_interface_line": "246: eth3@if245: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc netem state UP mode DEFAULT group default qlen 1000\\    link/ether aa:c1:ab:13:57:b1 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-b00da159fbe0920a",
+  "peer_interface_state": "UP",
+  "local_sid_prefix": "fcbb:3000:0007:0005::/64",
+  "local_sid_installed": true,
+  "local_sid_route_line": "fcbb:3000:7:5::/64  encap seg6local action End.X nh6 fc00:1000:807::2 flavors next-csid lblen 32 nflen 32 dev eth4 metric 1024 pref medium",
+  "local_sid_dev": "eth4",
+  "route_lookup_for_local_sid": "fcbb:3000:7:5:: from ::  encap seg6local action End.X nh6 fc00:1000:807::2 flavors next-csid lblen 32 nflen 32 dev eth4 src fc00:1000:807::1 metric 1024 pref medium",
+  "route_lookup_returncode": 0,
+  "isis_neighbour_output": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n R1                  eth1        2  Up            29       aac1.ab59.de49\n R4                  eth2        2  Up            27       aac1.ab3b.abcd\n R5                  eth3        2  Up            29       aac1.abde.5bd1\n R6                  eth4        2  Up            29       aac1.ab13.57b1\n R8                  eth5        2  Up            28       aac1.ab7e.1d56\n R9                  eth6        2  Up            29       aac1.ab58.5122",
+  "isis_peer_adjacency_up": true,
+  "evidence_basis": "read from the node with ip -o link show, ip -6 -o addr show, ip -6 route show <local SID>, ip -6 route get <local SID> and vtysh show isis neighbor at the instant recorded above. Nothing here is inferred from whether a command was issued"
+}

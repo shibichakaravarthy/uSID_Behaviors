@@ -1,0 +1,490 @@
+{
+  "schema": "expected-trace-v1",
+  "program": "P3",
+  "representation": "usid",
+  "generated_from": [
+    "declared program instructions",
+    "catalogue/behaviours.yaml transition.rules (T_b)",
+    "catalogue/sid_allocation.yaml representation geometry"
+  ],
+  "encapsulation_assumptions": {
+    "headend_encapsulation": "linux-seg6-mode-encap",
+    "reduced_srh": false,
+    "note": "Eq. 4.6 remains the theoretical prediction; this field records the configured Linux headend mode so observed residual SRH entries are analysed as substrate evidence rather than used to alter the model"
+  },
+  "predicted_srh_size_bytes": {
+    "classic": 88,
+    "usid": {
+      "k_eff_6": 0,
+      "k_eff_5": 24
+    },
+    "slots": 6
+  },
+  "states": [
+    {
+      "step": 0,
+      "instruction": null,
+      "node": null,
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fc00:1000:1213::10"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "unconstrained",
+        "reason": "initial Hop Limit is not part of the declared program"
+      },
+      "packet_length": {
+        "status": "unconstrained",
+        "reason": "exact byte length depends on header composition not modelled at this stage"
+      },
+      "forwarding_state": {
+        "status": "not_applicable"
+      },
+      "required_parameters": [
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "instruction": {
+        "node": "edge1",
+        "behaviour": "H.Encaps"
+      },
+      "node": "edge1",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:3000:0082:0001:0002:0077:0010:0100"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "declared",
+        "value": {
+          "active_carrier": 0,
+          "lblen": 32,
+          "nflen": 16
+        }
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "UNCONSTRAINED",
+        "description": "sends the first instruction towards the SRv6 domain"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "GROWS"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "H.Encaps",
+        "description": "sends the first instruction towards the SRv6 domain"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "carrier_state",
+          "meaning": "c_i, the uSID carrier state"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "instruction": {
+        "node": "ids1",
+        "behaviour": "End"
+      },
+      "node": "ids1",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:3000:0001:0002:0077:0010:0100::"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "declared",
+        "value": {
+          "active_carrier": 0,
+          "lblen": 32,
+          "nflen": 16
+        }
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "uN",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "carrier_state",
+          "meaning": "c_i, the uSID carrier state"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "instruction": {
+        "node": "R1",
+        "behaviour": "End"
+      },
+      "node": "R1",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:3000:0002:0077:0010:0100::"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "declared",
+        "value": {
+          "active_carrier": 0,
+          "lblen": 32,
+          "nflen": 16
+        }
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "uN",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "carrier_state",
+          "meaning": "c_i, the uSID carrier state"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "instruction": {
+        "node": "R2",
+        "behaviour": "End"
+      },
+      "node": "R2",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:3000:0077:0010:0100::"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "declared",
+        "value": {
+          "active_carrier": 0,
+          "lblen": 32,
+          "nflen": 16
+        }
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "uN",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "carrier_state",
+          "meaning": "c_i, the uSID carrier state"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "instruction": {
+        "node": "firewall",
+        "behaviour": "End"
+      },
+      "node": "firewall",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:3000:0010:0100::"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "declared",
+        "value": {
+          "active_carrier": 0,
+          "lblen": 32,
+          "nflen": 16
+        }
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "uN",
+        "description": "IPv6 FIB lookup on the destination address"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "carrier_state",
+          "meaning": "c_i, the uSID carrier state"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "instruction": {
+        "node": "edge4",
+        "behaviour": "End.DX6"
+      },
+      "node": "edge4",
+      "ipv6_destination": {
+        "status": "unconstrained",
+        "reason": "destination header removed or replaced by this behaviour; the exposed inner packet's destination is not part of P"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "UNCONSTRAINED",
+        "description": "nexthop declared with the local SID"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "SHRINKS"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "uDX6",
+        "description": "nexthop declared with the local SID"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    }
+  ]
+}

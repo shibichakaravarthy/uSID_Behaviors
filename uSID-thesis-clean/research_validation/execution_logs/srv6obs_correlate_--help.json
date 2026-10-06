@@ -1,0 +1,18 @@
+{
+  "tool": "srv6obs.correlate --help",
+  "argv": [
+    "-m",
+    "srv6obs.correlate",
+    "--help"
+  ],
+  "status": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_seconds": 0.042,
+  "expected": "zero",
+  "reported_error_text": false,
+  "stdout_bytes": 2352,
+  "stderr_bytes": 0,
+  "stdout_tail": "OT by itself ambiguous. A\ncapture on an interface sees both directions of that wire, and a node whose\nnext hop is reachable over the interface the packet arrived on will hairpin it\n\u2014 one packet, two observations, both real. The two are told apart by the\nEthernet addresses: a frame whose destination MAC is the capturing interface's\nown is entering that node, one whose source MAC is its own is leaving it, and\nthe interface's MAC is read from the run's archived ``ip_link_show.txt``. Both\nhalves are raw evidence. A group is marked ``ambiguous`` only where\ncorrelation genuinely cannot be established: two frames sharing a key carry\ndifferent payload content, or two observations at one point cannot be\ndistinguished from each other at all. Those are retained and marked, never\nmerged by assumption: \"If correlation cannot be established with certainty,\nthe transition is recorded as neither observed nor failed\" (\u00a74.7). Each\nobservation also records the direction the packet is travelling \u2014 ``forward``\nalong the path the policy programs, ``return``, or ``unknown`` \u2014 read from the\nendpoint addresses the packet itself carries against the source and\ndestination the policy declares. It is never inferred from which node saw the\nframe. This module does NOT build T_obs, does not attribute an executing node,\nand does not decide PASS/FAIL or D/I/U.\n\npositional arguments:\n  run_dir     a run directory with derived/frames.jsonl already written\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "stderr_tail": ""
+}

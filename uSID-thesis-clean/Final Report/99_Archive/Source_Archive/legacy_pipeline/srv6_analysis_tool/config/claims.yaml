@@ -1,0 +1,90 @@
+# The claim inventory: what the thesis must establish, and what evidence each
+# claim requires before it may be classified DIRECT or INDIRECT.
+#
+# A "claim" is a single proposition about the network program. N_required is
+# the number of claim instances, not the number of packet fields. This file is
+# the reason C_obs is not simply "did the field appear in the PCAP".
+#
+# Classification vocabulary (thesis section 4.7, strict uniqueness):
+#   DIRECT            the proposition is itself represented in one observation
+#   INDIRECT          the proposition follows UNIQUELY from correlating two or
+#                     more independent observations
+#   NOT_ESTABLISHABLE more than one execution history is consistent with the
+#                     evidence, or a required observation is absent
+
+schema: claims-v2
+
+claim_types:
+
+  - id: PARAM_STATE
+    title: Parameter value at an expected program step
+    template: "Parameter {parameter} had value {value} at step {step} ({node})."
+    axis: parameter_visibility
+    required_evidence: [pcap]
+    max_class: DIRECT
+    rationale: >-
+      The value of a header field at a point in the network is represented
+      directly by a frame captured at that point. Nothing has to be inferred,
+      so the ceiling for this claim type is DIRECT.
+
+  - id: PARAM_TRANSITION
+    title: Parameter transition across one node
+    template: "{parameter} transitioned {before} -> {after} across {node}."
+    axis: state_transition_visibility
+    required_evidence: [pcap_in, pcap_out]
+    max_class: DIRECT
+    rationale: >-
+      A before/after pair captured on the two links of one node represents the
+      transition directly. It does NOT establish which instruction produced it;
+      that is a separate claim (EXEC_ATTRIBUTION).
+
+  - id: NODE_ATTRIBUTION
+    title: The observed change occurred at one identified node
+    template: "The change observed between {op_before} and {op_after} occurred at {node}."
+    axis: node_attribution
+    required_evidence: [pcap_in, pcap_out, topology]
+    max_class: INDIRECT
+    rationale: >-
+      No packet carries the identity of the node that modified it. The node is
+      recovered by intersecting the two observation-point links against the
+      declared topology. That is a correlation of independent sources, so the
+      ceiling is INDIRECT, never DIRECT. Where the two links do not share
+      exactly one node, more than one node could explain the change and the
+      claim is NOT_ESTABLISHABLE.
+
+  - id: EXEC_ATTRIBUTION
+    title: A named SRv6 instruction executed at a named node
+    template: "{node} executed {behaviour} on SID {sid} and forwarded the packet."
+    axis: execution_attribution
+    required_evidence: [control_plane, data_plane, pcap_in, pcap_out, topology]
+    max_class: INDIRECT
+    rationale: >-
+      This is the central claim of the study and it is never DIRECT. The wire
+      format contains no field naming the instruction that ran. Establishing it
+      requires: the SID and behaviour installed at the node (control plane), the
+      forwarding entry a packet of that form matches (data plane), the packet
+      state entering the node, the packet state leaving it, and a unique node
+      attribution. Missing any one of these, or a non-unique node bracket,
+      makes the claim NOT_ESTABLISHABLE.
+
+  - id: STEP_ATTRIBUTION
+    title: An observed transition corresponds to one declared program step
+    template: "The transition at {node} realises declared step {step} of {policy}."
+    axis: program_step_attribution
+    required_evidence: [pcap_in, pcap_out, topology, declared_program]
+    max_class: INDIRECT
+    rationale: >-
+      Requires the node attribution AND that the declared program names that
+      node at exactly one step. Where a node appears at more than one step of
+      the program, the ordering alone does not disambiguate and the claim is
+      NOT_ESTABLISHABLE.
+
+# Evidence-source labels used in the EVIDENCE_MATRIX sheet.
+evidence_sources:
+  control_plane:  Installed SID and behaviour at the node (FRR / seg6local configuration and node state).
+  data_plane:     Forwarding entry, FIB match, ingress/egress interface and next hop at the node.
+  pcap_in:        Frame captured on the ingress link of the node.
+  pcap_out:       Frame captured on the egress link of the node.
+  pcap:           Any frame carrying the parameter at the relevant point.
+  topology:       Declared Containerlab topology, used to intersect two observation-point links.
+  declared_program: The policy definition and its expected execution trace, generated before capture.

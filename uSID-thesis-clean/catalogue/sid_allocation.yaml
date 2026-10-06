@@ -29,9 +29,25 @@ representations:
     node_len: 16
     function_len: 16
     encoding: NEXT-CSID
-    # This is a substrate assumption, not part of Eq. 4.6. Linux is currently
-    # configured with `encap seg6 mode encap`; reduced-SRH behaviour is not used.
-    headend_encapsulation: linux-seg6-mode-encap
+    # Matches ENCAP_MODE in src/srv6obs/install.py. A single carrier uses
+    # the outer destination directly; additional carriers require an SRH.
+    headend_encapsulation: linux-seg6-mode-encap-red
+
+# Explicit widths consumed by the encoder and execution model. All lengths
+# are bits; the locator block is 32 bits. Classic instructions occupy a full
+# 128-bit SID. In NEXT-CSID, End consumes a node field, while End.X and the
+# terminal decapsulation SIDs contain both a node and a function field.
+sid_geometry:
+  classic:
+    End:     {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 128}
+    End.X:   {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 128}
+    End.DX6: {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 128}
+    End.DT6: {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 128}
+  usid:
+    End:     {locator_node_len: 16, function_len: 0,  argument_len: 80, encoded_width: 16}
+    End.X:   {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 32}
+    End.DX6: {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 32}
+    End.DT6: {locator_node_len: 16, function_len: 16, argument_len: 64, encoded_width: 32}
 
 # Node identifiers, from the locator each node is configured with.
 nodes:
@@ -89,8 +105,9 @@ catalogue_entry:
   usid:
     End: uN
     End.X: uA
-    End.DX6: uDX6
-    End.DT6: uDT6
+    # Terminal SIDs use the unflavoured decapsulation kernel actions.
+    End.DX6: End.DX6
+    End.DT6: End.DT6
 functions:
   End.DX6: "0100"
   End.DT6: "0200"

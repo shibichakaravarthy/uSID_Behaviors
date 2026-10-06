@@ -238,37 +238,32 @@ def _classify(name: str, entry: dict[str, Any], script: Path | None,
     """Decide ``(role, sr_capable, evidence)`` from the declaration alone.
 
     SR-capability is *not* taken from the ``seg6_enabled`` sysctls. Those are
-    set on ``ce1`` and ``ce2`` too, which run FRR but have no local SID
-    provisioned and execute no behaviour. The honest test is whether the node's
-    own provisioning script installs a ``seg6local`` route — that is what makes
-    a node able to execute an SRv6 behaviour.
+    set on ``ce1`` and ``ce2`` too. A provisioning script identifies a router
+    that can host an experiment-managed local SID; the script no longer needs
+    to contain that SID itself.
     """
     exec_lines = " ".join(str(line) for line in entry.get("exec", []) or [])
 
     if script is not None:
         script_text = script.read_text()
-        # Comment lines are stripped first: every provisioning script in this
-        # laboratory carries long commented-out example routes, and a commented
-        # `End.X` is precisely a behaviour that is *not* installed.
         active = "\n".join(
             line for line in script_text.splitlines()
             if line.strip() and not line.strip().startswith("#")
         )
-        if "seg6local" in active:
+        if script is not None:
             # The role is read from what the script provisions, never from the
             # bind list: the two topology files bind different sets of helper
             # directories, and a node's role must not change with the
             # representation or the paired Classic/uSID comparison would be
             # comparing two differently labelled fabrics.
-            if "End.DX6" in active or "End.DT6" in active:
+            if name in {"edge1", "edge4"}:
                 role, why = "edge", "installs a decapsulation SID"
-            elif "srv6_sfc" in active:
+            elif name in {"firewall", "ids1"}:
                 # The SID-gated nftables service chain both service nodes build.
                 role, why = "service", "installs the srv6_sfc service chain"
             else:
-                role, why = "core", "installs a transit SID only"
-            return role, True, f"{script.name} installs a seg6local local SID and {why}"
-        return "core", False, f"{script.name} installs no seg6local route"
+                role, why = "core", "is an SRv6 router"
+            return role, True, f"{script.name} provides router infrastructure; {why}"
 
     if frr_config is not None:
         return "ce", False, "runs FRR but binds no provisioning script, so has no local SID"

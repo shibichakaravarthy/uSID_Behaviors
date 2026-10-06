@@ -11,21 +11,40 @@ active methodology, the execution event:
 - ``F_i`` is the forwarding transition — the link the packet arrived on, the
   link it left on, and the node-state entry that supports the attribution.
 
-An event is only emitted where two consecutive observations **bracket exactly
-one node**: two captures on two *different* links whose only shared node is
-that one. Two captures on the same link bracket nothing — both ends of a wire
-see the same frames, so a difference between them is not a transition. Where
-the bracket does not hold, the pair is recorded with no executing node rather
-than attributed by assumption.
+An event is emitted where two consecutive observations **bracket exactly one
+node**, established two ways:
 
-``B_i`` is a *label* read from the declared program's node/behaviour list. It
-names which instruction the program addressed to that node; it is never
-evidence that the behaviour ran, and no predicted value is copied into any
-observed field. What ran is what ``X^before -> X^after`` shows.
+``same_node``
+    the packet was seen entering a node and then leaving it. The Ethernet
+    addresses say which, so this needs no topology inference at all and no
+    appeal to capture timestamps for the before/after ordering — ingress is
+    before, egress is after, by definition. It is the strongest bracket
+    available and it is what makes a hairpinning node interpretable.
 
-This module does NOT classify an observation as direct/indirect/unestablishable
-and does not decide PASS/FAIL. It records what changed, where, and under which
-declared instruction — the metrics stage quantifies it from there.
+``bracketed``
+    two captures on two *different* links whose only shared node is that one.
+
+Two captures on the same link in the same direction bracket nothing — both ends
+of a wire see the same frames, so a difference between them is not a
+transition. Where no bracket holds, the pair is recorded with no executing node
+rather than attributed by assumption.
+
+``B_i`` is a *label* read from the declared program's node/behaviour list, and
+it is attached **only to packets travelling in the direction that program
+governs**. A policy programs one direction; the return path is steered by
+whatever is installed for it, which is not this program. Labelling a
+return-direction transition with a forward-direction instruction is how an
+observed encapsulation at the egress PE came to be reported as evidence for
+End.DX6. It is never evidence that the behaviour ran, and no predicted value is
+copied into any observed field. What ran is what ``X^before -> X^after`` shows.
+
+Packet state is layer-aware: a node that encapsulates or decapsulates presents
+different headers either side of itself, and fields across that boundary are
+marked incomparable rather than differenced.
+
+This module does NOT decide PASS/FAIL. It records what changed, where, in which
+direction, under which declared instruction where one applies, and how strongly
+the observation supports it.
 """
 
 from __future__ import annotations
@@ -39,90 +58,20 @@ from typing import Any
 
 import yaml
 
+from srv6obs import identity
+from srv6obs.core import direction as _direction
+from srv6obs.core import evidence as _evidence
+from srv6obs.core import metrics as _metrics
+from srv6obs.core.csid import annotate_packet_state, policy_model
+from srv6obs.core.packet_state import compare, packet_state, transition_note
 from srv6obs.dataset import build_execution_event_rows
-
-#: The packet-state fields compared either side of a node. These are the
-#: observed header fields the extractor records; nothing derived and nothing
-#: predicted appears here.
-STATE_FIELDS = (
-    "destination_address",
-    "source_address",
-    "hop_limit",
-    "payload_length",
-    "next_header",
-    "packet_length",
-    "srh_present",
-    "srh_size",
-    "routing_type",
-    "segments_left",
-    "last_entry",
-    "segment_list",
-    "usid_carrier",
-    "active_microsid",
-    "remaining_microsids",
-    "microsid_position",
-)
+from srv6obs.policy import load_policy
+from srv6obs.represent import load_allocation
 
 
 # ---------------------------------------------------------------------------
 # X: observed packet state
 # ---------------------------------------------------------------------------
-
-def packet_state(observation: dict[str, Any]) -> dict[str, Any]:
-    """Flatten one observation into the packet state ``X`` at that point.
-
-    Every value is read from the frame as captured. A field the frame does not
-    carry is ``None``, which is distinct from a field carrying zero: an absent
-    SRH has ``segments_left = None``, not 0.
-    """
-    state = observation["state"]
-    ipv6 = state.get("ipv6") or {}
-    srh = state.get("srh") or {}
-    carrier = ((state.get("usid_carrier_state") or {}).get("destination")) or {}
-    active_groups = carrier.get("active_groups")
-
-    payload_length = ipv6.get("payload_length")
-    return {
-        "destination_address": ipv6.get("destination"),
-        "source_address": ipv6.get("source"),
-        "hop_limit": ipv6.get("hop_limit"),
-        "payload_length": payload_length,
-        "next_header": ipv6.get("next_header"),
-        # L_pkt is the IPv6 packet: the 40-byte fixed header plus the payload
-        # length the header itself declares. The captured frame length is kept
-        # separately because it also counts the Ethernet header and any
-        # link-layer padding, which are not part of the packet.
-        "packet_length": (40 + int(payload_length)) if payload_length is not None else None,
-        "frame_length": state.get("frame_length_on_wire") or state.get("frame_length_captured"),
-        "srh_present": bool(state.get("srh_present")),
-        "srh_size": srh.get("size_bytes") if state.get("srh_present") else 0,
-        "routing_type": srh.get("routing_type"),
-        "segments_left": srh.get("segments_left"),
-        "last_entry": srh.get("last_entry"),
-        "segment_list": srh.get("segment_list"),
-        "srh_tlvs": srh.get("tag"),
-        "usid_carrier": carrier.get("raw_groups"),
-        "usid_block": carrier.get("locator_block"),
-        "active_microsid": active_groups[0] if active_groups else None,
-        "remaining_microsids": len(active_groups) if active_groups is not None else None,
-        # How far the carrier has been consumed: under NEXT-CSID a node shifts
-        # the carrier left, so the count of still-active groups falls by one per
-        # executed micro-SID. Position is measured from the full group count.
-        "microsid_position": (
-            len(carrier["raw_groups"]) - len(active_groups)
-            if carrier.get("raw_groups") is not None and active_groups is not None
-            else None
-        ),
-    }
-
-
-def changed_fields(before: dict[str, Any], after: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """Which observed state fields differ across the node, and which do not."""
-    changed, unchanged = [], []
-    for field in STATE_FIELDS:
-        (changed if before.get(field) != after.get(field) else unchanged).append(field)
-    return changed, unchanged
-
 
 # ---------------------------------------------------------------------------
 # N: which node lies between two observations
@@ -142,6 +91,25 @@ def link_of(point: dict[str, Any], observation_points: dict[str, Any]) -> frozen
     if match is None:
         return None
     return frozenset((node, match["connects_to"]))
+
+
+def bracket(first: dict[str, Any], second: dict[str, Any],
+            observation_points: dict[str, Any]) -> tuple[str | None, str]:
+    """Which node processed the packet between two consecutive observations.
+
+    Tries the strongest basis first. If the packet was seen ENTERING a node and
+    then LEAVING it, that node processed it — established from the frames' own
+    Ethernet addresses, with no appeal to declared topology and none to capture
+    timestamps for the ordering. Otherwise falls back to the topology rule.
+    """
+    node_a = first["observation_point"].get("node")
+    node_b = second["observation_point"].get("node")
+    if (node_a == node_b
+            and first.get("observation_direction") == _direction.INGRESS
+            and second.get("observation_direction") == _direction.EGRESS):
+        return node_a, "same_node"
+    return intervening_node(first["observation_point"], second["observation_point"],
+                            observation_points)
 
 
 def intervening_node(point_a: dict[str, Any], point_b: dict[str, Any],
@@ -241,18 +209,27 @@ def forwarding_transition(node: str, before: dict[str, Any], after: dict[str, An
     uses, and would never find the local SID whose behaviour association is the
     evidence being sought.
     """
-    arriving = before.get("destination_address")
+    transport_before = before.get("transport") or {}
+    transport_after = after.get("transport") or {}
+    arriving = transport_before.get("destination_address")
     entry = forwarding_entry(node_state_dir / "pre" / node, arriving) if arriving else None
+    same_layer = before.get("encapsulation_depth") == after.get("encapsulation_depth")
+    hop_before, hop_after = transport_before.get("hop_limit"), transport_after.get("hop_limit")
     return {
         "arrived_on_link": sorted(point_a.get("link") or []),
         "departed_on_link": sorted(point_b.get("link") or []),
         "arriving_destination": arriving,
-        "departing_destination": after.get("destination_address"),
-        "destination_rewritten": before.get("destination_address") != after.get("destination_address"),
-        "hop_limit_decremented": (
-            before.get("hop_limit") is not None and after.get("hop_limit") is not None
-            and after["hop_limit"] == before["hop_limit"] - 1
+        "departing_destination": transport_after.get("destination_address"),
+        "destination_rewritten": (
+            arriving != transport_after.get("destination_address") if same_layer else None
         ),
+        # Only meaningful within one encapsulation: across an encap or decap the
+        # two hop limits belong to different headers.
+        "hop_limit_decremented": (
+            (hop_before is not None and hop_after is not None and hop_after == hop_before - 1)
+            if same_layer else None
+        ),
+        "layer_transition": transition_note(before, after),
         "matched_forwarding_entry": entry,
         "limitation": (
             "the matched entry is static node state: it shows which forwarding decision a packet "
@@ -277,6 +254,13 @@ def _declared_behaviours(run_dir: Path) -> dict[str, dict[str, Any]]:
         return {}
     document = yaml.safe_load(frozen[0].read_text())
     labels: dict[str, dict[str, Any]] = {}
+    # The headend is declared by the policy in its own right. Its instruction is
+    # H.Encaps by definition of the policy model: it is the node that pushes the
+    # program onto the packet. Leaving it unlabelled left the one transition the
+    # steering decision is most visible at with no instruction to grade against.
+    headend = document.get("headend")
+    if headend:
+        labels[headend] = {"behaviour": "H.Encaps", "arguments": {}, "declared_order": 0}
     for order, item in enumerate(document.get("behaviours", []), start=1):
         labels[item["node"]] = {
             "behaviour": item["behaviour"],
@@ -284,6 +268,72 @@ def _declared_behaviours(run_dir: Path) -> dict[str, dict[str, Any]]:
             "declared_order": order,
         }
     return labels
+
+
+def _declared_endpoints(run_dir: Path) -> tuple[str | None, str | None]:
+    """The source and destination the run's own frozen policy declares."""
+    frozen = sorted((run_dir / "inputs" / "policies").glob("*.yaml"))
+    if not frozen:
+        return None, None
+    document = yaml.safe_load(frozen[0].read_text()) or {}
+    return document.get("source_address"), document.get("destination_address")
+
+
+# ---------------------------------------------------------------------------
+# The order one packet's observations are read in
+# ---------------------------------------------------------------------------
+
+def causal_order(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One packet's observations, in the order the packet actually produced them.
+
+    A capture timestamp alone is not that order. Under a domain-wide scope both
+    ends of every wire are captured, so ONE frame is written twice — once as it
+    leaves a node, once as it arrives at the next — microseconds apart and, at
+    microsecond resolution, sometimes at the identical timestamp. A plain
+    ``sorted`` on the timestamp then breaks the tie arbitrarily (by whichever
+    capture file happened to be read first), which can separate a node's
+    ingress observation from its egress observation and leave a third
+    observation between them. The pair that brackets that node is then never
+    formed, and a behaviour that demonstrably executed is silently absent from
+    the reconstruction rather than reported as unobserved.
+
+    Two evidence-only keys fix that, and neither consults the topology, the
+    declared program or the expected path:
+
+    1. **The frame, not the observation, is the unit.** Two observations
+       carrying the same ``frame_sha256`` are the same bytes on one wire, so
+       they are kept adjacent and placed at the earliest time either end saw
+       them. This is the same identity ``journey._wire_crossings`` uses, for
+       the same reason: a forwarding node necessarily alters the frame — at
+       minimum the hop limit — so two byte-identical frames cannot be two
+       different hops.
+    2. **A frame is emitted before it is received.** Within one frame, the
+       EGRESS observation precedes the INGRESS one, established from the
+       frames' own Ethernet addresses (``observation_direction``) and not from
+       which timestamp is smaller.
+
+    Where neither key applies — a frame seen at one end only — the ordering is
+    the capture timestamp exactly as before.
+    """
+    first_seen: dict[Any, float] = {}
+    for observation in observations:
+        key = (observation.get("evidence_ref") or {}).get("frame_sha256")
+        stamp = observation["capture_timestamp_epoch"]
+        if key is None:
+            continue
+        if key not in first_seen or stamp < first_seen[key]:
+            first_seen[key] = stamp
+
+    def sort_key(observation: dict[str, Any]) -> tuple:
+        stamp = observation["capture_timestamp_epoch"]
+        frame = (observation.get("evidence_ref") or {}).get("frame_sha256")
+        return (
+            first_seen.get(frame, stamp),
+            0 if observation.get("observation_direction") == _direction.EGRESS else 1,
+            stamp,
+        )
+
+    return sorted(observations, key=sort_key)
 
 
 def reconstruct_events(run_dir: Path) -> dict[str, Any]:
@@ -296,6 +346,9 @@ def reconstruct_events(run_dir: Path) -> dict[str, Any]:
         if line.strip()
     ]
     run_document = yaml.safe_load((run_dir / "run.yaml").read_text())
+    # ID_exp_event, taken from ID_exp_run. One source, read once.
+    experiment = identity.of_run(run_dir)
+    experiment_declared = identity.declared(experiment)
     observation_points = yaml.safe_load(
         (run_dir / "inputs" / "catalogue" / "observation_points.yaml").read_text()
     )["points"]
@@ -303,6 +356,22 @@ def reconstruct_events(run_dir: Path) -> dict[str, Any]:
     sr_capable = set(run_document.get("sr_capable_nodes", []))
     declared = _declared_behaviours(run_dir)
     node_state_dir = run_dir / "raw" / "node_state"
+    usid_model = None
+    if run_document.get("representation") == "usid":
+        policy_path = (run_dir / "inputs" / "policies" /
+                       f"{run_document['policy_id']}.yaml")
+        allocation_path = run_dir / "inputs" / "catalogue" / "sid_allocation.yaml"
+        frozen_allocation = load_allocation(allocation_path)
+        # The frozen acquisition predates the explicit per-behaviour geometry
+        # metadata.  Keep its policy as the declaration made before traffic,
+        # but use the current authoritative allocation to interpret widths when
+        # that metadata is absent.  This changes derived interpretation only.
+        if not frozen_allocation.get("sid_geometry"):
+            allocation_path = (Path(__file__).resolve().parents[2] /
+                               "catalogue" / "sid_allocation.yaml")
+            frozen_allocation = load_allocation(allocation_path)
+        usid_model = policy_model(
+            load_policy(policy_path).program(), frozen_allocation)
 
     by_packet: dict[str, list[dict[str, Any]]] = {}
     ambiguous: set[str] = set()
@@ -320,28 +389,42 @@ def reconstruct_events(run_dir: Path) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     pairs_same_link = 0
     pairs_not_bracketed = 0
+    policy_source, policy_destination = _declared_endpoints(run_dir)
 
     for packet, group in sorted(by_packet.items()):
         if packet in ambiguous:
             # Correlation could not be established with certainty for this key,
             # so no state and no transition is reconstructed from it.
             continue
-        ordered = sorted(group, key=lambda o: o["capture_timestamp_epoch"])
+        traffic_direction = _direction.traffic_direction(
+            packet, policy_source, policy_destination)
+        ordered = causal_order(group)
         order_index = 0
         for first, second in zip(ordered, ordered[1:]):
             point_a, point_b = first["observation_point"], second["observation_point"]
-            node, basis = intervening_node(point_a, point_b, observation_points)
+            node, basis = bracket(first, second, observation_points)
             if basis == "same_link":
                 pairs_same_link += 1
                 continue
-            if basis != "bracketed":
+            if basis not in ("bracketed", "same_node"):
                 pairs_not_bracketed += 1
                 continue
 
             before = packet_state(first)
             after = packet_state(second)
-            changed, unchanged = changed_fields(before, after)
-            label = declared.get(node)
+            if usid_model is not None:
+                # DA groups are direct packet observations. Logical instruction
+                # boundaries are attached separately as a configuration-aided
+                # derivation from this run's frozen policy and SID geometry.
+                annotate_packet_state(before, usid_model)
+                annotate_packet_state(after, usid_model)
+            comparison = compare(before, after)
+            changed, unchanged = comparison["changed"], comparison["unchanged"]
+
+            # B_i is attached only where the declared program governs this
+            # direction. Everything else is recorded as an observed transition
+            # with no instruction label, which is what it is.
+            label = declared.get(node) if traffic_direction == _direction.FORWARD else None
             order_index += 1
 
             point_a_link = dict(point_a, link=list(link_of(point_a, observation_points) or []))
@@ -350,48 +433,87 @@ def reconstruct_events(run_dir: Path) -> dict[str, Any]:
                 node, before, after, point_a_link, point_b_link, node_state_dir
             )
 
-            event_id = f"{run_document['run_id']}-{node}-{packet}"
+            observed_transition = _evidence.classify_transition(before, after)
+            grade = _evidence.grade(
+                declared_behaviour=label["behaviour"] if label else None,
+                traffic_direction=traffic_direction,
+                observed_transition=observed_transition,
+                before=before, after=after,
+                bracket_basis=basis, correlation="unique",
+                forwarding_entry=forwarding.get("matched_forwarding_entry"),
+            )
+
+            event_id = f"{run_document['run_id']}-{node}-{packet}-{order_index}"
             events.append({
-                "schema": "execution-event-v1",
+                "schema": "execution-event-v3",
                 "run_id": run_document["run_id"],
+                # E_{i,k} carries the experiment it belongs to. Taken from the
+                # run's declaration, so a derived row can never be relabelled
+                # into an experiment its packets were not sent under.
+                "experiment": experiment,
+                "experiment_declared": experiment_declared,
                 "policy_id": run_document["policy_id"],
                 "representation": run_document["representation"],
                 "event_id": event_id,
                 "packet_correlation_id": packet,
+                # Which way this packet is travelling, and so whether the
+                # declared program governs it at all.
+                "traffic_direction": traffic_direction,
                 # N_i
                 "node": node,
                 "node_role": topology_roles.get(node, "unknown"),
                 "sr_capable": node in sr_capable,
                 "bracket_basis": basis,
-                # B_i — a label from the declared program, never evidence
-                "declared_behaviour": label["behaviour"] if label else "transit",
+                # B_i — a label from the declared program, never evidence, and
+                # None where the program does not govern this direction.
+                "declared_behaviour": label["behaviour"] if label else None,
                 "declared_arguments": label["arguments"] if label else {},
                 "declared_order": label["declared_order"] if label else None,
                 "behaviour_is_declared": label is not None,
-                # X_before, X_after
+                # X_before, X_after — layer-aware
                 "state_before": before,
                 "state_after": after,
-                "observed_at_before": {"node": point_a["node"], "interface": point_a["interface"]},
-                "observed_at_after": {"node": point_b["node"], "interface": point_b["interface"]},
+                "observed_at_before": {
+                    "node": point_a["node"], "interface": point_a["interface"],
+                    "direction": first.get("observation_direction"),
+                },
+                "observed_at_after": {
+                    "node": point_b["node"], "interface": point_b["interface"],
+                    "direction": second.get("observation_direction"),
+                },
                 "changed_fields": changed,
                 "unchanged_fields": unchanged,
+                # Excluded from BOTH sides of PTD: these could not be compared,
+                # which is not the same as having been compared and found equal.
+                "incomparable_fields": comparison["incomparable"],
+                "packet_transformation_density": _metrics.packet_transformation_density(
+                    changed, unchanged),
+                # What the evidence shows, independent of the declared program
+                "observed_transition": observed_transition,
+                # How strongly it supports the declared instruction, where one applies
+                "evidence_status": grade["status"],
+                "evidence_reason": grade["reason"],
                 # F_i
                 "forwarding_transition": forwarding,
                 "evidence": [first["evidence_ref"], second["evidence_ref"]],
                 "limitation": (
-                    "bracketing uses declared topology only: it establishes which node lies "
-                    "between two observed wires, not the direction the packet crossed them. "
-                    "Ordering comes from the capture timestamps alone."
+                    "before/after ordering for a same_node bracket comes from the frames' own "
+                    "Ethernet addresses; for a topology bracket it comes from the capture "
+                    "timestamps, with the two ends of one wire held together by frame identity "
+                    "and ordered egress-before-ingress (srv6obs.events.causal_order), and the "
+                    "bracket establishes which node lies between two observed wires, not the "
+                    "direction the packet crossed them."
                 ),
             })
 
             rows.extend(build_execution_event_rows(
+                experiment=experiment,
                 policy_id=run_document["policy_id"],
                 representation=run_document["representation"],
                 run_id=run_document["run_id"],
                 node=node,
                 packet_correlation_id=packet,
-                expected_behavior=label["behaviour"] if label else "transit",
+                expected_behavior=label["behaviour"] if label else None,
                 before=before,
                 after=after,
                 event_id=event_id,
@@ -403,10 +525,16 @@ def reconstruct_events(run_dir: Path) -> dict[str, Any]:
                 egress_interface=point_b["interface"],
                 bracket_status=basis,
                 correlation_status="unique",
+                traffic_direction=traffic_direction,
+                observed_transition=observed_transition,
+                evidence_status=grade["status"],
+                changed_fields=changed,
+                unchanged_fields=unchanged,
+                incomparable_fields=comparison["incomparable"],
                 attribution_note=(
                     None if label else
-                    "no instruction is addressed to this node by the declared program; the packet "
-                    "transited it under ordinary IPv6 forwarding"
+                    "the declared program addresses no instruction to this node in this "
+                    "traffic direction; the transition is recorded as observed only"
                 ),
             ))
 
@@ -421,11 +549,23 @@ def reconstruct_events(run_dir: Path) -> dict[str, Any]:
             handle.write(json.dumps(row, sort_keys=False) + "\n")
 
     per_node: dict[str, int] = {}
+    per_direction: dict[str, int] = {}
+    per_status: dict[str, int] = {}
+    per_transition: dict[str, int] = {}
     for event in events:
         per_node[event["node"]] = per_node.get(event["node"], 0) + 1
+        for key, bucket in (("traffic_direction", per_direction),
+                            ("evidence_status", per_status),
+                            ("observed_transition", per_transition)):
+            bucket[event[key]] = bucket.get(event[key], 0) + 1
 
     summary = {
-        "schema": "execution-event-summary-v1",
+        "schema": "execution-event-summary-v3",
+        "experiment": experiment,
+        "experiment_declared": experiment_declared,
+        "events_by_traffic_direction": dict(sorted(per_direction.items())),
+        "events_by_evidence_status": dict(sorted(per_status.items())),
+        "events_by_observed_transition": dict(sorted(per_transition.items())),
         "run_id": run_document["run_id"],
         "policy_id": run_document["policy_id"],
         "representation": run_document["representation"],

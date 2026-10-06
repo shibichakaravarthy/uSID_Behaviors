@@ -1,0 +1,74 @@
+experiment:
+  id: EXP4
+  name: Failure-Induced SRv6 Network-Program Execution
+  baseline_duration: 5
+  failure_time: 5
+  failure_duration: 10
+  recovery_observation_duration: 10
+  repetitions: 1
+
+topology:
+  policy: P01
+  failed_node: R7
+  failed_interface: eth4
+  # R7 eth4 connects to R6 eth3 in the Clos fabric
+
+traffic:
+  source: client1
+  destination: fc00:1000:1213::10
+  protocol: icmpv6-echo
+  packet_size: 56
+  # interval in seconds
+  packet_rate: 0.1
+
+observation:
+  capture_points:
+    - node: edge1
+      interface: eth2
+    - node: R1
+      interface: eth1
+    - node: R1
+      interface: eth2
+    - node: R1
+      interface: eth3
+    - node: R1
+      interface: eth4
+    - node: R2
+      interface: eth4
+    - node: R3
+      interface: eth4
+    - node: R4
+      interface: eth4
+    - node: R5
+      interface: eth3
+    - node: R6
+      interface: eth1
+    - node: R6
+      interface: eth2
+    - node: R6
+      interface: eth3
+    - node: R7
+      interface: eth4
+    - node: edge4
+      interface: eth1
+    - node: edge4
+      interface: eth2
+  capture_filters: ""
+  node_state_commands:
+    - ip -6 route show table all
+    - ip -6 rule show
+    - ip -6 sr tunsrc show
+    - ip -6 sr hmac show
+    - ip -d link show
+    - ip -6 addr show
+    - vtysh -c 'show isis neighbor'
+    - vtysh -c 'show segment-routing srv6 locator'
+
+recovery:
+  min_consecutive_packets: 3
+  required_pdr: 0.8
+  path_stability_window: 2
+
+analysis:
+  correlation_window: 1.0
+  timestamp_tolerance: 0.1

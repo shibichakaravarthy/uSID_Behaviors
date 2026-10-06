@@ -1,0 +1,243 @@
+{
+  "records": [
+    {
+      "tool": "run_experiment.py --help",
+      "argv": [
+        "run_experiment.py",
+        "--help"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.052,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 1199,
+      "stderr_bytes": 0,
+      "stdout_tail": "usage: run_experiment.py [-h] --policy P0N [--representation {classic,usid}]\n                         [--count N] [--dry-run]\n\nRun one SRv6 observation experiment.\n\n    python run_experiment.py --policy P01 --representation classic --dry-run\n    python run_experiment.py --policy P01 --representation usid\n\nOnly the policy definition changes between experiments. There is no\nper-policy script and never should be: `policies/P0N.yaml` describes the\nlogical network program, and this one pipeline executes it.\n\noptions:\n  -h, --help            show this help message and exit\n  --policy P0N          policy id; one of: P01, P02, P03\n  --representation {classic,usid}\n                        which encoding to run; default: every representation\n                        the policy declares\n  --count N             override the probe count the policy declares, for a\n                        smoke test or a quick capture check. The declared\n                        count (100) is what the thesis experiment uses; a run\n                        that overrides it says so in its own manifest\n  --dry-run             validate and print the full plan without contacting\n                        the laboratory\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "run_experiment.py P01 classic dry-run",
+      "argv": [
+        "run_experiment.py",
+        "--policy",
+        "P01",
+        "--representation",
+        "classic",
+        "--dry-run"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.113,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 14376,
+      "stderr_bytes": 228,
+      "stdout_tail": "irewall, ids1\n\nTraffic\n-------\n  icmpv6-echo   from client1 to fc00:1000:1213::10\n                count=100, interval_seconds=0.1, payload_bytes=56\n                measures: RTT, packet loss and delivery rate\n                fingerprint: srv6obs-probe-v1, 28-byte header in the ICMPv6 payload\n                PacketIDs:   EXP0:P01:CLASSIC:R011:0001 .. EXP0:P01:CLASSIC:R011:0100\n                identity is carried in the payload only; no IPv6, SRH or uSID field is used for it\n\nRepetitions\n-----------\n  10 run(s) of this policy under this representation\n  next run number  run_011\n\nFailure\n-------\n  none declared\n\nOutput\n------\n  /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P01/run_011/\n    raw/pcaps/\n    raw/node_state/\n    raw/performance/\n    raw/commands/\n    processed/\n    reports/\n    experiment.log\n\nValidation evidence\n-------------------\n  R4 End.X: will be installed by the experiment controller\n  R7 End.X: will be installed by the experiment controller\n  R6 End.X: will be installed by the experiment controller\n  edge4 End.DX6: will be installed by the experiment controller\n  capture.mode is 'all_srv6_interfaces': 50 interface(s) across 13 SR-capable node(s) are captured, chosen from the topology alone. The scope does not depend on this policy's expected path, so an observation inside the SRv6 domain cannot fall on an uninstrumented interface\n\nDry run only: no container was contacted, no router state changed,\nno capture started and no traffic generated.\n",
+      "stderr_tail": "2026-08-28T17:10:01+0200  INFO     planning P01 [classic]\n2026-08-28T17:10:01+0200  INFO     policy P01 validated against topology/SRv6_lab.yml\n2026-08-28T17:10:01+0200  INFO     capture plan: 50 point(s), bracketing 13 node(s)\n"
+    },
+    {
+      "tool": "run_experiment.py P02 usid dry-run",
+      "argv": [
+        "run_experiment.py",
+        "--policy",
+        "P02",
+        "--representation",
+        "usid",
+        "--dry-run"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.11,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 14619,
+      "stderr_bytes": 404,
+      "stdout_tail": "nterval_seconds=0.1, payload_bytes=56\n                measures: RTT, packet loss and delivery rate\n                fingerprint: srv6obs-probe-v1, 28-byte header in the ICMPv6 payload\n                PacketIDs:   EXP0:P02:USID:R011:0001 .. EXP0:P02:USID:R011:0100\n                identity is carried in the payload only; no IPv6, SRH or uSID field is used for it\n\nRepetitions\n-----------\n  10 run(s) of this policy under this representation\n  next run number  run_011\n\nFailure\n-------\n  none declared\n\nOutput\n------\n  /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P02/run_011/\n    raw/pcaps/\n    raw/node_state/\n    raw/performance/\n    raw/commands/\n    processed/\n    reports/\n    experiment.log\n\nValidation evidence\n-------------------\n  R1 End: will be installed by the experiment controller\n  ids1 End: will be installed by the experiment controller\n  R7 End: will be installed by the experiment controller\n  R8 End: will be installed by the experiment controller\n  firewall End: will be installed by the experiment controller\n  edge4 End.DX6: will be installed by the experiment controller\n  capture.mode is 'all_srv6_interfaces': 50 interface(s) across 13 SR-capable node(s) are captured, chosen from the topology alone. The scope does not depend on this policy's expected path, so an observation inside the SRv6 domain cannot fall on an uninstrumented interface\n\nDry run only: no container was contacted, no router state changed,\nno capture started and no traffic generated.\n",
+      "stderr_tail": "2026-08-28T17:10:01+0200  INFO     planning P02 [usid]\n2026-08-28T17:10:01+0200  INFO     policy P02 validated against topology/uSID.yml\n2026-08-28T17:10:01+0200  WARNING  P02: the expected path is not unique \u2014 one or more legs have equal-cost alternatives that IS-IS chooses between. Every alternative is instrumented.\n2026-08-28T17:10:01+0200  INFO     capture plan: 50 point(s), bracketing 13 node(s)\n"
+    },
+    {
+      "tool": "run_experiment.py P03 usid dry-run",
+      "argv": [
+        "run_experiment.py",
+        "--policy",
+        "P03",
+        "--representation",
+        "usid",
+        "--dry-run"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.115,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 14348,
+      "stderr_bytes": 404,
+      "stdout_tail": "racketed nodes  R1, R2, R3, R4, R5, R6, R7, R8, R9, edge1, edge4, firewall, ids1\n\nTraffic\n-------\n  icmpv6-echo   from client1 to fc00:1000:1213::10\n                count=100, interval_seconds=0.1, payload_bytes=56\n                measures: RTT, packet loss and delivery rate\n                fingerprint: srv6obs-probe-v1, 28-byte header in the ICMPv6 payload\n                PacketIDs:   EXP0:P03:USID:R012:0001 .. EXP0:P03:USID:R012:0100\n                identity is carried in the payload only; no IPv6, SRH or uSID field is used for it\n\nRepetitions\n-----------\n  10 run(s) of this policy under this representation\n  next run number  run_012\n\nFailure\n-------\n  none declared\n\nOutput\n------\n  /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P03/run_012/\n    raw/pcaps/\n    raw/node_state/\n    raw/performance/\n    raw/commands/\n    processed/\n    reports/\n    experiment.log\n\nValidation evidence\n-------------------\n  R6 End: will be installed by the experiment controller\n  R7 End.X: will be installed by the experiment controller\n  edge4 End.DT6: will be installed by the experiment controller\n  capture.mode is 'all_srv6_interfaces': 50 interface(s) across 13 SR-capable node(s) are captured, chosen from the topology alone. The scope does not depend on this policy's expected path, so an observation inside the SRv6 domain cannot fall on an uninstrumented interface\n\nDry run only: no container was contacted, no router state changed,\nno capture started and no traffic generated.\n",
+      "stderr_tail": "2026-08-28T17:10:01+0200  INFO     planning P03 [usid]\n2026-08-28T17:10:01+0200  INFO     policy P03 validated against topology/uSID.yml\n2026-08-28T17:10:01+0200  WARNING  P03: the expected path is not unique \u2014 one or more legs have equal-cost alternatives that IS-IS chooses between. Every alternative is instrumented.\n2026-08-28T17:10:01+0200  INFO     capture plan: 50 point(s), bracketing 13 node(s)\n"
+    },
+    {
+      "tool": "run_experiment.py missing policy",
+      "argv": [
+        "run_experiment.py",
+        "--policy",
+        "P99",
+        "--dry-run"
+      ],
+      "status": "PASS",
+      "exit_code": 2,
+      "timed_out": false,
+      "duration_seconds": 0.05,
+      "expected": "nonzero",
+      "reported_error_text": true,
+      "stdout_bytes": 0,
+      "stderr_bytes": 131,
+      "stdout_tail": "",
+      "stderr_tail": "error: no policy file at /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/policies/P99.yaml\n       available: P01, P02, P03\n"
+    },
+    {
+      "tool": "run_experiment3.py validate",
+      "argv": [
+        "run_experiment3.py",
+        "validate"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.059,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 131,
+      "stderr_bytes": 0,
+      "stdout_tail": "Validating experiment requirements...\nREADY: EQUIVALENT\n  - 4 instruction(s) compared; node and behaviour match at every position.\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "run_experiment3.py analyse (no runs present)",
+      "argv": [
+        "run_experiment3.py",
+        "analyse"
+      ],
+      "status": "FAIL",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.925,
+      "expected": "nonzero",
+      "reported_error_text": false,
+      "stdout_bytes": 989,
+      "stderr_bytes": 0,
+      "stdout_tail": "\nAnalysing all runs in /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3\nLogical equivalence: EQUIVALENT\nGenerating Excel: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/EXP3_Master_Analysis.xlsx\nExcel workbook successfully written to /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/EXP3_Master_Analysis.xlsx\nGenerating Figures data in /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/figure_data\nFigure datasets successfully generated in /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/figure_data\nGraph generated at /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/figures/graph1_representation_comparison.png\nGenerating Report: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/reports/EXP3_Report.md\nReport successfully written to /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP3/reports/EXP3_Report.md\n\nAnalysis complete.\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "run_experiment5.py --analyse-only",
+      "argv": [
+        "run_experiment5.py",
+        "--analyse-only"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 7.783,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 1987,
+      "stderr_bytes": 0,
+      "stdout_tail": "/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/E5/figures/\n    \u2192 R1_trace_consistency_heatmap.png\n    \u2192 R2_state_transition_SL.png\n    \u2192 R3_ptd_distribution.png\n    \u2192 R4_stc_distribution.png\n    \u2192 R5_rtt_distribution.png\n    \u2192 R6_observation_classification.png\n    \u2192 R7_trace_consistency_by_policy.png\n    \u2192 R8_master_repeatability_summary.png\n  Generating report: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/E5/E5_Repeatability_Report.md\n  Validation: PASS (24/24 checks passed)\n\n============================================================\n  MASTER SUMMARY\n============================================================\n  Condition               Trace    Trans     Path    Verif\n  -------------------- -------- -------- -------- --------\n  P01_classic             100%    100%    100%    100%\n  P01_usid                100%    100%    100%    100%\n  P02_classic             100%    100%    100%    100%\n  P02_usid                100%    100%    100%    100%\n  P03_classic             100%    100%    100%    100%\n  P03_usid                100%    100%    100%    100%\n\n  Excel: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/E5/E5_Repeatability_Master.xlsx\n  Report: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/E5/E5_Repeatability_Report.md\n  Figures: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/E5/figures/\n  Summary: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/E5/E5_analysis_summary.json\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "srv6obs.figure_data",
+      "argv": [
+        "-m",
+        "srv6obs.figure_data"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 6.8,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 410,
+      "stderr_bytes": 0,
+      "stdout_tail": "  E1_execution_transitions.csv             32300 rows   [E1]\n  E2_program_structure.csv                    39 rows   [E2]\n  E3_representation_comparison.csv         56800 rows   [E3]\n  E4_failure_timeline.csv                      3 rows   [E4]\n  E5_repeatability.csv                        14 rows   [E5]\n\nlineage: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/figure_data/figure_lineage.csv\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "srv6obs.rederive --help",
+      "argv": [
+        "-m",
+        "srv6obs.rederive",
+        "--help"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.504,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 1070,
+      "stderr_bytes": 0,
+      "stdout_tail": "usage: python -m srv6obs.rederive [-h] [--extract] roots [roots ...]\n\nRe-derive the analysed layers of existing runs from their raw evidence. python\n-m srv6obs.rederive results/P01 results/P02 results/P03 Raw evidence is never\ntouched. This re-runs only the stages that read raw captures and archived node\nstate and write into ``derived/``: raw/pcaps + raw/node_state -> correlate ->\nevents ``derived/frames.jsonl`` is left alone unless ``--extract`` is given,\nbecause frame extraction is a pure function of the capture bytes and re-\nrunning it over 1.5 GB is slow with nothing to gain. Re-derivation is a re-\nanalysis of the same experiment, NOT a new experiment. Where an interpretation\nchanges, the schema version in the written records changes with it, so a\nstored artefact always says which interpretation produced it. Nothing here re-\nruns the laboratory.\n\npositional arguments:\n  roots       run directories, or directories containing them\n\noptions:\n  -h, --help  show this help message and exit\n  --extract   also re-parse the captures into derived/frames.jsonl\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "srv6obs.extract --help",
+      "argv": [
+        "-m",
+        "srv6obs.extract",
+        "--help"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.521,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 1758,
+      "stderr_bytes": 0,
+      "stdout_tail": "es.jsonl`). Every\nframe in every capture gets a record \u2014 not just the ones that look interesting\n\u2014 so the dataset preserves the capture's own evidence provenance rather than a\ncurated subset of it. Each record is built twice, independently: once via\nscapy's packet dissection, once via a byte-level struct parser written in this\nmodule that does not call into scapy's dissectors at all. Where the two\ndisagree on a field, both values are kept and the field is marked unreliable \u2014\nnever silently resolved to one reader's answer.\n`derived/extraction_check.json` aggregates that agreement across the whole\nrun. This module does NOT: - infer which node executed a behaviour (step 11,\n`events.py`); - reconstruct an execution event, or decide what a change means;\n- open anything under `expected/` \u2014 nothing here compares a value to a\nprediction, only to the same packet's bytes read a second way. The one piece\nof interpretation performed is mechanical: splitting a uSID/NEXT-CSID address\ninto its 16-bit micro-SID groups, using the locator geometry\n`catalogue/sid_allocation.yaml` declares (established knowledge, read the same\nway every other stage reads the catalogue). It records the raw groups and\nwhere the trailing zero group begins; it makes no claim about which group is\n\"active\" or what behaviour it names \u2014 that is reconstruction, not extraction.\n\npositional arguments:\n  run_dir     a run directory produced by srv6obs.run (stages 1-6)\n\noptions:\n  -h, --help  show this help message and exit\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "srv6obs.correlate --help",
+      "argv": [
+        "-m",
+        "srv6obs.correlate",
+        "--help"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.042,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 2352,
+      "stderr_bytes": 0,
+      "stdout_tail": "OT by itself ambiguous. A\ncapture on an interface sees both directions of that wire, and a node whose\nnext hop is reachable over the interface the packet arrived on will hairpin it\n\u2014 one packet, two observations, both real. The two are told apart by the\nEthernet addresses: a frame whose destination MAC is the capturing interface's\nown is entering that node, one whose source MAC is its own is leaving it, and\nthe interface's MAC is read from the run's archived ``ip_link_show.txt``. Both\nhalves are raw evidence. A group is marked ``ambiguous`` only where\ncorrelation genuinely cannot be established: two frames sharing a key carry\ndifferent payload content, or two observations at one point cannot be\ndistinguished from each other at all. Those are retained and marked, never\nmerged by assumption: \"If correlation cannot be established with certainty,\nthe transition is recorded as neither observed nor failed\" (\u00a74.7). Each\nobservation also records the direction the packet is travelling \u2014 ``forward``\nalong the path the policy programs, ``return``, or ``unknown`` \u2014 read from the\nendpoint addresses the packet itself carries against the source and\ndestination the policy declares. It is never inferred from which node saw the\nframe. This module does NOT build T_obs, does not attribute an executing node,\nand does not decide PASS/FAIL or D/I/U.\n\npositional arguments:\n  run_dir     a run directory with derived/frames.jsonl already written\n\noptions:\n  -h, --help  show this help message and exit\n",
+      "stderr_tail": ""
+    },
+    {
+      "tool": "srv6obs.events --help",
+      "argv": [
+        "-m",
+        "srv6obs.events",
+        "--help"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_seconds": 0.049,
+      "expected": "zero",
+      "reported_error_text": false,
+      "stdout_bytes": 2618,
+      "stderr_bytes": 0,
+      "stdout_tail": "ed`` two captures on two *different* links whose only\nshared node is that one. Two captures on the same link in the same direction\nbracket nothing \u2014 both ends of a wire see the same frames, so a difference\nbetween them is not a transition. Where no bracket holds, the pair is recorded\nwith no executing node rather than attributed by assumption. ``B_i`` is a\n*label* read from the declared program's node/behaviour list, and it is\nattached **only to packets travelling in the direction that program governs**.\nA policy programs one direction; the return path is steered by whatever is\ninstalled for it, which is not this program. Labelling a return-direction\ntransition with a forward-direction instruction is how an observed\nencapsulation at the egress PE came to be reported as evidence for End.DX6. It\nis never evidence that the behaviour ran, and no predicted value is copied\ninto any observed field. What ran is what ``X^before -> X^after`` shows.\nPacket state is layer-aware: a node that encapsulates or decapsulates presents\ndifferent headers either side of itself, and fields across that boundary are\nmarked incomparable rather than differenced. This module does NOT decide\nPASS/FAIL. It records what changed, where, in which direction, under which\ndeclared instruction where one applies, and how strongly the observation\nsupports it.\n\npositional arguments:\n  run_dir     a run directory with derived/observations.jsonl already written\n\noptions:\n  -h, --help  show this help message and exit\n",
+      "stderr_tail": ""
+    }
+  ]
+}

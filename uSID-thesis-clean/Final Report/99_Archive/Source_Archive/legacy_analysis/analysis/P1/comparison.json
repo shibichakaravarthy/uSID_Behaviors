@@ -1,0 +1,75 @@
+{
+  "schema": "comparison-v1",
+  "study": "P1",
+  "runs_included": [
+    "P1-classic-multi_classic_20260825T132303Z",
+    "P1-usid-multi_usid_20260825T132338Z"
+  ],
+  "table_4_4": [
+    {
+      "run_id": "P1-classic-multi_classic_20260825T132303Z",
+      "logical_program": "P1",
+      "representation": "classic",
+      "observation_condition": "multi",
+      "fault_condition": "none",
+      "n": 3,
+      "h": 6,
+      "srh_present_observed": [
+        true
+      ],
+      "observed_L_srh_bytes": [
+        56
+      ],
+      "C_trace": 1.0,
+      "C_obs": 1.0,
+      "N_D": 23,
+      "N_I": 4,
+      "N_U": 0,
+      "v_P": "PASS",
+      "predicted_verdict": "PASS",
+      "prediction_matched": true
+    },
+    {
+      "run_id": "P1-usid-multi_usid_20260825T132338Z",
+      "logical_program": "P1",
+      "representation": "usid",
+      "observation_condition": "multi",
+      "fault_condition": "none",
+      "n": 3,
+      "h": 6,
+      "srh_present_observed": [
+        false
+      ],
+      "observed_L_srh_bytes": [
+        0
+      ],
+      "C_trace": 1.0,
+      "C_obs": 1.0,
+      "N_D": 23,
+      "N_I": 4,
+      "N_U": 0,
+      "v_P": "PASS",
+      "predicted_verdict": "PASS",
+      "prediction_matched": true
+    }
+  ],
+  "refutation_checks": [
+    {
+      "explanation": "the tested implementation retains a residual copy of consumed micro-instructions within the packet",
+      "outcome": "not observed",
+      "evidence": [],
+      "detail": "no uSID run carries an SRH segment beyond the active carrier"
+    },
+    {
+      "explanation": "the carrier model of Eq. 4.6 may not accurately represent the emitted packets",
+      "outcome": "no divergence observed",
+      "evidence": [],
+      "detail": "observed L_srh against the predictions of Eq. 4.5 / 4.6, from the same captures"
+    }
+  ],
+  "representations_present": [
+    "classic",
+    "usid"
+  ],
+  "paired_comparison_possible": true
+}

@@ -1,0 +1,30 @@
+# Qualification unit P2_CLASSIC under observation condition `multi`.
+#
+# Logical program P2 (experiments/programs/P2.yaml), declared once and
+# independently of representation. This run encodes it as
+# classic (RFC 8986): each instruction is one full 128-bit SID and the SRH
+# carries every one of them (Eq. 4.5).
+#
+# Observation condition `multi`: capture at every defined observation point, so
+# each node on the expected path is bracketed by an arriving and a departing
+# capture and every expected transition has its required evidence (§4.6, §4.7).
+#
+# Held constant across every unit of the grid (§4.9, §4.10.1): topology,
+# IPv6 addressing, IS-IS configuration, MTU, software versions, source and
+# destination endpoints, traffic generation method and payload size, capture
+# configuration, and the analysis pipeline. Only the factor named in this
+# file's identifier varies.
+schema: experiment-v1
+id: P2-classic-multi
+logical_program: programs/P2.yaml
+representations: [classic]
+observation_condition: multi
+fault_condition: none
+# Recorded before the run and never revised afterwards (§4.8). Under `multi`
+# every node on the expected path is bracketed, so the required evidence for
+# each transition is expected to be present and every v_i is expected to be PASS.
+predicted_verdict: PASS
+# Run parameter: which container in the topology originates the declared
+# traffic. program.endpoints.source is the address; this is the substrate
+# node that address is configured on.
+traffic_source_node: client1

@@ -1,11 +1,60 @@
 {
-  "schema": "correlation-summary-v1",
-  "run_id": "P01-usid-run_034",
-  "total_frames": 1637,
+  "schema": "correlation-summary-v4",
+  "policy_id": "P01",
+  "representation": "classic",
+  "correlation_keys": [
+    "icmpv6.type_name",
+    "icmpv6.identifier",
+    "icmpv6.sequence",
+    "innermost_ipv6.source",
+    "innermost_ipv6.destination"
+  ],
+  "run_id": "P01-classic-run_034",
+  "total_frames": 3646,
   "distinct_packet_ids": 200,
   "correlation_counts": {
-    "unique": 1500,
+    "unique": 2800,
     "ambiguous": 0,
-    "no_key": 137
-  }
+    "duplicate_id": 0,
+    "no_key": 846
+  },
+  "policy_endpoints": {
+    "source": "fc00:1000:1101::10",
+    "destination": "fc00:1000:1213::10"
+  },
+  "frames_by_traffic_direction": {
+    "unknown": 846,
+    "return": 1400,
+    "forward": 1400
+  },
+  "frames_by_observation_direction": {
+    "egress": 1820,
+    "passing": 401,
+    "ingress": 1425
+  },
+  "uniquely_correlated_packets_by_direction": {
+    "return": 100,
+    "forward": 100
+  },
+  "interface_macs_resolved": 68,
+  "fingerprint_key": "icmpv6.payload -> probe.packet_id + ICMPv6 type (REQ/REP)",
+  "correlation_hierarchy": [
+    "probe.packet_id (embedded fingerprint, generator-authoritative)",
+    "icmpv6.identifier",
+    "icmpv6.sequence",
+    "innermost_ipv6.source / innermost_ipv6.destination",
+    "icmpv6.payload_sha256",
+    "observation point (node/interface)",
+    "capture timestamp (supporting evidence only, never an identity)"
+  ],
+  "frames_by_fingerprint_status": {
+    "absent": 846,
+    "present": 2800
+  },
+  "distinct_logical_probe_ids": 200,
+  "duplicate_fingerprints": [],
+  "duplicate_fingerprint_count": 0,
+  "payload_altered_observations": [],
+  "payload_altered_count": 0,
+  "icmpv6_sequence_disagreements": []
 }

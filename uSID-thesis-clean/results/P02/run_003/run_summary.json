@@ -1,50 +1,124 @@
 {
   "run_id": "P02-classic-run_003",
   "run_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P02/run_003",
+  "capture_manifest": "raw/pcaps/capture_manifest.json",
   "status": "complete",
   "preflight": {
     "passed": true,
-    "checks": 68
+    "checks": 138
   },
-  "captures": 12,
-  "frames": 2382,
+  "captures": 50,
+  "frames": 4047,
   "correlation": {
-    "unique": 2116,
-    "ambiguous": 96,
-    "no_key": 170
+    "unique": 3200,
+    "ambiguous": 0,
+    "duplicate_id": 0,
+    "no_key": 847
   },
   "performance": {
-    "mean_rtt": 0.36345,
-    "sample_stddev": 0.11151902270125229,
-    "ipdv_mean": 0.09358585858585859
+    "mean_rtt": 0.6559534899133723,
+    "sample_stddev": 0.13466574232193865,
+    "ipdv_mean": 0.09348148373049693
   },
   "delivery": {
     "transmitted": 100,
     "received": 100,
-    "loss_fraction": 0.0
+    "loss_fraction": 0.0,
+    "unanswered_packet_ids": [],
+    "note": "delivery of the probe. Never evidence that a behaviour executed, in either direction"
   },
   "events": {
-    "schema": "execution-event-summary-v1",
+    "schema": "execution-event-summary-v2",
+    "events_by_traffic_direction": {
+      "forward": 900,
+      "return": 700
+    },
+    "events_by_evidence_status": {
+      "CONFIRMED": 600,
+      "NOT_APPLICABLE": 900,
+      "SUPPORTED": 100
+    },
+    "events_by_observed_transition": {
+      "DECAPSULATION": 100,
+      "ENCAPSULATION": 100,
+      "PLAIN_FORWARD": 900,
+      "SEGMENT_ADVANCE": 500
+    },
     "run_id": "P02-classic-run_003",
     "policy_id": "P02",
     "representation": "classic",
-    "packets_correlated": 246,
-    "packets_ambiguous": 8,
-    "frames_without_correlation_key": 170,
-    "execution_events": 1367,
+    "packets_correlated": 200,
+    "packets_ambiguous": 0,
+    "frames_without_correlation_key": 847,
+    "execution_events": 1600,
     "events_per_node": {
-      "R1": 101,
-      "R4": 98,
-      "R7": 194,
-      "R8": 194,
-      "edge1": 194,
-      "edge4": 198,
-      "firewall": 194,
-      "ids1": 194
+      "R1": 100,
+      "R2": 100,
+      "R4": 200,
+      "R6": 100,
+      "R7": 100,
+      "R8": 100,
+      "edge1": 200,
+      "edge4": 200,
+      "firewall": 200,
+      "ids1": 300
     },
-    "pairs_rejected_same_link": 0,
-    "pairs_rejected_not_bracketed": 503,
+    "pairs_rejected_same_link": 1400,
+    "pairs_rejected_not_bracketed": 0,
     "events_path": "derived/execution_events.jsonl",
     "dataset_path": "derived/execution_event_rows.jsonl"
+  },
+  "capture_completeness": {
+    "interfaces_selected": 50,
+    "capture_files_produced": 50,
+    "captures_missing": [],
+    "interfaces_zero_packets": 0,
+    "interfaces_with_probe_observations": 22
+  },
+  "observed_path": [
+    "ce1",
+    "edge1",
+    "ids1",
+    "R1",
+    "ids1",
+    "R4",
+    "R7",
+    "R8",
+    "firewall",
+    "edge4",
+    "ce2"
+  ],
+  "observation_findings": {
+    "MULTI_INTERFACE_OBSERVATION": 1,
+    "OBSERVED_PATH_DIFFERS_FROM_DERIVED_PATH": 1,
+    "POSSIBLE_HAIRPIN": 2,
+    "POSSIBLE_LOOP": 1,
+    "UNEXPECTED_NODE_OBSERVATION": 2
+  },
+  "rederived": {
+    "at": "2026-08-28T15:02:00Z",
+    "note": "the derived blocks above were rebuilt from raw/ by srv6obs.rederive; raw evidence and the collection-time record are unchanged",
+    "superseded": {
+      "execution_events": 1600,
+      "correlation": {
+        "unique": 3200,
+        "ambiguous": 0,
+        "duplicate_id": 0,
+        "no_key": 847
+      },
+      "observed_path": [
+        "ce1",
+        "edge1",
+        "ids1",
+        "R1",
+        "ids1",
+        "R4",
+        "R7",
+        "R8",
+        "firewall",
+        "edge4",
+        "ce2"
+      ]
+    }
   }
 }

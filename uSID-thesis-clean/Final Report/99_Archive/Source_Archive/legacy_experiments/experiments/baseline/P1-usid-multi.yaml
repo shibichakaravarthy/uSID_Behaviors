@@ -1,0 +1,16 @@
+# The same logical program P1 under the same uSID (NEXT-CSID) representation as
+# experiments/P1-usid-single.yaml, differing in exactly one factor: the
+# observation condition. §4.9 computes ΔC_trace and ΔC_obs (Eq. 4.17) from a
+# pair of runs that differ only in `obs`, so nothing else here may change.
+schema: experiment-v1
+id: P1-usid-multi
+logical_program: programs/P1.yaml
+representations: [usid]
+observation_condition: multi
+fault_condition: none
+# Recorded before the run and never revised afterwards (§4.8). Under `multi`
+# every node on the expected path is bracketed by an arriving and a departing
+# capture, so the required evidence for each transition is expected to be
+# present.
+predicted_verdict: PASS
+traffic_source_node: client1

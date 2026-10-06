@@ -1,0 +1,35 @@
+# The logical program of the laboratory's primary path, declared once and
+# independently of how it is encoded. deployment/usid/edge1.sh carries it as
+# fcbb:3000:3:6:10:100:: and deployment/srv6_bash/edge1.sh as three classic
+# SIDs; both are representations of what is written below.
+schema: logical-program-v1
+id: P1
+name: P1
+description: >-
+  Site A client to the Site B web server through the primary spine R3 and the
+  exit leaf R6, decapsulated at edge4 toward ce2.
+  This program is used with either observation condition as a run parameter.
+
+endpoints:
+  source: fc00:1000:1101::10
+  destination: fc00:1000:1213::10
+
+headend: edge1
+
+instructions:
+  - node: R3
+    behaviour: End
+  - node: R6
+    behaviour: End
+  - node: edge4
+    behaviour: End.DX6
+    service: egress decapsulation toward the Site B server subnet
+    arguments:
+      nexthop: fc00:1000:c210::2
+
+traffic:
+  protocol: icmpv6-echo
+  payload_bytes: 56
+  count: 20
+  interval_seconds: 0.2
+

@@ -1,0 +1,118 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP1",
+  "title": "Network-program execution observation",
+  "research_question": "When a declared SRv6 instruction executes at a node, what does the packet state do - which observable fields change, and what transformation is the packet seen to undergo?",
+  "independent_variable": "the declared SRv6 behaviour (H.Encaps, End, End.X, End.DX6, End.DT6)",
+  "held_constant": "topology, probe size and rate, capture scope (every interface of every SR-capable node), the three logical programs",
+  "evidence_collected": "one capture per interface of every SR-capable node, so each node is bracketed between two of its own observations; the node's archived forwarding and local-SID state before and after the run",
+  "execution_event": "E = (N, B, X_before, X_after, F): the node, the declared behaviour, the observed packet state entering and leaving it, and the forwarding transition",
+  "directly_observed": "IPv6 destination and source address, Hop Limit, payload and packet length, next header; SRH presence, size, routing type, Segments Left, Last Entry, segment list, tag; uSID carrier, active micro-SID, micro-SIDs remaining, carrier position; frame length",
+  "inferred": "which node executed the transformation (from the bracket between two of its own interfaces); traffic direction (from the packet endpoints against the declared policy)",
+  "not_establishable": "which trailing group of a uSID carrier is a function argument rather than the next micro-SID - that follows from the function definition, not from the address; anything internal to the node between its two interfaces",
+  "metrics": "O_P=(T_F,T_S); field STC_F and PTD_rep; common-schema PTD_common; structural STC_S and STD; signed encapsulation-depth, wire-length and SRH transitions; boundary field metrics remain undefined",
+  "result_answers_question": "a per-behaviour transformation signature: the fields each instruction is observed to move, those it leaves alone, and those that have no before/after pair because the instruction created or removed their header",
+  "generated_at": "2026-08-29T16:36:31.896068+00:00",
+  "generated_by": "srv6obs.experiments.exp1.build",
+  "canonical_datasets": [
+    {
+      "path": "results/FINAL/EXP1/evidence/15_identity_chain.csv",
+      "sha256": "551eab2480daa2a118c30a3c426321668f5db7aea1d1fcd4b1bb523049a36884",
+      "rows": 60
+    },
+    {
+      "path": "results/FINAL/EXP1/evidence/16_excluded_runs.csv",
+      "sha256": "69cb2a997b459b206591cf7ad9c4a658012ccabca69f6ce1ab7598a0cbdd9b02",
+      "rows": 73
+    },
+    {
+      "path": "results/FINAL/EXP1/evidence/EXP1_Campaign_Design_Matrix.csv",
+      "sha256": "de0c205cb202a00857c8b970595ba809e2764dc15b3c8cc4eca4c06ee835ff2c",
+      "rows": 60
+    },
+    {
+      "path": "results/FINAL/EXP1/evidence/EXP1_Campaign_Reconciliation.csv",
+      "sha256": "28c1f108e1f5eeab27e3b54c0683d510c14f52d6e33de59a1cc6694fb7305a0a",
+      "rows": 15
+    },
+    {
+      "path": "results/FINAL/EXP1/evidence/EXP1_Campaign_Runs.csv",
+      "sha256": "1a024c782668f6cc87514e30a5796939ad520e3ede6bfcf2ba18a9af7962fd29",
+      "rows": 133
+    },
+    {
+      "path": "results/FINAL/EXP1/evidence/EXP1_Provenance_Checks.csv",
+      "sha256": "3c7cae82d9512a8e428fc37465eca7a27d322adbb4d2b484b09ecea0102ae3f4",
+      "rows": 544
+    },
+    {
+      "path": "results/FINAL/EXP1/evidence/EXP1_Provenance_Samples.csv",
+      "sha256": "297bf7a0dbecc8d8cf6b9ccef6a131b949e4843bac5f11f1aaf766b6ccba67a6",
+      "rows": 16
+    },
+    {
+      "path": "results/FINAL/EXP1/data/EXP1_Operational_Events.csv",
+      "sha256": "dcaec4e7c00bfa0db1ba89acc8dd1141d0c8696d35a3922f1333b0ba3a47e050",
+      "rows": 39000
+    },
+    {
+      "path": "results/FINAL/EXP1/data/EXP1_Packet_Transformation_Metrics.csv",
+      "sha256": "2818c6c902133c85a4b278f1ac086e2e1ed0332222cb8975738e2ea824340c15",
+      "rows": 32
+    },
+    {
+      "path": "results/FINAL/EXP1/data/Table_09_Quantitative_Treatment.csv",
+      "sha256": "9b9bf81b2ecf4c6aeb023e62e7713dd8db34b1bd1fec738af060f957dd73b41d",
+      "rows": 5
+    },
+    {
+      "path": "results/FINAL/EXP1/data/EXP1_Metric_Verification_Samples.csv",
+      "sha256": "3d07e06feea1aaadc7fe9118b52b4c8ffd6f89d2e43bbfb5968ba8be07a2549d",
+      "rows": 9
+    },
+    {
+      "path": "results/FINAL/EXP1/data/EXP1_PTD_STC_Change_Audit.csv",
+      "sha256": "4c8b9b690425567bd3daadedb725feefd7bd2d4d26e6512fae453ee548d7154e",
+      "rows": 10
+    }
+  ],
+  "findings": {},
+  "checks": [
+    {
+      "experiment": "EXP1",
+      "check": "five-level package admitted by its own identity gate",
+      "result": "PASS",
+      "detail": "builder exit status 0"
+    },
+    {
+      "experiment": "EXP1",
+      "check": "every admitted run declares the experiment before transmitting",
+      "result": "PASS",
+      "detail": "see data/15_identity_chain.csv"
+    },
+    {
+      "experiment": "EXP1",
+      "check": "five-level self-validation passed",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP1",
+      "check": "every forward execution event carries a probe identity",
+      "result": "PASS",
+      "detail": "0 without"
+    },
+    {
+      "experiment": "EXP1",
+      "check": "every forward execution event names both capture frames",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP1",
+      "check": "PTD lies within the unit interval wherever it is defined",
+      "result": "PASS",
+      "detail": ""
+    }
+  ]
+}

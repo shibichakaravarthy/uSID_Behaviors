@@ -1,0 +1,128 @@
+schema: observation-plan-v1
+policy_id: P01
+representation: classic
+mode: policy_path
+condition: multi
+points:
+- node: edge1
+  interface: eth2
+  role: path_link
+  rationale: the edge1-ids1 link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/edge1_eth2.pcap
+- node: ids1
+  interface: eth3
+  role: path_link
+  rationale: the ids1-R4 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/ids1_eth3.pcap
+- node: R4
+  interface: eth4
+  role: path_link
+  rationale: the R4-R7 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R4_eth4.pcap
+- node: R7
+  interface: eth4
+  role: path_link
+  rationale: the R7-R6 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R7_eth4.pcap
+- node: R6
+  interface: eth4
+  role: path_link
+  rationale: the R6-firewall link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/R6_eth4.pcap
+- node: firewall
+  interface: eth3
+  role: path_link
+  rationale: the firewall-edge4 link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/firewall_eth3.pcap
+- node: edge1
+  interface: eth1
+  role: domain_ingress
+  rationale: the edge1-ce1 link, off the SR path; together with the first/last path
+    link it brackets edge1 itself
+  capture_file: raw/pcaps/edge1_eth1.pcap
+- node: edge4
+  interface: eth2
+  role: domain_egress
+  rationale: the edge4-ce2 link, off the SR path; together with the first/last path
+    link it brackets edge4 itself
+  capture_file: raw/pcaps/edge4_eth2.pcap
+- node: client1
+  interface: eth1
+  role: traffic_source
+  rationale: client1 is the traffic_source; capturing its interfaces
+  capture_file: raw/pcaps/client1_eth1.pcap
+- node: webserver
+  interface: eth1
+  role: traffic_destination
+  rationale: webserver is the traffic_destination; capturing its interfaces
+  capture_file: raw/pcaps/webserver_eth1.pcap
+bracketed_nodes:
+- R4
+- R6
+- R7
+- edge1
+- edge4
+- firewall
+- ids1
+unbracketed_instruction_nodes: []
+expected_path:
+  waypoints:
+  - edge1
+  - R4
+  - R7
+  - R6
+  - edge4
+  nodes:
+  - edge1
+  - ids1
+  - R4
+  - R7
+  - R6
+  - firewall
+  - edge4
+  hop_count: 6
+  legs:
+  - from: edge1
+    to: R4
+    hops: 2
+    shortest_path_count: 1
+    path:
+    - edge1
+    - ids1
+    - R4
+    equal_cost_alternatives: []
+  - from: R4
+    to: R7
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - R4
+    - R7
+    equal_cost_alternatives: []
+  - from: R7
+    to: R6
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - R7
+    - R6
+    equal_cost_alternatives: []
+  - from: R6
+    to: edge4
+    hops: 2
+    shortest_path_count: 1
+    path:
+    - R6
+    - firewall
+    - edge4
+    equal_cost_alternatives: []
+  unique: true
+  derivation: breadth-first shortest path over the declared topology graph in topology/SRv6_lab.yml
+note: One capture per link. Two captures on adjacent links bracket the node between
+  them; two captures on the same link bracket nothing.

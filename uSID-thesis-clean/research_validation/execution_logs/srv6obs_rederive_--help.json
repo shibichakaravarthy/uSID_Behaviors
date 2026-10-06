@@ -1,0 +1,18 @@
+{
+  "tool": "srv6obs.rederive --help",
+  "argv": [
+    "-m",
+    "srv6obs.rederive",
+    "--help"
+  ],
+  "status": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_seconds": 0.504,
+  "expected": "zero",
+  "reported_error_text": false,
+  "stdout_bytes": 1070,
+  "stderr_bytes": 0,
+  "stdout_tail": "usage: python -m srv6obs.rederive [-h] [--extract] roots [roots ...]\n\nRe-derive the analysed layers of existing runs from their raw evidence. python\n-m srv6obs.rederive results/P01 results/P02 results/P03 Raw evidence is never\ntouched. This re-runs only the stages that read raw captures and archived node\nstate and write into ``derived/``: raw/pcaps + raw/node_state -> correlate ->\nevents ``derived/frames.jsonl`` is left alone unless ``--extract`` is given,\nbecause frame extraction is a pure function of the capture bytes and re-\nrunning it over 1.5 GB is slow with nothing to gain. Re-derivation is a re-\nanalysis of the same experiment, NOT a new experiment. Where an interpretation\nchanges, the schema version in the written records changes with it, so a\nstored artefact always says which interpretation produced it. Nothing here re-\nruns the laboratory.\n\npositional arguments:\n  roots       run directories, or directories containing them\n\noptions:\n  -h, --help  show this help message and exit\n  --extract   also re-parse the captures into derived/frames.jsonl\n",
+  "stderr_tail": ""
+}

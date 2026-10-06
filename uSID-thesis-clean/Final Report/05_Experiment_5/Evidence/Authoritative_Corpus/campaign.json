@@ -1,0 +1,51 @@
+{
+  "schema": "campaign-declaration-v1",
+  "campaign_id": "EXP5_REPEATABILITY_20260829",
+  "experiment": "E5",
+  "declared_at": "2026-08-29T23:22:12.243851+00:00",
+  "design": {
+    "conditions": [
+      {
+        "policy": "P01",
+        "representation": "classic"
+      },
+      {
+        "policy": "P01",
+        "representation": "usid"
+      },
+      {
+        "policy": "P02",
+        "representation": "classic"
+      },
+      {
+        "policy": "P02",
+        "representation": "usid"
+      },
+      {
+        "policy": "P03",
+        "representation": "classic"
+      },
+      {
+        "policy": "P03",
+        "representation": "usid"
+      }
+    ],
+    "repetitions_per_condition": 5,
+    "declared_slots": 30,
+    "probes_per_run": 100
+  },
+  "observation_methodology": {
+    "source": "Experiment 1",
+    "engine": "srv6obs.run.execute_run",
+    "note": "Experiment 5 introduces no observation methodology. Each repetition is one invocation of the Experiment 1 acquisition engine with an E5 experiment identity declared before transmission. Policies, capture scope, probe generator, fingerprint format, correlator and event reconstruction are unchanged."
+  },
+  "membership_rule": "a run directory under results/EXP5/runs belongs to this campaign iff its frozen run.yaml declares experiment == 'E5' AND status == 'complete' AND it passed the post-run admission gate recorded under results/EXP5/validation/",
+  "controlled_condition": {
+    "P": "policies/P0N.yaml, unchanged from Experiment 1",
+    "E": "representation: classic (srv6-lab) | usid (uSID-lab)",
+    "T": "topology/SRv6_lab.yml | topology/uSID_lab.yml with the mandatory fiber model applied and verified before every observation window",
+    "G": "100 ICMPv6 echo probes, 0.1 s interval, 56-byte payload, from client1",
+    "O": "capture-scope-v1: every interface of every SR-capable node",
+    "A": "srv6obs extract -> correlate -> events -> journey, then the Experiment 1 five-level projection"
+  }
+}

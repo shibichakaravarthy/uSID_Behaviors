@@ -8,6 +8,7 @@ decides what the command output means; that belongs to a later stage.
 from __future__ import annotations
 
 import subprocess
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -69,6 +70,33 @@ def run_in_node(container: str, command: list[str], check: bool = True,
     if check and proc.returncode != 0:
         raise NodeCommandError(container, command, proc.returncode, proc.stdout, proc.stderr)
     return result
+
+
+def delete_routes(container: str, prefixes: Iterable[str],
+                  timeout: float | None = 60) -> CommandResult | None:
+    """Best-effort removal of *prefixes* from *container* in one ``ip -batch`` pass.
+
+    One ``docker exec`` per node rather than one per prefix: a full sweep names
+    every SID the allocation can produce, and issuing those one at a time is
+    thousands of execs whose accumulated load is what pushed a single call past
+    its timeout. ``-force`` keeps the batch running past the ``No such process``
+    a prefix that was never installed answers with, which is the ordinary case
+    for a sweep. Returns ``None`` if there was nothing to delete, or if the pass
+    timed out - removal is best effort, and a leftover route is caught by the
+    read-back verification rather than by this call.
+    """
+    script = "".join(f"route del {prefix}\n" for prefix in prefixes)
+    if not script:
+        return None
+    command = ["ip", "-6", "-force", "-batch", "-"]
+    try:
+        proc = subprocess.run(
+            ["docker", "exec", "-i", container, *command],
+            input=script, capture_output=True, text=True, timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return None
+    return CommandResult(container, command, proc.returncode, proc.stdout, proc.stderr)
 
 
 def run_in_node_background(container: str, command: list[str]) -> subprocess.Popen:

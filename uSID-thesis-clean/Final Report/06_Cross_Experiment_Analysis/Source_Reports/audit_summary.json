@@ -1,0 +1,99 @@
+{
+  "generated": "2026-08-30T11:52:28Z",
+  "corpus": {
+    "campaign_id": "EXP1_FINAL_20260829",
+    "runs": 60,
+    "run_id_set_sha256": "c71a1310b8abacaf0fa4ae798e51ccffdea9d50fc9115994d5268f1d5477a842"
+  },
+  "encapsulation": {
+    "classic_modes": [
+      "encap"
+    ],
+    "usid_modes": [
+      "encap.red"
+    ],
+    "usid_nflen_values": [
+      16,
+      32
+    ],
+    "runs_examined": 60
+  },
+  "bit_structure": {
+    "distinct_installed_nflen": [
+      16,
+      32
+    ],
+    "rows": 16
+  },
+  "bit_structure_mismatch_count": 0,
+  "ablation": {
+    "execution_events_examined": 39000,
+    "behaviour_pairs_compared": 20,
+    "pairs_not_separable_by_O_P": 4,
+    "pairs_not_separable_by_O_DP": 14,
+    "pairs_needing_O_CP": 4
+  },
+  "rfc9800_reaudit": {
+    "question": "is P03 mixed-LNFL carrier a deviation from RFC 9800?",
+    "verdict": "NO - previous deviation claim WITHDRAWN",
+    "primary_source": "https://www.rfc-editor.org/rfc/rfc9800.txt",
+    "evidence": {
+      "S4_1_K_formula": "conditional: \"When all CSIDs have the same length, a CSID container can carry up to K CSIDs\"",
+      "S4_1_lengths": "MUST support LBL=32/LNFL=16, MAY support any additional Locator-Block and CSID length",
+      "S4_1_last_csid": "the last CSID in the sequence is not required to have the NEXT-CSID flavor",
+      "S6_2_packing": "per-SID test: \"the current SID LNFL is lower than or equal to the remaining capacity\"",
+      "S6_4_uniformity_MUST": "applies to REPLACE-CSID, not to the NEXT-CSID flavour installed here"
+    },
+    "K_applicability": {
+      "P01": "K=3 (uniform LNFL 32)",
+      "P02": "K=6 (uniform LNFL 16)",
+      "P03": "NOT APPLICABLE (heterogeneous)"
+    }
+  },
+  "package_validation": {
+    "checks": 129,
+    "failed": 5,
+    "failures": [
+      {
+        "group": "EXP1",
+        "check": "Figure_05_PTD_STC.png places on the A4 text block",
+        "detail": "9.65 in wide x 6.24 in tall; placement scale 65% (floor 70%)"
+      },
+      {
+        "group": "EXP1",
+        "check": "Figure_07_Structural_Transformation.png places on the A4 text block",
+        "detail": "9.73 in wide x 6.54 in tall; placement scale 65% (floor 70%)"
+      },
+      {
+        "group": "EXP2",
+        "check": "Figure_01_RFC_vs_Empirical_Signature.png places on the A4 text block",
+        "detail": "11.79 in wide x 4.59 in tall; placement scale 53% (floor 70%)"
+      },
+      {
+        "group": "EXP2",
+        "check": "Figure_03_Classic_vs_NEXT_CSID_Execution.png places on the A4 text block",
+        "detail": "11.16 in wide x 7.39 in tall; placement scale 56% (floor 70%)"
+      },
+      {
+        "group": "EXP2",
+        "check": "Figure_05_Execution_Consistency.png places on the A4 text block",
+        "detail": "13.14 in wide x 4.42 in tall; placement scale 48% (floor 70%)"
+      }
+    ]
+  },
+  "tests": {
+    "collected": 306,
+    "passed": 305,
+    "failed": 0,
+    "skipped": 1,
+    "exp2_negative_controls_executed": 40,
+    "note": "40 EXP2 regression tests previously skipped silently; all now execute"
+  },
+  "corpus_immutability": {
+    "raw_files_modified": 0,
+    "frozen_inputs_modified": 0,
+    "frozen_expected_modified": 0,
+    "pcaps_modified": 0,
+    "verified": "by modification time and by re-hashing frozen catalogues"
+  }
+}

@@ -1,0 +1,540 @@
+name: emu-lab
+
+topology:
+  defaults:
+    image-pull-policy: never
+    sysctls:
+      net.ipv6.conf.all.forwarding: "1"
+
+  nodes:
+
+    # =========================
+    # Ingress
+    # =========================
+    edge1:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/edge1.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/edge1.sh:/deployment/emu/edge1.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/edge1.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+
+    # =========================
+    # egress
+    # =========================
+    edge4:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/edge4.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/edge4.sh:/deployment/emu/edge4.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/edge4.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    # =========================
+    # Spine Routers
+    # =========================
+    R2:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R2.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R2.sh:/deployment/emu/R2.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R2.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R3:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R3.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R3.sh:/deployment/emu/R3.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R3.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R7:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R7.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R7.sh:/deployment/emu/R7.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R7.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    # =========================
+    # Leaf Routers
+    # =========================
+    R1:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R1.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R1.sh:/deployment/emu/R1.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R1.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R4:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R4.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R4.sh:/deployment/emu/R4.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R4.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R5:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R5.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R5.sh:/deployment/emu/R5.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R5.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R6:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R6.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R6.sh:/deployment/emu/R6.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R6.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R8:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R8.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R8.sh:/deployment/emu/R8.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R8.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    R9:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/R9.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/R9.sh:/deployment/emu/R9.sh
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - bash /deployment/emu/R9.sh
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+
+    # =========================
+    # Service Function Chain
+    # =========================
+
+    firewall:
+      kind: linux
+      image: usid-fw:1.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/firewall.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/fw1.sh:/deployment/emu/fw1.sh
+        # Mount the whole nftables dir so the SFC engine (sfc/) is available
+        - ../deployment/nftables:/deployment/nftables
+
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+        - bash /deployment/emu/fw1.sh
+
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    ids1:
+      kind: linux
+      image: usid-ids:1.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/ids1.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+        - ../deployment/emu/ids1.sh:/deployment/emu/ids1.sh
+        - ../deployment/suricata:/deployment/suricata
+        # Mount the whole nftables dir so the SFC engine (sfc/) is available
+        - ../deployment/nftables:/deployment/nftables
+
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+        - bash /deployment/emu/ids1.sh
+      cap-add:
+        - NET_ADMIN
+        - NET_RAW
+        - SYS_ADMIN
+
+    # =========================
+    # End Hosts
+    # =========================
+    client1:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1101::10/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1101::1 dev eth1
+
+    client2:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1101::20/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1101::1 dev eth1
+
+    client3:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1101::30/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1101::1 dev eth1
+
+    webserver:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1213::10/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1213::1 dev eth1
+
+    backup-server:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1213::20/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1213::1 dev eth1
+
+    cloudserver:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip link set eth1 up
+        - ip -6 addr add fc00:1000:1213::30/64 dev eth1
+        - ip -6 route replace default via fc00:1000:1213::1 dev eth1
+
+    #==========================
+    #Customer Edge Routers
+    #==========================
+    ce1:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/ce1.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    ce2:
+      kind: linux
+      image: frr-usid:10.6.0
+      cpu: 0.5
+      memory: 256Mi
+      sysctls:
+        net.ipv6.conf.all.seg6_enabled: "1"
+        net.ipv6.conf.default.seg6_enabled: "1"
+        net.ipv6.conf.lo.seg6_enabled: "1"
+      binds:
+        - ../configs/emu/ce2.conf:/etc/frr/frr.conf.src:ro
+        - ../configs/emu/daemons:/etc/frr/daemons
+      exec:
+        - bash -c "cp /etc/frr/frr.conf.src /etc/frr/frr.conf && chown frr:frr /etc/frr/frr.conf && chmod 640 /etc/frr/frr.conf"
+        - bash -c "for i in $(seq 1 30); do vtysh -c 'show version' >/dev/null 2>&1 && break; sleep 1; done"
+        - vtysh -f /etc/frr/frr.conf
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    # =========================
+    # Switch (L2 bridge)
+    # =========================
+    sw1:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip link add name br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set eth3 master br0
+        - ip link set eth4 master br0
+        - ip link set br0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+        - ip link set eth4 up
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+    sw2:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip link add name br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set eth3 master br0
+        - ip link set eth4 master br0
+        - ip link set br0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+        - ip link set eth4 up
+      cap-add:
+        - NET_ADMIN
+        - SYS_ADMIN
+
+  # =========================
+  # Links
+  # =========================
+  links:
+
+    # Clients → Switch1
+    - endpoints: ["client1:eth1", "sw1:eth1"]
+    - endpoints: ["client2:eth1", "sw1:eth2"]
+    - endpoints: ["client3:eth1", "sw1:eth3"]
+
+    # Switch1 → ce1
+    - endpoints: ["sw1:eth4", "ce1:eth1"]
+
+    # ce1 → sw2
+    - endpoints: ["ce1:eth2", "edge1:eth1"]
+
+    # Ingress → ids1
+    - endpoints: ["edge1:eth2", "ids1:eth1"]
+
+    # ids1 → R1 and R4
+    - endpoints: ["ids1:eth2", "R1:eth1"]
+    - endpoints: ["ids1:eth3", "R4:eth1"]
+
+    # Leaf → Spine (Clos Fabric)
+    - endpoints: ["R1:eth2", "R2:eth1"]
+    - endpoints: ["R1:eth3", "R3:eth1"]
+    - endpoints: ["R1:eth4", "R7:eth1"]
+
+    - endpoints: ["R4:eth2", "R2:eth2"]
+    - endpoints: ["R4:eth3", "R3:eth2"]
+    - endpoints: ["R4:eth4", "R7:eth2"]
+
+    - endpoints: ["R5:eth1", "R2:eth3"]
+    - endpoints: ["R5:eth2", "R3:eth3"]
+    - endpoints: ["R5:eth3", "R7:eth3"]
+
+    - endpoints: ["R6:eth1", "R2:eth4"]
+    - endpoints: ["R6:eth2", "R3:eth4"]
+    - endpoints: ["R6:eth3", "R7:eth4"]
+
+    - endpoints: ["R8:eth1", "R2:eth5"]
+    - endpoints: ["R8:eth2", "R3:eth5"]
+    - endpoints: ["R8:eth3", "R7:eth5"]
+
+    - endpoints: ["R9:eth1", "R2:eth6"]
+    - endpoints: ["R9:eth2", "R3:eth6"]
+    - endpoints: ["R9:eth3", "R7:eth6"]
+
+    # Exit Path: R6/R8 → Firewall
+    - endpoints: ["R6:eth4", "firewall:eth1"]
+    - endpoints: ["R8:eth4", "firewall:eth2"]
+
+    # Firewall → edge4
+    - endpoints: ["firewall:eth3", "edge4:eth1"]
+
+    # edge4 → sw2
+    - endpoints: ["edge4:eth2", "ce2:eth2"]
+    - endpoints: ["ce2:eth1", "sw2:eth1"]
+
+    # sw2 → webserver and backup_server
+    - endpoints: ["sw2:eth2", "webserver:eth1"]
+    - endpoints: ["sw2:eth3", "backup-server:eth1"]
+
+    # sw2 → cloudserver
+    - endpoints: ["sw2:eth4", "cloudserver:eth1"]
+
+
+# ============================================================================
+# NOTE: the fiber-optic impairment model (per-link distance, tier, quality,
+# and the delay/jitter/loss tables derived from them) is NOT defined here.
+# It lives entirely in apply_fiber_model.py, which reads this file only for
+# the topology: node names, which nodes are Linux bridges, and which
+# endpoints are wired. Keeping it in one place means the model cannot drift
+# out of sync with the code that applies it.
+#
+#     python3 apply_fiber_model.py --dry-run    # preview computed values
+#     python3 apply_fiber_model.py              # apply to the running lab
+# ============================================================================

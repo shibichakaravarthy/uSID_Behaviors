@@ -1,0 +1,155 @@
+# Parameter applicability matrix and per-parameter metadata.
+#
+# Applicability is DERIVED FROM THE EXPERIMENT, not invented: a parameter is
+# "applicable" to a representation only where that representation's encoding
+# defines it. Classic SRv6 (RFC 8986, uncompressed) carries no uSID carrier, so
+# every uSID parameter is NOT_APPLICABLE under Classic and is excluded from
+# every Classic denominator (never reported as a 0 % change rate).
+#
+# `transition_name` is the parameter key used in
+# extracted_data/state_transition_raw.csv.
+# `expected_rule_name` is the key used in policy_expected.expected_transition.
+
+schema: parameters-v2
+
+parameters:
+
+  # ---- conventional IPv6 / SRH state: applicable to both representations ----
+  - name: destination_address
+    transition_name: ipv6_destination
+    expected_rule_name: ipv6_destination
+    kind: categorical
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: IPv6 Destination Address of the outer header.
+    basis: RFC 8200 fixed header field; present in every observed frame.
+
+  - name: segments_left
+    transition_name: segments_left
+    expected_rule_name: segments_left
+    kind: numeric
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: SRH Segments Left counter.
+    basis: >-
+      Defined only while an SRH is present. Under NEXT-CSID with m = 1 no SRH
+      exists, so the parameter is NOT_APPLICABLE at those observation points
+      rather than zero.
+
+  - name: srh_present
+    transition_name: srh_present
+    expected_rule_name: srh_present
+    kind: boolean
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: Whether a Segment Routing Header is present.
+    basis: Structural property of the frame; always decidable from the capture.
+
+  - name: srh_length
+    transition_name: srh_size_bytes
+    expected_rule_name: null
+    kind: numeric
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: SRH size in bytes.
+    basis: Eq. 4.5 (classic) and Eq. 4.6 (uSID) predict this quantity.
+
+  - name: segment_list
+    transition_name: srh_segment_list
+    expected_rule_name: segment_list
+    kind: categorical
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: Ordered segment list carried in the SRH.
+    basis: >-
+      Applicable to both, but empty under NEXT-CSID whenever m = 1; that is an
+      applicability boundary, not a value of zero segments.
+
+  - name: hop_limit
+    transition_name: hop_limit
+    expected_rule_name: hop_limit
+    kind: numeric
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: IPv6 Hop Limit.
+    basis: >-
+      Present in every frame. Cannot on its own establish SRv6 execution,
+      because ordinary transit forwarding also decrements it (ANALYSIS_METHOD
+      section 5).
+
+  - name: packet_length
+    transition_name: packet_length
+    expected_rule_name: packet_length
+    kind: numeric
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    description: IPv6 packet length (payload length plus 40).
+
+  - name: frame_length
+    transition_name: frame_length
+    expected_rule_name: null
+    kind: numeric
+    group: conventional
+    classic: applicable
+    next_csid: applicable
+    claim_parameter: false
+    description: >-
+      Frame length on the wire. Retained as a control and for change-rate
+      reporting, but excluded from the claim inventory: it is a property of the
+      capture medium, not of the network program.
+
+  # ---- compressed-representation state: NEXT-CSID only ----
+  - name: usid_carrier
+    transition_name: usid_carrier
+    expected_rule_name: null
+    kind: categorical
+    group: compressed
+    classic: not_applicable
+    next_csid: applicable
+    description: The 128-bit uSID carrier currently in the Destination Address.
+    basis: >-
+      Classic SRv6 has no carrier. Excluded from every Classic denominator.
+
+  - name: active_usid
+    transition_name: active_usid
+    expected_rule_name: null
+    kind: categorical
+    group: compressed
+    classic: not_applicable
+    next_csid: applicable
+    description: The leading (active) micro-instruction in the carrier.
+
+  - name: usid_argument
+    transition_name: usid_argument
+    expected_rule_name: null
+    kind: categorical
+    group: compressed
+    classic: not_applicable
+    next_csid: applicable
+    description: Argument field of the active micro-instruction.
+
+# Parameters that the thesis names as required but for which the extraction
+# produces no transition record. They are counted as NOT_OBSERVED, never
+# silently dropped and never counted as unchanged.
+declared_but_not_extracted:
+  - name: ipv6_source
+    expected_rule_name: ipv6_source
+    reason: >-
+      The declared transition rules constrain it (UNCHANGED) but the transition
+      extraction does not emit a per-node row for it.
+  - name: last_entry
+    expected_rule_name: last_entry
+    reason: SRH Last Entry field is not emitted as a transition row.
+  - name: payload_length
+    expected_rule_name: payload_length
+    reason: >-
+      Constrained as UNCHANGED by the declared rules; packet_length is the
+      extracted proxy and is analysed in its place, so this rule is reported
+      NOT_OBSERVED rather than evaluated against a different field.

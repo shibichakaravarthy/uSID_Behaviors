@@ -1,0 +1,681 @@
+{
+  "schema": "verification-v1",
+  "run_id": "P1-classic-multi_classic_20260825T132303Z",
+  "representation": "classic",
+  "observation_condition": "multi",
+  "fault_condition": "none",
+  "texp_sha256_recorded_in_run": "bb70bb111ee48e2d64e11155ceffe650fa2c10330ca97c6f31550f3ac604f948",
+  "generated_from": [
+    "expected/Texp.json",
+    "derived/Tobs.json",
+    "derived/observability.json",
+    "derived/coverage.json"
+  ],
+  "not_read": [
+    "raw/traffic/ (delivery outcome is not evidence of execution, \u00a74.1)"
+  ],
+  "evidence_scope": {
+    "declared_destination": "fc00:1000:1213::10",
+    "packets_in_declared_direction": 20,
+    "packets_excluded_other_direction": 20,
+    "packets_excluded_ambiguous_correlation": 0,
+    "basis": "a packet is an observation of P only if its endpoint destination is the destination P declares. Return-path traffic is retained in raw/ and in Tobs as evidence about an undeclared reverse program, and is excluded here on that stated basis, not dropped.",
+    "excluded_packet_ids": [
+      "Echo Reply|24480|1|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|2|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|3|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|4|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|5|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|6|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|7|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|24480|8|fc00:1000:1213::10|fc00:1000:1101::10"
+    ]
+  },
+  "transition_verdicts": [
+    {
+      "step": 1,
+      "node": "edge1",
+      "behaviour": "H.Encaps",
+      "v_i": "PASS",
+      "rationale": "every required condition is supported by evidence",
+      "conditions": [
+        {
+          "parameter": "executing_node",
+          "outcome": "supported",
+          "detail": "bracketed captures attribute this transition to edge1",
+          "expected": "edge1",
+          "observed": "edge1",
+          "observability_class": "D",
+          "provenance": {
+            "attributed_by": "a bracketing pair of captures whose only shared node is the one named",
+            "bracketing_observations": [
+              {
+                "node": "edge1",
+                "interface": "eth1",
+                "provenance": {
+                  "capture_file": "raw/captures/edge1_eth1.pcap",
+                  "frame_number": 7,
+                  "frame_sha256": "75282f54dae1543390803bd84d4540cc03ca04b2b53f620cd42031cf2e28bb1b"
+                }
+              },
+              {
+                "node": "edge1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/edge1_eth2.pcap",
+                  "frame_number": 7,
+                  "frame_sha256": "4e5df2307661cf3ddc45fa9273bf66d01c62b7f5bd43b3f064f68c44a88c5896"
+                }
+              }
+            ],
+            "supporting_node_state": {
+              "node": "edge1",
+              "observed_destination": "fc00:1000:1213::10",
+              "forwarding_entry": {
+                "matched_prefix_length": 128,
+                "entry": "fc00:1000:1213::10  encap seg6 mode encap segs 3 [ fcbb:2000:7:: fcbb:2000:6:: fcbb:2000:10:100:: ] dev eth2 metric 1024 pref medium",
+                "behaviour_association": null,
+                "egress_interface": "eth2",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_get_fc00:1000:1213::10.txt",
+                "ip_route_show_table_all.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          }
+        },
+        {
+          "parameter": "ipv6_destination",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": "fcbb:2000:0007:0000:0:0:0:0",
+          "observed": "fcbb:2000:7::",
+          "provenance": {
+            "capture_file": "raw/captures/edge1_eth2.pcap",
+            "frame_number": 7,
+            "frame_sha256": "4e5df2307661cf3ddc45fa9273bf66d01c62b7f5bd43b3f064f68c44a88c5896"
+          }
+        },
+        {
+          "parameter": "segments_left",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": 2,
+          "observed": 2,
+          "provenance": {
+            "capture_file": "raw/captures/edge1_eth2.pcap",
+            "frame_number": 7,
+            "frame_sha256": "4e5df2307661cf3ddc45fa9273bf66d01c62b7f5bd43b3f064f68c44a88c5896"
+          }
+        },
+        {
+          "parameter": "srh",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": [
+            "fcbb:2000:0010:0100:0:0:0:0",
+            "fcbb:2000:0006:0000:0:0:0:0",
+            "fcbb:2000:0007:0000:0:0:0:0"
+          ],
+          "observed": [
+            "fcbb:2000:10:100::",
+            "fcbb:2000:6::",
+            "fcbb:2000:7::"
+          ],
+          "provenance": {
+            "capture_file": "raw/captures/edge1_eth2.pcap",
+            "frame_number": 7,
+            "frame_sha256": "4e5df2307661cf3ddc45fa9273bf66d01c62b7f5bd43b3f064f68c44a88c5896"
+          }
+        },
+        {
+          "parameter": "hop_limit",
+          "observability_class": "D",
+          "outcome": "no_condition",
+          "detail": "rule 'UNCONSTRAINED' states no checkable relation between two observed states"
+        },
+        {
+          "parameter": "packet_length",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "rule GROWS: 104 -> 200",
+          "expected": "GROWS",
+          "observed": {
+            "before": 104,
+            "after": 200
+          },
+          "provenance": {
+            "before": {
+              "capture_file": "raw/captures/edge1_eth1.pcap",
+              "frame_number": 7,
+              "frame_sha256": "75282f54dae1543390803bd84d4540cc03ca04b2b53f620cd42031cf2e28bb1b"
+            },
+            "after": {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 7,
+              "frame_sha256": "4e5df2307661cf3ddc45fa9273bf66d01c62b7f5bd43b3f064f68c44a88c5896"
+            }
+          }
+        },
+        {
+          "parameter": "forwarding_state",
+          "observability_class": "I",
+          "outcome": "supported",
+          "detail": "the local SID installed at the established node associates the expected behaviour. Installed state supports the attribution and never establishes the transition on its own (\u00a74.8 rule 1)",
+          "expected": {
+            "catalogue_entry": "H.Encaps",
+            "data_plane_form": {
+              "encap": "encap seg6 mode encap"
+            }
+          },
+          "observed": {
+            "matched_prefix_length": 128,
+            "entry": "fc00:1000:1213::10  encap seg6 mode encap segs 3 [ fcbb:2000:7:: fcbb:2000:6:: fcbb:2000:10:100:: ] dev eth2 metric 1024 pref medium",
+            "behaviour_association": null,
+            "egress_interface": "eth2",
+            "next_hop": null,
+            "source_file": "ip_route_show_table_all.txt"
+          },
+          "supporting_only": true
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "node": "R7",
+      "behaviour": "End",
+      "v_i": "PASS",
+      "rationale": "every required condition is supported by evidence",
+      "conditions": [
+        {
+          "parameter": "executing_node",
+          "outcome": "supported",
+          "detail": "bracketed captures attribute this transition to R7",
+          "expected": "R7",
+          "observed": "R7",
+          "observability_class": "D",
+          "provenance": {
+            "attributed_by": "a bracketing pair of captures whose only shared node is the one named",
+            "bracketing_observations": [
+              {
+                "node": "R4",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R4_eth4.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "33c3daa43bbdb0c5d2e6c7ed2f3d9947324074bc12139b88a7fdcf029c72344d"
+                }
+              },
+              {
+                "node": "R7",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R7_eth4.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+                }
+              }
+            ],
+            "supporting_node_state": {
+              "node": "R7",
+              "observed_destination": "fcbb:2000:7::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:2000:7::/48  encap seg6local action End dev eth1 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth1",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_show_table_all.txt",
+                "vtysh_show_segment-routing_srv6_locator.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          }
+        },
+        {
+          "parameter": "ipv6_destination",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": "fcbb:2000:0006:0000:0:0:0:0",
+          "observed": "fcbb:2000:6::",
+          "provenance": {
+            "capture_file": "raw/captures/R7_eth4.pcap",
+            "frame_number": 5,
+            "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+          }
+        },
+        {
+          "parameter": "segments_left",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": 1,
+          "observed": 1,
+          "provenance": {
+            "capture_file": "raw/captures/R7_eth4.pcap",
+            "frame_number": 5,
+            "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+          }
+        },
+        {
+          "parameter": "srh",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": [
+            "fcbb:2000:0010:0100:0:0:0:0",
+            "fcbb:2000:0006:0000:0:0:0:0",
+            "fcbb:2000:0007:0000:0:0:0:0"
+          ],
+          "observed": [
+            "fcbb:2000:10:100::",
+            "fcbb:2000:6::",
+            "fcbb:2000:7::"
+          ],
+          "provenance": {
+            "capture_file": "raw/captures/R7_eth4.pcap",
+            "frame_number": 5,
+            "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+          }
+        },
+        {
+          "parameter": "hop_limit",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "rule DECREMENT: 60 -> 59",
+          "expected": "DECREMENT",
+          "observed": {
+            "before": 60,
+            "after": 59
+          },
+          "provenance": {
+            "before": {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "33c3daa43bbdb0c5d2e6c7ed2f3d9947324074bc12139b88a7fdcf029c72344d"
+            },
+            "after": {
+              "capture_file": "raw/captures/R7_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+            }
+          }
+        },
+        {
+          "parameter": "packet_length",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "rule UNCHANGED: 200 -> 200",
+          "expected": "UNCHANGED",
+          "observed": {
+            "before": 200,
+            "after": 200
+          },
+          "provenance": {
+            "before": {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "33c3daa43bbdb0c5d2e6c7ed2f3d9947324074bc12139b88a7fdcf029c72344d"
+            },
+            "after": {
+              "capture_file": "raw/captures/R7_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+            }
+          }
+        },
+        {
+          "parameter": "forwarding_state",
+          "observability_class": "I",
+          "outcome": "supported",
+          "detail": "the local SID installed at the established node associates the expected behaviour. Installed state supports the attribution and never establishes the transition on its own (\u00a74.8 rule 1)",
+          "expected": {
+            "catalogue_entry": "End",
+            "data_plane_form": {
+              "action": "End"
+            }
+          },
+          "observed": {
+            "matched_prefix_length": 48,
+            "entry": "fcbb:2000:7::/48  encap seg6local action End dev eth1 metric 1024 pref medium",
+            "behaviour_association": "End",
+            "egress_interface": "eth1",
+            "next_hop": null,
+            "source_file": "ip_route_show_table_all.txt"
+          },
+          "supporting_only": true
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "node": "R6",
+      "behaviour": "End",
+      "v_i": "PASS",
+      "rationale": "every required condition is supported by evidence",
+      "conditions": [
+        {
+          "parameter": "executing_node",
+          "outcome": "supported",
+          "detail": "bracketed captures attribute this transition to R6",
+          "expected": "R6",
+          "observed": "R6",
+          "observability_class": "D",
+          "provenance": {
+            "attributed_by": "a bracketing pair of captures whose only shared node is the one named",
+            "bracketing_observations": [
+              {
+                "node": "R7",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R7_eth4.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+                }
+              },
+              {
+                "node": "R6",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R6_eth4.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "6cda5f991c40f1f2dbb6d6c61e598bfde378c81a41622afff9697cff3ab3bc37"
+                }
+              }
+            ],
+            "supporting_node_state": {
+              "node": "R6",
+              "observed_destination": "fcbb:2000:6::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:2000:6::/48  encap seg6local action End dev eth1 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth1",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_show_table_all.txt",
+                "vtysh_show_segment-routing_srv6_locator.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          }
+        },
+        {
+          "parameter": "ipv6_destination",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": "fcbb:2000:0010:0100:0:0:0:0",
+          "observed": "fcbb:2000:10:100::",
+          "provenance": {
+            "capture_file": "raw/captures/R6_eth4.pcap",
+            "frame_number": 5,
+            "frame_sha256": "6cda5f991c40f1f2dbb6d6c61e598bfde378c81a41622afff9697cff3ab3bc37"
+          }
+        },
+        {
+          "parameter": "segments_left",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": 0,
+          "observed": 0,
+          "provenance": {
+            "capture_file": "raw/captures/R6_eth4.pcap",
+            "frame_number": 5,
+            "frame_sha256": "6cda5f991c40f1f2dbb6d6c61e598bfde378c81a41622afff9697cff3ab3bc37"
+          }
+        },
+        {
+          "parameter": "srh",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "evidence agrees with the expected value",
+          "expected": [
+            "fcbb:2000:0010:0100:0:0:0:0",
+            "fcbb:2000:0006:0000:0:0:0:0",
+            "fcbb:2000:0007:0000:0:0:0:0"
+          ],
+          "observed": [
+            "fcbb:2000:10:100::",
+            "fcbb:2000:6::",
+            "fcbb:2000:7::"
+          ],
+          "provenance": {
+            "capture_file": "raw/captures/R6_eth4.pcap",
+            "frame_number": 5,
+            "frame_sha256": "6cda5f991c40f1f2dbb6d6c61e598bfde378c81a41622afff9697cff3ab3bc37"
+          }
+        },
+        {
+          "parameter": "hop_limit",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "rule DECREMENT: 59 -> 58",
+          "expected": "DECREMENT",
+          "observed": {
+            "before": 59,
+            "after": 58
+          },
+          "provenance": {
+            "before": {
+              "capture_file": "raw/captures/R7_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+            },
+            "after": {
+              "capture_file": "raw/captures/R6_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "6cda5f991c40f1f2dbb6d6c61e598bfde378c81a41622afff9697cff3ab3bc37"
+            }
+          }
+        },
+        {
+          "parameter": "packet_length",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "rule UNCHANGED: 200 -> 200",
+          "expected": "UNCHANGED",
+          "observed": {
+            "before": 200,
+            "after": 200
+          },
+          "provenance": {
+            "before": {
+              "capture_file": "raw/captures/R7_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "1bf61e79c9c12f5d3c70baf74ab5d26a9e2fe59d38218fd54e1935172e01133d"
+            },
+            "after": {
+              "capture_file": "raw/captures/R6_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "6cda5f991c40f1f2dbb6d6c61e598bfde378c81a41622afff9697cff3ab3bc37"
+            }
+          }
+        },
+        {
+          "parameter": "forwarding_state",
+          "observability_class": "I",
+          "outcome": "supported",
+          "detail": "the local SID installed at the established node associates the expected behaviour. Installed state supports the attribution and never establishes the transition on its own (\u00a74.8 rule 1)",
+          "expected": {
+            "catalogue_entry": "End",
+            "data_plane_form": {
+              "action": "End"
+            }
+          },
+          "observed": {
+            "matched_prefix_length": 48,
+            "entry": "fcbb:2000:6::/48  encap seg6local action End dev eth1 metric 1024 pref medium",
+            "behaviour_association": "End",
+            "egress_interface": "eth1",
+            "next_hop": null,
+            "source_file": "ip_route_show_table_all.txt"
+          },
+          "supporting_only": true
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "node": "edge4",
+      "behaviour": "End.DX6",
+      "v_i": "PASS",
+      "rationale": "every required condition is supported by evidence",
+      "conditions": [
+        {
+          "parameter": "executing_node",
+          "outcome": "supported",
+          "detail": "bracketed captures attribute this transition to edge4",
+          "expected": "edge4",
+          "observed": "edge4",
+          "observability_class": "D",
+          "provenance": {
+            "attributed_by": "a bracketing pair of captures whose only shared node is the one named",
+            "bracketing_observations": [
+              {
+                "node": "firewall",
+                "interface": "eth3",
+                "provenance": {
+                  "capture_file": "raw/captures/firewall_eth3.pcap",
+                  "frame_number": 8,
+                  "frame_sha256": "354f08c4ad329394e3d74bae7a17c891b0930b89148c6438050215ae4beddd1e"
+                }
+              },
+              {
+                "node": "edge4",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/edge4_eth2.pcap",
+                  "frame_number": 9,
+                  "frame_sha256": "c6149064f73b764e15aa065d82345492cf9fe1b506f4504dcb20e4640ee1b57e"
+                }
+              }
+            ],
+            "supporting_node_state": {
+              "node": "edge4",
+              "observed_destination": "fcbb:2000:10:100::",
+              "forwarding_entry": {
+                "matched_prefix_length": 128,
+                "entry": "fcbb:2000:10:100::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2 metric 1024 pref medium",
+                "behaviour_association": "End.DX6",
+                "egress_interface": "eth2",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_show_table_all.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          }
+        },
+        {
+          "parameter": "ipv6_destination",
+          "observability_class": "D",
+          "outcome": "no_condition",
+          "detail": "the expected model states no checkable value for this component (unconstrained); it cannot be contradicted"
+        },
+        {
+          "parameter": "srh",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "no SRH expected, none observed",
+          "provenance": {
+            "capture_file": "raw/captures/edge4_eth2.pcap",
+            "frame_number": 9,
+            "frame_sha256": "c6149064f73b764e15aa065d82345492cf9fe1b506f4504dcb20e4640ee1b57e"
+          }
+        },
+        {
+          "parameter": "hop_limit",
+          "observability_class": "D",
+          "outcome": "no_condition",
+          "detail": "rule 'UNCONSTRAINED' states no checkable relation between two observed states"
+        },
+        {
+          "parameter": "packet_length",
+          "observability_class": "D",
+          "outcome": "supported",
+          "detail": "rule SHRINKS: 200 -> 104",
+          "expected": "SHRINKS",
+          "observed": {
+            "before": 200,
+            "after": 104
+          },
+          "provenance": {
+            "before": {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 8,
+              "frame_sha256": "354f08c4ad329394e3d74bae7a17c891b0930b89148c6438050215ae4beddd1e"
+            },
+            "after": {
+              "capture_file": "raw/captures/edge4_eth2.pcap",
+              "frame_number": 9,
+              "frame_sha256": "c6149064f73b764e15aa065d82345492cf9fe1b506f4504dcb20e4640ee1b57e"
+            }
+          }
+        },
+        {
+          "parameter": "forwarding_state",
+          "observability_class": "I",
+          "outcome": "supported",
+          "detail": "the local SID installed at the established node associates the expected behaviour. Installed state supports the attribution and never establishes the transition on its own (\u00a74.8 rule 1)",
+          "expected": {
+            "catalogue_entry": "End.DX6",
+            "data_plane_form": {
+              "action": "End.DX6"
+            }
+          },
+          "observed": {
+            "matched_prefix_length": 128,
+            "entry": "fcbb:2000:10:100::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2 metric 1024 pref medium",
+            "behaviour_association": "End.DX6",
+            "egress_interface": "eth2",
+            "next_hop": null,
+            "source_file": "ip_route_show_table_all.txt"
+          },
+          "supporting_only": true
+        }
+      ]
+    }
+  ],
+  "v_P": "PASS",
+  "predicted_verdict": "PASS",
+  "prediction_matched": true,
+  "prediction_note": "A mismatch between the verdict predicted before the run and the verdict observed is reported as a defect in the procedure and is never corrected by revising the prediction (\u00a74.8).",
+  "interpretation_rules": [
+    {
+      "rule": "installed state alone never establishes a transition",
+      "held": true,
+      "how": "node-state matches are recorded as supporting_only and never form the sole supported condition behind a PASS"
+    },
+    {
+      "rule": "successful delivery does not show which instructions executed or where",
+      "held": true,
+      "how": "raw/traffic/ is not opened by this stage, nor by stage 9 or stage 10"
+    },
+    {
+      "rule": "cls(x) = U gives INCONCLUSIVE and never FAIL",
+      "held": true,
+      "how": "a FAIL is issued only where at least one condition is positively contradicted"
+    },
+    {
+      "rule": "C_trace < 1 is a statement about the evidence, not about the network",
+      "held": true,
+      "how": "C_trace = 1.0; it is reported in coverage.json and never contributes to a verdict"
+    }
+  ]
+}

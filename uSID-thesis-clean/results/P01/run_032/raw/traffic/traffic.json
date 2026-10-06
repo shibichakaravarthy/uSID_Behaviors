@@ -1,30 +1,2174 @@
 {
   "schema": "traffic-v1",
-  "run_id": "P01-usid-run_032",
+  "run_id": "P01-classic-run_032",
   "records": [
     {
-      "schema": "traffic-record-v1",
+      "schema": "traffic-record-v2",
       "source_node": "client1",
-      "container": "clab-uSID-lab-client1",
+      "container": "clab-srv6-lab-client1",
+      "source_address_declared": "fc00:1000:1101::10",
       "destination": "fc00:1000:1213::10",
       "protocol": "icmpv6-echo",
-      "command": [
-        "ping",
-        "-6",
-        "-c",
-        "100",
+      "generator": "srv6obs in-node fingerprinted ICMPv6 echo sender (raw socket)",
+      "generator_command": [
+        "docker",
+        "exec",
         "-i",
-        "0.1",
-        "-s",
-        "56",
-        "-W",
-        "5",
-        "fc00:1000:1213::10"
+        "clab-srv6-lab-client1",
+        "python3",
+        "-c",
+        "<PROBE_GENERATOR_SOURCE>"
       ],
-      "start_time": "2026-08-26T11:23:18Z",
-      "stop_time": "2026-08-26T11:23:28Z",
+      "generator_source_sha256": "4b5dfe4b3a796711f157144cf11bfcf3706461c1794ba1b58d0f719273604510",
+      "traffic_manifest": {
+        "schema": "traffic-manifest-v1",
+        "experiment": "E1",
+        "experiment_declared": true,
+        "policy_id": "P01",
+        "representation": "classic",
+        "run_id": "P01-classic-run_032",
+        "run_number": 32,
+        "source_node": "client1",
+        "source_address": "fc00:1000:1101::10",
+        "destination_address": "fc00:1000:1213::10",
+        "protocol": "icmpv6-echo",
+        "packet_count": 100,
+        "payload_size_bytes": 56,
+        "packet_interval_seconds": 0.1,
+        "icmp_identifier": 51682,
+        "first_sequence": 1,
+        "last_sequence": 100,
+        "generation_start": "2026-08-29T12:35:40Z",
+        "generation_end": "2026-08-29T12:35:55Z",
+        "fingerprint_format": "srv6obs-probe-v1",
+        "fingerprint_version": 1,
+        "fingerprint_magic": "SRV6OBS",
+        "fingerprint_header_bytes": 28,
+        "base_probe_length_bytes": {
+          "icmpv6_payload": 56,
+          "icmpv6_message": 64,
+          "ipv6_packet": 104,
+          "note": "the probe as generated, before any SRv6 header is added. Recorded separately from observed length so the fingerprint is never counted as SRv6 overhead"
+        },
+        "packets": [
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0001",
+            "sequence": 1
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0002",
+            "sequence": 2
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0003",
+            "sequence": 3
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0004",
+            "sequence": 4
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0005",
+            "sequence": 5
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0006",
+            "sequence": 6
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0007",
+            "sequence": 7
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0008",
+            "sequence": 8
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0009",
+            "sequence": 9
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0010",
+            "sequence": 10
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0011",
+            "sequence": 11
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0012",
+            "sequence": 12
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0013",
+            "sequence": 13
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0014",
+            "sequence": 14
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0015",
+            "sequence": 15
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0016",
+            "sequence": 16
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0017",
+            "sequence": 17
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0018",
+            "sequence": 18
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0019",
+            "sequence": 19
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0020",
+            "sequence": 20
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0021",
+            "sequence": 21
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0022",
+            "sequence": 22
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0023",
+            "sequence": 23
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0024",
+            "sequence": 24
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0025",
+            "sequence": 25
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0026",
+            "sequence": 26
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0027",
+            "sequence": 27
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0028",
+            "sequence": 28
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0029",
+            "sequence": 29
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0030",
+            "sequence": 30
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0031",
+            "sequence": 31
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0032",
+            "sequence": 32
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0033",
+            "sequence": 33
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0034",
+            "sequence": 34
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0035",
+            "sequence": 35
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0036",
+            "sequence": 36
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0037",
+            "sequence": 37
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0038",
+            "sequence": 38
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0039",
+            "sequence": 39
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0040",
+            "sequence": 40
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0041",
+            "sequence": 41
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0042",
+            "sequence": 42
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0043",
+            "sequence": 43
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0044",
+            "sequence": 44
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0045",
+            "sequence": 45
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0046",
+            "sequence": 46
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0047",
+            "sequence": 47
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0048",
+            "sequence": 48
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0049",
+            "sequence": 49
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0050",
+            "sequence": 50
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0051",
+            "sequence": 51
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0052",
+            "sequence": 52
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0053",
+            "sequence": 53
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0054",
+            "sequence": 54
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0055",
+            "sequence": 55
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0056",
+            "sequence": 56
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0057",
+            "sequence": 57
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0058",
+            "sequence": 58
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0059",
+            "sequence": 59
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0060",
+            "sequence": 60
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0061",
+            "sequence": 61
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0062",
+            "sequence": 62
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0063",
+            "sequence": 63
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0064",
+            "sequence": 64
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0065",
+            "sequence": 65
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0066",
+            "sequence": 66
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0067",
+            "sequence": 67
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0068",
+            "sequence": 68
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0069",
+            "sequence": 69
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0070",
+            "sequence": 70
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0071",
+            "sequence": 71
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0072",
+            "sequence": 72
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0073",
+            "sequence": 73
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0074",
+            "sequence": 74
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0075",
+            "sequence": 75
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0076",
+            "sequence": 76
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0077",
+            "sequence": 77
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0078",
+            "sequence": 78
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0079",
+            "sequence": 79
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0080",
+            "sequence": 80
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0081",
+            "sequence": 81
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0082",
+            "sequence": 82
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0083",
+            "sequence": 83
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0084",
+            "sequence": 84
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0085",
+            "sequence": 85
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0086",
+            "sequence": 86
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0087",
+            "sequence": 87
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0088",
+            "sequence": 88
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0089",
+            "sequence": 89
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0090",
+            "sequence": 90
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0091",
+            "sequence": 91
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0092",
+            "sequence": 92
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0093",
+            "sequence": 93
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0094",
+            "sequence": 94
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0095",
+            "sequence": 95
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0096",
+            "sequence": 96
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0097",
+            "sequence": 97
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0098",
+            "sequence": 98
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0099",
+            "sequence": 99
+          },
+          {
+            "packet_id": "E1:P01:CLASSIC:R032:0100",
+            "sequence": 100
+          }
+        ]
+      },
+      "requested_count": 100,
+      "interval_seconds": 0.1,
+      "payload_bytes": 56,
+      "packets_sent": 100,
+      "sent": [
+        {
+          "sequence": 1,
+          "icmp_sequence": 1,
+          "packet_id": "E1:P01:CLASSIC:R032:0001",
+          "sent_epoch": 1788006940.8345063,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 2,
+          "icmp_sequence": 2,
+          "packet_id": "E1:P01:CLASSIC:R032:0002",
+          "sent_epoch": 1788006940.9347343,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 3,
+          "icmp_sequence": 3,
+          "packet_id": "E1:P01:CLASSIC:R032:0003",
+          "sent_epoch": 1788006941.0349095,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 4,
+          "icmp_sequence": 4,
+          "packet_id": "E1:P01:CLASSIC:R032:0004",
+          "sent_epoch": 1788006941.135097,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 5,
+          "icmp_sequence": 5,
+          "packet_id": "E1:P01:CLASSIC:R032:0005",
+          "sent_epoch": 1788006941.2352889,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 6,
+          "icmp_sequence": 6,
+          "packet_id": "E1:P01:CLASSIC:R032:0006",
+          "sent_epoch": 1788006941.3356,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 7,
+          "icmp_sequence": 7,
+          "packet_id": "E1:P01:CLASSIC:R032:0007",
+          "sent_epoch": 1788006941.4358373,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 8,
+          "icmp_sequence": 8,
+          "packet_id": "E1:P01:CLASSIC:R032:0008",
+          "sent_epoch": 1788006941.5360293,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 9,
+          "icmp_sequence": 9,
+          "packet_id": "E1:P01:CLASSIC:R032:0009",
+          "sent_epoch": 1788006941.6362865,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 10,
+          "icmp_sequence": 10,
+          "packet_id": "E1:P01:CLASSIC:R032:0010",
+          "sent_epoch": 1788006941.7365105,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 11,
+          "icmp_sequence": 11,
+          "packet_id": "E1:P01:CLASSIC:R032:0011",
+          "sent_epoch": 1788006941.8367171,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 12,
+          "icmp_sequence": 12,
+          "packet_id": "E1:P01:CLASSIC:R032:0012",
+          "sent_epoch": 1788006941.9369547,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 13,
+          "icmp_sequence": 13,
+          "packet_id": "E1:P01:CLASSIC:R032:0013",
+          "sent_epoch": 1788006942.037233,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 14,
+          "icmp_sequence": 14,
+          "packet_id": "E1:P01:CLASSIC:R032:0014",
+          "sent_epoch": 1788006942.1374297,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 15,
+          "icmp_sequence": 15,
+          "packet_id": "E1:P01:CLASSIC:R032:0015",
+          "sent_epoch": 1788006942.237776,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 16,
+          "icmp_sequence": 16,
+          "packet_id": "E1:P01:CLASSIC:R032:0016",
+          "sent_epoch": 1788006942.3380468,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 17,
+          "icmp_sequence": 17,
+          "packet_id": "E1:P01:CLASSIC:R032:0017",
+          "sent_epoch": 1788006942.4382272,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 18,
+          "icmp_sequence": 18,
+          "packet_id": "E1:P01:CLASSIC:R032:0018",
+          "sent_epoch": 1788006942.5385354,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 19,
+          "icmp_sequence": 19,
+          "packet_id": "E1:P01:CLASSIC:R032:0019",
+          "sent_epoch": 1788006942.6387746,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 20,
+          "icmp_sequence": 20,
+          "packet_id": "E1:P01:CLASSIC:R032:0020",
+          "sent_epoch": 1788006942.738948,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 21,
+          "icmp_sequence": 21,
+          "packet_id": "E1:P01:CLASSIC:R032:0021",
+          "sent_epoch": 1788006942.83905,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 22,
+          "icmp_sequence": 22,
+          "packet_id": "E1:P01:CLASSIC:R032:0022",
+          "sent_epoch": 1788006942.9392753,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 23,
+          "icmp_sequence": 23,
+          "packet_id": "E1:P01:CLASSIC:R032:0023",
+          "sent_epoch": 1788006943.0394163,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 24,
+          "icmp_sequence": 24,
+          "packet_id": "E1:P01:CLASSIC:R032:0024",
+          "sent_epoch": 1788006943.1394997,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 25,
+          "icmp_sequence": 25,
+          "packet_id": "E1:P01:CLASSIC:R032:0025",
+          "sent_epoch": 1788006943.239836,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 26,
+          "icmp_sequence": 26,
+          "packet_id": "E1:P01:CLASSIC:R032:0026",
+          "sent_epoch": 1788006943.3400238,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 27,
+          "icmp_sequence": 27,
+          "packet_id": "E1:P01:CLASSIC:R032:0027",
+          "sent_epoch": 1788006943.440151,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 28,
+          "icmp_sequence": 28,
+          "packet_id": "E1:P01:CLASSIC:R032:0028",
+          "sent_epoch": 1788006943.5404642,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 29,
+          "icmp_sequence": 29,
+          "packet_id": "E1:P01:CLASSIC:R032:0029",
+          "sent_epoch": 1788006943.6406555,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 30,
+          "icmp_sequence": 30,
+          "packet_id": "E1:P01:CLASSIC:R032:0030",
+          "sent_epoch": 1788006943.7408926,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 31,
+          "icmp_sequence": 31,
+          "packet_id": "E1:P01:CLASSIC:R032:0031",
+          "sent_epoch": 1788006943.8409915,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 32,
+          "icmp_sequence": 32,
+          "packet_id": "E1:P01:CLASSIC:R032:0032",
+          "sent_epoch": 1788006943.941274,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 33,
+          "icmp_sequence": 33,
+          "packet_id": "E1:P01:CLASSIC:R032:0033",
+          "sent_epoch": 1788006944.041515,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 34,
+          "icmp_sequence": 34,
+          "packet_id": "E1:P01:CLASSIC:R032:0034",
+          "sent_epoch": 1788006944.141711,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 35,
+          "icmp_sequence": 35,
+          "packet_id": "E1:P01:CLASSIC:R032:0035",
+          "sent_epoch": 1788006944.2418926,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 36,
+          "icmp_sequence": 36,
+          "packet_id": "E1:P01:CLASSIC:R032:0036",
+          "sent_epoch": 1788006944.3422906,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 37,
+          "icmp_sequence": 37,
+          "packet_id": "E1:P01:CLASSIC:R032:0037",
+          "sent_epoch": 1788006944.4425626,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 38,
+          "icmp_sequence": 38,
+          "packet_id": "E1:P01:CLASSIC:R032:0038",
+          "sent_epoch": 1788006944.5427532,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 39,
+          "icmp_sequence": 39,
+          "packet_id": "E1:P01:CLASSIC:R032:0039",
+          "sent_epoch": 1788006944.6429627,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 40,
+          "icmp_sequence": 40,
+          "packet_id": "E1:P01:CLASSIC:R032:0040",
+          "sent_epoch": 1788006944.7431161,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 41,
+          "icmp_sequence": 41,
+          "packet_id": "E1:P01:CLASSIC:R032:0041",
+          "sent_epoch": 1788006944.8432045,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 42,
+          "icmp_sequence": 42,
+          "packet_id": "E1:P01:CLASSIC:R032:0042",
+          "sent_epoch": 1788006944.9434934,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 43,
+          "icmp_sequence": 43,
+          "packet_id": "E1:P01:CLASSIC:R032:0043",
+          "sent_epoch": 1788006945.0437658,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 44,
+          "icmp_sequence": 44,
+          "packet_id": "E1:P01:CLASSIC:R032:0044",
+          "sent_epoch": 1788006945.143837,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 45,
+          "icmp_sequence": 45,
+          "packet_id": "E1:P01:CLASSIC:R032:0045",
+          "sent_epoch": 1788006945.2441714,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 46,
+          "icmp_sequence": 46,
+          "packet_id": "E1:P01:CLASSIC:R032:0046",
+          "sent_epoch": 1788006945.344349,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 47,
+          "icmp_sequence": 47,
+          "packet_id": "E1:P01:CLASSIC:R032:0047",
+          "sent_epoch": 1788006945.4445264,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 48,
+          "icmp_sequence": 48,
+          "packet_id": "E1:P01:CLASSIC:R032:0048",
+          "sent_epoch": 1788006945.544798,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 49,
+          "icmp_sequence": 49,
+          "packet_id": "E1:P01:CLASSIC:R032:0049",
+          "sent_epoch": 1788006945.6449726,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 50,
+          "icmp_sequence": 50,
+          "packet_id": "E1:P01:CLASSIC:R032:0050",
+          "sent_epoch": 1788006945.7452664,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 51,
+          "icmp_sequence": 51,
+          "packet_id": "E1:P01:CLASSIC:R032:0051",
+          "sent_epoch": 1788006945.8454247,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 52,
+          "icmp_sequence": 52,
+          "packet_id": "E1:P01:CLASSIC:R032:0052",
+          "sent_epoch": 1788006945.945725,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 53,
+          "icmp_sequence": 53,
+          "packet_id": "E1:P01:CLASSIC:R032:0053",
+          "sent_epoch": 1788006946.0460129,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 54,
+          "icmp_sequence": 54,
+          "packet_id": "E1:P01:CLASSIC:R032:0054",
+          "sent_epoch": 1788006946.1461256,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 55,
+          "icmp_sequence": 55,
+          "packet_id": "E1:P01:CLASSIC:R032:0055",
+          "sent_epoch": 1788006946.2463973,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 56,
+          "icmp_sequence": 56,
+          "packet_id": "E1:P01:CLASSIC:R032:0056",
+          "sent_epoch": 1788006946.3466144,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 57,
+          "icmp_sequence": 57,
+          "packet_id": "E1:P01:CLASSIC:R032:0057",
+          "sent_epoch": 1788006946.4467962,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 58,
+          "icmp_sequence": 58,
+          "packet_id": "E1:P01:CLASSIC:R032:0058",
+          "sent_epoch": 1788006946.547013,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 59,
+          "icmp_sequence": 59,
+          "packet_id": "E1:P01:CLASSIC:R032:0059",
+          "sent_epoch": 1788006946.647173,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 60,
+          "icmp_sequence": 60,
+          "packet_id": "E1:P01:CLASSIC:R032:0060",
+          "sent_epoch": 1788006946.747419,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 61,
+          "icmp_sequence": 61,
+          "packet_id": "E1:P01:CLASSIC:R032:0061",
+          "sent_epoch": 1788006946.8476012,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 62,
+          "icmp_sequence": 62,
+          "packet_id": "E1:P01:CLASSIC:R032:0062",
+          "sent_epoch": 1788006946.9477382,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 63,
+          "icmp_sequence": 63,
+          "packet_id": "E1:P01:CLASSIC:R032:0063",
+          "sent_epoch": 1788006947.0479662,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 64,
+          "icmp_sequence": 64,
+          "packet_id": "E1:P01:CLASSIC:R032:0064",
+          "sent_epoch": 1788006947.1481063,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 65,
+          "icmp_sequence": 65,
+          "packet_id": "E1:P01:CLASSIC:R032:0065",
+          "sent_epoch": 1788006947.2484543,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 66,
+          "icmp_sequence": 66,
+          "packet_id": "E1:P01:CLASSIC:R032:0066",
+          "sent_epoch": 1788006947.3487408,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 67,
+          "icmp_sequence": 67,
+          "packet_id": "E1:P01:CLASSIC:R032:0067",
+          "sent_epoch": 1788006947.4489806,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 68,
+          "icmp_sequence": 68,
+          "packet_id": "E1:P01:CLASSIC:R032:0068",
+          "sent_epoch": 1788006947.5490868,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 69,
+          "icmp_sequence": 69,
+          "packet_id": "E1:P01:CLASSIC:R032:0069",
+          "sent_epoch": 1788006947.6492727,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 70,
+          "icmp_sequence": 70,
+          "packet_id": "E1:P01:CLASSIC:R032:0070",
+          "sent_epoch": 1788006947.7494671,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 71,
+          "icmp_sequence": 71,
+          "packet_id": "E1:P01:CLASSIC:R032:0071",
+          "sent_epoch": 1788006947.8496332,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 72,
+          "icmp_sequence": 72,
+          "packet_id": "E1:P01:CLASSIC:R032:0072",
+          "sent_epoch": 1788006947.9499018,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 73,
+          "icmp_sequence": 73,
+          "packet_id": "E1:P01:CLASSIC:R032:0073",
+          "sent_epoch": 1788006948.0501585,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 74,
+          "icmp_sequence": 74,
+          "packet_id": "E1:P01:CLASSIC:R032:0074",
+          "sent_epoch": 1788006948.1502714,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 75,
+          "icmp_sequence": 75,
+          "packet_id": "E1:P01:CLASSIC:R032:0075",
+          "sent_epoch": 1788006948.2505417,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 76,
+          "icmp_sequence": 76,
+          "packet_id": "E1:P01:CLASSIC:R032:0076",
+          "sent_epoch": 1788006948.350841,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 77,
+          "icmp_sequence": 77,
+          "packet_id": "E1:P01:CLASSIC:R032:0077",
+          "sent_epoch": 1788006948.451005,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 78,
+          "icmp_sequence": 78,
+          "packet_id": "E1:P01:CLASSIC:R032:0078",
+          "sent_epoch": 1788006948.5511842,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 79,
+          "icmp_sequence": 79,
+          "packet_id": "E1:P01:CLASSIC:R032:0079",
+          "sent_epoch": 1788006948.651524,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 80,
+          "icmp_sequence": 80,
+          "packet_id": "E1:P01:CLASSIC:R032:0080",
+          "sent_epoch": 1788006948.7517993,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 81,
+          "icmp_sequence": 81,
+          "packet_id": "E1:P01:CLASSIC:R032:0081",
+          "sent_epoch": 1788006948.8518355,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 82,
+          "icmp_sequence": 82,
+          "packet_id": "E1:P01:CLASSIC:R032:0082",
+          "sent_epoch": 1788006948.9520495,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 83,
+          "icmp_sequence": 83,
+          "packet_id": "E1:P01:CLASSIC:R032:0083",
+          "sent_epoch": 1788006949.0522337,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 84,
+          "icmp_sequence": 84,
+          "packet_id": "E1:P01:CLASSIC:R032:0084",
+          "sent_epoch": 1788006949.1523936,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 85,
+          "icmp_sequence": 85,
+          "packet_id": "E1:P01:CLASSIC:R032:0085",
+          "sent_epoch": 1788006949.2527387,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 86,
+          "icmp_sequence": 86,
+          "packet_id": "E1:P01:CLASSIC:R032:0086",
+          "sent_epoch": 1788006949.3530657,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 87,
+          "icmp_sequence": 87,
+          "packet_id": "E1:P01:CLASSIC:R032:0087",
+          "sent_epoch": 1788006949.4532237,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 88,
+          "icmp_sequence": 88,
+          "packet_id": "E1:P01:CLASSIC:R032:0088",
+          "sent_epoch": 1788006949.5535243,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 89,
+          "icmp_sequence": 89,
+          "packet_id": "E1:P01:CLASSIC:R032:0089",
+          "sent_epoch": 1788006949.6538084,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 90,
+          "icmp_sequence": 90,
+          "packet_id": "E1:P01:CLASSIC:R032:0090",
+          "sent_epoch": 1788006949.7540398,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 91,
+          "icmp_sequence": 91,
+          "packet_id": "E1:P01:CLASSIC:R032:0091",
+          "sent_epoch": 1788006949.8542428,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 92,
+          "icmp_sequence": 92,
+          "packet_id": "E1:P01:CLASSIC:R032:0092",
+          "sent_epoch": 1788006949.9544978,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 93,
+          "icmp_sequence": 93,
+          "packet_id": "E1:P01:CLASSIC:R032:0093",
+          "sent_epoch": 1788006950.0547993,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 94,
+          "icmp_sequence": 94,
+          "packet_id": "E1:P01:CLASSIC:R032:0094",
+          "sent_epoch": 1788006950.1549823,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 95,
+          "icmp_sequence": 95,
+          "packet_id": "E1:P01:CLASSIC:R032:0095",
+          "sent_epoch": 1788006950.2552154,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 96,
+          "icmp_sequence": 96,
+          "packet_id": "E1:P01:CLASSIC:R032:0096",
+          "sent_epoch": 1788006950.3554661,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 97,
+          "icmp_sequence": 97,
+          "packet_id": "E1:P01:CLASSIC:R032:0097",
+          "sent_epoch": 1788006950.455772,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 98,
+          "icmp_sequence": 98,
+          "packet_id": "E1:P01:CLASSIC:R032:0098",
+          "sent_epoch": 1788006950.5559993,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 99,
+          "icmp_sequence": 99,
+          "packet_id": "E1:P01:CLASSIC:R032:0099",
+          "sent_epoch": 1788006950.6561944,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        },
+        {
+          "sequence": 100,
+          "icmp_sequence": 100,
+          "packet_id": "E1:P01:CLASSIC:R032:0100",
+          "sent_epoch": 1788006950.7565289,
+          "icmpv6_message_bytes": 64,
+          "payload_bytes": 56
+        }
+      ],
+      "replies": [
+        {
+          "icmp_sequence": 1,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006940.8582542,
+          "rtt_ms": 23.76593599910848,
+          "payload_hex": "535256364f42530145312020503031204300002000000001a6ae69871c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 2,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006940.9598966,
+          "rtt_ms": 25.218732000212185,
+          "payload_hex": "535256364f425301453120205030312043000020000000023fa7383d1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 3,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.0601976,
+          "rtt_ms": 25.350572999741416,
+          "payload_hex": "535256364f4253014531202050303120430000200000000348a008ab1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 4,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.1590755,
+          "rtt_ms": 24.018180003622547,
+          "payload_hex": "535256364f42530145312020503031204300002000000004d6c49d081c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 5,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.2596924,
+          "rtt_ms": 24.456792998535093,
+          "payload_hex": "535256364f42530145312020503031204300002000000005a1c3ad9e1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 6,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.3600624,
+          "rtt_ms": 24.56895999785047,
+          "payload_hex": "535256364f4253014531202050303120430000200000000638cafc241c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 7,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.4603398,
+          "rtt_ms": 24.562986996897962,
+          "payload_hex": "535256364f425301453120205030312043000020000000074fcdccb21c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 8,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.560578,
+          "rtt_ms": 24.614638998173177,
+          "payload_hex": "535256364f42530145312020503031204300002000000008df72d1231c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 9,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.6610594,
+          "rtt_ms": 24.841067999659572,
+          "payload_hex": "535256364f42530145312020503031204300002000000009a875e1b51c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 10,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.7615647,
+          "rtt_ms": 25.11361299548298,
+          "payload_hex": "535256364f4253014531202050303120430000200000000a317cb00f1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 11,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.861304,
+          "rtt_ms": 24.62616699631326,
+          "payload_hex": "535256364f4253014531202050303120430000200000000b467b80991c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 12,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006941.9614449,
+          "rtt_ms": 24.529923997761216,
+          "payload_hex": "535256364f4253014531202050303120430000200000000cd81f153a1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 13,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.0620337,
+          "rtt_ms": 24.91942200140329,
+          "payload_hex": "535256364f4253014531202050303120430000200000000daf1825ac1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 14,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.1615734,
+          "rtt_ms": 24.20486900518881,
+          "payload_hex": "535256364f4253014531202050303120430000200000000e361174161c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 15,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.262785,
+          "rtt_ms": 25.086447996727657,
+          "payload_hex": "535256364f4253014531202050303120430000200000000f411644801c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 16,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.3631554,
+          "rtt_ms": 25.21014100057073,
+          "payload_hex": "535256364f42530145312020503031204300002000000010cc1e49751c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 17,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.4628153,
+          "rtt_ms": 24.681093003891874,
+          "payload_hex": "535256364f42530145312020503031204300002000000011bb1979e31c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 18,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.5629861,
+          "rtt_ms": 24.571305999415927,
+          "payload_hex": "535256364f42530145312020503031204300002000000012221028591c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 19,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.663818,
+          "rtt_ms": 25.104895001277328,
+          "payload_hex": "535256364f42530145312020503031204300002000000013551718cf1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 20,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.763785,
+          "rtt_ms": 24.894106994906906,
+          "payload_hex": "535256364f42530145312020503031204300002000000014cb738d6c1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 21,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.8630085,
+          "rtt_ms": 23.995131996343844,
+          "payload_hex": "535256364f42530145312020503031204300002000000015bc74bdfa1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 22,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006942.9629054,
+          "rtt_ms": 23.71629099798156,
+          "payload_hex": "535256364f42530145312020503031204300002000000016257dec401c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 23,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.0638938,
+          "rtt_ms": 24.538117002521176,
+          "payload_hex": "535256364f42530145312020503031204300002000000017527adcd61c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 24,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.1637373,
+          "rtt_ms": 24.26160199684091,
+          "payload_hex": "535256364f42530145312020503031204300002000000018c2c5c1471c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 25,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.2643476,
+          "rtt_ms": 24.611840999568813,
+          "payload_hex": "535256364f42530145312020503031204300002000000019b5c2f1d11c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 26,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.3643634,
+          "rtt_ms": 24.448300995572936,
+          "payload_hex": "535256364f4253014531202050303120430000200000001a2ccba06b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 27,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.4643898,
+          "rtt_ms": 24.300488003063947,
+          "payload_hex": "535256364f4253014531202050303120430000200000001b5bcc90fd1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 28,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.565405,
+          "rtt_ms": 25.010784003825393,
+          "payload_hex": "535256364f4253014531202050303120430000200000001cc5a8055e1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 29,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.6653595,
+          "rtt_ms": 24.78865000011865,
+          "payload_hex": "535256364f4253014531202050303120430000200000001db2af35c81c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 30,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.765531,
+          "rtt_ms": 24.696881999261677,
+          "payload_hex": "535256364f4253014531202050303120430000200000001e2ba664721c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 31,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.8659542,
+          "rtt_ms": 24.999323999509215,
+          "payload_hex": "535256364f4253014531202050303120430000200000001f5ca154e41c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 32,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006943.9652784,
+          "rtt_ms": 24.089790997095406,
+          "payload_hex": "535256364f42530145312020503031204300002000000020eac779d91c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 33,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.066416,
+          "rtt_ms": 24.9655840016203,
+          "payload_hex": "535256364f425301453120205030312043000020000000219dc0494f1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 34,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.1659243,
+          "rtt_ms": 24.250042995845433,
+          "payload_hex": "535256364f4253014531202050303120430000200000002204c918f51c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 35,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.2665744,
+          "rtt_ms": 24.735391001740936,
+          "payload_hex": "535256364f4253014531202050303120430000200000002373ce28631c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 36,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.3679323,
+          "rtt_ms": 25.733187998412177,
+          "payload_hex": "535256364f42530145312020503031204300002000000024edaabdc01c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 37,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.468014,
+          "rtt_ms": 25.521488998492714,
+          "payload_hex": "535256364f425301453120205030312043000020000000259aad8d561c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 38,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.5674083,
+          "rtt_ms": 24.70576299674576,
+          "payload_hex": "535256364f4253014531202050303120430000200000002603a4dcec1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 39,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.6675649,
+          "rtt_ms": 24.692617000255268,
+          "payload_hex": "535256364f4253014531202050303120430000200000002774a3ec7a1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 40,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.7677195,
+          "rtt_ms": 24.689630001375917,
+          "payload_hex": "535256364f42530145312020503031204300002000000028e41cf1eb1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 41,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.868042,
+          "rtt_ms": 24.862851001671515,
+          "payload_hex": "535256364f42530145312020503031204300002000000029931bc17d1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 42,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006944.9689035,
+          "rtt_ms": 25.45130100043025,
+          "payload_hex": "535256364f4253014531202050303120430000200000002a0a1290c71c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 43,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.068005,
+          "rtt_ms": 24.312547000590712,
+          "payload_hex": "535256364f4253014531202050303120430000200000002b7d15a0511c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 44,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.1682162,
+          "rtt_ms": 24.4047230007709,
+          "payload_hex": "535256364f4253014531202050303120430000200000002ce37135f21c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 45,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.2679036,
+          "rtt_ms": 23.84348500345368,
+          "payload_hex": "535256364f4253014531202050303120430000200000002d947605641c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 46,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.3686566,
+          "rtt_ms": 24.41282899962971,
+          "payload_hex": "535256364f4253014531202050303120430000200000002e0d7f54de1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 47,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.4693382,
+          "rtt_ms": 24.86194999801228,
+          "payload_hex": "535256364f4253014531202050303120430000200000002f7a7864481c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 48,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.5691838,
+          "rtt_ms": 24.4550259958487,
+          "payload_hex": "535256364f42530145312020503031204300002000000030f77069bd1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 49,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.6692555,
+          "rtt_ms": 24.32147400395479,
+          "payload_hex": "535256364f425301453120205030312043000020000000318077592b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 50,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.7698877,
+          "rtt_ms": 24.713554004847538,
+          "payload_hex": "535256364f42530145312020503031204300002000000032197e08911c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 51,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.8691225,
+          "rtt_ms": 23.722212004940957,
+          "payload_hex": "535256364f425301453120205030312043000020000000336e7938071c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 52,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006945.9698284,
+          "rtt_ms": 24.13597900158493,
+          "payload_hex": "535256364f42530145312020503031204300002000000034f01dada41c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 53,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.0704477,
+          "rtt_ms": 24.496154001099057,
+          "payload_hex": "535256364f42530145312020503031204300002000000035871a9d321c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 54,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.1702828,
+          "rtt_ms": 24.194024001189973,
+          "payload_hex": "535256364f425301453120205030312043000020000000361e13cc881c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 55,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.270575,
+          "rtt_ms": 24.262400998850353,
+          "payload_hex": "535256364f425301453120205030312043000020000000376914fc1e1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 56,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.3712628,
+          "rtt_ms": 24.71113600040553,
+          "payload_hex": "535256364f42530145312020503031204300002000000038f9abe18f1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 57,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.4717731,
+          "rtt_ms": 25.04447699902812,
+          "payload_hex": "535256364f425301453120205030312043000020000000398eacd1191c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 58,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.5715806,
+          "rtt_ms": 24.66876200196566,
+          "payload_hex": "535256364f4253014531202050303120430000200000003a17a580a31c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 59,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.671476,
+          "rtt_ms": 24.391054001171142,
+          "payload_hex": "535256364f4253014531202050303120430000200000003b60a2b0351c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 60,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.7714562,
+          "rtt_ms": 24.10327800316736,
+          "payload_hex": "535256364f4253014531202050303120430000200000003cfec625961c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 61,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.8712451,
+          "rtt_ms": 23.680912003328558,
+          "payload_hex": "535256364f4253014531202050303120430000200000003d89c115001c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 62,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006946.972587,
+          "rtt_ms": 24.889732005249243,
+          "payload_hex": "535256364f4253014531202050303120430000200000003e10c844ba1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 63,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.0728455,
+          "rtt_ms": 24.9741340012406,
+          "payload_hex": "535256364f4253014531202050303120430000200000003f67cf742c1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 64,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.1716087,
+          "rtt_ms": 23.53958700405201,
+          "payload_hex": "535256364f42530145312020503031204300002000000040a77518811c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 65,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.2728615,
+          "rtt_ms": 24.51895699778106,
+          "payload_hex": "535256364f42530145312020503031204300002000000041d07228171c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 66,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.3736084,
+          "rtt_ms": 24.93218000017805,
+          "payload_hex": "535256364f42530145312020503031204300002000000042497b79ad1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 67,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.4736798,
+          "rtt_ms": 24.81879900005879,
+          "payload_hex": "535256364f425301453120205030312043000020000000433e7c493b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 68,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.5737987,
+          "rtt_ms": 24.785093002719805,
+          "payload_hex": "535256364f42530145312020503031204300002000000044a018dc981c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 69,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.674026,
+          "rtt_ms": 24.830383001244627,
+          "payload_hex": "535256364f42530145312020503031204300002000000045d71fec0e1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 70,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.7736566,
+          "rtt_ms": 24.28464900003746,
+          "payload_hex": "535256364f425301453120205030312043000020000000464e16bdb41c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 71,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.8742716,
+          "rtt_ms": 24.67982200323604,
+          "payload_hex": "535256364f4253014531202050303120430000200000004739118d221c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 72,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006947.9748142,
+          "rtt_ms": 24.91398699930869,
+          "payload_hex": "535256364f42530145312020503031204300002000000048a9ae90b31c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 73,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.074318,
+          "rtt_ms": 24.209611998230685,
+          "payload_hex": "535256364f42530145312020503031204300002000000049dea9a0251c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 74,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.1739786,
+          "rtt_ms": 23.746361999656074,
+          "payload_hex": "535256364f4253014531202050303120430000200000004a47a0f19f1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 75,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.2748883,
+          "rtt_ms": 24.389411002630368,
+          "payload_hex": "535256364f4253014531202050303120430000200000004b30a7c1091c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 76,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.375343,
+          "rtt_ms": 24.564408995502163,
+          "payload_hex": "535256364f4253014531202050303120430000200000004caec354aa1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 77,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.4761465,
+          "rtt_ms": 25.194811998517253,
+          "payload_hex": "535256364f4253014531202050303120430000200000004dd9c4643c1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 78,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.5754387,
+          "rtt_ms": 24.310606000653934,
+          "payload_hex": "535256364f4253014531202050303120430000200000004e40cd35861c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 79,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.6762824,
+          "rtt_ms": 24.88532999996096,
+          "payload_hex": "535256364f4253014531202050303120430000200000004f37ca05101c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 80,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.7762418,
+          "rtt_ms": 24.543054001696873,
+          "payload_hex": "535256364f42530145312020503031204300002000000050bac208e51c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 81,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.8763974,
+          "rtt_ms": 24.58226199814817,
+          "payload_hex": "535256364f42530145312020503031204300002000000051cdc538731c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 82,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006948.9763825,
+          "rtt_ms": 24.391992003074847,
+          "payload_hex": "535256364f4253014531202050303120430000200000005254cc69c91c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 83,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.0764015,
+          "rtt_ms": 24.22955899965018,
+          "payload_hex": "535256364f4253014531202050303120430000200000005323cb595f1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 84,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.176798,
+          "rtt_ms": 24.427713004115503,
+          "payload_hex": "535256364f42530145312020503031204300002000000054bdafccfc1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 85,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.276887,
+          "rtt_ms": 24.208720002206974,
+          "payload_hex": "535256364f42530145312020503031204300002000000055caa8fc6a1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 86,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.377179,
+          "rtt_ms": 24.21707599569345,
+          "payload_hex": "535256364f4253014531202050303120430000200000005653a1add01c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 87,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.4785132,
+          "rtt_ms": 25.36014100041939,
+          "payload_hex": "535256364f4253014531202050303120430000200000005724a69d461c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 88,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.5779,
+          "rtt_ms": 24.475796999468002,
+          "payload_hex": "535256364f42530145312020503031204300002000000058b41980d71c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 89,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.6780226,
+          "rtt_ms": 24.306561004777905,
+          "payload_hex": "535256364f42530145312020503031204300002000000059c31eb0411c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 90,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.778102,
+          "rtt_ms": 24.123303999658674,
+          "payload_hex": "535256364f4253014531202050303120430000200000005a5a17e1fb1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 91,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.8776658,
+          "rtt_ms": 23.45525800046744,
+          "payload_hex": "535256364f4253014531202050303120430000200000005b2d10d16d1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 92,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006949.979258,
+          "rtt_ms": 24.79849199880846,
+          "payload_hex": "535256364f4253014531202050303120430000200000005cb37444ce1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 93,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.078849,
+          "rtt_ms": 24.109634003252722,
+          "payload_hex": "535256364f4253014531202050303120430000200000005dc47374581c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 94,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.179447,
+          "rtt_ms": 24.500222003553063,
+          "payload_hex": "535256364f4253014531202050303120430000200000005e5d7a25e21c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 95,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.2789047,
+          "rtt_ms": 23.782238000421785,
+          "payload_hex": "535256364f4253014531202050303120430000200000005f2a7d15741c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 96,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.3793745,
+          "rtt_ms": 23.971549999259878,
+          "payload_hex": "535256364f425301453120205030312043000020000000609c1b38491c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 97,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.4798071,
+          "rtt_ms": 24.09579099912662,
+          "payload_hex": "535256364f42530145312020503031204300002000000061eb1c08df1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 98,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.5802698,
+          "rtt_ms": 24.322835000930354,
+          "payload_hex": "535256364f42530145312020503031204300002000000062721559651c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 99,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.680768,
+          "rtt_ms": 24.63687399722403,
+          "payload_hex": "535256364f42530145312020503031204300002000000063051269f31c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        },
+        {
+          "icmp_sequence": 100,
+          "identifier": 51682,
+          "code": 0,
+          "from": "fc00:1000:1213::10",
+          "received_epoch": 1788006950.780371,
+          "rtt_ms": 23.942548003105912,
+          "payload_hex": "535256364f425301453120205030312043000020000000649b76fc501c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"
+        }
+      ],
+      "generator_errors": [],
+      "generator_parse_error": null,
+      "start_time": "2026-08-29T12:35:40Z",
+      "stop_time": "2026-08-29T12:35:55Z",
+      "start_epoch": 1788006940.7879221,
+      "stop_epoch": 1788006955.868781,
       "returncode": 0,
-      "stdout": "PING fc00:1000:1213::10 (fc00:1000:1213::10) 56 data bytes\n64 bytes from fc00:1000:1213::10: icmp_seq=1 ttl=61 time=56.8 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=2 ttl=61 time=58.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=3 ttl=61 time=57.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=4 ttl=61 time=57.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=5 ttl=61 time=58.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=6 ttl=61 time=57.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=7 ttl=61 time=57.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=8 ttl=61 time=56.9 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=9 ttl=61 time=58.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=10 ttl=61 time=56.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=11 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=12 ttl=61 time=57.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=13 ttl=61 time=58.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=14 ttl=61 time=57.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=15 ttl=61 time=57.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=16 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=17 ttl=61 time=57.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=18 ttl=61 time=57.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=19 ttl=61 time=57.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=20 ttl=61 time=56.8 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=21 ttl=61 time=57.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=22 ttl=61 time=57.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=23 ttl=61 time=58.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=24 ttl=61 time=57.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=25 ttl=61 time=58.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=26 ttl=61 time=58.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=27 ttl=61 time=57.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=28 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=29 ttl=61 time=56.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=30 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=31 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=32 ttl=61 time=56.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=33 ttl=61 time=57.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=34 ttl=61 time=56.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=35 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=36 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=37 ttl=61 time=56.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=38 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=39 ttl=61 time=56.8 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=40 ttl=61 time=57.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=41 ttl=61 time=56.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=42 ttl=61 time=56.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=43 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=44 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=45 ttl=61 time=56.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=46 ttl=61 time=56.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=47 ttl=61 time=55.9 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=48 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=49 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=50 ttl=61 time=55.9 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=51 ttl=61 time=56.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=52 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=53 ttl=61 time=56.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=54 ttl=61 time=56.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=55 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=56 ttl=61 time=56.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=57 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=58 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=59 ttl=61 time=57.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=60 ttl=61 time=57.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=61 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=62 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=63 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=64 ttl=61 time=56.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=65 ttl=61 time=56.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=66 ttl=61 time=57.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=67 ttl=61 time=56.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=68 ttl=61 time=56.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=69 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=70 ttl=61 time=56.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=71 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=72 ttl=61 time=57.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=73 ttl=61 time=57.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=74 ttl=61 time=56.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=75 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=76 ttl=61 time=55.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=77 ttl=61 time=56.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=78 ttl=61 time=56.9 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=79 ttl=61 time=56.8 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=80 ttl=61 time=57.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=81 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=82 ttl=61 time=56.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=83 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=84 ttl=61 time=57.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=85 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=86 ttl=61 time=56.4 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=87 ttl=61 time=56.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=88 ttl=61 time=55.6 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=89 ttl=61 time=56.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=90 ttl=61 time=56.0 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=91 ttl=61 time=56.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=92 ttl=61 time=56.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=93 ttl=61 time=55.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=94 ttl=61 time=56.1 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=95 ttl=61 time=57.7 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=96 ttl=61 time=56.8 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=97 ttl=61 time=56.5 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=98 ttl=61 time=56.3 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=99 ttl=61 time=56.2 ms\n64 bytes from fc00:1000:1213::10: icmp_seq=100 ttl=61 time=56.3 ms\n\n--- fc00:1000:1213::10 ping statistics ---\n100 packets transmitted, 100 received, 0% packet loss, time 9951ms\nrtt min/avg/max/mdev = 55.496/56.769/58.638/0.647 ms\n",
+      "stdout": "",
       "stderr": ""
     }
   ],

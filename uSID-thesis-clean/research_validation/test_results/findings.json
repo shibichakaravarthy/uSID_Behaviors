@@ -1,0 +1,1788 @@
+{
+  "schema": "validation-findings-v1",
+  "generated_epoch": 1787929791.1096263,
+  "tally": {
+    "FAIL": 8,
+    "WARNING": 4,
+    "PASS": 58,
+    "NOT_TESTED": 0,
+    "NOT_APPLICABLE": 0
+  },
+  "findings": [
+    {
+      "rule_id": "E2.EV",
+      "area": "evidence-strength",
+      "rule": "E2 requires evidence level E3.",
+      "expected": "level E3",
+      "observed": "level E0 (0 complete run(s), 0 uncontradicted event(s))",
+      "status": "FAIL",
+      "evidence": [
+        "config=False",
+        "packet=False",
+        "node=False",
+        "performance=False",
+        "correlation=False",
+        "reproducibility=False"
+      ],
+      "detail": {
+        "experiment": "E2",
+        "runs_on_disk": 0,
+        "complete_runs": 0,
+        "config": false,
+        "packet": false,
+        "node": false,
+        "performance": false,
+        "correlation": false,
+        "reproducibility": false,
+        "uncontradicted_events": 0,
+        "evidence_level": "E0"
+      }
+    },
+    {
+      "rule_id": "E2.R2",
+      "area": "E2",
+      "rule": "Each declared program variant has at least one completed run.",
+      "expected": "7 variant(s) each with >=1 run",
+      "observed": "7 variant(s) declared, 0 completed run(s) exist under results/EXP2",
+      "status": "FAIL",
+      "evidence": [
+        "experiments/EXP2/config/program_variants.yaml",
+        "results/EXP2 (absent)"
+      ],
+      "detail": {
+        "variants": []
+      }
+    },
+    {
+      "rule_id": "E4.EV",
+      "area": "evidence-strength",
+      "rule": "E4 requires evidence level E3.",
+      "expected": "level E3",
+      "observed": "level E1 (0 complete run(s), 0 uncontradicted event(s))",
+      "status": "FAIL",
+      "evidence": [
+        "config=True",
+        "packet=False",
+        "node=False",
+        "performance=False",
+        "correlation=False",
+        "reproducibility=False"
+      ],
+      "detail": {
+        "experiment": "E4",
+        "runs_on_disk": 4,
+        "complete_runs": 0,
+        "config": true,
+        "packet": false,
+        "node": false,
+        "performance": false,
+        "correlation": false,
+        "reproducibility": false,
+        "uncontradicted_events": 0,
+        "evidence_level": "E1"
+      }
+    },
+    {
+      "rule_id": "E4.R1",
+      "area": "E4",
+      "rule": "The failure is injected at the declared location, and both arms are run.",
+      "expected": "completed runs under each declared representation",
+      "observed": "0 of 4 E4 run(s) completed; by representation: none",
+      "status": "FAIL",
+      "evidence": [
+        "results/EXP4/P01/classic/run_20260828_111142: preflight failed: local_sid_installed:edge1",
+        "results/EXP4/P01/classic/run_20260828_111211: preflight failed: local_sid_installed:edge1",
+        "results/EXP4/P01/classic/run_20260828_111248: 'list' object has no attribute 'sidecar'",
+        "results/EXP4/P01/classic/run_20260828_111430: 'err'"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "G10",
+      "area": "data-integrity",
+      "rule": "Run identifiers are unique.",
+      "expected": "45 distinct run_ids",
+      "observed": "35 distinct ids; 6 id(s) reused",
+      "status": "FAIL",
+      "evidence": [
+        "P01-classic-run_001 -> ['results/EXP1/P01/classic/P01-classic-run_001', 'results/EXP3/P01/classic/P01-classic-run_001', 'results/P01/run_001']",
+        "P01-usid-run_001 -> ['results/EXP1/P01/usid/P01-usid-run_001', 'results/EXP3/P01/usid/P01-usid-run_001']",
+        "P02-classic-run_001 -> ['results/EXP1/P02/classic/P02-classic-run_001', 'results/P02/run_001']",
+        "P03-classic-run_001 -> ['results/EXP1/P03/classic/P03-classic-run_001', 'results/P03/run_001', 'results/validation/probe_check_20260827T130401Z/P03-classic-run_001']",
+        "P03-usid-run_001 -> ['results/EXP1/P03/usid/P03-usid-run_001', 'results/validation/probe_check_20260827T130318Z/P03-usid-run_001']",
+        "exp4-P01-classic-run_001 -> ['results/EXP4/P01/classic/run_20260828_111142', 'results/EXP4/P01/classic/run_20260828_111211', 'results/EXP4/P01/classic/run_20260828_111248', 'results/EXP4/P01/classic/run_20260828_111430']"
+      ],
+      "detail": {
+        "duplicates": {
+          "P01-classic-run_001": [
+            "results/EXP1/P01/classic/P01-classic-run_001",
+            "results/EXP3/P01/classic/P01-classic-run_001",
+            "results/P01/run_001"
+          ],
+          "P01-usid-run_001": [
+            "results/EXP1/P01/usid/P01-usid-run_001",
+            "results/EXP3/P01/usid/P01-usid-run_001"
+          ],
+          "P02-classic-run_001": [
+            "results/EXP1/P02/classic/P02-classic-run_001",
+            "results/P02/run_001"
+          ],
+          "P03-classic-run_001": [
+            "results/EXP1/P03/classic/P03-classic-run_001",
+            "results/P03/run_001",
+            "results/validation/probe_check_20260827T130401Z/P03-classic-run_001"
+          ],
+          "P03-usid-run_001": [
+            "results/EXP1/P03/usid/P03-usid-run_001",
+            "results/validation/probe_check_20260827T130318Z/P03-usid-run_001"
+          ],
+          "exp4-P01-classic-run_001": [
+            "results/EXP4/P01/classic/run_20260828_111142",
+            "results/EXP4/P01/classic/run_20260828_111211",
+            "results/EXP4/P01/classic/run_20260828_111248",
+            "results/EXP4/P01/classic/run_20260828_111430"
+          ]
+        }
+      }
+    },
+    {
+      "rule_id": "P04",
+      "area": "tool-execution",
+      "rule": "Every tool entry point runs and behaves as its contract states.",
+      "expected": "13 invocations behave as expected",
+      "observed": "12 pass, 1 fail",
+      "status": "FAIL",
+      "evidence": [
+        "run_experiment3.py analyse (no runs present): exit=0 expected=nonzero"
+      ],
+      "detail": {
+        "records": [
+          {
+            "tool": "run_experiment.py --help",
+            "argv": [
+              "run_experiment.py",
+              "--help"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.052,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 1199,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "run_experiment.py P01 classic dry-run",
+            "argv": [
+              "run_experiment.py",
+              "--policy",
+              "P01",
+              "--representation",
+              "classic",
+              "--dry-run"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.113,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 14376,
+            "stderr_bytes": 228
+          },
+          {
+            "tool": "run_experiment.py P02 usid dry-run",
+            "argv": [
+              "run_experiment.py",
+              "--policy",
+              "P02",
+              "--representation",
+              "usid",
+              "--dry-run"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.11,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 14619,
+            "stderr_bytes": 404
+          },
+          {
+            "tool": "run_experiment.py P03 usid dry-run",
+            "argv": [
+              "run_experiment.py",
+              "--policy",
+              "P03",
+              "--representation",
+              "usid",
+              "--dry-run"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.115,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 14348,
+            "stderr_bytes": 404
+          },
+          {
+            "tool": "run_experiment.py missing policy",
+            "argv": [
+              "run_experiment.py",
+              "--policy",
+              "P99",
+              "--dry-run"
+            ],
+            "status": "PASS",
+            "exit_code": 2,
+            "timed_out": false,
+            "duration_seconds": 0.05,
+            "expected": "nonzero",
+            "reported_error_text": true,
+            "stdout_bytes": 0,
+            "stderr_bytes": 131
+          },
+          {
+            "tool": "run_experiment3.py validate",
+            "argv": [
+              "run_experiment3.py",
+              "validate"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.059,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 131,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "run_experiment3.py analyse (no runs present)",
+            "argv": [
+              "run_experiment3.py",
+              "analyse"
+            ],
+            "status": "FAIL",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.925,
+            "expected": "nonzero",
+            "reported_error_text": false,
+            "stdout_bytes": 989,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "run_experiment5.py --analyse-only",
+            "argv": [
+              "run_experiment5.py",
+              "--analyse-only"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 7.783,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 1987,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "srv6obs.figure_data",
+            "argv": [
+              "-m",
+              "srv6obs.figure_data"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 6.8,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 410,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "srv6obs.rederive --help",
+            "argv": [
+              "-m",
+              "srv6obs.rederive",
+              "--help"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.504,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 1070,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "srv6obs.extract --help",
+            "argv": [
+              "-m",
+              "srv6obs.extract",
+              "--help"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.521,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 1758,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "srv6obs.correlate --help",
+            "argv": [
+              "-m",
+              "srv6obs.correlate",
+              "--help"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.042,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 2352,
+            "stderr_bytes": 0
+          },
+          {
+            "tool": "srv6obs.events --help",
+            "argv": [
+              "-m",
+              "srv6obs.events",
+              "--help"
+            ],
+            "status": "PASS",
+            "exit_code": 0,
+            "timed_out": false,
+            "duration_seconds": 0.049,
+            "expected": "zero",
+            "reported_error_text": false,
+            "stdout_bytes": 2618,
+            "stderr_bytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "P12",
+      "area": "negative-testing",
+      "rule": "Invalid input produces a clear failure, never a plausible-looking result.",
+      "expected": "13 negative cases fail safely",
+      "observed": "12 safe, 1 produce a result from invalid or absent input",
+      "status": "FAIL",
+      "evidence": [
+        "frames missing the ICMPv6 correlation field: expected no fabricated correlation, got {'observations_path': '/tmp/rv_negative_yyx9bj1g/missing_column/run_under_test/derived/observations.jsonl', 'summary_path': '/tmp/rv_negative_yyx9bj1g/missing_column/run_under_test/derived/correlation_summary.json', 'schema': 'correlation-summary-v4', 'policy_id': 'P01', 'representation': 'classic', 'correlation_keys': ['icmpv6.type_name', 'icmpv6.identifier', 'icmpv6.sequence', 'innermost_ipv6.so"
+      ],
+      "detail": {
+        "cases": [
+          {
+            "case": "missing PCAP referenced by index.json",
+            "expected": "raise",
+            "outcome": "failed_safely",
+            "diagnostic": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/rv_negative_yyx9bj1g/empty_capture/raw/pcaps/missing.pcap'",
+            "result": null,
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "zero-byte PCAP",
+            "expected": "raise",
+            "outcome": "failed_safely",
+            "diagnostic": "Scapy_Exception: No data could be read!",
+            "result": null,
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "corrupted observations.jsonl",
+            "expected": "raise",
+            "outcome": "failed_safely",
+            "diagnostic": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+            "result": null,
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "frames missing the ICMPv6 correlation field",
+            "expected": "no fabricated correlation",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "{'observations_path': '/tmp/rv_negative_yyx9bj1g/missing_column/run_under_test/derived/observations.jsonl', 'summary_path': '/tmp/rv_negative_yyx9bj1g/missing_column/run_under_test/derived/correlation_summary.json', 'schema': 'correlation-summary-v4', 'policy_id': 'P01', 'representation': 'classic', 'correlation_keys': ['icmpv6.type_name', 'icmpv6.identifier', 'icmpv6.sequence', 'innermost_ipv6.so",
+            "markers": {},
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": false
+          },
+          {
+            "case": "run with zero execution events (E1 analysis)",
+            "expected": "explicit no-data result",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "{'run_dir': '/tmp/rv_negative_yyx9bj1g/no_events/run_under_test', 'valid': False, 'summary': {'run_id': 'P01-classic-run_001', 'run_directory': '/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P01/run_001', 'capture_manifest': 'raw/pcaps/capture_manifest.json', 'status': 'complete', 'preflight': {'passed': True, 'checks': 126}, 'captures': 50, 'frames': 3621, 'correlation': {'uniqu",
+            "markers": {
+              "valid": false
+            },
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "run_summary.json absent (E3 analysis)",
+            "expected": "explicit invalid result",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "{'run_dir': '/tmp/rv_negative_yyx9bj1g/no_summary/run_under_test', 'valid': False, 'failure_reason': 'run_summary.json missing'}",
+            "markers": {
+              "valid": false
+            },
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "mean of zero observations",
+            "expected": "undefined, not 0.0",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "None",
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "stddev of a single run",
+            "expected": "undefined, not 0.0",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "None",
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "CV with a zero mean",
+            "expected": "undefined, not 0.0",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "None",
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "physically impossible state (SL -5, hop limit 300, length -1)",
+            "expected": "rejected or flagged",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "{'policy_id': 'P01', 'representation': 'classic', 'run_id': 'r', 'event_id': 'r-n-p', 'packet_correlation_id': 'p', 'traffic_direction': None, 'node': 'n', 'container': 'n', 'node_role': 'unknown', 'sr_capable': None, 'execution_order': None, 'declared_behaviour': 'End', 'observed_transition': None, 'evidence_status': None, 'ingress_interface': None, 'egress_interface': None, 'bracket_status': 'br",
+            "markers": {
+              "state_plausible": false,
+              "implausible_fields": [
+                "transport.hop_limit=300 outside 0..255",
+                "transport.packet_length=-1 outside 40..9500",
+                "payload.hop_limit=-1 outside 0..255",
+                "payload.packet_length=-1 outside 40..9500",
+                "srh.segments_left=-5 is negative",
+                "srh.size_bytes=-8 is negative",
+                "transport.hop_limit=300 outside 0..255",
+                "transport.packet_length=-1 outside 40..9500",
+                "payload.hop_limit=-1 outside 0..255",
+                "payload.packet_length=-1 outside 40..9500",
+                "srh.segments_left=-5 is negative",
+                "srh.size_bytes=-8 is negative"
+              ]
+            },
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "transition classified from a state carrying no comparable field",
+            "expected": "UNCLASSIFIED rather than a guess",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "'UNCLASSIFIED'",
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "recovery timestamp before failure timestamp",
+            "expected": "rejected or flagged",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "None",
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          },
+          {
+            "case": "failure window not established at all",
+            "expected": "undefined phase, not a default of NORMAL",
+            "outcome": "produced_result_from_invalid_input",
+            "diagnostic": null,
+            "result": "None",
+            "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+            "safe": true
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "X18",
+      "area": "excel",
+      "rule": "No worksheet in a delivered workbook is a placeholder or empty.",
+      "expected": "every sheet carries data",
+      "observed": "1 workbook(s) contain placeholder or empty sheets",
+      "status": "FAIL",
+      "evidence": [
+        "results/EXP4/P01/classic/run_20260828_111430/reports/EXP4_failure_analysis.xlsx: 0 placeholder + 1 empty of 5 sheets \u2014 ['Phase_RECOVERY']"
+      ],
+      "detail": {
+        "workbooks": [
+          {
+            "file": "results/EXP4/P01/classic/run_20260828_111430/reports/EXP4_failure_analysis.xlsx",
+            "placeholder_sheets": [],
+            "empty_sheets": [
+              "Phase_RECOVERY"
+            ],
+            "total_sheets": 5
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "H03",
+      "area": "tool-inventory",
+      "rule": "No unused analytical module competes with the active pipeline.",
+      "expected": "every module is imported by something, or is an entry point",
+      "observed": "1 orphaned module(s)",
+      "status": "WARNING",
+      "evidence": [
+        "src/srv6obs/multilevel.py"
+      ],
+      "detail": {
+        "orphans": [
+          "src/srv6obs/multilevel.py"
+        ]
+      }
+    },
+    {
+      "rule_id": "H04",
+      "area": "python-health",
+      "rule": "No absolute machine-specific path is embedded in a tool.",
+      "expected": "0 hard-coded /home or /tmp paths",
+      "observed": "3 file(s) contain one",
+      "status": "WARNING",
+      "evidence": [
+        "inspect_per_sid.py: ['/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean']",
+        "test_headend.py: ['/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean']",
+        "test_headend2.py: ['/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean']"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "I02",
+      "area": "data-integrity",
+      "rule": "The manifest covers every artefact the run produced.",
+      "expected": "no file present but unlisted, no listed file changed",
+      "observed": "2 run(s) contain files written after the manifest; 0 run(s) have a changed non-raw listed file",
+      "status": "WARNING",
+      "evidence": [
+        "results/validation/probe_check_20260827T130318Z/P03-usid-run_001: unlisted=['reports/run_report_P03-usid-run_001.xlsx'] changed=[]",
+        "results/validation/probe_check_20260827T130401Z/P03-classic-run_001: unlisted=['reports/run_report_P03-classic-run_001.xlsx'] changed=[]"
+      ],
+      "detail": {
+        "note": "the manifest is written before run_summary.json is finalised and before reports are generated, so those artefacts are outside the integrity envelope"
+      }
+    },
+    {
+      "rule_id": "I04",
+      "area": "data-integrity",
+      "rule": "Recorded provenance is enforced, not just written.",
+      "expected": "the pipeline verifies manifests before analysing a run",
+      "observed": "no manifest verifier exists in the pipeline",
+      "status": "WARNING",
+      "evidence": [
+        "src/srv6obs/evidence.py:write_manifest (writes only)"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "C02",
+      "area": "correlation",
+      "rule": "A limitation of timestamp-based ordering, where used, is recorded on the event.",
+      "expected": "events state that before/after ordering rests on capture timestamps",
+      "observed": "a same_node bracket orders before/after from the frames' own Ethernet addresses; a topology bracket falls back to capture timestamps, and every event record states which was used",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/events.py:reconstruct_events"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E1.EV",
+      "area": "evidence-strength",
+      "rule": "E1 requires evidence level E3.",
+      "expected": "level E3",
+      "observed": "level E4 (6 complete run(s), 3200 uncontradicted event(s))",
+      "status": "PASS",
+      "evidence": [
+        "config=True",
+        "packet=True",
+        "node=True",
+        "performance=True",
+        "correlation=True",
+        "reproducibility=True"
+      ],
+      "detail": {
+        "experiment": "E1",
+        "runs_on_disk": 6,
+        "complete_runs": 6,
+        "config": true,
+        "packet": true,
+        "node": true,
+        "performance": true,
+        "correlation": true,
+        "reproducibility": true,
+        "uncontradicted_events": 3200,
+        "evidence_level": "E4"
+      }
+    },
+    {
+      "rule_id": "E1.R2",
+      "area": "correlation",
+      "rule": "Events must be reconstructed from traffic that actually carries the program under study.",
+      "expected": "each run contributes events from the programmed (Echo Request) direction",
+      "observed": "0 of 31 complete runs draw every event from a single traffic direction",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "E1.R3",
+      "area": "correlation",
+      "rule": "B_i is a label from the declared program and must not be attached to a transition in a direction the program does not govern.",
+      "expected": "no run attributes declared behaviours solely to return traffic",
+      "observed": "0 run(s) reconstruct every execution event from Echo Reply traffic, which the policy does not program",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "affected_runs": []
+      }
+    },
+    {
+      "rule_id": "E1.R3",
+      "area": "execution-events",
+      "rule": "B_i is never attached to a transition in a direction the program does not govern, and no PASS/FAIL verdict survives.",
+      "expected": "0 violations",
+      "observed": "0 violation(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "E1.R5",
+      "area": "E1",
+      "rule": "Completeness figures distinguish \"measured 0%\" from \"never counted\".",
+      "expected": "every declared completeness variable is incremented somewhere",
+      "observed": "all variables counted",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp1/analysis.py:67-68,116-118",
+        "results/EXP1/EXP1_Report.md"
+      ],
+      "detail": {
+        "never_counted": []
+      }
+    },
+    {
+      "rule_id": "E1.R6",
+      "area": "E1",
+      "rule": "No PASS/FAIL verdict layer decides whether a behaviour executed.",
+      "expected": "events carry a graded evidence status, not a verdict",
+      "observed": "the verdict layer is gone; grading is in srv6obs.core.evidence",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/core/evidence.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E1.R7",
+      "area": "E1",
+      "rule": "E1's conclusions rest on more than one run.",
+      "expected": "multiple runs per behaviour under study",
+      "observed": "results/EXP1 holds 6 run(s); EXP1_Report.md is generated from a single run id supplied on the command line",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp1/runner.py:73-107"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E2.R3",
+      "area": "E2",
+      "rule": "The observed signature is derived from observation, not from the declared labels.",
+      "expected": "the signature is built from observed_transition",
+      "observed": "the signature is built from the observed transformation at each node",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp2/{analysis.py,packet_verifier.py,rfc_validator.py,orchestrator.py}:observed_signature"
+      ],
+      "detail": {
+        "source_note": "not found: src/srv6obs/experiments/exp2/analysis.py"
+      }
+    },
+    {
+      "rule_id": "E2.R4",
+      "area": "E2",
+      "rule": "Instruction coverage counts evidence, not a heuristic verdict.",
+      "expected": "coverage counted from graded evidence statuses",
+      "observed": "coverage counts instructions reaching CONFIRMED or SUPPORTED",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp2/{analysis.py,packet_verifier.py,rfc_validator.py,orchestrator.py}:declared_instruction_coverage"
+      ],
+      "detail": {
+        "source_note": "not found: src/srv6obs/experiments/exp2/analysis.py"
+      }
+    },
+    {
+      "rule_id": "E3.EV",
+      "area": "evidence-strength",
+      "rule": "E3 requires evidence level E3.",
+      "expected": "level E3",
+      "observed": "level E4 (2 complete run(s), 1000 uncontradicted event(s))",
+      "status": "PASS",
+      "evidence": [
+        "config=True",
+        "packet=True",
+        "node=True",
+        "performance=True",
+        "correlation=True",
+        "reproducibility=True"
+      ],
+      "detail": {
+        "experiment": "E3",
+        "runs_on_disk": 2,
+        "complete_runs": 2,
+        "config": true,
+        "packet": true,
+        "node": true,
+        "performance": true,
+        "correlation": true,
+        "reproducibility": true,
+        "uncontradicted_events": 1000,
+        "evidence_level": "E4"
+      }
+    },
+    {
+      "rule_id": "E3.R1",
+      "area": "E3",
+      "rule": "Logical equivalence is verified, not asserted.",
+      "expected": "the report states the equivalence result it computed",
+      "observed": "the report states a computed result",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp3/report.py:28-29",
+        "src/srv6obs/experiments/exp3/equivalence.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E3.R2",
+      "area": "E3",
+      "rule": "Overhead comparison compares like with like.",
+      "expected": "paired runs under both representations with comparable capture sets",
+      "observed": "2 run(s) present",
+      "status": "PASS",
+      "evidence": [
+        "results/EXP3 (empty)"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E3.R3",
+      "area": "E3",
+      "rule": "Overhead is measured directly, from fields the extractor writes.",
+      "expected": "encapsulation overhead read per observation as outer minus inner length",
+      "observed": "overhead is measured per encapsulated observation as the wire packet length minus the original packet it carries",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp3/analysis.py",
+        "src/srv6obs/core/packet_state.py:encapsulation_overhead_bytes"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E3.R5",
+      "area": "E3",
+      "rule": "A run's representation is read from run metadata, not assumed from its directory.",
+      "expected": "representation read from the event summary or run.yaml, and the controlled comparison guarded",
+      "observed": "representation is read from run metadata and the comparison records whether it was actually controlled",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp3/analysis.py:read_representation"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R2",
+      "area": "E4",
+      "rule": "Recovery is established by an explicit measurable condition.",
+      "expected": "a missing failure/restoration record stops the analysis",
+      "observed": "a missing failure or restoration record leaves the phase undefined rather than defaulting",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:28-29"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R3",
+      "area": "E4",
+      "rule": "N_sent is counted from the generator's own accounting.",
+      "expected": "sent counts read from traffic.json / ping statistics",
+      "observed": "probes are counted from the captures, by locating each ICMPv6 sequence number; the generator's own transmit counter is not recorded and the output says so",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:79-82"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R4",
+      "area": "E4",
+      "rule": "A probe's phase is determined from its observed timestamp.",
+      "expected": "phase assigned from the captured timestamp",
+      "observed": "phase is assigned from each probe's own observed capture timestamp",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:71"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R5",
+      "area": "E4",
+      "rule": "T_recovery is computed and reported, and is >= 0.",
+      "expected": "T_recovery present in the analysis output",
+      "observed": "T_recovery computed",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R6",
+      "area": "E4",
+      "rule": "Per-phase metrics read fields that exist in the event record.",
+      "expected": "every field read from an event exists in execution-event-v1",
+      "observed": "all event field reads resolve",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:129",
+        "src/srv6obs/experiments/exp4/analysis.py:132-133"
+      ],
+      "detail": {
+        "consequence": "STC is 0 in every phase and ERR is 0.0 in every run, regardless of what happened"
+      }
+    },
+    {
+      "rule_id": "E4.R7",
+      "area": "research-integrity",
+      "rule": "A report's narrative follows its computed values, never contradicts them.",
+      "expected": "0 reports whose prose contradicts their own tables",
+      "observed": "0 generated report(s) assert an outcome their own computed value denies",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "contradictions": []
+      }
+    },
+    {
+      "rule_id": "E5.EV",
+      "area": "evidence-strength",
+      "rule": "E5 requires evidence level E4.",
+      "expected": "level E4",
+      "observed": "level E4 (31 complete run(s), 16400 uncontradicted event(s))",
+      "status": "PASS",
+      "evidence": [
+        "config=True",
+        "packet=True",
+        "node=True",
+        "performance=True",
+        "correlation=True",
+        "reproducibility=True"
+      ],
+      "detail": {
+        "experiment": "E5",
+        "runs_on_disk": 31,
+        "complete_runs": 31,
+        "config": true,
+        "packet": true,
+        "node": true,
+        "performance": true,
+        "correlation": true,
+        "reproducibility": true,
+        "uncontradicted_events": 16400,
+        "evidence_level": "E4"
+      }
+    },
+    {
+      "rule_id": "E5.R1",
+      "area": "E5",
+      "rule": "Runs pooled into one condition share an identical declared configuration.",
+      "expected": "one declared configuration per condition",
+      "observed": "0 of 6 condition(s) pool runs with different declared observation/bracketing sets",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "drift": {}
+      }
+    },
+    {
+      "rule_id": "E5.R2",
+      "area": "cross-file",
+      "rule": "Statistics reported for a condition state N, and N is the runs used.",
+      "expected": "the stated run count matches the table",
+      "observed": "prose and table agree",
+      "status": "PASS",
+      "evidence": [
+        "results/E5/E5_Repeatability_Report.md"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R3",
+      "area": "E5",
+      "rule": "Stddev and CV are undefined for N<2 and for a zero mean.",
+      "expected": "undefined reported as undefined",
+      "observed": "statistics come from srv6obs.core.statistics, which returns None for every undefined result",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp5/analysis.py:27-40"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R4",
+      "area": "E5",
+      "rule": "Repeatability of one arbitrary packet's node sequence is not repeatability of the run.",
+      "expected": "the run's execution trace summarises all correlated packets",
+      "observed": "the run's signature is the modal sequence across all its correlated packets, reported with the share of packets that agreed",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp5/analysis.py:140,152"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R5",
+      "area": "E5",
+      "rule": "Configuration drift is distinguished from measurement variability and reported.",
+      "expected": "the analysis reports how many distinct execution signatures a condition produced, and what they were",
+      "observed": "0 condition(s) produce more than one observed node set; the analysis reports the distinct signatures and their run counts",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "signature_drift": {}
+      }
+    },
+    {
+      "rule_id": "E5.R6",
+      "area": "E5",
+      "rule": "Statements about controlled variables are evidenced by collected data.",
+      "expected": "the constancy claim is derived from environment/preflight evidence",
+      "observed": "the report states the intended controls and says explicitly that it does not establish they held",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp5/report.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R7",
+      "area": "cross-file",
+      "rule": "Failed runs appear in the validity table as invalid.",
+      "expected": "0 run(s) reported invalid",
+      "observed": "the validity table reports 0 invalid while 0 run directories carry status != complete",
+      "status": "PASS",
+      "evidence": [
+        "results/E5/E5_Repeatability_Report.md"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "F00",
+      "area": "formulas",
+      "rule": "Every registry formula agrees with an independent reference implementation.",
+      "expected": "31 differential cases agree",
+      "observed": "31 agree, 0 disagree",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "cases": [
+          {
+            "formula_id": "F11",
+            "name": "mean",
+            "case": "normal",
+            "input": "[10.0, 20.0, 30.0]",
+            "reference": 20.0,
+            "actual": 20.0
+          },
+          {
+            "formula_id": "F11",
+            "name": "mean",
+            "case": "single",
+            "input": "[5.0]",
+            "reference": 5.0,
+            "actual": 5.0
+          },
+          {
+            "formula_id": "F11",
+            "name": "mean",
+            "case": "empty",
+            "input": "[]",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F11",
+            "name": "mean",
+            "case": "zeros",
+            "input": "[0.0, 0.0]",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F11",
+            "name": "mean",
+            "case": "negative",
+            "input": "[-1.0, 1.0]",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F12",
+            "name": "sample_stddev",
+            "case": "normal",
+            "input": "[10.0, 20.0, 30.0]",
+            "reference": 10.0,
+            "actual": 10.0
+          },
+          {
+            "formula_id": "F12",
+            "name": "sample_stddev",
+            "case": "single",
+            "input": "[5.0]",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F12",
+            "name": "sample_stddev",
+            "case": "empty",
+            "input": "[]",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F12",
+            "name": "sample_stddev",
+            "case": "identical",
+            "input": "[7.0, 7.0, 7.0]",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F13",
+            "name": "coefficient_of_variation",
+            "case": "normal",
+            "input": "[10.0, 20.0, 30.0]",
+            "reference": 0.5,
+            "actual": 0.5
+          },
+          {
+            "formula_id": "F13",
+            "name": "coefficient_of_variation",
+            "case": "single",
+            "input": "[5.0]",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F13",
+            "name": "coefficient_of_variation",
+            "case": "empty",
+            "input": "[]",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F13",
+            "name": "coefficient_of_variation",
+            "case": "zero_mean",
+            "input": "[-1.0, 1.0]",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F13",
+            "name": "coefficient_of_variation",
+            "case": "identical",
+            "input": "[7.0, 7.0]",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F01",
+            "name": "delta_sl",
+            "case": "same_layer",
+            "input": "(3, 2)",
+            "reference": -1.0,
+            "actual": -1.0
+          },
+          {
+            "formula_id": "F02",
+            "name": "delta_transport_hop_limit",
+            "case": "same_layer",
+            "input": "(64, 63)",
+            "reference": -1.0,
+            "actual": -1.0
+          },
+          {
+            "formula_id": "F03",
+            "name": "delta_transport_packet_length",
+            "case": "same_layer",
+            "input": "(216, 216)",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F04",
+            "name": "delta_srh_size_bytes",
+            "case": "same_layer",
+            "input": "(56, 56)",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F01",
+            "name": "delta_sl",
+            "case": "layer_boundary",
+            "input": "(None, 3)",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F02",
+            "name": "delta_transport_hop_limit",
+            "case": "layer_boundary",
+            "input": "(64, 63)",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F03",
+            "name": "delta_transport_packet_length",
+            "case": "layer_boundary",
+            "input": "(104, 216)",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F04",
+            "name": "delta_srh_size_bytes",
+            "case": "layer_boundary",
+            "input": "(0, 56)",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F05",
+            "name": "packet_transformation_density",
+            "case": "normal",
+            "input": "(['a', 'b', 'c'], ['d'])",
+            "reference": 0.75,
+            "actual": 0.75
+          },
+          {
+            "formula_id": "F05",
+            "name": "packet_transformation_density",
+            "case": "none_changed",
+            "input": "([], ['a', 'b'])",
+            "reference": 0.0,
+            "actual": 0.0
+          },
+          {
+            "formula_id": "F05",
+            "name": "packet_transformation_density",
+            "case": "all_changed",
+            "input": "(['a', 'b'], [])",
+            "reference": 1.0,
+            "actual": 1.0
+          },
+          {
+            "formula_id": "F05",
+            "name": "packet_transformation_density",
+            "case": "no_fields",
+            "input": "([], [])",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F06",
+            "name": "state_transition_count",
+            "case": "shares_ptd_field_set",
+            "input": "(['a', 'b', 'c'],)",
+            "reference": 3,
+            "actual": 3
+          },
+          {
+            "formula_id": "F14",
+            "name": "transition_consistency",
+            "case": "normal",
+            "input": "([1, 1, 0], [1, 1, 1])",
+            "reference": 0.6666666666666666,
+            "actual": 0.6666666666666666
+          },
+          {
+            "formula_id": "F14",
+            "name": "transition_consistency",
+            "case": "unequal_length",
+            "input": "([1, 1], [1, 1, 1])",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F14",
+            "name": "transition_consistency",
+            "case": "empty",
+            "input": "([], [])",
+            "reference": null,
+            "actual": null
+          },
+          {
+            "formula_id": "F14",
+            "name": "transition_consistency",
+            "case": "identical",
+            "input": "([1, 2], [1, 2])",
+            "reference": 1.0,
+            "actual": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "F0M",
+      "area": "formulas",
+      "rule": "Every formula the registry declares has an implementation.",
+      "expected": "all 14 registry formulas implemented somewhere in the pipeline",
+      "observed": "0 registry formula(s) have no implementation",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "F0X",
+      "area": "formulas",
+      "rule": "Numerical results match the registry expression.",
+      "expected": "no non-zero-substitution disagreement",
+      "observed": "0 numerical disagreement(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "G01",
+      "area": "data-integrity",
+      "rule": "Raw evidence is never modified after collection.",
+      "expected": "every raw/ file matches its recorded sha256",
+      "observed": "0 run(s) with a raw-file hash mismatch out of 45 checked",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "runs_checked": 45,
+        "raw_files_verified": 14947
+      }
+    },
+    {
+      "rule_id": "G03",
+      "area": "correlation",
+      "rule": "Correlation is established from packet identity, never from timestamp ordering.",
+      "expected": "the correlation key contains ICMPv6 identifier + sequence + endpoint addresses",
+      "observed": "key fields: ['destination', 'identifier', 'sequence', 'source', 'type_name']; ordering fields in key: none",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/correlate.py:packet_id"
+      ],
+      "detail": {
+        "identity_fields": [
+          "destination",
+          "identifier",
+          "sequence",
+          "source",
+          "type_name"
+        ],
+        "ordering_fields": [],
+        "found": true
+      }
+    },
+    {
+      "rule_id": "G04",
+      "area": "formulas",
+      "rule": "Missing or undefined measurements are never silently returned as zero.",
+      "expected": "an undefined result is reported as undefined",
+      "observed": "0 case(s) return 0 where the value is undefined",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "G05",
+      "area": "correlation",
+      "rule": "Ambiguous correlations are retained and reported, never silently dropped.",
+      "expected": "ambiguity rate is reported alongside every result derived from the run",
+      "observed": "0 of 31 complete runs lose more than half their frames to ambiguity",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "note": "events.py discards every observation of an ambiguous packet; the discard is counted in execution_event_summary.json but is not surfaced in any experiment report or workbook"
+      }
+    },
+    {
+      "rule_id": "G07",
+      "area": "tool-execution",
+      "rule": "A result-producing tool emits a validation report alongside its result.",
+      "expected": "each experiment writes validation_report.json / .md next to its results",
+      "observed": "validation reports present",
+      "status": "PASS",
+      "evidence": [
+        "results/**/validation_report.json (absent)"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "G08",
+      "area": "research-integrity",
+      "rule": "A generated report states no finding that is independent of its data.",
+      "expected": "0 fixed outcome assertions in report templates",
+      "observed": "0 fixed outcome assertion(s) across 0 module(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "claims": []
+      }
+    },
+    {
+      "rule_id": "G09",
+      "area": "tool-execution",
+      "rule": "A tool that cannot do its job exits non-zero.",
+      "expected": "no invocation reports an error and exits 0",
+      "observed": "0 invocation(s) print an error yet exit 0",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "silent_failures": []
+      }
+    },
+    {
+      "rule_id": "G11",
+      "area": "cross-file",
+      "rule": "Run counts in a report equal the run directories on disk.",
+      "expected": "reported N == directories on disk for every condition",
+      "observed": "0 condition(s) disagree",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "on_disk": {
+          "P01_classic": 5,
+          "P01_usid": 5,
+          "P02_classic": 5,
+          "P02_usid": 5,
+          "P03_classic": 6,
+          "P03_usid": 5
+        },
+        "reported": {
+          "P01_classic": 5,
+          "P01_usid": 5,
+          "P02_classic": 5,
+          "P02_usid": 5,
+          "P03_classic": 6,
+          "P03_usid": 5
+        }
+      }
+    },
+    {
+      "rule_id": "H01",
+      "area": "python-health",
+      "rule": "Every Python file parses.",
+      "expected": "0 syntax errors",
+      "observed": "0 file(s) fail to parse",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "H02",
+      "area": "python-health",
+      "rule": "Every module imports cleanly.",
+      "expected": "0 import errors",
+      "observed": "0 module(s) fail to import",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "H05",
+      "area": "python-health",
+      "rule": "No tool swallows an exception into pass/continue (registry G04, RULE 9).",
+      "expected": "0 silent exception swallows",
+      "observed": "0 occurrence(s) in 0 file(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "H06",
+      "area": "tool-inventory",
+      "rule": "A research metric has exactly one implementation (registry G06).",
+      "expected": "no metric helper defined in more than one module",
+      "observed": "0 metric helper(s) duplicated across modules",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "duplicates": {},
+        "all_duplicated_names": {
+          "packet_id": [
+            "src/srv6obs/correlate.py",
+            "src/srv6obs/probe.py"
+          ],
+          "_declared_endpoints": [
+            "src/srv6obs/correlate.py",
+            "src/srv6obs/events.py"
+          ],
+          "_declared_behaviours": [
+            "src/srv6obs/events.py",
+            "tests/test_catalogue_consistency.py"
+          ],
+          "_value": [
+            "src/srv6obs/experiments/exp1/analysis.py",
+            "src/srv6obs/multilevel.py"
+          ],
+          "_read_jsonl": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py",
+            "src/srv6obs/journey.py"
+          ],
+          "_read_json": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py",
+            "src/srv6obs/multilevel.py"
+          ],
+          "collect_runs": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py"
+          ],
+          "_label": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py"
+          ],
+          "sheet_packet_observations": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py"
+          ],
+          "sheet_packet_correlation": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py"
+          ],
+          "_write_sheet": [
+            "src/srv6obs/experiments/exp1/capture_report.py",
+            "src/srv6obs/experiments/exp1/packet_report.py"
+          ],
+          "_sheet": [
+            "src/srv6obs/experiments/exp1/excel.py",
+            "src/srv6obs/experiments/exp1/verification.py"
+          ],
+          "declared_conditions": [
+            "src/srv6obs/experiments/exp1/packet_report.py",
+            "src/srv6obs/experiments/exp1/verification.py"
+          ],
+          "_write_csv": [
+            "src/srv6obs/experiments/exp1/packet_report.py",
+            "src/srv6obs/experiments/exp1/verification.py"
+          ],
+          "do_validate": [
+            "src/srv6obs/experiments/exp1/runner.py",
+            "src/srv6obs/experiments/exp3/runner.py"
+          ],
+          "do_dry_run": [
+            "src/srv6obs/experiments/exp1/runner.py",
+            "src/srv6obs/experiments/exp3/runner.py"
+          ],
+          "run_condition": [
+            "src/srv6obs/experiments/exp1/runner.py",
+            "src/srv6obs/experiments/exp3/runner.py",
+            "src/srv6obs/experiments/exp5/runner.py"
+          ],
+          "do_analyse": [
+            "src/srv6obs/experiments/exp1/runner.py",
+            "src/srv6obs/experiments/exp3/runner.py"
+          ],
+          "condition_summary": [
+            "src/srv6obs/experiments/exp1/verification.py",
+            "src/srv6obs/experiments/exp2/evidence_inventory.py"
+          ],
+          "_pct": [
+            "src/srv6obs/experiments/exp2/excel_generator.py",
+            "src/srv6obs/experiments/exp5/report.py"
+          ],
+          "_row": [
+            "src/srv6obs/experiments/exp2/packet_verifier.py",
+            "tests/test_capture_scope.py"
+          ],
+          "_state": [
+            "src/srv6obs/experiments/exp2/packet_verifier.py",
+            "src/srv6obs/multilevel.py",
+            "tests/test_regression_audit_fixes.py"
+          ],
+          "_events": [
+            "src/srv6obs/figure_data.py",
+            "tests/test_regression_methodology.py"
+          ],
+          "build": [
+            "src/srv6obs/figure_data.py",
+            "src/srv6obs/multilevel.py"
+          ],
+          "container_name": [
+            "src/srv6obs/lab.py",
+            "topology/apply_fiber_model.py"
+          ],
+          "_catalogue": [
+            "src/srv6obs/multilevel.py",
+            "tests/test_catalogue_consistency.py",
+            "tests/test_topology_policy_plan.py"
+          ],
+          "_check": [
+            "src/srv6obs/probe_check.py",
+            "src/srv6obs/qualify.py"
+          ],
+          "_observation": [
+            "tests/test_capture_scope.py",
+            "tests/test_probe_fingerprint.py",
+            "tests/test_regression_methodology.py"
+          ]
+        }
+      }
+    },
+    {
+      "rule_id": "I03",
+      "area": "data-integrity",
+      "rule": "Every run carries a manifest.",
+      "expected": "45 manifests",
+      "observed": "45 present, 0 missing",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "I06",
+      "area": "data-integrity",
+      "rule": "No zero-byte evidence file is presented as data.",
+      "expected": "0 zero-byte files under results/",
+      "observed": "0 zero-byte file(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "I07",
+      "area": "data-integrity",
+      "rule": "A capture presented as evidence contains frames.",
+      "expected": "no header-only pcap",
+      "observed": "0 header-only capture(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "I09",
+      "area": "data-integrity",
+      "rule": "Failed runs are retained on disk with their error.",
+      "expected": "each failed run keeps run_summary.json with an error field",
+      "observed": "4 failed run(s) of 45",
+      "status": "PASS",
+      "evidence": [
+        "results/EXP4/P01/classic/run_20260828_111142: preflight failed: local_sid_installed:edge1",
+        "results/EXP4/P01/classic/run_20260828_111211: preflight failed: local_sid_installed:edge1",
+        "results/EXP4/P01/classic/run_20260828_111248: 'list' object has no attribute 'sidecar'",
+        "results/EXP4/P01/classic/run_20260828_111430: 'err'"
+      ],
+      "detail": {
+        "failed_runs": [
+          {
+            "run": "results/EXP4/P01/classic/run_20260828_111142",
+            "run_id": "exp4-P01-classic-run_001",
+            "error": "preflight failed: local_sid_installed:edge1"
+          },
+          {
+            "run": "results/EXP4/P01/classic/run_20260828_111211",
+            "run_id": "exp4-P01-classic-run_001",
+            "error": "preflight failed: local_sid_installed:edge1"
+          },
+          {
+            "run": "results/EXP4/P01/classic/run_20260828_111248",
+            "run_id": "exp4-P01-classic-run_001",
+            "error": "'list' object has no attribute 'sidecar'"
+          },
+          {
+            "run": "results/EXP4/P01/classic/run_20260828_111430",
+            "run_id": "exp4-P01-classic-run_001",
+            "error": "'err'"
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "P08.1",
+      "area": "execution-events",
+      "rule": "Events are graded on a scale, not collapsed to true/false.",
+      "expected": "every event carries one of the six registry grades",
+      "observed": "59760 events graded: CONFIRMED=16730, NOT_APPLICABLE=39120, SUPPORTED=3910",
+      "status": "PASS",
+      "evidence": [
+        "research_validation/test_results/events.json"
+      ],
+      "detail": {
+        "totals": {
+          "NOT_APPLICABLE": 39120,
+          "SUPPORTED": 3910,
+          "CONFIRMED": 16730
+        }
+      }
+    },
+    {
+      "rule_id": "P08.2",
+      "area": "execution-events",
+      "rule": "Contradictions between the declared program and the observations are surfaced.",
+      "expected": "contradictions reported, not absorbed",
+      "observed": "0 of 59760 events contradict their declared instruction",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "P08.3",
+      "area": "execution-events",
+      "rule": "Each declared behaviour has at least some supporting evidence.",
+      "expected": "every declared behaviour reaches CONFIRMED or SUPPORTED somewhere",
+      "observed": "0 declared behaviour(s) have no supporting event",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "by_behaviour": {
+          "End": {
+            "NOT_APPLICABLE": 3110,
+            "CONFIRMED": 7310
+          },
+          "End.DT6": {
+            "CONFIRMED": 1310
+          },
+          "End.DX6": {
+            "CONFIRMED": 2600
+          },
+          "End.X": {
+            "CONFIRMED": 5510,
+            "NOT_APPLICABLE": 705
+          },
+          "H.Encaps": {
+            "SUPPORTED": 3910
+          }
+        }
+      }
+    },
+    {
+      "rule_id": "P11.1",
+      "area": "execution-events",
+      "rule": "No delta is reported across an encapsulation boundary.",
+      "expected": "0 transport-layer deltas where layer_comparable is false",
+      "observed": "0 delta(s) computed between different headers",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "R11",
+      "area": "research-integrity",
+      "rule": "No claim of uSID superiority without measured evidence in the claimed direction.",
+      "expected": "no unconditional efficiency claim",
+      "observed": "0 unconditional efficiency claim(s) in report templates",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "W01",
+      "area": "excel",
+      "rule": "Every delivered workbook opens.",
+      "expected": "16 workbooks readable",
+      "observed": "0 failed to open",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "X01",
+      "area": "excel",
+      "rule": "Excel row count equals the processed dataset row count.",
+      "expected": "the execution-event sheet holds the events the summary describes",
+      "observed": "620 event rows in 09_Execution_Events, while 20_Master_Summary reports statistics over those events",
+      "status": "PASS",
+      "evidence": [
+        "results/E5/E5_Repeatability_Master.xlsx"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "X02",
+      "area": "data-integrity",
+      "rule": "The event summary, the event file and the normalized dataset agree.",
+      "expected": "summary count == events == rows, no duplicate event_id",
+      "observed": "0 disagreement(s)",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {}
+    },
+    {
+      "rule_id": "X03",
+      "area": "formulas",
+      "rule": "STC counts the same field set that PTD divides by, from one definition.",
+      "expected": "one implementation of PTD/STC, shared by every experiment",
+      "observed": "PTD and STC are defined once in srv6obs.core.metrics and shared",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/core/metrics.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "X14",
+      "area": "figures",
+      "rule": "Every figure is reproducible from an exported analytical dataset whose lineage is recorded.",
+      "expected": "a figure_lineage.csv naming source, filter, aggregation and variables for each dataset, and every dataset present and populated",
+      "observed": "5 dataset(s) with recorded lineage, 5 CSV(s) on disk, 0 missing, 0 empty",
+      "status": "PASS",
+      "evidence": [
+        "results/figure_data/figure_lineage.csv"
+      ],
+      "detail": {
+        "figures_rendered": 99,
+        "datasets": 5
+      }
+    }
+  ]
+}

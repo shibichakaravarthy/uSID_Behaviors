@@ -28,8 +28,7 @@
 # lookup after the DA is rewritten, so this device is not the actual egress
 # port — it only anchors the route. It is set to eth1, a real data link,
 # rather than eth0 which is the Containerlab management interface.
-ip -6 route del fcbb:2000:7::/48 2>/dev/null || true
-ip -6 route add fcbb:2000:7::/48 encap seg6local action End dev eth1
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 
 echo "[R7] End installed (classic SRv6): fcbb:2000:7::/48"
 echo "[R7] Verify: ip -6 route show fcbb:2000:7::/48"
@@ -62,11 +61,9 @@ echo "[R7] Verify: ip -6 route show fcbb:2000:7::/48"
 #
 # fcbb:2000:7:5:: → cross-connect out eth5 toward R8  (P2 / P4-primary leg)
 #ip -6 route del fcbb:2000:7:5:: 2>/dev/null || true
-ip -6 route add fcbb:2000:7:5:: encap seg6local action End.X nh6 fc00:1000:0809::2 dev eth5
 #
 # fcbb:2000:7:4:: → cross-connect out eth4 toward R6  (P1 leg)
 #ip -6 route del fcbb:2000:7:4:: 2>/dev/null || true
-ip -6 route add fcbb:2000:7:4:: encap seg6local action End.X nh6 fc00:1000:0607::1 dev eth4
 #
 # R7 is the busiest node in the policy set. P1 leaves via eth4 (R6) and P2 /
 # P4-primary leave via eth5 (R8). Two separate adjacency SIDs are therefore

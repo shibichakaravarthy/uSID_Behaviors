@@ -1,0 +1,26 @@
+schema: controlled-faults-v1
+purpose: Validate that verification distinguishes network faults from evidence limits.
+faults:
+  none:
+    predicted_verdict: PASS
+    class: baseline
+  incorrect_sid:
+    predicted_verdict: FAIL
+    class: network_fault
+    mutation: Replace one declared segment with an incorrect SID.
+  missing_local_sid:
+    predicted_verdict: FAIL
+    class: network_fault
+    mutation: Remove the local SID required by one expected transition.
+  incorrect_behaviour_association:
+    predicted_verdict: FAIL
+    class: network_fault
+    mutation: Associate a local SID with the wrong behaviour.
+  missing_forwarding_entry:
+    predicted_verdict: FAIL
+    class: network_fault
+    mutation: Remove the forwarding entry needed after a valid transition.
+  removed_observation_point:
+    predicted_verdict: INCONCLUSIVE
+    class: evidence_limitation
+    mutation: Remove one configured passive capture point without changing the network.

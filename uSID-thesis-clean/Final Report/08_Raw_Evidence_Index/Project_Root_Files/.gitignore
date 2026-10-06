@@ -1,0 +1,42 @@
+# Python
+jani/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.bak
+*.old
+*.tmp
+*.swp
+
+# Prometheus
+prometheus/
+data/
+
+# Logs
+/*.log
+
+# The evidence archive is large and stays local; the derived CSVs in
+# extracted_data/ are committed and are what the analysis reads.
+unused_scripts/
+/runs/
+
+# The former RESULTS/ tree symlinked into runs/, so committing it would put
+# broken links in the repository. It is superseded by results/excel/ and is
+# retained under archive/ for audit.
+/RESULTS/
+/results_backup_*/
+
+# Superseded material is retained on disk for audit but is not committed:
+# it contains a byte-identical copy of extracted_data/ and a 234 MB artefact of
+# the many-to-many join documented in docs/METHODOLOGY_CORRECTIONS.md (C9).
+/archive/
+/archive/superseded_20260825/srv6_analysis_tool_v0/input_duplicate_of_extracted_data/
+/archive/superseded_20260825/srv6_analysis_tool_v0/results_v0/
+
+*.ruff_cache/
+.pytest_cache/
+
+# PDFs (thesis reports, papers - keep out of git EXCEPT for the authoritative thesis)
+*.pdf
+!docs/Thesis.pdf

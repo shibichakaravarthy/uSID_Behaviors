@@ -1,0 +1,421 @@
+# Research Rules Registry
+# =======================
+# Machine-readable statement of what each experiment CLAIMS to do, what
+# evidence it must hold to make that claim, and what would falsify it.
+#
+# This file is DECLARATIVE. It is derived from docs/NEW_METHODOLOGY.md,
+# README.md, policies/P0*.yaml and the experiment configurations under
+# experiments/. It is NOT derived from the current implementation, and it is
+# deliberately written so that the implementation can FAIL it.
+#
+# Rules are evaluated by research_validation.checks.*; the rule ids below are
+# the join key between this registry and reports/EXPERIMENT_COMPLIANCE.md.
+
+schema: methodology-rules-v1
+thesis: >-
+  Observation of IPv6 Segment Routing (SRv6) Network Programming in Emulated
+  Lab Environments
+methodology: SRv6 Network-Programming Execution Characterization
+analytical_unit:
+  symbol: E_i
+  definition: E_i = (N_i, B_i, X_i_before, X_i_after, F_i)
+  components:
+    N_i: node at which the behaviour executed
+    B_i: behaviour label the declared program addresses to that node
+    X_i_before: observed packet/node state before the transition
+    X_i_after: observed packet/node state after the transition
+    F_i: forwarding transition (arrival link, departure link, matched entry)
+
+# ---------------------------------------------------------------------------
+# Pipeline the repository claims to implement (README.md / NEW_METHODOLOGY.md)
+# ---------------------------------------------------------------------------
+pipeline:
+  - {stage: 1,  name: policy_declaration,        produces: policies/P0N.yaml}
+  - {stage: 2,  name: policy_validation,         module: srv6obs.policy}
+  - {stage: 3,  name: topology_validation,       module: srv6obs.topology}
+  - {stage: 4,  name: representation_selection,  module: srv6obs.represent}
+  - {stage: 5,  name: expected_execution_model,  module: srv6obs.expect}
+  - {stage: 6,  name: observation_plan,          module: srv6obs.capture_plan}
+  - {stage: 7,  name: capture,                   module: srv6obs.observe}
+  - {stage: 8,  name: raw_evidence,              module: srv6obs.evidence}
+  - {stage: 9,  name: packet_parsing,            module: srv6obs.extract,   writes: derived/frames.jsonl}
+  - {stage: 10, name: correlation,               module: srv6obs.correlate, writes: derived/observations.jsonl}
+  - {stage: 11, name: event_reconstruction,      module: srv6obs.events,    writes: derived/execution_events.jsonl}
+  - {stage: 12, name: normalized_dataset,        module: srv6obs.dataset,   writes: derived/execution_event_rows.jsonl}
+  - {stage: 13, name: metrics,                   module: srv6obs.metrics}
+  - {stage: 14, name: experiment_analysis,       module: srv6obs.experiments.*}
+
+# ---------------------------------------------------------------------------
+# Evidence levels (Phase 15)
+# ---------------------------------------------------------------------------
+evidence_levels:
+  E0: no evidence
+  E1: configuration evidence only — NEVER counts as execution evidence
+  E2: single observable source (packet OR node state)
+  E3: correlated multi-source evidence (packet correlated across >=2 points, plus node state)
+  E4: E3 reproduced across independent runs of an identical declared configuration
+
+# ---------------------------------------------------------------------------
+# Global rules — apply to every experiment
+# ---------------------------------------------------------------------------
+global_rules:
+  - id: G01
+    rule: Raw evidence is never modified after collection.
+    check: every file under raw/ matches its manifest.sha256 entry
+    severity: fail
+  - id: G02
+    rule: Configuration is not proof of execution.
+    check: no reported execution event may rest solely on installed/ or node_state without a correlated packet pair
+    severity: fail
+  - id: G03
+    rule: Packet correlation is never inferred from timestamp ordering alone.
+    check: correlation key must include packet-identity fields (ICMPv6 id+seq, endpoint addresses)
+    severity: fail
+  - id: G04
+    rule: Missing evidence is not converted into failure, and is not converted into zero.
+    check: no metric may substitute 0 for an absent measurement without an explicit "not measured" marker
+    severity: fail
+  - id: G05
+    rule: Ambiguous observations stay explicitly marked ambiguous.
+    check: correlation status ambiguous is retained and reported, never silently dropped from denominators
+    severity: fail
+  - id: G06
+    rule: Every derived metric is traceable to source data.
+    check: each reported metric resolves to a run_dir + derived file + field
+    severity: fail
+  - id: G07
+    rule: A tool that produces a result without validating that result is not fully validated.
+    check: each result-producing tool emits a validation_report alongside its result
+    severity: warn
+  - id: G08
+    rule: Narrative conclusions in generated reports must be conditional on the computed data.
+    check: no generated report may contain a fixed prose finding independent of its inputs
+    severity: fail
+  - id: G09
+    rule: A tool that cannot do its job exits non-zero.
+    check: analysis entry points return non-zero when they produce no result
+    severity: fail
+  - id: G10
+    rule: Run identifiers are unique.
+    check: no two run directories share a run_id
+    severity: fail
+  - id: G11
+    rule: Failed runs are reported, not silently excluded from denominators.
+    check: run counts in reports equal run directories on disk, with failures itemised
+    severity: fail
+  - id: G12
+    rule: Every bug fix carries a regression test.
+    severity: warn
+
+# ---------------------------------------------------------------------------
+# Experiments
+# ---------------------------------------------------------------------------
+experiments:
+
+  - id: E1
+    name: Behaviour-to-Packet Transformation
+    research_question: >-
+      How does an SRv6 behaviour transform observable packet and forwarding
+      state at the node that executes it?
+    independent_variables: [behaviour]           # End, End.X, End.DX6, End.DT6
+    dependent_variables:
+      - destination_address
+      - segments_left
+      - hop_limit
+      - packet_length
+      - srh_size
+      - srh_present
+      - forwarding_transition
+      - PTD
+      - STC
+    controlled_variables: [representation, topology, traffic_parameters, capture_points]
+    required_inputs: [policies/P0N.yaml, catalogue/behaviours.yaml, topology]
+    required_raw_evidence:
+      - raw/pcaps/*.pcap at two points bracketing the executing node
+      - raw/node_state/pre/<node>/ip_route_show_table_all.txt
+    derived_metrics: [delta_sl, delta_hop_limit, delta_packet_length, delta_srh_size, PTD, STC]
+    expected_outputs: [EXP1_Master_Analysis.xlsx, EXP1_Report.md, figures]
+    rules:
+      - id: E1.R1
+        rule: An execution event may only be attributed to a node bracketed by two captures on two different links.
+        severity: fail
+      - id: E1.R2
+        rule: >-
+          The behaviour under study must actually be exercised by the packets
+          from which events are reconstructed. Events reconstructed only from
+          traffic that does not carry the program cannot support a
+          behaviour-to-packet transformation claim.
+        severity: fail
+      - id: E1.R3
+        rule: >-
+          B_i is a label from the declared program and must not be attached to a
+          transition in a direction the program does not govern.
+        severity: fail
+      - id: E1.R4
+        rule: Segments Left must actually be observed for a Delta-SL claim to be made.
+        severity: fail
+      - id: E1.R5
+        rule: Data-completeness figures must distinguish "measured 0%" from "never counted".
+        severity: fail
+    prohibited_assumptions:
+      - kernel-internal operations that are not externally observable
+      - that a matched forwarding entry proves this packet matched it
+      - that a changed field implies the declared behaviour executed
+    evidence_requirements: {minimum_level: E3}
+
+  - id: E2
+    name: Program Structure and Execution Signature
+    research_question: >-
+      How does the structure (length, sequence, behaviour composition) of a
+      logical SRv6 program influence its observed execution signature?
+    independent_variables: [program_length, instruction_sequence]
+    dependent_variables: [execution_event_count, execution_signature, STC, PTD]
+    controlled_variables: [representation, topology, traffic_parameters, source, destination]
+    required_inputs: [experiments/EXP2/config/program_variants.yaml]
+    required_raw_evidence:
+      - one complete run per declared program variant
+    derived_metrics: [event_coverage_ratio, STC, PTD]
+    expected_outputs: [EXP2 workbook, EXP2 report, figure data]
+    rules:
+      - id: E2.R1
+        rule: Program structure must be the only variable that changes between variants.
+        severity: fail
+      - id: E2.R2
+        rule: Each declared variant must have at least one completed run.
+        severity: fail
+      - id: E2.R3
+        rule: The observed signature must be compared against the declared instruction sequence, not against itself.
+        severity: fail
+      - id: E2.R4
+        rule: Event coverage ratio must not use a verification verdict as its numerator unless that verdict is itself evidence-based.
+        severity: fail
+    prohibited_assumptions:
+      - that declared_behaviour in an event record is observed behaviour
+    evidence_requirements: {minimum_level: E3}
+
+  - id: E3
+    name: Classic SRv6 vs uSID Representation
+    research_question: >-
+      Holding the logical program constant, how does Classic SRv6 versus
+      uSID/NEXT-CSID alter observable packet structure, overhead and execution?
+    independent_variables: [representation]
+    dependent_variables: [packet_length, srh_size, carrier_slots_used, destination_evolution, segments_left, PTD, STC]
+    controlled_variables: [logical_program, topology, traffic_parameters, source, destination, capture_points]
+    required_inputs:
+      - experiments/EXP3/config/logical_program.yaml
+      - experiments/EXP3/config/classic_representation.yaml
+      - experiments/EXP3/config/usid_representation.yaml
+    required_raw_evidence:
+      - paired runs, same policy, both representations, comparable capture sets
+    derived_metrics: [mean_packet_length, mean_srh_size, overhead_difference, overhead_reduction_pct]
+    expected_outputs: [EXP3_Master_Analysis.xlsx, EXP3_Report.md, figure data]
+    rules:
+      - id: E3.R1
+        rule: Logical equivalence between the two representations must be verified, not asserted.
+        severity: fail
+      - id: E3.R2
+        rule: >-
+          Overhead comparison must compare like with like — the same set of
+          observation points and the same packet population in both arms.
+        severity: fail
+      - id: E3.R3
+        rule: SRH size must be read from the field the extractor actually writes.
+        severity: fail
+      - id: E3.R4
+        rule: >-
+          No claim of uSID superiority may be made unless the measured
+          difference it rests on is non-zero, signed in the claimed direction,
+          and computed from a controlled comparison.
+        severity: fail
+      - id: E3.R5
+        rule: The representation of a run must be read from run metadata, not assumed from the directory it was found in.
+        severity: fail
+    prohibited_assumptions:
+      - that uSID is better in any dimension not directly measured
+      - that a zero-valued metric means "no difference" rather than "not measured"
+    evidence_requirements: {minimum_level: E3}
+
+  - id: E4
+    name: Failure-Induced Execution Behaviour
+    research_question: >-
+      How does an active link failure disrupt SRv6 program execution, and what
+      is the observable signature of failure and of recovery?
+    independent_variables: [link_state]
+    dependent_variables: [path, execution_signature, packet_loss_ratio, packet_delivery_ratio, rtt, recovery_time]
+    controlled_variables: [policy, representation, topology, traffic_parameters]
+    required_inputs: [config/experiment4.yaml]
+    required_raw_evidence:
+      - raw/failure_injection.json with an explicit timestamp
+      - raw/failure_restoration.json with an explicit timestamp
+      - raw/traffic/traffic.json with per-probe transmit and receive accounting
+      - captures spanning the whole normal/failure/recovery window
+    derived_metrics:
+      - PLR = (N_sent - N_received) / N_sent
+      - PDR = N_received / N_sent
+      - T_recovery = t_recovery - t_failure
+      - execution_recovery_ratio
+      - STC per phase
+    expected_outputs: [EXP4_failure_analysis.xlsx, EXP4_Report.md]
+    rules:
+      - id: E4.R1
+        rule: The failure must be injected at the location the configuration declares, and that must be verified.
+        severity: fail
+      - id: E4.R2
+        rule: >-
+          Recovery must be established by an explicit measurable condition, not
+          inferred from traffic reappearing.
+        severity: fail
+      - id: E4.R3
+        rule: >-
+          N_sent must be counted from the traffic generator's own accounting,
+          never estimated from wall-clock duration divided by an interval.
+        severity: fail
+      - id: E4.R4
+        rule: A probe's phase must be determined from its observed timestamp, not from its sequence number times a nominal interval.
+        severity: fail
+      - id: E4.R5
+        rule: T_recovery must be computed and reported, and must be >= 0.
+        severity: fail
+      - id: E4.R6
+        rule: Per-phase metrics must be read from fields that exist in the event record.
+        severity: fail
+      - id: E4.R7
+        rule: The report's narrative must follow path_changed / path_restored, not contradict them.
+        severity: fail
+    prohibited_assumptions:
+      - that traffic reappearing proves the program recovered
+      - that a missing failure record means no failure occurred
+    evidence_requirements: {minimum_level: E3}
+
+  - id: E5
+    name: Execution Repeatability
+    research_question: >-
+      To what extent does the methodology reconstruct the same execution from
+      independently collected evidence across repeated runs of an identical
+      declared configuration?
+    independent_variables: [run_index]
+    dependent_variables: [trace_consistency, transition_consistency, PTD, STC, rtt, loss]
+    controlled_variables:
+      - policy
+      - representation
+      - topology
+      - installed SRv6 state
+      - traffic parameters
+      - capture points
+      - analysis procedure
+    required_inputs: ["at least 2 completed runs per condition"]
+    required_raw_evidence:
+      - per-run derived/execution_events.jsonl
+      - per-run raw/performance/performance.json
+      - per-run raw/environment.json and raw/preflight.json to evidence constancy
+    derived_metrics: [mean, sample_stddev, CV, min, max, range, median, IQR, trace_consistency]
+    expected_outputs: [E5_Repeatability_Master.xlsx, E5_Repeatability_Report.md, figures, summary JSON]
+    rules:
+      - id: E5.R1
+        rule: >-
+          Runs pooled into one condition must share an identical declared
+          configuration; configuration drift must be detected and reported, not
+          absorbed into variance.
+        severity: fail
+      - id: E5.R2
+        rule: Statistics reported for a condition must state N, and N must equal the runs actually used.
+        severity: fail
+      - id: E5.R3
+        rule: >-
+          Standard deviation and CV are undefined for N<2 and for a zero mean;
+          they must be reported as undefined, never as 0.
+        severity: fail
+      - id: E5.R4
+        rule: Repeatability of a single arbitrary packet's node sequence is not repeatability of the run.
+        severity: fail
+      - id: E5.R5
+        rule: >-
+          Measurement variability, packet-correlation variability and
+          configuration drift must be distinguished from one another.
+        severity: fail
+      - id: E5.R6
+        rule: Narrative statements about controlled variables must be evidenced by the collected environment/preflight data.
+        severity: fail
+      - id: E5.R7
+        rule: Failed runs must appear in the validity table as invalid, not be omitted.
+        severity: fail
+    prohibited_assumptions:
+      - that similar means imply repeatability
+      - that 100% consistency computed over one packet generalises to the run
+    evidence_requirements: {minimum_level: E4}
+
+# ---------------------------------------------------------------------------
+# Execution-event grading vocabulary (Phase 8)
+# ---------------------------------------------------------------------------
+event_classification:
+  CONFIRMED: >-
+    Node bracketed by two different links; packet uniquely correlated; the
+    observed X_before -> X_after transition is consistent with the declared
+    behaviour's defined effect; a matching local SID/forwarding entry exists.
+  SUPPORTED: >-
+    Bracketed and uniquely correlated, and the transition is consistent with the
+    declared behaviour, but corroborating node state is absent.
+  PARTIAL: >-
+    Bracketed and correlated, but only a subset of the behaviour's defining
+    fields could be observed.
+  AMBIGUOUS: >-
+    The correlation key resolves to more than one frame at an observation point,
+    or payload content differs within the group.
+  INSUFFICIENT_EVIDENCE: >-
+    No bracket, or one side of the transition is unobserved.
+  CONTRADICTED: >-
+    The observed transition is inconsistent with the declared behaviour's
+    defined effect (e.g. encapsulation observed where decapsulation is declared).
+
+# ---------------------------------------------------------------------------
+# Formula registry (Phase 9) — reference definitions, independent of the code
+# ---------------------------------------------------------------------------
+formulas:
+  - {id: F01, name: delta_segments_left, expression: "SL_after - SL_before", unit: segments,
+     undefined_when: "either side has no SRH"}
+  - {id: F02, name: delta_hop_limit, expression: "HL_after - HL_before", unit: hops,
+     undefined_when: "either side absent"}
+  - {id: F03, name: delta_packet_length, expression: "L_after - L_before", unit: bytes,
+     note: "L = 40 + IPv6 payload_length; NOT the captured frame length"}
+  - {id: F04, name: delta_srh_size, expression: "SRH_after - SRH_before", unit: bytes,
+     note: "SRH size is 0 when no SRH is present, which is a measurement, not a missing value"}
+  - {id: F05, name: packet_transformation_density, expression: "N_changed / N_observed",
+     range: [0, 1], undefined_when: "N_observed == 0"}
+  - {id: F06, name: state_transition_count, expression: "sum(N_changed)", unit: count,
+     constraint: "must use the same field set as PTD's denominator"}
+  - {id: F07, name: packet_loss_ratio, expression: "(N_sent - N_received) / N_sent",
+     range: [0, 1], undefined_when: "N_sent == 0"}
+  - {id: F08, name: packet_delivery_ratio, expression: "N_received / N_sent",
+     range: [0, 1], undefined_when: "N_sent == 0", constraint: "PLR + PDR == 1"}
+  - {id: F09, name: throughput, expression: "8 * bytes_transferred / duration_seconds",
+     unit: bit/s, undefined_when: "duration <= 0"}
+  - {id: F10, name: recovery_time, expression: "t_recovery - t_failure", unit: seconds,
+     constraint: ">= 0", undefined_when: "either timestamp absent"}
+  - {id: F11, name: mean, expression: "sum(x) / n", undefined_when: "n == 0"}
+  - {id: F12, name: sample_stddev, expression: "sqrt(sum((x-mu)^2) / (n-1))", undefined_when: "n < 2"}
+  - {id: F13, name: coefficient_of_variation, expression: "sigma / |mu|", undefined_when: "n < 2 or mu == 0"}
+  - {id: F14, name: transition_consistency, expression: "matches / positions_compared",
+     range: [0, 1], undefined_when: "sequences empty or of unequal length"}
+
+# ---------------------------------------------------------------------------
+# Validation cross-checks the pipeline must satisfy (Phase 11)
+# ---------------------------------------------------------------------------
+cross_checks:
+  - {id: X01, check: "Excel row count == processed dataset row count"}
+  - {id: X02, check: "execution events in Excel == validated events in JSONL"}
+  - {id: X03, check: "STC == sum of per-event changed-field counts"}
+  - {id: X04, check: "0 <= PTD <= 1 wherever defined"}
+  - {id: X05, check: "0 <= PLR <= 1"}
+  - {id: X06, check: "0 <= PDR <= 1"}
+  - {id: X07, check: "PLR + PDR == 1 on shared accounting"}
+  - {id: X08, check: "T_recovery >= 0"}
+  - {id: X09, check: "packet lengths physically plausible (40 <= L <= MTU)"}
+  - {id: X10, check: "Segments Left valid for the representation and <= last_entry"}
+  - {id: X11, check: "run ids unique"}
+  - {id: X12, check: "no duplicate execution events counted"}
+  - {id: X13, check: "no required field silently coerced to zero"}
+  - {id: X14, check: "figure data == exported analytical data"}
+  - {id: X15, check: "Excel summaries == CSV/JSON summaries"}
+  - {id: X16, check: "no unexplained NaN/Inf in result tables"}
+  - {id: X17, check: "every reported result carries a source-data reference"}
+  - {id: X18, check: "no worksheet in a delivered workbook is a placeholder"}

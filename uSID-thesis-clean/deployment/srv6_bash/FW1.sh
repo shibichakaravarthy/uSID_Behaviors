@@ -76,8 +76,7 @@ _wait_isis
 # ── Layer 1: SRv6 End ────────────────────────────────────────────────────────
 # FRR 10.6.0 advertises the locator but does NOT auto-install kernel seg6local
 # routes, so this is done by hand. This is the "advertised vs installed" gap.
-ip -6 route del fcbb:2000:77::/48 2>/dev/null || true
-ip -6 route add fcbb:2000:77::/48 encap seg6local action End dev eth1
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 echo "[fw1] End installed (classic SRv6): fcbb:2000:77::/48"
 
 # ── Enable IPv6 forwarding (required for transit node) ───────────────────────

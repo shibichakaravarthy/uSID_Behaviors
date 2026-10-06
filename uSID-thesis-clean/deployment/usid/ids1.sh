@@ -33,9 +33,7 @@ set -e
 #
 # Without the kernel route, a packet whose ACTIVE uSID is 0082 cannot be accepted
 # as a valid thesis execution. This invalidates every policy that names ids1.
-ip -6 route del fcbb:3000:82::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:82::/48 encap seg6local action End \
-    flavors next-csid lblen 32 nflen 16 dev eth0
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 echo "[ids1] End.uN installed via kernel seg6local (iproute2 next-csid)"
 
 # ── Enable IPv6 forwarding ────────────────────────────────────────────────────

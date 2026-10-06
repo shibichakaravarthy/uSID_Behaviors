@@ -14,8 +14,6 @@
 # The forward direction is unchanged: R8 exhausts carrier 1, moves to carrier 2
 # whose first uSID is 0077, and IS-IS resolves that over R8:eth4↔firewall:eth2 —
 # the same link End.X used to force.
-ip -6 route del fcbb:3000:8::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:8::/48 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 
 # Superseded — uA (End.X with next-csid) pinned to firewall (eth4):
-ip -6 route add fcbb:3000:8::/48 encap seg6local action End.X nh6 fc00:1000:f1a2::1 flavors next-csid lblen 32 nflen 16 dev eth4

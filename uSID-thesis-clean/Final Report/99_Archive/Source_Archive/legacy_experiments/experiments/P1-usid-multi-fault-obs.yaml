@@ -1,0 +1,20 @@
+# Controlled-fault validation (protocol CFV-06) on the P1 baseline under the
+# usid representation. Identical to experiments/P1-usid-multi.yaml in every
+# respect except the fault condition, so the verdict is attributable to the fault.
+#
+# Table 4.3, the critical case. One configured passive capture point is removed;
+# **nothing about the network changes** and stage 4 asserts the installed state still
+# matches the declared program exactly. A required transition therefore loses its
+# bracketing evidence, the parameter becomes U, and Eq. 4.15/4.16 give INCONCLUSIVE.
+# A procedure returning FAIL here could not tell a defective network from a partially
+# instrumented one, and would misreport an observability limit as a forwarding failure.
+schema: experiment-v1
+id: P1-usid-multi-fault-obs
+logical_program: programs/P1.yaml
+representations: [usid]
+observation_condition: multi
+fault_condition: removed_observation_point
+# Recorded before the run and never revised afterwards (§4.8). A mismatch between
+# this and the observed verdict is reported as a defect in the procedure.
+predicted_verdict: INCONCLUSIVE
+traffic_source_node: client1

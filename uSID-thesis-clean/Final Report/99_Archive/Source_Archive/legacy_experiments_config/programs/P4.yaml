@@ -1,0 +1,24 @@
+schema: logical-program-v1
+id: P4
+name: P4
+description: Alternate observation path; no fault, timing, loss, or recovery variable is imposed.
+endpoints:
+  source: fc00:1000:1101::10
+  destination: fc00:1000:1213::10
+headend: edge1
+instructions:
+  - node: R4
+    behaviour: End
+  - node: R5
+    behaviour: End
+  - node: R6
+    behaviour: End
+  - node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2
+traffic:
+  protocol: icmpv6-echo
+  payload_bytes: 56
+  count: 20
+  interval_seconds: 0.2

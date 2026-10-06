@@ -1,0 +1,145 @@
+{
+  "cases": [
+    {
+      "case": "missing PCAP referenced by index.json",
+      "expected": "raise",
+      "outcome": "failed_safely",
+      "diagnostic": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/rv_negative_yyx9bj1g/empty_capture/raw/pcaps/missing.pcap'",
+      "result": null,
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "zero-byte PCAP",
+      "expected": "raise",
+      "outcome": "failed_safely",
+      "diagnostic": "Scapy_Exception: No data could be read!",
+      "result": null,
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "corrupted observations.jsonl",
+      "expected": "raise",
+      "outcome": "failed_safely",
+      "diagnostic": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "result": null,
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "frames missing the ICMPv6 correlation field",
+      "expected": "no fabricated correlation",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "{'observations_path': '/tmp/rv_negative_yyx9bj1g/missing_column/run_under_test/derived/observations.jsonl', 'summary_path': '/tmp/rv_negative_yyx9bj1g/missing_column/run_under_test/derived/correlation_summary.json', 'schema': 'correlation-summary-v4', 'policy_id': 'P01', 'representation': 'classic', 'correlation_keys': ['icmpv6.type_name', 'icmpv6.identifier', 'icmpv6.sequence', 'innermost_ipv6.so",
+      "markers": {},
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": false
+    },
+    {
+      "case": "run with zero execution events (E1 analysis)",
+      "expected": "explicit no-data result",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "{'run_dir': '/tmp/rv_negative_yyx9bj1g/no_events/run_under_test', 'valid': False, 'summary': {'run_id': 'P01-classic-run_001', 'run_directory': '/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P01/run_001', 'capture_manifest': 'raw/pcaps/capture_manifest.json', 'status': 'complete', 'preflight': {'passed': True, 'checks': 126}, 'captures': 50, 'frames': 3621, 'correlation': {'uniqu",
+      "markers": {
+        "valid": false
+      },
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "run_summary.json absent (E3 analysis)",
+      "expected": "explicit invalid result",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "{'run_dir': '/tmp/rv_negative_yyx9bj1g/no_summary/run_under_test', 'valid': False, 'failure_reason': 'run_summary.json missing'}",
+      "markers": {
+        "valid": false
+      },
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "mean of zero observations",
+      "expected": "undefined, not 0.0",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "None",
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "stddev of a single run",
+      "expected": "undefined, not 0.0",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "None",
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "CV with a zero mean",
+      "expected": "undefined, not 0.0",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "None",
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "physically impossible state (SL -5, hop limit 300, length -1)",
+      "expected": "rejected or flagged",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "{'policy_id': 'P01', 'representation': 'classic', 'run_id': 'r', 'event_id': 'r-n-p', 'packet_correlation_id': 'p', 'traffic_direction': None, 'node': 'n', 'container': 'n', 'node_role': 'unknown', 'sr_capable': None, 'execution_order': None, 'declared_behaviour': 'End', 'observed_transition': None, 'evidence_status': None, 'ingress_interface': None, 'egress_interface': None, 'bracket_status': 'br",
+      "markers": {
+        "state_plausible": false,
+        "implausible_fields": [
+          "transport.hop_limit=300 outside 0..255",
+          "transport.packet_length=-1 outside 40..9500",
+          "payload.hop_limit=-1 outside 0..255",
+          "payload.packet_length=-1 outside 40..9500",
+          "srh.segments_left=-5 is negative",
+          "srh.size_bytes=-8 is negative",
+          "transport.hop_limit=300 outside 0..255",
+          "transport.packet_length=-1 outside 40..9500",
+          "payload.hop_limit=-1 outside 0..255",
+          "payload.packet_length=-1 outside 40..9500",
+          "srh.segments_left=-5 is negative",
+          "srh.size_bytes=-8 is negative"
+        ]
+      },
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "transition classified from a state carrying no comparable field",
+      "expected": "UNCLASSIFIED rather than a guess",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "'UNCLASSIFIED'",
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "recovery timestamp before failure timestamp",
+      "expected": "rejected or flagged",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "None",
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    },
+    {
+      "case": "failure window not established at all",
+      "expected": "undefined phase, not a default of NORMAL",
+      "outcome": "produced_result_from_invalid_input",
+      "diagnostic": null,
+      "result": "None",
+      "temporary_tree": "/tmp/rv_negative_yyx9bj1g",
+      "safe": true
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+schema: logical-program-v1
+id: P3
+name: P3
+# Four transit End instructions plus End.DX6 use six uSID slots: P3 discriminates
+# k_eff=6 (one carrier) from k_eff=5 (two carriers).
+description: Service-chain path through intrusion detection and firewall nodes.
+endpoints:
+  source: fc00:1000:1101::10
+  destination: fc00:1000:1213::10
+headend: edge1
+instructions:
+  - node: ids1
+    behaviour: End
+    service: intrusion detection
+  - node: R1
+    behaviour: End
+  - node: R2
+    behaviour: End
+  - node: firewall
+    behaviour: End
+    service: firewall
+  - node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2
+traffic:
+  protocol: icmpv6-echo
+  payload_bytes: 56
+  count: 20
+  interval_seconds: 0.2

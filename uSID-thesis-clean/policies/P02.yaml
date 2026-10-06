@@ -7,10 +7,11 @@
 # corroboration that the packet really traversed the service — evidence the
 # packet capture alone cannot give.
 #
-# Under uSID this program fills a NEXT-CSID carrier exactly: five instructions
-# occupy ids1, R7, R8, firewall, edge4 and the End.DX6 function, which is 6 of
-# the 6 available 16-bit slots. That boundary is itself a result for
-# Experiment 3.
+# Under uSID, the five 16-bit End instructions occupy 80 of the 96 bits below
+# the Locator-Block in the first carrier. The terminal End.DX6 is one atomic
+# 32-bit logical instruction (Locator-Node + Function), so it cannot fit in the
+# remaining 16 bits and is encoded in a second carrier. That instruction-
+# atomic boundary is itself a result for Experiment 3.
 schema: policy-v1
 policy_id: P02
 application: service_chaining
@@ -51,4 +52,9 @@ traffic:
 repetitions: 10
 
 capture:
-  mode: policy_path
+  # Every interface of every SR-capable node, both ends of every wire. The scope
+  # is chosen from the topology and the provisioning scripts alone, never from
+  # this policy's expected path, so an observation inside the SRv6 domain cannot
+  # land on an uninstrumented interface and "nothing was seen at node N" is a
+  # fact about the network rather than about where tcpdump happened to be.
+  mode: all_srv6_interfaces

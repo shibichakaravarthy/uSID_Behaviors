@@ -1,0 +1,96 @@
+schema: run-v2
+run_id: P03-classic-run_001
+experiment: E5
+experiment_declared: true
+policy_id: P03
+representation: classic
+lab_name: srv6-lab
+run_number: 1
+repetition: 1
+started: '2026-08-29T23:50:25Z'
+topology_file: topology/SRv6_lab.yml
+policy_file: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/policies/P03.yaml
+node_roles:
+  edge1: edge
+  edge4: edge
+  R2: core
+  R3: core
+  R7: core
+  R1: core
+  R4: core
+  R5: core
+  R6: core
+  R8: core
+  R9: core
+  firewall: service
+  ids1: service
+  client1: endpoint
+  client2: endpoint
+  client3: endpoint
+  webserver: endpoint
+  backup-server: endpoint
+  cloudserver: endpoint
+  ce1: ce
+  ce2: ce
+  sw1: bridge
+  sw2: bridge
+sr_capable_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+observation_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+bracketed_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+capture_mode: all_srv6_interfaces
+capture_points_planned: 50
+status: failed
+failure:
+  stage_error: 'NodeCommandError: clab-srv6-lab-edge4: ''ip -6 route replace fcbb:2000:0010:0200:0:0:0:0/128
+    encap seg6local action End.DT6 vrftable 100 dev eth1'' exited 2: Error: Strict
+    mode for VRF is disabled.'
+  traceback: "Traceback (most recent call last):\n  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/run.py\"\
+    , line 226, in execute_run\n    deployment_manifest = control.activate(policy_id,\
+    \ representation, repo_root)\n  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/control.py\"\
+    , line 310, in activate\n    run_in_node(container_name(prefix, entry[\"node\"\
+    ]), _route_command(entry), check=True)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+    \  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/lab.py\"\
+    , line 71, in run_in_node\n    raise NodeCommandError(container, command, proc.returncode,\
+    \ proc.stdout, proc.stderr)\nsrv6obs.lab.NodeCommandError: clab-srv6-lab-edge4:\
+    \ 'ip -6 route replace fcbb:2000:0010:0200:0:0:0:0/128 encap seg6local action\
+    \ End.DT6 vrftable 100 dev eth1' exited 2: Error: Strict mode for VRF is disabled.\n"
+finished: '2026-08-29T23:50:28Z'

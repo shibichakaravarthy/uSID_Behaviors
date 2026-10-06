@@ -1,0 +1,36 @@
+# Qualification unit P3_CLASSIC under observation condition `multi`.
+#
+# Logical program P3 (experiments/programs/P3.yaml), declared once and
+# independently of representation. This run encodes it as
+# classic (RFC 8986): each instruction is one full 128-bit SID and the SRH
+# carries every one of them (Eq. 4.5).
+#
+# Observation condition `multi`: capture at every defined observation point, so
+# each node on the expected path is bracketed by an arriving and a departing
+# capture and every expected transition has its required evidence (§4.6, §4.7).
+#
+# Held constant across every unit of the grid (§4.9, §4.10.1): topology,
+# IPv6 addressing, IS-IS configuration, MTU, software versions, source and
+# destination endpoints, traffic generation method and payload size, capture
+# configuration, and the analysis pipeline. Only the factor named in this
+# file's identifier varies.
+# P3 occupies exactly six micro-instruction slots, which is the program length
+# §4.4 requires to discriminate k_eff = 6 (m = 1) from k_eff = 5 (m = 2). The
+# encoder packs to the nominal k of Eq. 4.2, so the carrier is emitted fully
+# occupied with no room for an End-of-Carrier value. A PASS therefore
+# establishes k_eff = 6; a FAIL establishes k_eff = 5. Both outcomes are a
+# result, and the prediction below is not revised to match whichever occurs.
+schema: experiment-v1
+id: P3-classic-multi
+logical_program: programs/P3.yaml
+representations: [classic]
+observation_condition: multi
+fault_condition: none
+# Recorded before the run and never revised afterwards (§4.8). Under `multi`
+# every node on the expected path is bracketed, so the required evidence for
+# each transition is expected to be present and every v_i is expected to be PASS.
+predicted_verdict: PASS
+# Run parameter: which container in the topology originates the declared
+# traffic. program.endpoints.source is the address; this is the substrate
+# node that address is configured on.
+traffic_source_node: client1

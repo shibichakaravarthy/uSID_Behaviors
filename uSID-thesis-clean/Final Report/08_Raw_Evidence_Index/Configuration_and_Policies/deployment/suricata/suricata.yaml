@@ -1,0 +1,250 @@
+%YAML 1.1
+---
+# ════════════════════════════════════════════════════════════════════════════════
+# Suricata 7 — IDS Node Configuration
+# Thesis: Observation of IPv6 SRv6 Network Programming
+#
+# Mode: IDS only (passive AF_PACKET capture, NO packet blocking/dropping)
+# The SRv6 forwarding plane (FRR + seg6local End.uN) operates independently.
+# Suricata sees a copy of all packets via AF_PACKET and generates alerts.
+#
+# Packet inspection capability:
+#   Outer IPv6 header  → source/destination site
+#   SRH (Routing Hdr) → uSID container (which path was taken)
+#   Inner IPv6 header  → actual client/server addresses
+#   Inner TCP/UDP      → actual application ports
+#   Inner payload      → HTTP content, DNS queries, etc.
+# ════════════════════════════════════════════════════════════════════════════════
+
+# ── Network address definitions ───────────────────────────────────────────────
+vars:
+  address-groups:
+    HOME_NET: "[fc00:1000::/32]"           # All client/server subnets
+    EXTERNAL_NET: "!$HOME_NET"
+    SRV6_LOCATORS: "[fcbb:3000::/32]"     # SRv6 SID space
+    SITE_A: "[fc00:1000:1101::/64]"        # Site A clients
+    SITE_B: "[fc00:1000:1213::/64]"        # Site B servers
+
+  port-groups:
+    HTTP_PORTS: "80"
+    HTTPS_PORTS: "443"
+    SHELLCODE_PORTS: "!80"
+    ORACLE_PORTS: "1521"
+    SSH_PORTS: "22"
+    DNP3_PORTS: "20000"
+    MODBUS_PORTS: "502"
+    FILE_DATA_PORTS: "[$HTTP_PORTS, 8080]"
+    FTP_PORTS: "21"
+    TELNET_PORTS: "23"
+
+# ── Default rule path ─────────────────────────────────────────────────────────
+default-rule-path: /deployment/suricata/
+
+rule-files:
+  - thesis.rules
+
+# ── Capture mode: AF_PACKET (IDS — no packet modification) ────────────────────
+# IDS mode: Suricata reads packets via a copy; kernel forwards originals.
+# bypass: yes ensures Suricata does NOT hold the packet (zero forwarding impact).
+
+af-packet:
+  - interface: eth1
+    threads: auto
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    bypass: yes
+    use-mmap: yes
+    buffer-size: 67108864    # 64 MiB ring buffer
+    ring-size: 2048
+    tpacket-v3: yes
+
+  - interface: eth2
+    threads: auto
+    cluster-id: 98
+    cluster-type: cluster_flow
+    defrag: yes
+    bypass: yes
+    use-mmap: yes
+    buffer-size: 67108864
+    ring-size: 2048
+    tpacket-v3: yes
+
+  - interface: eth3
+    threads: auto
+    cluster-id: 97
+    cluster-type: cluster_flow
+    defrag: yes
+    bypass: yes
+    use-mmap: yes
+    buffer-size: 67108864
+    ring-size: 2048
+    tpacket-v3: yes
+
+# ── Run mode ──────────────────────────────────────────────────────────────────
+runmode: autofp
+
+# ── Output — EVE JSON (primary thesis data source) ────────────────────────────
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: /var/log/suricata/eve.json
+      rotate-interval: 1h
+      pcap-file: false
+      community-id: true           # adds flow community ID for correlation
+      community-id-seed: 0
+      types:
+        - alert:
+            payload: yes           # include payload bytes in alerts
+            payload-buffer-size: 4kb
+            payload-printable: yes
+            packet: yes            # include raw packet bytes
+            metadata: yes
+            http-body: yes
+            http-body-printable: yes
+            tagged-packets: yes
+        - http:
+            extended: yes          # full HTTP logging
+        - dns:
+            query: yes
+            answer: yes
+        - tls:
+            extended: yes
+        - files:
+            force-magic: yes
+        - smtp:
+        - ssh
+        - stats:
+            threads: yes
+        - flow
+        - netflow
+
+  - fast:
+      enabled: yes
+      filename: /var/log/suricata/fast.log
+      append: yes
+
+  - stats:
+      enabled: yes
+      filename: /var/log/suricata/stats.log
+      append: yes
+      totals: yes
+      threads: no
+
+  - syslog:
+      enabled: no
+      facility: local5
+      format: "[%i] <%d> -- "
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  default-log-level: notice
+  outputs:
+    - file:
+        enabled: yes
+        level: notice
+        filename: /var/log/suricata/suricata.log
+    - console:
+        enabled: yes
+        level: warning
+
+# ── Detection engine ──────────────────────────────────────────────────────────
+detect-engine:
+  - profile: medium
+  - custom-values:
+      toclient-groups: 3
+      toserver-groups: 25
+  - sgh-mpm-context: auto
+  - inspection-recursion-limit: 3000
+
+# ── App-layer protocol detection ─────────────────────────────────────────────
+app-layer:
+  protocols:
+    tls:
+      enabled: yes
+      detection-ports:
+        dp: 443
+    http:
+      enabled: yes
+      libhtp:
+        default-config:
+          personality: IDS
+          request-body-limit: 100kb
+          response-body-limit: 100kb
+    ftp:
+      enabled: yes
+    ssh:
+      enabled: yes
+    smtp:
+      enabled: yes
+    dns:
+      enabled: yes
+      detection-ports:
+        dp: 53
+
+# ── SRv6 decoder settings ─────────────────────────────────────────────────────
+# Suricata 7 decodes IPv6 Segment Routing Headers (SRH, routing type 4).
+# This enables matching rules against traffic INSIDE SRv6 encapsulation.
+decoder:
+  teredo:
+    enabled: yes
+  vxlan:
+    enabled: yes
+  # IPv6-in-IPv6 is parsed recursively: outer IPv6 → SRH → inner IPv6
+  max-layers: 4    # allows: outer IPv6 / SRH / inner IPv6 / inner TCP
+
+# ── Flow settings ─────────────────────────────────────────────────────────────
+flow:
+  memcap: 128mb
+  hash-size: 65536
+  prealloc: 10000
+  emergency-recovery: 30
+
+# ── Stream settings ───────────────────────────────────────────────────────────
+stream:
+  memcap: 64mb
+  checksum-validation: yes
+  inline: no    # IDS mode — never drop/modify packets
+
+# ── Host settings ─────────────────────────────────────────────────────────────
+host:
+  hash-size: 4096
+  prealloc: 1000
+  memcap: 32mb
+
+# ── Performance ───────────────────────────────────────────────────────────────
+max-pending-packets: 1024
+
+# ── Profiling (optional, useful for thesis performance section) ────────────────
+profiling:
+  rules:
+    enabled: yes
+    filename: /var/log/suricata/rule_perf.log
+    append: yes
+    sort: avgticks
+    limit: 100
+    json: yes
+  keywords:
+    enabled: yes
+    filename: /var/log/suricata/keyword_perf.log
+    append: yes
+  rulegroups:
+    enabled: yes
+    filename: /var/log/suricata/rule_group_perf.log
+    append: yes
+  packets:
+    enabled: yes
+    filename: /var/log/suricata/packet_stats.log
+    append: yes
+    csv:
+      enabled: no
+      filename: /var/log/suricata/packet_stats.csv
+
+# ── PID file ──────────────────────────────────────────────────────────────────
+pid-file: /var/run/suricata.pid
+
+# ── Unix socket (for suricatasc control) ──────────────────────────────────────
+unix-command:
+  enabled: yes
+  filename: /var/run/suricata/suricata-command.socket

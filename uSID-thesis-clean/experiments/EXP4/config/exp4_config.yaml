@@ -1,0 +1,77 @@
+# Experiment 4 — Controlled Link-Failure Observation of SRv6 Network-Program
+# Execution.
+#
+# Everything in this file is an INPUT chosen before the laboratory was
+# contacted. No value here is a result, and none of them may be reported as one.
+#
+# The probe traffic is deliberately NOT declared here: it is taken from
+# policies/P01.yaml, so the probes that observe the disturbance are identical in
+# rate, size, payload and fingerprint to the probes Experiment 1 used to
+# establish what undisturbed execution looks like. Only the probe COUNT is
+# derived, from the phase schedule below.
+
+experiment:
+  id: EXP4
+  name: Controlled Link-Failure Observation of SRv6 Network-Program Execution
+  # P01 is a pure traffic-steering program whose middle instruction is an
+  # adjacency-bound End.X. That is what gives the experiment a link that belongs
+  # to one named instruction and to nothing else.
+  policy: P01
+  representations: [classic, usid]
+
+fault:
+  # WHICH INSTRUCTION is disturbed. The interface is not written here: it is
+  # read from the local SID the controller installed for this instruction, and
+  # cross-checked against the topology's adjacency, so the fault is bound to the
+  # instruction as it exists in the laboratory rather than to a name typed into
+  # a configuration file (see src/srv6obs/experiments/exp4/fault.py).
+  #
+  # P01 executes  I1:End.X@R4 -> I2:End.X@R7 -> I3:End.X@R6 -> I4:End.DX6@edge4.
+  # I2 is chosen because it is the only instruction with an observable
+  # instruction both upstream and downstream of it: the packet state before I2
+  # is established at R7's ingress from R4, and the packet state after I2 is
+  # established during baseline at both ends of the R7-R6 wire. Faulting I1
+  # would leave nothing upstream to establish; faulting I4 would leave nothing
+  # downstream to lose.
+  instruction_node: R7
+
+phases:
+  # The observation window, in seconds. baseline -> fault -> link_restored_only
+  # -> recovery. The link_restored_only sub-window exists because, measured in
+  # this laboratory, `ip link set <if> up` restores the interface's addresses
+  # but does NOT restore the seg6local local SID that the shutdown withdrew.
+  # Holding the link up with the instruction still absent is what separates
+  # "the configuration is back" from "the program can execute again".
+  baseline_seconds: 15
+  fault_seconds: 20
+  link_restored_only_seconds: 10
+  recovery_seconds: 30
+
+recovery:
+  # q: how many CONSECUTIVE correlated probes must each reproduce the baseline
+  # execution signature before recovery is declared. Fixed before the data was
+  # seen. q=5 at the policy's 10 probes/second is a half-second of uninterrupted
+  # baseline execution — long enough that a single probe slipping through a
+  # partially converged FIB cannot declare recovery, short enough that the
+  # declared instant stays close to the event it marks.
+  consecutive_probes: 5
+  # What "the baseline execution signature" means. `instruction_sequence` is the
+  # ordered list of declared instructions whose execution the correlated
+  # evidence establishes for that probe, together with the node each executed
+  # at. Delivery is NOT part of it: a delivered probe whose execution cannot be
+  # reconstructed does not restore the baseline.
+  signature_scope: instruction_sequence
+
+analysis:
+  # A fault-event command occupies a measurable interval. A probe observed
+  # inside that interval cannot be said to belong to the phase before it or the
+  # phase after it, so it is assigned no phase and counted separately, rather
+  # than being pushed to whichever side a single rounded timestamp suggests.
+  phase_boundary_policy: exclude_uncertain
+
+notes:
+  supersedes: >-
+    The 2026-08-26 and 2026-08-28 EXP4 runs, archived under
+    results/EXP4/archive/. Those runs generated traffic with iputils ping, which
+    carries no probe fingerprint, and opened 15 hand-listed capture points
+    instead of the policy's declared domain-wide scope.

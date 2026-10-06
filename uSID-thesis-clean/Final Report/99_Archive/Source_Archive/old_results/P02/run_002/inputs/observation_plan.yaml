@@ -1,0 +1,154 @@
+schema: observation-plan-v1
+policy_id: P02
+representation: usid
+mode: policy_path
+condition: multi
+points:
+- node: edge1
+  interface: eth2
+  role: path_link
+  rationale: the edge1-ids1 link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/edge1_eth2.pcap
+- node: ids1
+  interface: eth2
+  role: path_link
+  rationale: the ids1-R1 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/ids1_eth2.pcap
+- node: R1
+  interface: eth4
+  role: path_link
+  rationale: the R1-R7 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R1_eth4.pcap
+- node: R7
+  interface: eth5
+  role: path_link
+  rationale: the R7-R8 link; with the neighbouring link it brackets the node between
+    them
+  capture_file: raw/pcaps/R7_eth5.pcap
+- node: R8
+  interface: eth4
+  role: path_link
+  rationale: the R8-firewall link; with the neighbouring link it brackets the node
+    between them
+  capture_file: raw/pcaps/R8_eth4.pcap
+- node: ids1
+  interface: eth3
+  role: ecmp_alternative
+  rationale: the ids1-R4 link (equal-cost alternative); with the neighbouring link
+    it brackets the node between them
+  capture_file: raw/pcaps/ids1_eth3.pcap
+- node: R4
+  interface: eth4
+  role: ecmp_alternative
+  rationale: the R4-R7 link (equal-cost alternative); with the neighbouring link it
+    brackets the node between them
+  capture_file: raw/pcaps/R4_eth4.pcap
+- node: edge4
+  interface: eth1
+  role: path_link
+  rationale: the firewall-edge4 link, captured on edge4's own interface so that edge4
+    is bracketed between two of its own interfaces
+  capture_file: raw/pcaps/edge4_eth1.pcap
+- node: edge1
+  interface: eth1
+  role: domain_ingress
+  rationale: the edge1-ce1 link, off the SR path; together with the first/last path
+    link it brackets edge1 itself
+  capture_file: raw/pcaps/edge1_eth1.pcap
+- node: edge4
+  interface: eth2
+  role: domain_egress
+  rationale: the edge4-ce2 link, off the SR path; together with the first/last path
+    link it brackets edge4 itself
+  capture_file: raw/pcaps/edge4_eth2.pcap
+bracketed_nodes:
+- R1
+- R4
+- R7
+- R8
+- edge1
+- edge4
+- firewall
+- ids1
+unbracketed_instruction_nodes: []
+expected_path:
+  waypoints:
+  - edge1
+  - R1
+  - ids1
+  - R7
+  - R8
+  - firewall
+  - edge4
+  nodes:
+  - edge1
+  - ids1
+  - R1
+  - ids1
+  - R1
+  - R7
+  - R8
+  - firewall
+  - edge4
+  hop_count: 8
+  legs:
+  - from: edge1
+    to: R1
+    hops: 2
+    shortest_path_count: 1
+    path:
+    - edge1
+    - ids1
+    - R1
+    equal_cost_alternatives: []
+  - from: R1
+    to: ids1
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - R1
+    - ids1
+    equal_cost_alternatives: []
+  - from: ids1
+    to: R7
+    hops: 2
+    shortest_path_count: 2
+    path:
+    - ids1
+    - R1
+    - R7
+    equal_cost_alternatives:
+    - - ids1
+      - R4
+      - R7
+  - from: R7
+    to: R8
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - R7
+    - R8
+    equal_cost_alternatives: []
+  - from: R8
+    to: firewall
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - R8
+    - firewall
+    equal_cost_alternatives: []
+  - from: firewall
+    to: edge4
+    hops: 1
+    shortest_path_count: 1
+    path:
+    - firewall
+    - edge4
+    equal_cost_alternatives: []
+  unique: false
+  derivation: breadth-first shortest path over the declared topology graph in topology/uSID.yml
+note: One capture per link. Two captures on adjacent links bracket the node between
+  them; two captures on the same link bracket nothing.

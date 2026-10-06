@@ -1,12 +1,14 @@
-schema: run-v1
-run_id: P01-classic-run_022
+schema: run-v2
+run_id: P01-usid-run_022
+experiment: E1
+experiment_declared: true
 policy_id: P01
-representation: classic
-lab_name: srv6-lab
+representation: usid
+lab_name: uSID-lab
 run_number: 22
-repetition: 4
-started: '2026-08-26T11:19:06Z'
-topology_file: topology/SRv6_lab.yml
+repetition: 1
+started: '2026-08-29T09:30:01Z'
+topology_file: topology/uSID.yml
 policy_file: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/policies/P01.yaml
 node_roles:
   edge1: edge
@@ -47,22 +49,49 @@ sr_capable_nodes:
 - firewall
 - ids1
 observation_nodes:
+- R1
+- R2
+- R3
 - R4
+- R5
 - R6
 - R7
-- client1
+- R8
+- R9
 - edge1
 - edge4
 - firewall
 - ids1
-- webserver
 bracketed_nodes:
+- R1
+- R2
+- R3
 - R4
+- R5
 - R6
 - R7
+- R8
+- R9
 - edge1
 - edge4
 - firewall
 - ids1
-status: complete
-finished: '2026-08-26T11:19:35Z'
+capture_mode: all_srv6_interfaces
+capture_points_planned: 50
+status: failed
+failure:
+  stage_error: 'NodeCommandError: clab-uSID-lab-R4: ''ip -6 route replace fcbb:3000:0004:0005::/64
+    encap seg6local action End.X flavors next-csid lblen 32 nflen 32 nh6 fc00:1000:508::2
+    dev eth4'' exited 1: Cannot find device "eth4"'
+  traceback: "Traceback (most recent call last):\n  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/run.py\"\
+    , line 226, in execute_run\n    deployment_manifest = control.activate(policy_id,\
+    \ representation, repo_root)\n  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/control.py\"\
+    , line 304, in activate\n    run_in_node(container_name(prefix, entry[\"node\"\
+    ]), _route_command(entry), check=True)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+    \  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/lab.py\"\
+    , line 71, in run_in_node\n    raise NodeCommandError(container, command, proc.returncode,\
+    \ proc.stdout, proc.stderr)\nsrv6obs.lab.NodeCommandError: clab-uSID-lab-R4: 'ip\
+    \ -6 route replace fcbb:3000:0004:0005::/64 encap seg6local action End.X flavors\
+    \ next-csid lblen 32 nflen 32 nh6 fc00:1000:508::2 dev eth4' exited 1: Cannot\
+    \ find device \"eth4\"\n"
+finished: '2026-08-29T09:30:05Z'

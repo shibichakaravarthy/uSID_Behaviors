@@ -1,0 +1,254 @@
+{
+  "cases": [
+    {
+      "formula_id": "F11",
+      "name": "mean",
+      "case": "normal",
+      "input": "[10.0, 20.0, 30.0]",
+      "reference": 20.0,
+      "actual": 20.0
+    },
+    {
+      "formula_id": "F11",
+      "name": "mean",
+      "case": "single",
+      "input": "[5.0]",
+      "reference": 5.0,
+      "actual": 5.0
+    },
+    {
+      "formula_id": "F11",
+      "name": "mean",
+      "case": "empty",
+      "input": "[]",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F11",
+      "name": "mean",
+      "case": "zeros",
+      "input": "[0.0, 0.0]",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F11",
+      "name": "mean",
+      "case": "negative",
+      "input": "[-1.0, 1.0]",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F12",
+      "name": "sample_stddev",
+      "case": "normal",
+      "input": "[10.0, 20.0, 30.0]",
+      "reference": 10.0,
+      "actual": 10.0
+    },
+    {
+      "formula_id": "F12",
+      "name": "sample_stddev",
+      "case": "single",
+      "input": "[5.0]",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F12",
+      "name": "sample_stddev",
+      "case": "empty",
+      "input": "[]",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F12",
+      "name": "sample_stddev",
+      "case": "identical",
+      "input": "[7.0, 7.0, 7.0]",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F13",
+      "name": "coefficient_of_variation",
+      "case": "normal",
+      "input": "[10.0, 20.0, 30.0]",
+      "reference": 0.5,
+      "actual": 0.5
+    },
+    {
+      "formula_id": "F13",
+      "name": "coefficient_of_variation",
+      "case": "single",
+      "input": "[5.0]",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F13",
+      "name": "coefficient_of_variation",
+      "case": "empty",
+      "input": "[]",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F13",
+      "name": "coefficient_of_variation",
+      "case": "zero_mean",
+      "input": "[-1.0, 1.0]",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F13",
+      "name": "coefficient_of_variation",
+      "case": "identical",
+      "input": "[7.0, 7.0]",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F01",
+      "name": "delta_sl",
+      "case": "same_layer",
+      "input": "(3, 2)",
+      "reference": -1.0,
+      "actual": -1.0
+    },
+    {
+      "formula_id": "F02",
+      "name": "delta_transport_hop_limit",
+      "case": "same_layer",
+      "input": "(64, 63)",
+      "reference": -1.0,
+      "actual": -1.0
+    },
+    {
+      "formula_id": "F03",
+      "name": "delta_transport_packet_length",
+      "case": "same_layer",
+      "input": "(216, 216)",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F04",
+      "name": "delta_srh_size_bytes",
+      "case": "same_layer",
+      "input": "(56, 56)",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F01",
+      "name": "delta_sl",
+      "case": "layer_boundary",
+      "input": "(None, 3)",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F02",
+      "name": "delta_transport_hop_limit",
+      "case": "layer_boundary",
+      "input": "(64, 63)",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F03",
+      "name": "delta_transport_packet_length",
+      "case": "layer_boundary",
+      "input": "(104, 216)",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F04",
+      "name": "delta_srh_size_bytes",
+      "case": "layer_boundary",
+      "input": "(0, 56)",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F05",
+      "name": "packet_transformation_density",
+      "case": "normal",
+      "input": "(['a', 'b', 'c'], ['d'])",
+      "reference": 0.75,
+      "actual": 0.75
+    },
+    {
+      "formula_id": "F05",
+      "name": "packet_transformation_density",
+      "case": "none_changed",
+      "input": "([], ['a', 'b'])",
+      "reference": 0.0,
+      "actual": 0.0
+    },
+    {
+      "formula_id": "F05",
+      "name": "packet_transformation_density",
+      "case": "all_changed",
+      "input": "(['a', 'b'], [])",
+      "reference": 1.0,
+      "actual": 1.0
+    },
+    {
+      "formula_id": "F05",
+      "name": "packet_transformation_density",
+      "case": "no_fields",
+      "input": "([], [])",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F06",
+      "name": "state_transition_count",
+      "case": "shares_ptd_field_set",
+      "input": "(['a', 'b', 'c'],)",
+      "reference": 3,
+      "actual": 3
+    },
+    {
+      "formula_id": "F14",
+      "name": "transition_consistency",
+      "case": "normal",
+      "input": "([1, 1, 0], [1, 1, 1])",
+      "reference": 0.6666666666666666,
+      "actual": 0.6666666666666666
+    },
+    {
+      "formula_id": "F14",
+      "name": "transition_consistency",
+      "case": "unequal_length",
+      "input": "([1, 1], [1, 1, 1])",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F14",
+      "name": "transition_consistency",
+      "case": "empty",
+      "input": "([], [])",
+      "reference": null,
+      "actual": null
+    },
+    {
+      "formula_id": "F14",
+      "name": "transition_consistency",
+      "case": "identical",
+      "input": "([1, 2], [1, 2])",
+      "reference": 1.0,
+      "actual": 1.0
+    }
+  ],
+  "disagreements": [],
+  "missing": []
+}

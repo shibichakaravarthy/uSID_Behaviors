@@ -1,0 +1,451 @@
+{
+  "schema": "expected-trace-v1",
+  "program": "P01",
+  "representation": "classic",
+  "generated_from": [
+    "declared program instructions",
+    "catalogue/behaviours.yaml transition.rules (T_b)",
+    "catalogue/sid_allocation.yaml representation geometry"
+  ],
+  "encapsulation_assumptions": {},
+  "predicted_srh_size_bytes": {
+    "classic": 72,
+    "usid": {
+      "k_eff_6": 24,
+      "k_eff_5": 24
+    },
+    "slots": 8
+  },
+  "states": [
+    {
+      "step": 0,
+      "instruction": null,
+      "node": null,
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fc00:1000:1213::10"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "unconstrained",
+        "reason": "initial Hop Limit is not part of the declared program"
+      },
+      "packet_length": {
+        "status": "unconstrained",
+        "reason": "exact byte length depends on header composition not modelled at this stage"
+      },
+      "forwarding_state": {
+        "status": "not_applicable"
+      },
+      "required_parameters": [
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "instruction": {
+        "node": "edge1",
+        "behaviour": "H.Encaps"
+      },
+      "node": "edge1",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:2000:0004:0005:0:0:0:0"
+      },
+      "segments_left": {
+        "status": "declared",
+        "value": 3
+      },
+      "srh": {
+        "status": "declared",
+        "present": true,
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "UNCONSTRAINED",
+        "description": "sends the first instruction towards the SRv6 domain"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "GROWS"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "H.Encaps",
+        "description": "sends the first instruction towards the SRv6 domain"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "segments_left",
+          "meaning": "SL_i, the SRH Segments Left value"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "instruction": {
+        "node": "R4",
+        "behaviour": "End.X"
+      },
+      "node": "R4",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:2000:0007:0005:0:0:0:0"
+      },
+      "segments_left": {
+        "status": "declared",
+        "value": 2
+      },
+      "srh": {
+        "status": "declared",
+        "present": true,
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "adjacency bound to the local SID"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "End.X",
+        "description": "adjacency bound to the local SID"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "segments_left",
+          "meaning": "SL_i, the SRH Segments Left value"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "instruction": {
+        "node": "R7",
+        "behaviour": "End.X"
+      },
+      "node": "R7",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:2000:0006:0005:0:0:0:0"
+      },
+      "segments_left": {
+        "status": "declared",
+        "value": 1
+      },
+      "srh": {
+        "status": "declared",
+        "present": true,
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "adjacency bound to the local SID"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "End.X",
+        "description": "adjacency bound to the local SID"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "segments_left",
+          "meaning": "SL_i, the SRH Segments Left value"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "instruction": {
+        "node": "R6",
+        "behaviour": "End.X"
+      },
+      "node": "R6",
+      "ipv6_destination": {
+        "status": "declared",
+        "value": "fcbb:2000:0010:0100:0:0:0:0"
+      },
+      "segments_left": {
+        "status": "declared",
+        "value": 0
+      },
+      "srh": {
+        "status": "declared",
+        "present": true,
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "DECREMENT",
+        "description": "adjacency bound to the local SID"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "UNCHANGED"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "End.X",
+        "description": "adjacency bound to the local SID"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "segments_left",
+          "meaning": "SL_i, the SRH Segments Left value"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "instruction": {
+        "node": "edge4",
+        "behaviour": "End.DX6"
+      },
+      "node": "edge4",
+      "ipv6_destination": {
+        "status": "unconstrained",
+        "reason": "destination header removed or replaced by this behaviour; the exposed inner packet's destination is not part of P"
+      },
+      "segments_left": {
+        "status": "not_applicable"
+      },
+      "srh": {
+        "status": "declared",
+        "present": false
+      },
+      "carrier_state": {
+        "status": "not_applicable"
+      },
+      "hop_limit": {
+        "status": "predicted",
+        "rule": "UNCONSTRAINED",
+        "description": "nexthop declared with the local SID"
+      },
+      "packet_length": {
+        "status": "predicted",
+        "rule": "SHRINKS"
+      },
+      "forwarding_state": {
+        "status": "predicted",
+        "rule": "End.DX6",
+        "description": "nexthop declared with the local SID"
+      },
+      "required_parameters": [
+        {
+          "parameter": "executing_node",
+          "meaning": "N_i, the node that executed the instruction"
+        },
+        {
+          "parameter": "ipv6_destination",
+          "meaning": "d_i, the IPv6 Destination Address"
+        },
+        {
+          "parameter": "srh",
+          "meaning": "SRH_i, SRH presence and the segment list it carries"
+        },
+        {
+          "parameter": "hop_limit",
+          "meaning": "HL_i, the Hop Limit"
+        },
+        {
+          "parameter": "packet_length",
+          "meaning": "L_i, the packet length"
+        },
+        {
+          "parameter": "forwarding_state",
+          "meaning": "FW_i, the matched local SID or FIB entry and egress"
+        }
+      ]
+    }
+  ]
+}

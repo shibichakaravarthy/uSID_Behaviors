@@ -57,8 +57,7 @@ set -e
 
 # ── Layer 1: SRv6 End ────────────────────────────────────────────────────────
 # FRR IS-IS advertises the locator but does not install the kernel route.
-ip -6 route del fcbb:2000:82::/48 2>/dev/null || true
-ip -6 route add fcbb:2000:82::/48 encap seg6local action End dev eth1
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 echo "[ids1] End installed (classic SRv6): fcbb:2000:82::/48"
 
 # ── Enable IPv6 forwarding ────────────────────────────────────────────────────

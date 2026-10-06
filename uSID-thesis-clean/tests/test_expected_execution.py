@@ -56,8 +56,11 @@ class ExpectedExecutionTest(unittest.TestCase):
     def test_usid_trace_publishes_linux_encapsulation_assumption_separately(self):
         texp = expected_trace(self.program, "usid", self.allocation, self.catalogue)
         assumptions = texp["encapsulation_assumptions"]
-        self.assertEqual(assumptions["headend_encapsulation"], "linux-seg6-mode-encap")
-        self.assertFalse(assumptions["reduced_srh"])
+        # The laboratory installs `encap seg6 mode encap.red`; this is verified
+        # against every admitted run's deployment manifest and on the wire.
+        self.assertEqual(assumptions["headend_encapsulation"],
+                         "linux-seg6-mode-encap-red")
+        self.assertTrue(assumptions["reduced_srh"])
         # The substrate metadata must not change the Eq. 4.6 prediction.
         self.assertEqual(texp["predicted_srh_size_bytes"]["usid"]["k_eff_6"], 0)
 

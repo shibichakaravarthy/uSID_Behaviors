@@ -1,46 +1,137 @@
 {
-  "run_id": "P02-usid-run_026",
+  "run_id": "P02-classic-run_026",
   "run_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P02/run_026",
+  "fiber_model": {
+    "fiber_model_enabled": true,
+    "fiber_model_version": "903152c2bb29d81e0e940f013dc093ae9095b5b7b4088d864d8ca518071ec6a6",
+    "fiber_model_profile": "canonical-fiber-model",
+    "requested_impairments": 60,
+    "verified_impairments": 60,
+    "application_timestamp": "2026-08-29T12:52:36Z",
+    "verification_timestamp": "2026-08-29T12:52:39Z",
+    "verification_status": "PASS",
+    "random_seed": null,
+    "evidence_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P02/run_026/raw/fiber_model"
+  },
+  "capture_manifest": "raw/pcaps/capture_manifest.json",
   "status": "complete",
   "preflight": {
     "passed": true,
-    "checks": 68
+    "checks": 138
   },
-  "captures": 12,
-  "frames": 2236,
+  "post_fiber_preflight": {
+    "passed": true,
+    "checks": 138
+  },
+  "captures": 50,
+  "frames": 4067,
   "correlation": {
-    "unique": 800,
-    "ambiguous": 1215,
-    "no_key": 221
+    "unique": 3200,
+    "ambiguous": 0,
+    "duplicate_id": 0,
+    "no_key": 867
   },
   "performance": {
-    "mean_rtt": 23.261,
-    "sample_stddev": 0.447189878998606,
-    "ipdv_mean": 0.5
+    "mean_rtt": 23.74324759002775,
+    "sample_stddev": 0.4841790916463548,
+    "ipdv_mean": 0.477170262346397
   },
   "delivery": {
     "transmitted": 100,
     "received": 100,
-    "loss_fraction": 0.0
+    "loss_fraction": 0.0,
+    "unanswered_packet_ids": [],
+    "note": "delivery of the probe. Never evidence that a behaviour executed, in either direction"
   },
   "events": {
-    "schema": "execution-event-summary-v1",
-    "run_id": "P02-usid-run_026",
-    "policy_id": "P02",
-    "representation": "usid",
-    "packets_correlated": 100,
-    "packets_ambiguous": 100,
-    "frames_without_correlation_key": 221,
-    "execution_events": 400,
-    "events_per_node": {
-      "R1": 100,
-      "edge1": 100,
-      "edge4": 100,
-      "ids1": 100
+    "schema": "execution-event-summary-v3",
+    "experiment": "E1",
+    "experiment_declared": true,
+    "events_by_traffic_direction": {
+      "forward": 900,
+      "return": 700
     },
-    "pairs_rejected_same_link": 0,
-    "pairs_rejected_not_bracketed": 300,
+    "events_by_evidence_status": {
+      "CONFIRMED": 600,
+      "NOT_APPLICABLE": 900,
+      "SUPPORTED": 100
+    },
+    "events_by_observed_transition": {
+      "DECAPSULATION": 100,
+      "ENCAPSULATION": 100,
+      "PLAIN_FORWARD": 900,
+      "SEGMENT_ADVANCE": 500
+    },
+    "run_id": "P02-classic-run_026",
+    "policy_id": "P02",
+    "representation": "classic",
+    "packets_correlated": 200,
+    "packets_ambiguous": 0,
+    "frames_without_correlation_key": 867,
+    "execution_events": 1600,
+    "events_per_node": {
+      "R1": 300,
+      "R2": 100,
+      "R7": 100,
+      "R8": 200,
+      "edge1": 200,
+      "edge4": 200,
+      "firewall": 200,
+      "ids1": 300
+    },
+    "pairs_rejected_same_link": 1400,
+    "pairs_rejected_not_bracketed": 0,
     "events_path": "derived/execution_events.jsonl",
     "dataset_path": "derived/execution_event_rows.jsonl"
+  },
+  "capture_completeness": {
+    "interfaces_selected": 50,
+    "capture_files_produced": 50,
+    "captures_missing": [],
+    "interfaces_zero_packets": 0,
+    "interfaces_with_probe_observations": 18
+  },
+  "observed_path": [
+    "ce1",
+    "edge1",
+    "ids1",
+    "R1",
+    "ids1",
+    "R1",
+    "R7",
+    "R8",
+    "firewall",
+    "edge4",
+    "ce2"
+  ],
+  "observation_findings": {
+    "POSSIBLE_HAIRPIN": 2,
+    "POSSIBLE_LOOP": 2
+  },
+  "rederived": {
+    "at": "2026-08-30T19:08:19Z",
+    "note": "the derived blocks above were rebuilt from raw/ by srv6obs.rederive; raw evidence and the collection-time record are unchanged",
+    "superseded": {
+      "execution_events": 1600,
+      "correlation": {
+        "unique": 3200,
+        "ambiguous": 0,
+        "duplicate_id": 0,
+        "no_key": 867
+      },
+      "observed_path": [
+        "ce1",
+        "edge1",
+        "ids1",
+        "R1",
+        "ids1",
+        "R1",
+        "R7",
+        "R8",
+        "firewall",
+        "edge4",
+        "ce2"
+      ]
+    }
   }
 }

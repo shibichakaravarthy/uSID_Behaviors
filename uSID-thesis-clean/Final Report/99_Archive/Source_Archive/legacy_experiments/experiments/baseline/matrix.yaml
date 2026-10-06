@@ -1,0 +1,79 @@
+schema: experiment-matrix-v1
+purpose: Thesis experiments for passive SRv6 and NEXT-CSID observability.
+constant_conditions:
+  topology: topology/SRv6_lab.yml or topology/uSID.yml
+  endpoints: same source and destination pair for both representations
+  payload: ICMPv6 echo request with identical parameters
+  mtu: declared topology MTU
+  observation_procedure: passive packet capture with the same capture plan
+  software_versions: recorded in each run archive
+representations:
+  - id: classic
+    topology: topology/SRv6_lab.yml
+  - id: usid
+    topology: topology/uSID.yml
+observation_conditions:
+  # `single` (one declared observation point) was the control for Eq. 4.17 and
+  # was withdrawn from the study together with that equation.
+  - id: multi
+    points: all mandatory observation points and one ECMP branch where applicable
+# The exercised set B of Thesis §4.5: four base behaviours and their NEXT-CSID
+# forms, eight in total. All eight now have a catalogue entry with transition
+# rules, so stage 3 can predict any of them.
+#
+# OPEN DECISION (ai_workbench/ARCHITECTURE.md §13, Q-B): only End/uN and
+# End.DX6 are installed in the lab. `grep "action End" deployment/` shows
+# End/uN on all 13 routers and End.DX6 at edge1 and edge4; there is no
+# adjacency SID for End.X/uA and no table-bound SID for End.DT6/uDT6, and no
+# declared program in experiments/programs/ names either. The four levels
+# marked `installed: false` cannot be run until that substrate decision is
+# made. They are listed rather than dropped because §4.5 fixes B at eight.
+behaviours:
+  - id: End
+    installed: true
+  - id: End.X
+    installed: false
+  - id: End.DX6
+    installed: true
+  - id: End.DT6
+    installed: false
+  - id: uN
+    installed: true
+  - id: uA
+    installed: false
+  - id: uDX6
+    installed: true      # the terminating decapsulation of every uSID program
+  - id: uDT6
+    installed: false
+programs: [P1, P2, P3, P4, P5]
+program_lengths:
+  purpose: Exercise normal carriers and the NEXT-CSID carrier boundary.
+  # Instruction counts n of P1..P5. What crosses the carrier boundary is the
+  # slot count, not n: P2=3, P1=4, P4=5, P3=6, P5=9 slots. P3 is the
+  # discriminator — at exactly six slots it gives m=1 under k_eff=6 and m=2
+  # under k_eff=5.
+  values: [2, 3, 4, 5, 8]
+# OPEN DECISION (§13, Q-D): Eq. 4.14 defines cons = N_matching / r and is
+# undefined at r = 1. The human must choose the repetition count before any
+# consistency figure can be computed.
+repetitions: 1
+faults: [none, incorrect_sid, missing_local_sid, incorrect_behaviour_association, missing_forwarding_entry, removed_observation_point]
+path_lengths:
+  purpose: Vary h independently of n through short and long Clos paths.
+  # OPEN DECISION (§13, Q-C): the assignment below is NOT independent of n.
+  # It selects on the program identifier, and the program identifier already
+  # fixes n — so h and n move together and Table 4.5 cannot separate them.
+  #
+  # h is a property of the path a declared segment list realises, not of the
+  # program's name. The intended fix is to record the expected hop count per
+  # program (stage 1 can derive it from the topology graph and the declared
+  # segment list) and let the matrix select on that figure, with at least one
+  # pair of programs sharing an n and differing in h. Which programs form that
+  # pair, and whether a new program is needed to make one, is a research
+  # decision — it is recorded here, not answered.
+  #
+  # The provisional assignment is retained so the file remains runnable, and
+  # is marked unconfirmed so it is not mistaken for a derived value.
+  confirmed: false
+  short: [P1, P2]
+  long: [P3, P4, P5]

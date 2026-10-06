@@ -1,17 +1,13 @@
 {
   "schema": "expected-trace-v1",
   "program": "P01",
-  "representation": "usid",
+  "representation": "classic",
   "generated_from": [
     "declared program instructions",
     "catalogue/behaviours.yaml transition.rules (T_b)",
     "catalogue/sid_allocation.yaml representation geometry"
   ],
-  "encapsulation_assumptions": {
-    "headend_encapsulation": "linux-seg6-mode-encap",
-    "reduced_srh": false,
-    "note": "Eq. 4.6 remains the theoretical prediction; this field records the configured Linux headend mode so observed residual SRH entries are analysed as substrate evidence rather than used to alter the model"
-  },
+  "encapsulation_assumptions": {},
   "predicted_srh_size_bytes": {
     "classic": 72,
     "usid": {
@@ -78,26 +74,31 @@
       "node": "edge1",
       "ipv6_destination": {
         "status": "declared",
-        "value": "fcbb:3000:0004:0005:0007:0005:0006:0005"
+        "value": "fcbb:2000:0004:0005:0:0:0:0"
       },
       "segments_left": {
         "status": "declared",
-        "value": 1
+        "value": 3
       },
       "srh": {
         "status": "declared",
         "present": true,
-        "carriers_beyond_active": [
-          "fcbb:3000:0010:0100::"
-        ]
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
       },
       "carrier_state": {
-        "status": "declared",
-        "value": {
-          "active_carrier": 0,
-          "lblen": 32,
-          "nflen": 16
-        }
+        "status": "not_applicable"
       },
       "hop_limit": {
         "status": "predicted",
@@ -131,10 +132,6 @@
           "meaning": "SRH_i, SRH presence and the segment list it carries"
         },
         {
-          "parameter": "carrier_state",
-          "meaning": "c_i, the uSID carrier state"
-        },
-        {
           "parameter": "hop_limit",
           "meaning": "HL_i, the Hop Limit"
         },
@@ -157,26 +154,31 @@
       "node": "R4",
       "ipv6_destination": {
         "status": "declared",
-        "value": "fcbb:3000:0007:0005:0006:0005::"
+        "value": "fcbb:2000:0007:0005:0:0:0:0"
       },
       "segments_left": {
         "status": "declared",
-        "value": 1
+        "value": 2
       },
       "srh": {
         "status": "declared",
         "present": true,
-        "carriers_beyond_active": [
-          "fcbb:3000:0010:0100::"
-        ]
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
       },
       "carrier_state": {
-        "status": "declared",
-        "value": {
-          "active_carrier": 0,
-          "lblen": 32,
-          "nflen": 16
-        }
+        "status": "not_applicable"
       },
       "hop_limit": {
         "status": "predicted",
@@ -189,7 +191,7 @@
       },
       "forwarding_state": {
         "status": "predicted",
-        "rule": "uA",
+        "rule": "End.X",
         "description": "adjacency bound to the local SID"
       },
       "required_parameters": [
@@ -208,10 +210,6 @@
         {
           "parameter": "srh",
           "meaning": "SRH_i, SRH presence and the segment list it carries"
-        },
-        {
-          "parameter": "carrier_state",
-          "meaning": "c_i, the uSID carrier state"
         },
         {
           "parameter": "hop_limit",
@@ -236,7 +234,7 @@
       "node": "R7",
       "ipv6_destination": {
         "status": "declared",
-        "value": "fcbb:3000:0006:0005::"
+        "value": "fcbb:2000:0006:0005:0:0:0:0"
       },
       "segments_left": {
         "status": "declared",
@@ -245,17 +243,22 @@
       "srh": {
         "status": "declared",
         "present": true,
-        "carriers_beyond_active": [
-          "fcbb:3000:0010:0100::"
-        ]
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
       },
       "carrier_state": {
-        "status": "declared",
-        "value": {
-          "active_carrier": 0,
-          "lblen": 32,
-          "nflen": 16
-        }
+        "status": "not_applicable"
       },
       "hop_limit": {
         "status": "predicted",
@@ -268,7 +271,7 @@
       },
       "forwarding_state": {
         "status": "predicted",
-        "rule": "uA",
+        "rule": "End.X",
         "description": "adjacency bound to the local SID"
       },
       "required_parameters": [
@@ -287,10 +290,6 @@
         {
           "parameter": "srh",
           "meaning": "SRH_i, SRH presence and the segment list it carries"
-        },
-        {
-          "parameter": "carrier_state",
-          "meaning": "c_i, the uSID carrier state"
         },
         {
           "parameter": "hop_limit",
@@ -315,7 +314,7 @@
       "node": "R6",
       "ipv6_destination": {
         "status": "declared",
-        "value": "fcbb:3000:0010:0100::"
+        "value": "fcbb:2000:0010:0100:0:0:0:0"
       },
       "segments_left": {
         "status": "declared",
@@ -324,15 +323,22 @@
       "srh": {
         "status": "declared",
         "present": true,
-        "carriers_beyond_active": []
+        "segment_list_program_order": [
+          "fcbb:2000:0004:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0010:0100:0:0:0:0"
+        ],
+        "segment_list_packet_order": [
+          "fcbb:2000:0010:0100:0:0:0:0",
+          "fcbb:2000:0006:0005:0:0:0:0",
+          "fcbb:2000:0007:0005:0:0:0:0",
+          "fcbb:2000:0004:0005:0:0:0:0"
+        ],
+        "ordering_note": "RFC 8754 \u00a74.1: the SRH carries the segment list in reverse order of traversal; segment_list_packet_order is what a capture shows"
       },
       "carrier_state": {
-        "status": "declared",
-        "value": {
-          "active_carrier": 1,
-          "lblen": 32,
-          "nflen": 16
-        }
+        "status": "not_applicable"
       },
       "hop_limit": {
         "status": "predicted",
@@ -345,7 +351,7 @@
       },
       "forwarding_state": {
         "status": "predicted",
-        "rule": "uA",
+        "rule": "End.X",
         "description": "adjacency bound to the local SID"
       },
       "required_parameters": [
@@ -364,10 +370,6 @@
         {
           "parameter": "srh",
           "meaning": "SRH_i, SRH presence and the segment list it carries"
-        },
-        {
-          "parameter": "carrier_state",
-          "meaning": "c_i, the uSID carrier state"
         },
         {
           "parameter": "hop_limit",
@@ -415,7 +417,7 @@
       },
       "forwarding_state": {
         "status": "predicted",
-        "rule": "uDX6",
+        "rule": "End.DX6",
         "description": "nexthop declared with the local SID"
       },
       "required_parameters": [

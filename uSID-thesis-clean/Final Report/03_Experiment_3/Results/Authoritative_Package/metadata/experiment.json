@@ -1,0 +1,92 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP3",
+  "title": "Classic SRv6 against NEXT-CSID / uSID observability",
+  "research_question": "How does the choice of packet representation change what an observer can recover about the executing program, and what does each representation cost on the wire?",
+  "independent_variable": "the representation (Classic SRv6, NEXT-CSID / uSID)",
+  "held_constant": "the logical program, the topology, the traffic, the capture scope - one policy file serves both representations and the SIDs are derived from it",
+  "evidence_collected": "every forward-direction observation of a packet under SRv6 encapsulation, at both interfaces of every SR-capable node it crossed",
+  "execution_event": "as E1; the measurements here are per OBSERVATION, not per event",
+  "directly_observed": "encapsulation overhead (outer packet length minus the inner packet in the same frame), SRH size and segment list, Segments Left, uSID carrier and micro-SIDs remaining",
+  "inferred": "nothing - every quantity in this experiment is read from one frame",
+  "not_establishable": "which micro-SIDs a uSID frame has already executed: NEXT-CSID shifts them out of the carrier, and no field retains them",
+  "metrics": "encapsulation overhead in bytes, split into outer IPv6 header and SRH; instruction-list entries exposed per frame by execution step; share of encapsulated observations in which each execution-state variable was directly recoverable",
+  "result_answers_question": "the observational asymmetry: what each representation exposes, what it withholds, and the byte cost of the difference",
+  "generated_at": "2026-08-29T14:04:57Z",
+  "generated_by": "srv6obs.final.build",
+  "canonical_datasets": [
+    {
+      "path": "results/FINAL/EXP3/evidence/classic_vs_usid.csv",
+      "sha256": "ca71eaf566336f61726bc382c4cbde87b4e7f98a8f23547b7eb51a067a9a76a3",
+      "rows": 14
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/conditions.csv",
+      "sha256": "58fe0eaf48db85926fa9a352e83a38a92a764cae3af0f1ba5e811f3e184ae087",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/encapsulation_overhead.csv",
+      "sha256": "37fa02017b5fe4de3fb02cca2024dbb17769098c94de24d5c0048b34d09da865",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/figure_data/EXP3_Figure_01a.csv",
+      "sha256": "6f9c3d4b0971dd0e12809f6af1532876e7b9fa99feac4488647a05ea1c02f2dc",
+      "rows": 50
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/figure_data/EXP3_Figure_01b.csv",
+      "sha256": "581e2cec743e69de11ce99aa0e053d19c3e53f31b039660f829e87adcf7e52e1",
+      "rows": 10
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/figure_data/EXP3_Figure_02.csv",
+      "sha256": "37fa02017b5fe4de3fb02cca2024dbb17769098c94de24d5c0048b34d09da865",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/instruction_visibility.csv",
+      "sha256": "6f9c3d4b0971dd0e12809f6af1532876e7b9fa99feac4488647a05ea1c02f2dc",
+      "rows": 50
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/observability_coverage.csv",
+      "sha256": "581e2cec743e69de11ce99aa0e053d19c3e53f31b039660f829e87adcf7e52e1",
+      "rows": 10
+    },
+    {
+      "path": "results/FINAL/EXP3/evidence/representation_observations.csv",
+      "sha256": "61e58ff31b575f82f864084aa773136aadf92d4c2a21bb7a01fade344b24945a",
+      "rows": 88000
+    }
+  ],
+  "findings": {
+    "Encapsulated observations compared": "Classic 44,000, uSID 44,000",
+    "Encapsulation overhead": "P01: Classic 112 B vs uSID 64 B (43 % less); P02: Classic 144 B vs uSID 64 B (56 % less); P03: Classic 96 B vs uSID 40 B (58 % less)",
+    "Segments Left recoverable from one frame": "Classic 100.0 % of 44,000 encapsulated observations; uSID 63.6 % of 44,000 \u2014 the remainder carry no SRH at all",
+    "Main finding": "The two representations expose different things, not more or less of the same thing. A Classic frame carries the complete segment list for the life of the packet, so any single frame yields the whole program and the position in it. A NEXT-CSID frame carries only the micro-SIDs that have not yet run: each executed micro-SID is shifted out of the carrier and no field retains it, so the executed prefix of the program is not recoverable from the frame. The compression that removes those bytes removes that evidence with them.",
+    "Cost of the difference": "P03's 4-instruction programme needs no SRH at all under NEXT-CSID - the whole programme rides in the Destination Address, and the overhead is the outer IPv6 header alone (40 B) against 96 B under Classic SRv6",
+    "Evidence quality": "every quantity is measured on a single frame - outer length minus the inner packet it carries - so no baseline run and no cross-run subtraction enters the comparison; every observation of a condition gave the same value"
+  },
+  "checks": [
+    {
+      "experiment": "EXP3",
+      "check": "no overhead is reported where nothing was measured",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP3",
+      "check": "a variable absent from the representation states its denominator rather than being omitted",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP3",
+      "check": "overhead is measured within one frame and never across runs",
+      "result": "PASS",
+      "detail": "encapsulation_overhead_bytes = outer packet length - inner packet length, both read from the same observation"
+    }
+  ]
+}

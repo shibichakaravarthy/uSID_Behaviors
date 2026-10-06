@@ -1,0 +1,274 @@
+{
+  "compliance": [
+    {
+      "rule_id": "E1.R5",
+      "area": "E1",
+      "rule": "Completeness figures distinguish \"measured 0%\" from \"never counted\".",
+      "expected": "every declared completeness variable is incremented somewhere",
+      "observed": "all variables counted",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp1/analysis.py:67-68,116-118",
+        "results/EXP1/EXP1_Report.md"
+      ],
+      "detail": {
+        "never_counted": []
+      }
+    },
+    {
+      "rule_id": "E1.R6",
+      "area": "E1",
+      "rule": "No PASS/FAIL verdict layer decides whether a behaviour executed.",
+      "expected": "events carry a graded evidence status, not a verdict",
+      "observed": "the verdict layer is gone; grading is in srv6obs.core.evidence",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/core/evidence.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E1.R7",
+      "area": "E1",
+      "rule": "E1's conclusions rest on more than one run.",
+      "expected": "multiple runs per behaviour under study",
+      "observed": "results/EXP1 holds 6 run(s); EXP1_Report.md is generated from a single run id supplied on the command line",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp1/runner.py:73-107"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E2.R2",
+      "area": "E2",
+      "rule": "Each declared program variant has at least one completed run.",
+      "expected": "7 variant(s) each with >=1 run",
+      "observed": "7 variant(s) declared, 0 completed run(s) exist under results/EXP2",
+      "status": "FAIL",
+      "evidence": [
+        "experiments/EXP2/config/program_variants.yaml",
+        "results/EXP2 (absent)"
+      ],
+      "detail": {
+        "variants": []
+      }
+    },
+    {
+      "rule_id": "E2.R3",
+      "area": "E2",
+      "rule": "The observed signature is derived from observation, not from the declared labels.",
+      "expected": "the signature is built from observed_transition",
+      "observed": "the signature is built from the observed transformation at each node",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp2/{analysis.py,packet_verifier.py,rfc_validator.py,orchestrator.py}:observed_signature"
+      ],
+      "detail": {
+        "source_note": "not found: src/srv6obs/experiments/exp2/analysis.py"
+      }
+    },
+    {
+      "rule_id": "E2.R4",
+      "area": "E2",
+      "rule": "Instruction coverage counts evidence, not a heuristic verdict.",
+      "expected": "coverage counted from graded evidence statuses",
+      "observed": "coverage counts instructions reaching CONFIRMED or SUPPORTED",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp2/{analysis.py,packet_verifier.py,rfc_validator.py,orchestrator.py}:declared_instruction_coverage"
+      ],
+      "detail": {
+        "source_note": "not found: src/srv6obs/experiments/exp2/analysis.py"
+      }
+    },
+    {
+      "rule_id": "E3.R3",
+      "area": "E3",
+      "rule": "Overhead is measured directly, from fields the extractor writes.",
+      "expected": "encapsulation overhead read per observation as outer minus inner length",
+      "observed": "overhead is measured per encapsulated observation as the wire packet length minus the original packet it carries",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp3/analysis.py",
+        "src/srv6obs/core/packet_state.py:encapsulation_overhead_bytes"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E3.R5",
+      "area": "E3",
+      "rule": "A run's representation is read from run metadata, not assumed from its directory.",
+      "expected": "representation read from the event summary or run.yaml, and the controlled comparison guarded",
+      "observed": "representation is read from run metadata and the comparison records whether it was actually controlled",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp3/analysis.py:read_representation"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E3.R1",
+      "area": "E3",
+      "rule": "Logical equivalence is verified, not asserted.",
+      "expected": "the report states the equivalence result it computed",
+      "observed": "the report states a computed result",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp3/report.py:28-29",
+        "src/srv6obs/experiments/exp3/equivalence.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E3.R2",
+      "area": "E3",
+      "rule": "Overhead comparison compares like with like.",
+      "expected": "paired runs under both representations with comparable capture sets",
+      "observed": "2 run(s) present",
+      "status": "PASS",
+      "evidence": [
+        "results/EXP3 (empty)"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R6",
+      "area": "E4",
+      "rule": "Per-phase metrics read fields that exist in the event record.",
+      "expected": "every field read from an event exists in execution-event-v1",
+      "observed": "all event field reads resolve",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:129",
+        "src/srv6obs/experiments/exp4/analysis.py:132-133"
+      ],
+      "detail": {
+        "consequence": "STC is 0 in every phase and ERR is 0.0 in every run, regardless of what happened"
+      }
+    },
+    {
+      "rule_id": "E4.R3",
+      "area": "E4",
+      "rule": "N_sent is counted from the generator's own accounting.",
+      "expected": "sent counts read from traffic.json / ping statistics",
+      "observed": "probes are counted from the captures, by locating each ICMPv6 sequence number; the generator's own transmit counter is not recorded and the output says so",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:79-82"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R4",
+      "area": "E4",
+      "rule": "A probe's phase is determined from its observed timestamp.",
+      "expected": "phase assigned from the captured timestamp",
+      "observed": "phase is assigned from each probe's own observed capture timestamp",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:71"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R5",
+      "area": "E4",
+      "rule": "T_recovery is computed and reported, and is >= 0.",
+      "expected": "T_recovery present in the analysis output",
+      "observed": "T_recovery computed",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R2",
+      "area": "E4",
+      "rule": "Recovery is established by an explicit measurable condition.",
+      "expected": "a missing failure/restoration record stops the analysis",
+      "observed": "a missing failure or restoration record leaves the phase undefined rather than defaulting",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp4/analysis.py:28-29"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E4.R1",
+      "area": "E4",
+      "rule": "The failure is injected at the declared location, and both arms are run.",
+      "expected": "completed runs under each declared representation",
+      "observed": "0 of 4 E4 run(s) completed; by representation: none",
+      "status": "FAIL",
+      "evidence": [
+        "results/EXP4/P01/classic/run_20260828_111142: preflight failed: local_sid_installed:edge1",
+        "results/EXP4/P01/classic/run_20260828_111211: preflight failed: local_sid_installed:edge1",
+        "results/EXP4/P01/classic/run_20260828_111248: 'list' object has no attribute 'sidecar'",
+        "results/EXP4/P01/classic/run_20260828_111430: 'err'"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R1",
+      "area": "E5",
+      "rule": "Runs pooled into one condition share an identical declared configuration.",
+      "expected": "one declared configuration per condition",
+      "observed": "0 of 6 condition(s) pool runs with different declared observation/bracketing sets",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "drift": {}
+      }
+    },
+    {
+      "rule_id": "E5.R5",
+      "area": "E5",
+      "rule": "Configuration drift is distinguished from measurement variability and reported.",
+      "expected": "the analysis reports how many distinct execution signatures a condition produced, and what they were",
+      "observed": "0 condition(s) produce more than one observed node set; the analysis reports the distinct signatures and their run counts",
+      "status": "PASS",
+      "evidence": [],
+      "detail": {
+        "signature_drift": {}
+      }
+    },
+    {
+      "rule_id": "E5.R4",
+      "area": "E5",
+      "rule": "Repeatability of one arbitrary packet's node sequence is not repeatability of the run.",
+      "expected": "the run's execution trace summarises all correlated packets",
+      "observed": "the run's signature is the modal sequence across all its correlated packets, reported with the share of packets that agreed",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp5/analysis.py:140,152"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R3",
+      "area": "E5",
+      "rule": "Stddev and CV are undefined for N<2 and for a zero mean.",
+      "expected": "undefined reported as undefined",
+      "observed": "statistics come from srv6obs.core.statistics, which returns None for every undefined result",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp5/analysis.py:27-40"
+      ],
+      "detail": {}
+    },
+    {
+      "rule_id": "E5.R6",
+      "area": "E5",
+      "rule": "Statements about controlled variables are evidenced by collected data.",
+      "expected": "the constancy claim is derived from environment/preflight evidence",
+      "observed": "the report states the intended controls and says explicitly that it does not establish they held",
+      "status": "PASS",
+      "evidence": [
+        "src/srv6obs/experiments/exp5/report.py"
+      ],
+      "detail": {}
+    }
+  ]
+}

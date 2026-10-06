@@ -2,8 +2,7 @@
 
 # ── Local End.DX6 SID ────────────────────────────────────────────────────────
 # fcbb:2000:10:100:: → decapsulate and forward to Site B server subnet via ce2
-ip -6 route del fcbb:2000:10:100:: 2>/dev/null || true
-ip -6 route add fcbb:2000:10:100:: encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2
+# Experiment local SIDs and return policies are installed by src/srv6obs/control.py.
 
 # ── Local End.DT6 SID — VRF-aware egress (thesis policy P03) ─────────────────
 #
@@ -34,10 +33,8 @@ ip link add vrf10 type vrf table 100
 ip link set vrf10 up
 
 ip -6 route add table 100 unreachable default metric 4278198272 2>/dev/null || true
-ip -6 route replace table 100 fc00:1000:1213::/64 via fc00:1000:c210::2 dev eth2
+ip -6 route replace table 100 fc00:1000:1213::10 via fc00:1000:c210::2 dev eth2
 
-ip -6 route del fcbb:2000:10:200:: 2>/dev/null || true
-ip -6 route add fcbb:2000:10:200:: encap seg6local action End.DT6 vrftable 100 dev vrf10
 
 echo "[edge4] End.DT6 installed: fcbb:2000:10:200:: -> VRF table 100"
 
@@ -56,8 +53,6 @@ echo "[edge4] End.DT6 installed: fcbb:2000:10:200:: -> VRF table 100"
 # Path: edge4 → FW → R8(End.X) → R7(End.X) → R1(End.X) → edge1(End.DX6 func 0100)
 # SID list: fcbb:2000:8:: | fcbb:2000:7:: | fcbb:2000:1:: | fcbb:2000:11:100::
 # WAN leg: FW→R8 (150 km, normal)
-ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:2000:8::,fcbb:2000:7::,fcbb:2000:1::,fcbb:2000:11:100:: dev eth1
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -120,8 +115,8 @@ ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:2000:8::,fcb
 # fcbb:2000:77:: and at ids1 with fcbb:2000:82::, so both SID-gated service
 # engines fire in BOTH directions. Under BASIC/Explicit they fire in neither.
 #
-#ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
-#ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:2000:77::,fcbb:2000:8::,fcbb:2000:7::,fcbb:2000:82::,fcbb:2000:11:100:: dev eth1
+ip -6 route del fc00:1000:1101::/64 2>/dev/null || true
+ip -6 route add fc00:1000:1101::/64 encap seg6 mode encap segs fcbb:2000:77::,fcbb:2000:8::,fcbb:2000:7::,fcbb:2000:82::,fcbb:2000:11:100:: dev eth1
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

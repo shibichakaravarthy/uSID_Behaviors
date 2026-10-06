@@ -1,0 +1,57 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP1",
+  "title": "Network-program execution observation",
+  "research_question": "When a declared SRv6 instruction executes at a node, what does the packet state do - which observable fields change, and what transformation is the packet seen to undergo?",
+  "independent_variable": "the declared SRv6 behaviour (H.Encaps, End, End.X, End.DX6, End.DT6)",
+  "held_constant": "topology, probe size and rate, capture scope (every interface of every SR-capable node), the three logical programs",
+  "evidence_collected": "one capture per interface of every SR-capable node, so each node is bracketed between two of its own observations; the node's archived forwarding and local-SID state before and after the run",
+  "execution_event": "E = (N, B, X_before, X_after, F): the node, the declared behaviour, the observed packet state entering and leaving it, and the forwarding transition",
+  "directly_observed": "IPv6 destination and source address, Hop Limit, payload and packet length, next header; SRH presence, size, routing type, Segments Left, Last Entry, segment list, tag; uSID carrier, active micro-SID, micro-SIDs remaining, carrier position; frame length",
+  "inferred": "which node executed the transformation (from the bracket between two of its own interfaces); traffic direction (from the packet endpoints against the declared policy)",
+  "not_establishable": "which trailing group of a uSID carrier is a function argument rather than the next micro-SID - that follows from the function definition, not from the address; anything internal to the node between its two interfaces",
+  "metrics": "observed transition class; packet transformation density PTD = N_changed / N_observed; state transition count STC; per-field change rate",
+  "result_answers_question": "a per-behaviour transformation signature: the fields each instruction is observed to move, those it leaves alone, and those that have no before/after pair because the instruction created or removed their header",
+  "generated_at": "2026-08-29T09:48:44Z",
+  "generated_by": "srv6obs.final.build",
+  "canonical_datasets": [],
+  "findings": {},
+  "checks": [
+    {
+      "experiment": "EXP1",
+      "check": "five-level package admitted by its own identity gate",
+      "result": "PASS",
+      "detail": "builder exit status 0"
+    },
+    {
+      "experiment": "EXP1",
+      "check": "every admitted run declares the experiment before transmitting",
+      "result": "PASS",
+      "detail": "see 15_identity_chain.csv"
+    },
+    {
+      "experiment": "EXP1",
+      "check": "five-level self-validation passed",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP1",
+      "check": "every forward execution event carries a probe identity",
+      "result": "PASS",
+      "detail": "0 without"
+    },
+    {
+      "experiment": "EXP1",
+      "check": "every forward execution event names both capture frames",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP1",
+      "check": "PTD lies within the unit interval wherever it is defined",
+      "result": "PASS",
+      "detail": ""
+    }
+  ]
+}

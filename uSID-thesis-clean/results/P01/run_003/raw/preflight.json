@@ -3,73 +3,6 @@
   "condition_set": "Thesis \u00a74.3",
   "checks": [
     {
-      "name": "container_running:edge1",
-      "passed": true,
-      "condition": "containers running",
-      "detail": {
-        "container": "clab-srv6-lab-edge1",
-        "running": true
-      }
-    },
-    {
-      "name": "frr_reachable:edge1",
-      "passed": true,
-      "condition": "control plane reachable",
-      "detail": {
-        "container": "clab-srv6-lab-edge1",
-        "returncode": 0,
-        "stdout": "FRRouting 10.6.0-usid (edge1) on Linux(7.1.8-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
-      }
-    },
-    {
-      "name": "ipv6_addressing:edge1",
-      "passed": true,
-      "condition": "interfaces present and up, IPv6 addressing correct",
-      "detail": {
-        "container": "clab-srv6-lab-edge1",
-        "global_addresses": 4,
-        "stdout": "1: lo    inet6 fc00:1000:11::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::6/64 scope global nodad \\       valid_lft forever preferred_lft forever\n456: eth1    inet6 fc00:1000:c111::1/64 scope global \\       valid_lft forever preferred_lft forever\n459: eth2    inet6 fc00:1000:f2a1::1/64 scope global \\       valid_lft forever preferred_lft forever\n"
-      }
-    },
-    {
-      "name": "isis_adjacency:edge1",
-      "passed": true,
-      "condition": "IS-IS adjacencies established",
-      "detail": {
-        "container": "clab-srv6-lab-edge1",
-        "adjacencies_up": 2,
-        "vtysh_rejected": false,
-        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n ce1                 eth1        2  Up            28       2020.2020.2020\n ids1                eth2        2  Up            27       2020.2020.2020\n"
-      }
-    },
-    {
-      "name": "locator_advertised:edge1",
-      "passed": true,
-      "condition": "locators advertised",
-      "detail": {
-        "container": "clab-srv6-lab-edge1",
-        "locator_block": "fcbb:2000::/32",
-        "vtysh_rejected": false,
-        "stdout": "Locator:\nName                 ID      Prefix                   Status\n-------------------- ------- ------------------------ -------\nloc11                      1 fcbb:2000:11::/48        Up\n\n"
-      }
-    },
-    {
-      "name": "local_sid_installed:edge1",
-      "passed": true,
-      "condition": "local SIDs installed with the expected behaviour association",
-      "detail": {
-        "container": "clab-srv6-lab-edge1",
-        "node_identifier": "0011",
-        "local_sid_entries": [
-          "fcbb:2000:11:100::  encap seg6local action End.DX6 nh6 fc00:1000:c111::2 dev eth1 metric 1024 pref medium"
-        ],
-        "behaviours_associated": [
-          "End.DX6"
-        ],
-        "note": "installation is not execution (Table 4.2)"
-      }
-    },
-    {
       "name": "container_running:R4",
       "passed": true,
       "condition": "containers running",
@@ -85,7 +18,7 @@
       "detail": {
         "container": "clab-srv6-lab-R4",
         "returncode": 0,
-        "stdout": "FRRouting 10.6.0-usid (R4) on Linux(7.1.8-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
+        "stdout": "FRRouting 10.6.0-usid (R4) on Linux(7.1.10-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
       }
     },
     {
@@ -95,7 +28,7 @@
       "detail": {
         "container": "clab-srv6-lab-R4",
         "global_addresses": 6,
-        "stdout": "1: lo    inet6 fc00:1000:4::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::28/64 scope global nodad \\       valid_lft forever preferred_lft forever\n453: eth2    inet6 fc00:1000:503::1/64 scope global \\       valid_lft forever preferred_lft forever\n477: eth3    inet6 fc00:1000:504::1/64 scope global \\       valid_lft forever preferred_lft forever\n498: eth1    inet6 fc00:1000:f2a3::2/64 scope global \\       valid_lft forever preferred_lft forever\n500: eth4    inet6 fc00:1000:508::1/64 scope global \\       valid_lft forever preferred_lft forever\n"
+        "stdout": "1: lo    inet6 fc00:1000:4::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::17/64 scope global nodad \\       valid_lft forever preferred_lft forever\n583: eth1    inet6 fc00:1000:f2a3::2/64 scope global \\       valid_lft forever preferred_lft forever\n586: eth3    inet6 fc00:1000:504::1/64 scope global \\       valid_lft forever preferred_lft forever\n624: eth2    inet6 fc00:1000:503::1/64 scope global \\       valid_lft forever preferred_lft forever\n635: eth4    inet6 fc00:1000:508::1/64 scope global \\       valid_lft forever preferred_lft forever\n"
       }
     },
     {
@@ -106,7 +39,7 @@
         "container": "clab-srv6-lab-R4",
         "adjacencies_up": 4,
         "vtysh_rejected": false,
-        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n ids1                eth1        2  Up            28       2020.2020.2020\n R2                  eth2        2  Up            30       aac1.ab5d.e972\n R3                  eth3        2  Up            29       aac1.ab55.9554\n R7                  eth4        2  Up            28       aac1.ab99.3963\n"
+        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n ids1                eth1        2  Up            28       2020.2020.2020\n R2                  eth2        2  Up            29       aac1.ab19.2632\n R3                  eth3        2  Up            30       aac1.abbe.8b37\n R7                  eth4        2  Up            29       aac1.ab27.d5d4\n"
       }
     },
     {
@@ -128,11 +61,9 @@
         "container": "clab-srv6-lab-R4",
         "node_identifier": "0004",
         "local_sid_entries": [
-          "fcbb:2000:4:4::  encap seg6local action End.X nh6 fc00:1000:508::2 dev eth4 metric 1024 pref medium",
-          "fcbb:2000:4::/48  encap seg6local action End dev eth1 metric 1024 pref medium"
+          "fcbb:2000:4:5::  encap seg6local action End.X nh6 fc00:1000:508::2 dev eth4 metric 1024 pref medium"
         ],
         "behaviours_associated": [
-          "End",
           "End.X"
         ],
         "note": "installation is not execution (Table 4.2)"
@@ -154,7 +85,7 @@
       "detail": {
         "container": "clab-srv6-lab-R7",
         "returncode": 0,
-        "stdout": "FRRouting 10.6.0-usid (R7) on Linux(7.1.8-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
+        "stdout": "FRRouting 10.6.0-usid (R7) on Linux(7.1.10-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
       }
     },
     {
@@ -164,7 +95,7 @@
       "detail": {
         "container": "clab-srv6-lab-R7",
         "global_addresses": 8,
-        "stdout": "1: lo    inet6 fc00:1000:7::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::12/64 scope global nodad \\       valid_lft forever preferred_lft forever\n473: eth1    inet6 fc00:1000:208::2/64 scope global \\       valid_lft forever preferred_lft forever\n475: eth6    inet6 fc00:1000:810::1/64 scope global \\       valid_lft forever preferred_lft forever\n493: eth4    inet6 fc00:1000:807::1/64 scope global \\       valid_lft forever preferred_lft forever\n501: eth2    inet6 fc00:1000:508::2/64 scope global \\       valid_lft forever preferred_lft forever\n503: eth3    inet6 fc00:1000:806::1/64 scope global \\       valid_lft forever preferred_lft forever\n506: eth5    inet6 fc00:1000:809::1/64 scope global \\       valid_lft forever preferred_lft forever\n"
+        "stdout": "1: lo    inet6 fc00:1000:7::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::14/64 scope global nodad \\       valid_lft forever preferred_lft forever\n560: eth5    inet6 fc00:1000:809::1/64 scope global \\       valid_lft forever preferred_lft forever\n614: eth1    inet6 fc00:1000:208::2/64 scope global \\       valid_lft forever preferred_lft forever\n616: eth6    inet6 fc00:1000:810::1/64 scope global \\       valid_lft forever preferred_lft forever\n619: eth3    inet6 fc00:1000:806::1/64 scope global \\       valid_lft forever preferred_lft forever\n636: eth2    inet6 fc00:1000:508::2/64 scope global \\       valid_lft forever preferred_lft forever\n638: eth4    inet6 fc00:1000:807::1/64 scope global \\       valid_lft forever preferred_lft forever\n"
       }
     },
     {
@@ -175,7 +106,7 @@
         "container": "clab-srv6-lab-R7",
         "adjacencies_up": 6,
         "vtysh_rejected": false,
-        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n R1                  eth1        2  Up            28       aac1.ab2d.92bc\n R4                  eth2        2  Up            28       aac1.ab0b.6fbf\n R5                  eth3        2  Up            30       aac1.ab65.eb6f\n R6                  eth4        2  Up            28       aac1.abb5.cc6a\n R8                  eth5        2  Up            30       aac1.ab43.f219\n R9                  eth6        2  Up            28       aac1.ab1c.dcab\n"
+        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n R1                  eth1        2  Up            30       aac1.ab8d.42ae\n R4                  eth2        2  Up            27       aac1.ab54.f3ce\n R5                  eth3        2  Up            30       aac1.aba7.4a06\n R6                  eth4        2  Up            30       aac1.ab2c.983f\n R8                  eth5        2  Up            28       aac1.abe4.2a9d\n R9                  eth6        2  Up            28       aac1.abf3.e605\n"
       }
     },
     {
@@ -197,12 +128,9 @@
         "container": "clab-srv6-lab-R7",
         "node_identifier": "0007",
         "local_sid_entries": [
-          "fcbb:2000:7:4::  encap seg6local action End.X nh6 fc00:1000:607::1 dev eth4 metric 1024 pref medium",
-          "fcbb:2000:7:5::  encap seg6local action End.X nh6 fc00:1000:809::2 dev eth5 metric 1024 pref medium",
-          "fcbb:2000:7::/48  encap seg6local action End dev eth1 metric 1024 pref medium"
+          "fcbb:2000:7:5::  encap seg6local action End.X nh6 fc00:1000:807::2 dev eth4 metric 1024 pref medium"
         ],
         "behaviours_associated": [
-          "End",
           "End.X"
         ],
         "note": "installation is not execution (Table 4.2)"
@@ -224,7 +152,7 @@
       "detail": {
         "container": "clab-srv6-lab-R6",
         "returncode": 0,
-        "stdout": "FRRouting 10.6.0-usid (R6) on Linux(7.1.8-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
+        "stdout": "FRRouting 10.6.0-usid (R6) on Linux(7.1.10-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
       }
     },
     {
@@ -234,7 +162,7 @@
       "detail": {
         "container": "clab-srv6-lab-R6",
         "global_addresses": 6,
-        "stdout": "1: lo    inet6 fc00:1000:6::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::e/64 scope global nodad \\       valid_lft forever preferred_lft forever\n466: eth1    inet6 fc00:1000:307::2/64 scope global \\       valid_lft forever preferred_lft forever\n483: eth2    inet6 fc00:1000:407::2/64 scope global \\       valid_lft forever preferred_lft forever\n494: eth3    inet6 fc00:1000:807::2/64 scope global \\       valid_lft forever preferred_lft forever\n496: eth4    inet6 fc00:1000:f1a1::2/64 scope global \\       valid_lft forever preferred_lft forever\n"
+        "stdout": "1: lo    inet6 fc00:1000:6::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::15/64 scope global nodad \\       valid_lft forever preferred_lft forever\n595: eth4    inet6 fc00:1000:f1a1::2/64 scope global \\       valid_lft forever preferred_lft forever\n597: eth2    inet6 fc00:1000:407::2/64 scope global \\       valid_lft forever preferred_lft forever\n629: eth1    inet6 fc00:1000:307::2/64 scope global \\       valid_lft forever preferred_lft forever\n637: eth3    inet6 fc00:1000:807::2/64 scope global \\       valid_lft forever preferred_lft forever\n"
       }
     },
     {
@@ -245,7 +173,7 @@
         "container": "clab-srv6-lab-R6",
         "adjacencies_up": 4,
         "vtysh_rejected": false,
-        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n R2                  eth1        2  Up            29       aac1.abd2.decf\n R3                  eth2        2  Up            30       aac1.abdf.dd54\n R7                  eth3        2  Up            29       aac1.abd1.097f\n firewall            eth4        2  Up            27       2020.2020.2020\n"
+        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n R2                  eth1        2  Up            28       aac1.ab87.daef\n R3                  eth2        2  Up            29       aac1.ab73.13ce\n R7                  eth3        2  Up            29       aac1.ab2c.7606\n firewall            eth4        2  Up            29       2020.2020.2020\n"
       }
     },
     {
@@ -267,11 +195,9 @@
         "container": "clab-srv6-lab-R6",
         "node_identifier": "0006",
         "local_sid_entries": [
-          "fcbb:2000:6:4::  encap seg6local action End.X nh6 fc00:1000::1 dev eth4 metric 1024 pref medium",
-          "fcbb:2000:6::/48  encap seg6local action End dev eth1 metric 1024 pref medium"
+          "fcbb:2000:6:5::  encap seg6local action End.X nh6 fc00:1000:f1a1::1 dev eth4 metric 1024 pref medium"
         ],
         "behaviours_associated": [
-          "End",
           "End.X"
         ],
         "note": "installation is not execution (Table 4.2)"
@@ -293,7 +219,7 @@
       "detail": {
         "container": "clab-srv6-lab-edge4",
         "returncode": 0,
-        "stdout": "FRRouting 10.6.0-usid (edge4) on Linux(7.1.8-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
+        "stdout": "FRRouting 10.6.0-usid (edge4) on Linux(7.1.10-200.fc44.x86_64).\nCopyright 1996-2005 Kunihiro Ishiguro, et al.\nconfigured with:\n    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-vtysh' '--enable-multipath=256' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--with-pkg-extra-version=-usid'\n"
       }
     },
     {
@@ -303,7 +229,7 @@
       "detail": {
         "container": "clab-srv6-lab-edge4",
         "global_addresses": 4,
-        "stdout": "1: lo    inet6 fc00:1000:10::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::f/64 scope global nodad \\       valid_lft forever preferred_lft forever\n489: eth1    inet6 fc00:1000:1d51::2/64 scope global \\       valid_lft forever preferred_lft forever\n492: eth2    inet6 fc00:1000:c210::1/64 scope global \\       valid_lft forever preferred_lft forever\n"
+        "stdout": "1: lo    inet6 fc00:1000:10::1/128 scope global \\       valid_lft forever preferred_lft forever\n2: eth0    inet6 3fff:172:20:20::c/64 scope global nodad \\       valid_lft forever preferred_lft forever\n550: eth2    inet6 fc00:1000:c210::1/64 scope global \\       valid_lft forever preferred_lft forever\n601: eth1    inet6 fc00:1000:1d51::2/64 scope global \\       valid_lft forever preferred_lft forever\n"
       }
     },
     {
@@ -314,7 +240,7 @@
         "container": "clab-srv6-lab-edge4",
         "adjacencies_up": 2,
         "vtysh_rejected": false,
-        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n firewall            eth1        2  Up            29       2020.2020.2020\n ce2                 eth2        2  Up            28       2020.2020.2020\n"
+        "stdout": "Area CORE:\n System Id           Interface   L  State         Holdtime SNPA\n firewall            eth1        2  Up            27       2020.2020.2020\n ce2                 eth2        2  Up            29       2020.2020.2020\n"
       }
     },
     {
@@ -336,11 +262,9 @@
         "container": "clab-srv6-lab-edge4",
         "node_identifier": "0010",
         "local_sid_entries": [
-          "fcbb:2000:10:100::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2 metric 1024 pref medium",
-          "fcbb:2000:10:200::  encap seg6local action End.DT6 vrftable 100 dev vrf10 metric 1024 pref medium"
+          "fcbb:2000:10:100::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth1 metric 1024 pref medium"
         ],
         "behaviours_associated": [
-          "End.DT6",
           "End.DX6"
         ],
         "note": "installation is not execution (Table 4.2)"
@@ -356,43 +280,383 @@
       }
     },
     {
-      "name": "container_running:edge1",
+      "name": "container_running:R1",
       "passed": true,
       "condition": "containers running",
       "detail": {
-        "container": "clab-srv6-lab-edge1",
+        "container": "clab-srv6-lab-R1",
         "running": true
       }
     },
     {
-      "name": "capture_interface_up:edge1:eth2",
+      "name": "capture_interface_up:R1:eth1",
       "passed": true,
       "condition": "capture interfaces available",
       "detail": {
-        "container": "clab-srv6-lab-edge1",
+        "container": "clab-srv6-lab-R1",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "575: eth1@if576: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:99:6d:a8 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-aa08e611675e3f7d"
+      }
+    },
+    {
+      "name": "container_running:R1",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R1",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R1:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R1",
         "interface": "eth2",
         "returncode": 0,
-        "stdout": "459: eth2@if458: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:94:ac:02 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-b8c8fb31219de950"
+        "stdout": "604: eth2@if603: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:4e:49:94 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-790911d77a7db43f"
       }
     },
     {
-      "name": "container_running:ids1",
+      "name": "container_running:R1",
       "passed": true,
       "condition": "containers running",
       "detail": {
-        "container": "clab-srv6-lab-ids1",
+        "container": "clab-srv6-lab-R1",
         "running": true
       }
     },
     {
-      "name": "capture_interface_up:ids1:eth3",
+      "name": "capture_interface_up:R1:eth3",
       "passed": true,
       "condition": "capture interfaces available",
       "detail": {
-        "container": "clab-srv6-lab-ids1",
+        "container": "clab-srv6-lab-R1",
         "interface": "eth3",
         "returncode": 0,
-        "stdout": "499: eth3@if498: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:11:06:3b brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-ecd7639f26ed9282"
+        "stdout": "571: eth3@if572: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:e1:0f:19 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-fe36f95deb06140b"
+      }
+    },
+    {
+      "name": "container_running:R1",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R1",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R1:eth4",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R1",
+        "interface": "eth4",
+        "returncode": 0,
+        "stdout": "615: eth4@if614: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:8d:42:ae brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-49f3a7c527381db8"
+      }
+    },
+    {
+      "name": "container_running:R2",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R2:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "603: eth1@if604: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:80:78:9f brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-3f969fff42bc6937"
+      }
+    },
+    {
+      "name": "container_running:R2",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R2:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "625: eth2@if624: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:19:26:32 brd ff:ff:ff:ff:ff:ff link-netnsid 6\\    altname clab-o-4adea4b48a7bd1ae"
+      }
+    },
+    {
+      "name": "container_running:R2",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R2:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "609: eth3@if610: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:f2:09:d9 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-369ec0a621d5dca9"
+      }
+    },
+    {
+      "name": "container_running:R2",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R2:eth4",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "interface": "eth4",
+        "returncode": 0,
+        "stdout": "630: eth4@if629: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:87:da:ef brd ff:ff:ff:ff:ff:ff link-netnsid 5\\    altname clab-o-f20f00e257720fe2"
+      }
+    },
+    {
+      "name": "container_running:R2",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R2:eth5",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "interface": "eth5",
+        "returncode": 0,
+        "stdout": "553: eth5@if554: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:7e:b6:c9 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-92286d28d65086e2"
+      }
+    },
+    {
+      "name": "container_running:R2",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R2:eth6",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R2",
+        "interface": "eth6",
+        "returncode": 0,
+        "stdout": "611: eth6@if612: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:12:54:80 brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-fe602eb42a670d73"
+      }
+    },
+    {
+      "name": "container_running:R3",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R3:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "572: eth1@if571: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:a2:10:3a brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-c757b750aaba0021"
+      }
+    },
+    {
+      "name": "container_running:R3",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R3:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "587: eth2@if586: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:be:8b:37 brd ff:ff:ff:ff:ff:ff link-netnsid 6\\    altname clab-o-3c1d279f19e655fa"
+      }
+    },
+    {
+      "name": "container_running:R3",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R3:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "591: eth3@if590: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:28:58:eb brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-fbc7cc8870b0f6a9"
+      }
+    },
+    {
+      "name": "container_running:R3",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R3:eth4",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "interface": "eth4",
+        "returncode": 0,
+        "stdout": "598: eth4@if597: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:73:13:ce brd ff:ff:ff:ff:ff:ff link-netnsid 5\\    altname clab-o-441183436dcf4cdb"
+      }
+    },
+    {
+      "name": "container_running:R3",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R3:eth5",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "interface": "eth5",
+        "returncode": 0,
+        "stdout": "557: eth5@if558: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:35:f2:bd brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-62ff527457ee53c3"
+      }
+    },
+    {
+      "name": "container_running:R3",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R3:eth6",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R3",
+        "interface": "eth6",
+        "returncode": 0,
+        "stdout": "607: eth6@if606: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:ec:f4:be brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-344dc2e6b2750390"
+      }
+    },
+    {
+      "name": "container_running:R4",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R4",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R4:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R4",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "583: eth1@if584: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:ac:15:95 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-8b13f1fc9a9b7eba"
+      }
+    },
+    {
+      "name": "container_running:R4",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R4",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R4:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R4",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "624: eth2@if625: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:12:f0:5c brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-5304e74d9232448a"
+      }
+    },
+    {
+      "name": "container_running:R4",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R4",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R4:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R4",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "586: eth3@if587: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:a5:0f:7c brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-ed7934ba8320196e"
       }
     },
     {
@@ -412,27 +676,127 @@
         "container": "clab-srv6-lab-R4",
         "interface": "eth4",
         "returncode": 0,
-        "stdout": "500: eth4@if501: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:0b:6f:bf brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-419667f4fc1bb742"
+        "stdout": "635: eth4@if636: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:54:f3:ce brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-419667f4fc1bb742"
       }
     },
     {
-      "name": "container_running:R7",
+      "name": "container_running:R5",
       "passed": true,
       "condition": "containers running",
       "detail": {
-        "container": "clab-srv6-lab-R7",
+        "container": "clab-srv6-lab-R5",
         "running": true
       }
     },
     {
-      "name": "capture_interface_up:R7:eth4",
+      "name": "capture_interface_up:R5:eth1",
       "passed": true,
       "condition": "capture interfaces available",
       "detail": {
-        "container": "clab-srv6-lab-R7",
-        "interface": "eth4",
+        "container": "clab-srv6-lab-R5",
+        "interface": "eth1",
         "returncode": 0,
-        "stdout": "493: eth4@if494: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:d1:09:7f brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-d468ae013f02acb8"
+        "stdout": "610: eth1@if609: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:16:46:17 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-c827aa4efc9b3b7d"
+      }
+    },
+    {
+      "name": "container_running:R5",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R5",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R5:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R5",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "590: eth2@if591: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:ef:2e:11 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-786d45f3138c2865"
+      }
+    },
+    {
+      "name": "container_running:R5",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R5",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R5:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R5",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "620: eth3@if619: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:a7:4a:06 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-4cc8238b340b5109"
+      }
+    },
+    {
+      "name": "container_running:R6",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R6",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R6:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R6",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "629: eth1@if630: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:7a:fc:67 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-ef4e8c8d9017df98"
+      }
+    },
+    {
+      "name": "container_running:R6",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R6",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R6:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R6",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "597: eth2@if598: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:17:6b:f6 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-6160d00e68dc21e7"
+      }
+    },
+    {
+      "name": "container_running:R6",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R6",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R6:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R6",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "637: eth3@if638: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:2c:98:3f brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-b00da159fbe0920a"
       }
     },
     {
@@ -452,27 +816,267 @@
         "container": "clab-srv6-lab-R6",
         "interface": "eth4",
         "returncode": 0,
-        "stdout": "496: eth4@if495: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:76:8b:e8 brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-f4f5f322f62393fa"
+        "stdout": "595: eth4@if596: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:e9:5a:75 brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-f4f5f322f62393fa"
       }
     },
     {
-      "name": "container_running:firewall",
+      "name": "container_running:R7",
       "passed": true,
       "condition": "containers running",
       "detail": {
-        "container": "clab-srv6-lab-firewall",
+        "container": "clab-srv6-lab-R7",
         "running": true
       }
     },
     {
-      "name": "capture_interface_up:firewall:eth3",
+      "name": "capture_interface_up:R7:eth1",
       "passed": true,
       "condition": "capture interfaces available",
       "detail": {
-        "container": "clab-srv6-lab-firewall",
+        "container": "clab-srv6-lab-R7",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "614: eth1@if615: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:96:25:fc brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-3522ae83cc84493d"
+      }
+    },
+    {
+      "name": "container_running:R7",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R7:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "636: eth2@if635: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:27:d5:d4 brd ff:ff:ff:ff:ff:ff link-netnsid 6\\    altname clab-o-ac98dbfd414edf84"
+      }
+    },
+    {
+      "name": "container_running:R7",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R7:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
         "interface": "eth3",
         "returncode": 0,
-        "stdout": "488: eth3@if489: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:02:b1:37 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-f83e47478ab8777a"
+        "stdout": "619: eth3@if620: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:90:1e:12 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-983c9c419f05e265"
+      }
+    },
+    {
+      "name": "container_running:R7",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R7:eth4",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "interface": "eth4",
+        "returncode": 0,
+        "stdout": "638: eth4@if637: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:2c:76:06 brd ff:ff:ff:ff:ff:ff link-netnsid 5\\    altname clab-o-d468ae013f02acb8"
+      }
+    },
+    {
+      "name": "container_running:R7",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R7:eth5",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "interface": "eth5",
+        "returncode": 0,
+        "stdout": "560: eth5@if561: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:4a:5a:46 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-bb096c4a397417db"
+      }
+    },
+    {
+      "name": "container_running:R7",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R7:eth6",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R7",
+        "interface": "eth6",
+        "returncode": 0,
+        "stdout": "616: eth6@if617: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:18:62:e5 brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-7fcd03590db2af45"
+      }
+    },
+    {
+      "name": "container_running:R8",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R8:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "554: eth1@if553: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:5b:2c:a6 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-d2e5bcf5cd1125ba"
+      }
+    },
+    {
+      "name": "container_running:R8",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R8:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "558: eth2@if557: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:8c:a1:20 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-c3ef4b6a2e61016c"
+      }
+    },
+    {
+      "name": "container_running:R8",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R8:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "561: eth3@if560: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:e4:2a:9d brd ff:ff:ff:ff:ff:ff link-netnsid 4\\    altname clab-o-744ef0c89fcec7d2"
+      }
+    },
+    {
+      "name": "container_running:R8",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R8:eth4",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R8",
+        "interface": "eth4",
+        "returncode": 0,
+        "stdout": "564: eth4@if563: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:3f:f4:e8 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-742835695a97446b"
+      }
+    },
+    {
+      "name": "container_running:R9",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R9",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R9:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R9",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "612: eth1@if611: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:1e:a7:d7 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-1f4f64757fd11cbc"
+      }
+    },
+    {
+      "name": "container_running:R9",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R9",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R9:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R9",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "606: eth2@if607: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:6c:85:3c brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-017795398dfdaf7c"
+      }
+    },
+    {
+      "name": "container_running:R9",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-R9",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:R9:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-R9",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "617: eth3@if616: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:f3:e6:05 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-4eb352693bc4d62a"
       }
     },
     {
@@ -492,7 +1096,47 @@
         "container": "clab-srv6-lab-edge1",
         "interface": "eth1",
         "returncode": 0,
-        "stdout": "456: eth1@if455: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:26:ca:ed brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-d0f46aecaa12bef5"
+        "stdout": "574: eth1@if573: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:27:05:84 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-d0f46aecaa12bef5"
+      }
+    },
+    {
+      "name": "container_running:edge1",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-edge1",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:edge1:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-edge1",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "568: eth2@if569: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:cf:7b:1d brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-b8c8fb31219de950"
+      }
+    },
+    {
+      "name": "container_running:edge4",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-edge4",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:edge4:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-edge4",
+        "interface": "eth1",
+        "returncode": 0,
+        "stdout": "601: eth1@if602: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:3a:37:e8 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-f86e6fde819a8185"
       }
     },
     {
@@ -512,47 +1156,127 @@
         "container": "clab-srv6-lab-edge4",
         "interface": "eth2",
         "returncode": 0,
-        "stdout": "492: eth2@if491: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:8d:a0:40 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-3b976d0ad3fe6619"
+        "stdout": "550: eth2@if551: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:46:9e:3b brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-3b976d0ad3fe6619"
       }
     },
     {
-      "name": "container_running:client1",
+      "name": "container_running:firewall",
       "passed": true,
       "condition": "containers running",
       "detail": {
-        "container": "clab-srv6-lab-client1",
+        "container": "clab-srv6-lab-firewall",
         "running": true
       }
     },
     {
-      "name": "capture_interface_up:client1:eth1",
+      "name": "capture_interface_up:firewall:eth1",
       "passed": true,
       "condition": "capture interfaces available",
       "detail": {
-        "container": "clab-srv6-lab-client1",
+        "container": "clab-srv6-lab-firewall",
         "interface": "eth1",
         "returncode": 0,
-        "stdout": "529: eth1@if528: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:c6:44:4c brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-05031180f95d8850"
+        "stdout": "596: eth1@if595: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:c4:bc:ad brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-d0760c323a585431"
       }
     },
     {
-      "name": "container_running:webserver",
+      "name": "container_running:firewall",
       "passed": true,
       "condition": "containers running",
       "detail": {
-        "container": "clab-srv6-lab-webserver",
+        "container": "clab-srv6-lab-firewall",
         "running": true
       }
     },
     {
-      "name": "capture_interface_up:webserver:eth1",
+      "name": "capture_interface_up:firewall:eth2",
       "passed": true,
       "condition": "capture interfaces available",
       "detail": {
-        "container": "clab-srv6-lab-webserver",
+        "container": "clab-srv6-lab-firewall",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "563: eth2@if564: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:04:7e:13 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-3b97f1c9b469e3c5"
+      }
+    },
+    {
+      "name": "container_running:firewall",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-firewall",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:firewall:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-firewall",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "602: eth3@if601: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:40:45:7f brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-f83e47478ab8777a"
+      }
+    },
+    {
+      "name": "container_running:ids1",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-ids1",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:ids1:eth1",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-ids1",
         "interface": "eth1",
         "returncode": 0,
-        "stdout": "518: eth1@if519: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:aa:25:c1 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-4ecf7cb56019828a"
+        "stdout": "569: eth1@if568: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:e8:e2:65 brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-d86c76898ee76e95"
+      }
+    },
+    {
+      "name": "container_running:ids1",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-ids1",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:ids1:eth2",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-ids1",
+        "interface": "eth2",
+        "returncode": 0,
+        "stdout": "576: eth2@if575: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:0a:1e:33 brd ff:ff:ff:ff:ff:ff link-netnsid 2\\    altname clab-o-0206a98638237542"
+      }
+    },
+    {
+      "name": "container_running:ids1",
+      "passed": true,
+      "condition": "containers running",
+      "detail": {
+        "container": "clab-srv6-lab-ids1",
+        "running": true
+      }
+    },
+    {
+      "name": "capture_interface_up:ids1:eth3",
+      "passed": true,
+      "condition": "capture interfaces available",
+      "detail": {
+        "container": "clab-srv6-lab-ids1",
+        "interface": "eth3",
+        "returncode": 0,
+        "stdout": "584: eth3@if583: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:16:e5:c9 brd ff:ff:ff:ff:ff:ff link-netnsid 3\\    altname clab-o-ecd7639f26ed9282"
       }
     },
     {
@@ -562,13 +1286,13 @@
       "detail": {
         "container": "clab-srv6-lab-client1",
         "returncode": 0,
-        "stdout": "PING fc00:1000:1213::10 (fc00:1000:1213::10) 56 data bytes\n64 bytes from fc00:1000:1213::10: icmp_seq=1 ttl=61 time=0.231 ms\n\n--- fc00:1000:1213::10 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.231/0.231/0.231/0.000 ms\n",
+        "stdout": "PING fc00:1000:1213::10 (fc00:1000:1213::10) 56 data bytes\n64 bytes from fc00:1000:1213::10: icmp_seq=1 ttl=55 time=0.229 ms\n\n--- fc00:1000:1213::10 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.229/0.229/0.229/0.000 ms\n",
         "note": "qualification only; never read as evidence of execution"
       }
     }
   ],
-  "passed_count": 52,
-  "total_count": 52,
+  "passed_count": 126,
+  "total_count": 126,
   "passed": true,
   "non_disqualifying_failures": [],
   "fault_condition": "none",

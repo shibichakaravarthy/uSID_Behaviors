@@ -1,42 +1,59 @@
-# Python
-jani/
+# Keep source code and machine-readable configuration only.
+# Allow traversal into directories, then opt in to source file types.
+*
+!*/
+!.gitignore
+!*.py
+!*.pyi
+!*.yaml
+!*.yml
+!*.json
+!*.toml
+!*.ini
+!*.cfg
+!*.conf
+!*.sh
+!*.bash
+!*.c
+!*.h
+!*.cc
+!*.cpp
+!*.hpp
+!*.go
+!*.rs
+!*.js
+!*.jsx
+!*.ts
+!*.tsx
+!*.java
+!*.rb
+!*.pl
+!*.nft
+!*.rules
+!*.patch
+!Dockerfile
+!Dockerfile.*
+!Makefile
+!*.mk
+!docker-start
+!daemons
+
+# Local environments, caches, generated data, and archived material.
 .venv/
 venv/
 __pycache__/
-*.pyc
-*.bak
-*.old
-*.tmp
-*.swp
-
-# Prometheus
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+jani/
 prometheus/
 data/
-
-# Logs
-/*.log
-
-# The evidence archive is large and stays local; the derived CSVs in
-# extracted_data/ are committed and are what the analysis reads.
+output/
+results/
+runs/
+runtime/
+archive/
 unused_scripts/
-/runs/
-
-# The former RESULTS/ tree symlinked into runs/, so committing it would put
-# broken links in the repository. It is superseded by results/excel/ and is
-# retained under archive/ for audit.
-/RESULTS/
-/results_backup_*/
-
-# Superseded material is retained on disk for audit but is not committed:
-# it contains a byte-identical copy of extracted_data/ and a 234 MB artefact of
-# the many-to-many join documented in docs/METHODOLOGY_CORRECTIONS.md (C9).
-/archive/
-/archive/superseded_20260825/srv6_analysis_tool_v0/input_duplicate_of_extracted_data/
-/archive/superseded_20260825/srv6_analysis_tool_v0/results_v0/
-
-*.ruff_cache/
-.pytest_cache/
-
-# PDFs (thesis reports, papers - keep out of git EXCEPT for the authoritative thesis)
-*.pdf
-!docs/Thesis.pdf
+RESULTS/
+results_backup_*/
+topology/clab-emu-lab/

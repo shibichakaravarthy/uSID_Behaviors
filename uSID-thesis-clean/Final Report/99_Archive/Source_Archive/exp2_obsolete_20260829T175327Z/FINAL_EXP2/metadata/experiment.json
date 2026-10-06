@@ -1,0 +1,83 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP2",
+  "title": "RFC behaviour characterisation",
+  "research_question": "Does the transformation observed at each declared instruction match the transformation that instruction's RFC semantics require, and how strongly does the evidence support the claim?",
+  "independent_variable": "the declared instruction, and the program it sits in",
+  "held_constant": "topology, probe, capture scope",
+  "evidence_collected": "the same bracketed captures as E1, plus the expected execution model written from the declared program and the behaviour catalogue BEFORE the run, and the node's archived local-SID table",
+  "execution_event": "as E1, graded against the declared instruction",
+  "directly_observed": "the observed transition class at each declared node",
+  "inferred": "whether the packet was addressed to a local SID of the node at that observation, read from the node's archived forwarding entry",
+  "not_establishable": "for the headend, no local SID exists to corroborate H.Encaps - it acts on an ingress classification - so headend evidence is SUPPORTED, never CONFIRMED",
+  "metrics": "declared-behaviour x observed-transition matrix; the six graded evidence statuses; per-instruction conformance (CONFORMANT / NON_CONFORMANT / INCONCLUSIVE / NOT_EXERCISED)",
+  "result_answers_question": "for every declared instruction, whether the observed transformation is one the specification licenses, at what evidence strength, with insufficient evidence recorded as inconclusive and never as a failure",
+  "generated_at": "2026-08-29T14:04:57Z",
+  "generated_by": "srv6obs.final.build",
+  "canonical_datasets": [
+    {
+      "path": "results/FINAL/EXP2/evidence/conditions.csv",
+      "sha256": "58fe0eaf48db85926fa9a352e83a38a92a764cae3af0f1ba5e811f3e184ae087",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP2/evidence/figure_data/EXP2_Figure_01.csv",
+      "sha256": "2220704388db271b64969c56c28ba6556028cf3c7479fdfb22c83fa3f75020f8",
+      "rows": 70
+    },
+    {
+      "path": "results/FINAL/EXP2/evidence/figure_data/EXP2_Figure_02.csv",
+      "sha256": "2f740c135f3bc3be8f220273bf1c4f5659f02b88d3cbf224691b5bfaf7ba9287",
+      "rows": 32
+    },
+    {
+      "path": "results/FINAL/EXP2/evidence/graded_execution_events.csv",
+      "sha256": "fc5f8ceb8d9af3fb501cce2a41d2fb4fff1f9d317af2ed9c2cf73696400dda1f",
+      "rows": 39000
+    },
+    {
+      "path": "results/FINAL/EXP2/evidence/instruction_conformance.csv",
+      "sha256": "2f740c135f3bc3be8f220273bf1c4f5659f02b88d3cbf224691b5bfaf7ba9287",
+      "rows": 32
+    },
+    {
+      "path": "results/FINAL/EXP2/evidence/rfc_expectations.csv",
+      "sha256": "f89cd1c8a2f8b07539bdef2863ab590aebb34e78e710d015342934d7c1fbf138",
+      "rows": 10
+    },
+    {
+      "path": "results/FINAL/EXP2/evidence/transition_matrix.csv",
+      "sha256": "2220704388db271b64969c56c28ba6556028cf3c7479fdfb22c83fa3f75020f8",
+      "rows": 70
+    }
+  ],
+  "findings": {
+    "Declared instruction instances": "32 (16 declared instructions x 2 representations)",
+    "Conformance": "CONFORMANT=32",
+    "Graded executions": "32,000 \u2014 CONFIRMED=26,000; SUPPORTED=6,000",
+    "Executions presenting a transformation the RFC does not license": "0",
+    "Main finding": "Every declared instruction was observed executing, and every execution presented a transformation its RFC semantics require. The same logical instruction satisfies those semantics differently under the two representations: End and End.X present as SEGMENT_ADVANCE under Classic SRv6 and predominantly as CARRIER_ADVANCE under NEXT-CSID, which is why the catalogue admits both signatures for those behaviours.",
+    "Evidence strength": "26,000 executions are CONFIRMED \u2014 the observed transformation AND a matching local SID in the node's archived forwarding state; 6,000 are SUPPORTED. Every SUPPORTED execution is a headend H.Encaps, which acts on an ingress classification and has no local SID to corroborate. This is a property of the behaviour, not a shortfall in the evidence.",
+    "Inconclusive or contradicted": "0 inconclusive, 0 contradicted"
+  },
+  "checks": [
+    {
+      "experiment": "EXP2",
+      "check": "no execution presented a transformation the RFC does not license",
+      "result": "PASS",
+      "detail": "0 off-expectation executions"
+    },
+    {
+      "experiment": "EXP2",
+      "check": "insufficient evidence is never recorded as a failure",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP2",
+      "check": "every declared instruction was observed executing",
+      "result": "PASS",
+      "detail": "0 not exercised"
+    }
+  ]
+}

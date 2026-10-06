@@ -1,0 +1,98 @@
+schema: run-v2
+run_id: P01-classic-run_001
+experiment: E5
+experiment_declared: true
+policy_id: P01
+representation: classic
+lab_name: srv6-lab
+run_number: 1
+repetition: 1
+started: '2026-08-29T23:22:14Z'
+topology_file: topology/SRv6_lab.yml
+policy_file: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/policies/P01.yaml
+node_roles:
+  edge1: edge
+  edge4: edge
+  R2: core
+  R3: core
+  R7: core
+  R1: core
+  R4: core
+  R5: core
+  R6: core
+  R8: core
+  R9: core
+  firewall: service
+  ids1: service
+  client1: endpoint
+  client2: endpoint
+  client3: endpoint
+  webserver: endpoint
+  backup-server: endpoint
+  cloudserver: endpoint
+  ce1: ce
+  ce2: ce
+  sw1: bridge
+  sw2: bridge
+sr_capable_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+observation_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+bracketed_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+capture_mode: all_srv6_interfaces
+capture_points_planned: 50
+status: failed
+failure:
+  stage_error: 'IdentityError: run plan declares experiment ''E1'' but the run is
+    filed under ''EXP5''; a run is never labelled with an experiment it was not filed
+    under'
+  traceback: "Traceback (most recent call last):\n  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/run.py\"\
+    , line 226, in execute_run\n    deployment_manifest = control.activate(policy_id,\
+    \ representation, repo_root)\n  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/control.py\"\
+    , line 294, in activate\n    plan = plan_run(policy_id, representation, root)\n\
+    \  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/pipeline.py\"\
+    , line 181, in plan_run\n    experiment_tag = identity.resolve(experiment, directory)\n\
+    \  File \"/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/src/srv6obs/identity.py\"\
+    , line 114, in resolve\n    raise IdentityError(\n        f\"run plan declares\
+    \ experiment {tag!r} but the run is filed under {filed!r}; \"\n        \"a run\
+    \ is never labelled with an experiment it was not filed under\")\nsrv6obs.identity.IdentityError:\
+    \ run plan declares experiment 'E1' but the run is filed under 'EXP5'; a run is\
+    \ never labelled with an experiment it was not filed under\n"
+finished: '2026-08-29T23:22:14Z'

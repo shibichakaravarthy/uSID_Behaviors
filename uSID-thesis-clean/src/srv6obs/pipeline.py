@@ -15,15 +15,17 @@ Run directories are policy-centric and numbered, never overwritten:
 
 from __future__ import annotations
 
+import textwrap
+
 import re
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from srv6obs import runlog
+from srv6obs import identity, probe, runlog
 from srv6obs.capture_plan import build_capture_plan, derive_path
-from srv6obs.expect import load_catalogue
+from srv6obs.expect import expected_trace, load_catalogue
 from srv6obs.nodes import policy_nodes
 from srv6obs.policy import Policy, load_policy, validate_policy
 from srv6obs.represent import carrier_capacity, decode, load_allocation, represent
@@ -101,7 +103,8 @@ def _failure_plan(policy: Policy, topology) -> dict[str, Any] | None:
 
 
 def plan_run(policy_id: str, representation: str, repo_root: Path,
-             run_number: int | None = None) -> dict[str, Any]:
+             run_number: int | None = None,
+             experiment: str | None = identity.DEFAULT_EXPERIMENT) -> dict[str, Any]:
     """Everything derivable from declared data, before the lab is touched.
 
     Raises rather than returning a half-plan: a policy that cannot be validated
@@ -138,6 +141,11 @@ def plan_run(policy_id: str, representation: str, repo_root: Path,
         )
     runlog.detail(f"{representation} encoding verified by decode round-trip")
 
+    # Validate the expected model during planning too. In particular, a classic
+    # plan also needs uSID geometry for its representation-size comparison.
+    # Catch missing metadata before execute_run creates a run directory.
+    expected_trace(program, representation, allocation, catalogue)
+
     path = derive_path(policy, topology)
     if not path["unique"]:
         runlog.warn(
@@ -168,8 +176,18 @@ def plan_run(policy_id: str, representation: str, repo_root: Path,
         )
 
     number = run_number if run_number is not None else next_run_number(policy_id, repo_root)
+    directory = run_directory(policy_id, number, repo_root)
+
+    # The experiment this run belongs to is DECLARED here, in the plan, before
+    # anything is contacted -- not read back from the output path afterwards.
+    # `resolve` still cross-checks the path when the run is filed under an
+    # experiment tree, so the old guarantee is kept and the silent EXP0 that
+    # the policy-centric results tree produced is gone.
+    experiment_tag = identity.resolve(experiment, directory)
 
     return {
+        "experiment": experiment_tag,
+        "experiment_declared": identity.declared(experiment_tag),
         "policy": policy,
         "topology": topology,
         "representation": representation,
@@ -187,7 +205,7 @@ def plan_run(policy_id: str, representation: str, repo_root: Path,
         "validation_notes": notes,
         "unbracketed_instruction_nodes": unbracketed,
         "run_number": number,
-        "run_directory": str(run_directory(policy_id, number, repo_root)),
+        "run_directory": str(directory),
         "repetitions": policy.repetitions,
     }
 
@@ -211,6 +229,8 @@ def format_dry_run(plan: dict[str, Any]) -> str:
     out: list[str] = []
     out.append("=" * 78)
     out.append(f"DRY RUN — {policy.policy_id} [{plan['representation']}] — nothing is contacted")
+    out.append(f"experiment    {plan['experiment']}"
+               f"  (declared: {str(plan['experiment_declared']).lower()})")
     out.append("=" * 78)
 
     out.append(_rule("Policy"))
@@ -276,11 +296,40 @@ def format_dry_run(plan: dict[str, Any]) -> str:
         out.append(f"  NOTE  {path['declared_path_note']}")
 
     out.append(_rule(f"Capture points ({capture['mode']})"))
-    out.append("  One capture per link. Two captures on adjacent links bracket the node")
-    out.append("  between them; two captures on the same link bracket nothing.")
+    out.extend(textwrap.wrap(capture["note"], width=76,
+                             initial_indent="  ", subsequent_indent="  "))
+    scope = capture.get("scope")
+    if scope is not None:
+        out.append("")
+        out.extend(textwrap.wrap(scope["selection_rule"], width=76,
+                                 initial_indent="  Selection rule: ",
+                                 subsequent_indent="  "))
+        out.append("")
+        out.append("  Nodes considered, and why each was or was not selected:")
+        for entry in scope["nodes_considered"]:
+            mark = "CAPTURE" if entry["selected"] else "  skip "
+            out.append(f"    {mark}  {entry['node']:14s} {entry['reason']}")
+        out.append("")
+        out.append("  Interfaces selected, and why:")
     for point in capture["points"]:
-        out.append(f"  {point['node']:9s} {point['interface']:6s} {point['role']:18s} "
-                   f"-> {point['capture_file']}")
+        if scope is not None:
+            out.append(f"    {point['node']:9s} {point['interface']:6s} "
+                       f"{point['interface_role']:15s} {point['policy_relation']:18s} "
+                       f"-> {point['capture_file']}")
+            out.append(f"      {point['interface_role_reason']}")
+        else:
+            out.append(f"  {point['node']:9s} {point['interface']:6s} {point['role']:18s} "
+                       f"-> {point['capture_file']}")
+    if scope is not None:
+        out.append("")
+        out.append("  Interfaces present but NOT captured, on every selected node:")
+        for entry in next(iter(scope["interfaces_excluded_per_node"].values()), []):
+            out.append(f"    {entry['interface']:6s} {entry['role']:12s} "
+                       f"{entry['excluded_because']}")
+        out.append("")
+        out.append("  The per-policy relation column above is an annotation applied AFTER")
+        out.append("  selection. It records how the prediction relates to an interface; it")
+        out.append("  played no part in choosing one.")
     out.append(f"  bracketed nodes  {', '.join(capture['bracketed_nodes'])}")
     if plan["unbracketed_instruction_nodes"]:
         out.append(f"  NOT bracketed    {', '.join(plan['unbracketed_instruction_nodes'])}"
@@ -292,6 +341,22 @@ def format_dry_run(plan: dict[str, Any]) -> str:
         out.append(f"  {spec['kind']:13s} from {spec['from_node']} to {spec['to_address']}")
         out.append(f"                {parameters}")
         out.append(f"                measures: {spec['purpose']}")
+        if spec["kind"] == "icmpv6-echo":
+            # What every one of those packets will be called, and where the
+            # identity will live. Stated before the run so a reader can check
+            # that no SRv6 field carries it.
+            first = probe.ProbeIdentity(
+                experiment=plan["experiment"],
+                policy_id=plan["policy"].policy_id,
+                representation=plan["representation"],
+                run_number=plan["run_number"], sequence=1,
+            )
+            last = first.at_sequence(spec["parameters"]["count"])
+            out.append(f"                fingerprint: {probe.FINGERPRINT_FORMAT}, "
+                       f"{probe.HEADER_SIZE}-byte header in the ICMPv6 payload")
+            out.append(f"                PacketIDs:   {first.packet_id} .. {last.packet_id}")
+            out.append("                identity is carried in the payload only; no IPv6, "
+                       "SRH or uSID field is used for it")
 
     out.append(_rule("Repetitions"))
     out.append(f"  {plan['repetitions']} run(s) of this policy under this representation")

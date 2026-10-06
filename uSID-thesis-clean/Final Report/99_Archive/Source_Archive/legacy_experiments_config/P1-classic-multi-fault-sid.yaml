@@ -1,0 +1,19 @@
+# Controlled-fault validation (protocol CFV-06) on the P1 baseline under the
+# classic representation. Identical to experiments/P1-classic-multi.yaml in every
+# respect except the fault condition, so the verdict is attributable to the fault.
+#
+# Table 4.3, behavioural deviation. The first declared segment is replaced by a
+# well-formed SID whose node field is 00ff, which catalogue/sid_allocation.yaml assigns
+# to no node. The evidence is readable and CONTRADICTS the expected transition, which is
+# what distinguishes a network fault from an evidence limitation: a network fault leaves
+# the parameter D-and-wrong, an evidence limitation makes it U.
+schema: experiment-v1
+id: P1-classic-multi-fault-sid
+logical_program: programs/P1.yaml
+representations: [classic]
+observation_condition: multi
+fault_condition: incorrect_sid
+# Recorded before the run and never revised afterwards (§4.8). A mismatch between
+# this and the observed verdict is reported as a defect in the procedure.
+predicted_verdict: FAIL
+traffic_source_node: client1

@@ -1,0 +1,54 @@
+# P01 — Traffic Steering / Traffic Engineering
+#
+# The headend pins the packet to a deliberately non-shortest route across the
+# Clos fabric. edge1's own shortest path to the Site B servers does not go
+# through R7 and R6; this program makes it. That difference between the routed
+# path and the programmed path IS the steering evidence, and it is what
+# Experiment 1 observes transforming the packet at each node.
+#
+# SIDs are never written here. represent.py derives them from the ordered
+# behaviour list below using catalogue/sid_allocation.yaml, once per
+# representation, and checks that decoding them returns this same program.
+schema: policy-v1
+policy_id: P01
+application: traffic_steering
+description: >-
+  Steer Site A client traffic to the Site B web server along a programmed
+  spine/leaf route (R7 then R6) rather than the route IS-IS would choose,
+  and decapsulate at the egress PE toward the server subnet.
+
+representations: [classic, usid]
+
+source_node: client1
+destination_node: webserver
+source_address: fc00:1000:1101::10
+destination_address: fc00:1000:1213::10
+headend: edge1
+
+behaviours:
+  - node: R4
+    behaviour: End.X
+  - node: R7
+    behaviour: End.X
+  - node: R6
+    behaviour: End.X
+  - node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2
+
+traffic:
+  - kind: icmpv6-echo
+    count: 100
+    interval_seconds: 0.1
+    payload_bytes: 56
+
+repetitions: 10
+
+capture:
+  # Every interface of every SR-capable node, both ends of every wire. The scope
+  # is chosen from the topology and the provisioning scripts alone, never from
+  # this policy's expected path, so an observation inside the SRv6 domain cannot
+  # land on an uninstrumented interface and "nothing was seen at node N" is a
+  # fact about the network rather than about where tcpdump happened to be.
+  mode: all_srv6_interfaces

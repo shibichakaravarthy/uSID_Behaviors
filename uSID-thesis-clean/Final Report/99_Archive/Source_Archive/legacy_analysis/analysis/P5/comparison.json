@@ -1,0 +1,81 @@
+{
+  "schema": "comparison-v1",
+  "study": "P5",
+  "runs_included": [
+    "P5-classic-multi_classic_20260825T132758Z",
+    "P5-usid-multi_usid_20260825T132837Z"
+  ],
+  "table_4_4": [
+    {
+      "run_id": "P5-classic-multi_classic_20260825T132758Z",
+      "logical_program": "P5",
+      "representation": "classic",
+      "observation_condition": "multi",
+      "fault_condition": "none",
+      "n": 8,
+      "h": 8,
+      "srh_present_observed": [
+        true
+      ],
+      "observed_L_srh_bytes": [
+        136
+      ],
+      "C_trace": 1.0,
+      "C_obs": 1.0,
+      "N_D": 53,
+      "N_I": 9,
+      "N_U": 0,
+      "v_P": "PASS",
+      "predicted_verdict": "PASS",
+      "prediction_matched": true
+    },
+    {
+      "run_id": "P5-usid-multi_usid_20260825T132837Z",
+      "logical_program": "P5",
+      "representation": "usid",
+      "observation_condition": "multi",
+      "fault_condition": "none",
+      "n": 8,
+      "h": 8,
+      "srh_present_observed": [
+        true
+      ],
+      "observed_L_srh_bytes": [
+        24
+      ],
+      "C_trace": 1.0,
+      "C_obs": 1.0,
+      "N_D": 61,
+      "N_I": 9,
+      "N_U": 0,
+      "v_P": "PASS",
+      "predicted_verdict": "PASS",
+      "prediction_matched": true
+    }
+  ],
+  "refutation_checks": [
+    {
+      "explanation": "the tested implementation retains a residual copy of consumed micro-instructions within the packet",
+      "outcome": "OBSERVED",
+      "evidence": [
+        {
+          "run_id": "P5-usid-multi_usid_20260825T132837Z",
+          "L_srh_bytes": 24,
+          "segment_count": 1
+        }
+      ],
+      "detail": "uSID packets carry an SRH holding segment(s) beyond the active carrier. Under Eq. 4.6 an m = 1 program carries no SRH at all, so any segment present is a copy of a carrier the Destination Address has already advanced past \u2014 and it is readable at a single observation point."
+    },
+    {
+      "explanation": "the carrier model of Eq. 4.6 may not accurately represent the emitted packets",
+      "outcome": "no divergence observed",
+      "evidence": [],
+      "detail": "observed L_srh against the predictions of Eq. 4.5 / 4.6, from the same captures"
+    }
+  ],
+  "representations_present": [
+    "classic",
+    "usid"
+  ],
+  "paired_comparison_possible": true
+}

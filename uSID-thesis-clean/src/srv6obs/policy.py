@@ -31,7 +31,7 @@ from srv6obs.topology import Topology
 
 POLICY_ID_PATTERN = re.compile(r"^P\d{2}$")
 
-CAPTURE_MODES = ("policy_path", "full_topology")
+CAPTURE_MODES = ("policy_path", "full_topology", "all_srv6_interfaces")
 
 # Each traffic kind, and the fields it needs. Data rather than a chain of
 # if-statements, so adding a generator means adding a row here.
@@ -357,7 +357,7 @@ def validate_policy(policy: Policy, topology: Topology, catalogue: dict[str, Any
                 f"({topology.nodes[node].sr_evidence}), so it cannot carry an instruction"
             )
 
-    # -- every declared behaviour must be in the catalogue and installed ------
+    # -- every declared behaviour must be in the catalogue --------------------
     # `catalogue` is what expect.load_catalogue returns: the entries themselves,
     # already unwrapped from the file's top-level `catalogue:` key.
     for index, instruction in enumerate(policy.instructions):
@@ -366,24 +366,9 @@ def validate_policy(policy: Policy, topology: Topology, catalogue: dict[str, Any
                 f"{where}: instruction {index} names behaviour {instruction.behaviour!r}, "
                 f"which is not in catalogue/behaviours.yaml"
             )
-        try:
-            evidence = check_behaviour_is_installed(
-                topology, instruction.node, instruction.behaviour, allocation, repo_root
-            )
-        except NodeCapabilityError as error:
-            raise PolicyError(f"{where}: {error}") from error
-        notes.append(
-            f"{instruction.node} {instruction.behaviour}: installed by {evidence}"
-        )
+        notes.append(f"{instruction.node} {instruction.behaviour}: will be installed by the experiment controller")
 
-    # -- the headend must be provisioned to push a segment list ---------------
-    from srv6obs.nodes import installs_headend_encapsulation
-    if not installs_headend_encapsulation(topology, policy.headend, repo_root):
-        raise PolicyError(
-            f"{where}: headend {policy.headend!r} has no 'encap seg6' policy in "
-            f"{topology.nodes[policy.headend].deployment_script}, so it is not "
-            "provisioned to push a segment list"
-        )
+    # The headend route is experiment state and is installed by the controller.
 
     # -- a declared expected path must be a real walk of the topology ---------
     if policy.expected_path is not None:
@@ -421,8 +406,20 @@ def validate_policy(policy: Policy, topology: Topology, catalogue: dict[str, Any
 
     if policy.capture_mode == "full_topology":
         notes.append(
-            "capture.mode is 'full_topology' (a debugging mode): every interface of every "
-            "SR-capable node is captured, which produces far more data than the policy needs"
+            "capture.mode is 'full_topology' (a debugging mode): one capture per link of the "
+            "SR-capable subgraph, which produces far more data than the policy needs and "
+            "still watches only one end of each wire"
+        )
+
+    if policy.capture_mode == "all_srv6_interfaces":
+        interfaces = sum(
+            len(topology.nodes[node].interfaces) for node in topology.sr_capable_nodes()
+        )
+        notes.append(
+            f"capture.mode is 'all_srv6_interfaces': {interfaces} interface(s) across "
+            f"{len(topology.sr_capable_nodes())} SR-capable node(s) are captured, chosen from "
+            "the topology alone. The scope does not depend on this policy's expected path, so "
+            "an observation inside the SRv6 domain cannot fall on an uninstrumented interface"
         )
 
     return notes

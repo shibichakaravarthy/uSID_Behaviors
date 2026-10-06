@@ -51,4 +51,9 @@ traffic:
 repetitions: 10
 
 capture:
-  mode: policy_path
+  # Every interface of every SR-capable node, both ends of every wire. The scope
+  # is chosen from the topology and the provisioning scripts alone, never from
+  # this policy's expected path, so an observation inside the SRv6 domain cannot
+  # land on an uninstrumented interface and "nothing was seen at node N" is a
+  # fact about the network rather than about where tcpdump happened to be.
+  mode: all_srv6_interfaces

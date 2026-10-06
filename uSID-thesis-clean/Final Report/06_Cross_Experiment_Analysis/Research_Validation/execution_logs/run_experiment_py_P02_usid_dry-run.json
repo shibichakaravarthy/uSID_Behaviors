@@ -1,0 +1,21 @@
+{
+  "tool": "run_experiment.py P02 usid dry-run",
+  "argv": [
+    "run_experiment.py",
+    "--policy",
+    "P02",
+    "--representation",
+    "usid",
+    "--dry-run"
+  ],
+  "status": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_seconds": 0.11,
+  "expected": "zero",
+  "reported_error_text": false,
+  "stdout_bytes": 14619,
+  "stderr_bytes": 404,
+  "stdout_tail": "nterval_seconds=0.1, payload_bytes=56\n                measures: RTT, packet loss and delivery rate\n                fingerprint: srv6obs-probe-v1, 28-byte header in the ICMPv6 payload\n                PacketIDs:   EXP0:P02:USID:R011:0001 .. EXP0:P02:USID:R011:0100\n                identity is carried in the payload only; no IPv6, SRH or uSID field is used for it\n\nRepetitions\n-----------\n  10 run(s) of this policy under this representation\n  next run number  run_011\n\nFailure\n-------\n  none declared\n\nOutput\n------\n  /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P02/run_011/\n    raw/pcaps/\n    raw/node_state/\n    raw/performance/\n    raw/commands/\n    processed/\n    reports/\n    experiment.log\n\nValidation evidence\n-------------------\n  R1 End: will be installed by the experiment controller\n  ids1 End: will be installed by the experiment controller\n  R7 End: will be installed by the experiment controller\n  R8 End: will be installed by the experiment controller\n  firewall End: will be installed by the experiment controller\n  edge4 End.DX6: will be installed by the experiment controller\n  capture.mode is 'all_srv6_interfaces': 50 interface(s) across 13 SR-capable node(s) are captured, chosen from the topology alone. The scope does not depend on this policy's expected path, so an observation inside the SRv6 domain cannot fall on an uninstrumented interface\n\nDry run only: no container was contacted, no router state changed,\nno capture started and no traffic generated.\n",
+  "stderr_tail": "2026-08-28T17:10:01+0200  INFO     planning P02 [usid]\n2026-08-28T17:10:01+0200  INFO     policy P02 validated against topology/uSID.yml\n2026-08-28T17:10:01+0200  WARNING  P02: the expected path is not unique \u2014 one or more legs have equal-cost alternatives that IS-IS chooses between. Every alternative is instrumented.\n2026-08-28T17:10:01+0200  INFO     capture plan: 50 point(s), bracketing 13 node(s)\n"
+}

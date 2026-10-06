@@ -1,0 +1,242 @@
+{
+  "run_id": "exp4-P01-classic-run_001",
+  "run_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP4/P01/classic/run_20260828_111430",
+  "status": "failed",
+  "captures": 15,
+  "correlation": {
+    "unique": 925,
+    "ambiguous": 0,
+    "duplicate_id": 0,
+    "no_key": 465
+  },
+  "events": {
+    "schema": "execution-event-summary-v2",
+    "events_by_traffic_direction": {
+      "forward": 98,
+      "return": 49
+    },
+    "events_by_evidence_status": {
+      "CONFIRMED": 98,
+      "NOT_APPLICABLE": 49
+    },
+    "events_by_observed_transition": {
+      "DECAPSULATION": 49,
+      "PLAIN_FORWARD": 49,
+      "SEGMENT_ADVANCE": 49
+    },
+    "run_id": "exp4-P01-classic-run_001",
+    "policy_id": "P01",
+    "representation": "classic",
+    "packets_correlated": 291,
+    "packets_ambiguous": 0,
+    "frames_without_correlation_key": 465,
+    "execution_events": 147,
+    "events_per_node": {
+      "R7": 49,
+      "edge4": 98
+    },
+    "pairs_rejected_same_link": 98,
+    "pairs_rejected_not_bracketed": 389,
+    "events_path": "derived/execution_events.jsonl",
+    "dataset_path": "derived/execution_event_rows.jsonl"
+  },
+  "failure_record": {
+    "event": "failure_injection",
+    "node": "R7",
+    "interface": "eth4",
+    "method": "interface_shutdown",
+    "wall_clock_timestamp": "2026-08-28T09:14:50Z",
+    "monotonic_timestamp": 90905.989122544,
+    "stdout": "",
+    "stderr": ""
+  },
+  "restoration_record": {
+    "event": "failure_restoration",
+    "node": "R7",
+    "interface": "eth4",
+    "method": "interface_startup",
+    "wall_clock_timestamp": "2026-08-28T09:15:00Z",
+    "monotonic_timestamp": 90916.026521705,
+    "stdout": "",
+    "stderr": ""
+  },
+  "config": {
+    "experiment": {
+      "id": "EXP4",
+      "name": "Failure-Induced SRv6 Network-Program Execution",
+      "baseline_duration": 5,
+      "failure_time": 5,
+      "failure_duration": 10,
+      "recovery_observation_duration": 10,
+      "repetitions": 1
+    },
+    "topology": {
+      "policy": "P01",
+      "failed_node": "R7",
+      "failed_interface": "eth4"
+    },
+    "traffic": {
+      "source": "client1",
+      "destination": "fc00:1000:1213::10",
+      "protocol": "icmpv6-echo",
+      "packet_size": 56,
+      "packet_rate": 0.1
+    },
+    "observation": {
+      "capture_points": [
+        {
+          "node": "edge1",
+          "interface": "eth2"
+        },
+        {
+          "node": "R1",
+          "interface": "eth1"
+        },
+        {
+          "node": "R1",
+          "interface": "eth2"
+        },
+        {
+          "node": "R1",
+          "interface": "eth3"
+        },
+        {
+          "node": "R1",
+          "interface": "eth4"
+        },
+        {
+          "node": "R2",
+          "interface": "eth4"
+        },
+        {
+          "node": "R3",
+          "interface": "eth4"
+        },
+        {
+          "node": "R4",
+          "interface": "eth4"
+        },
+        {
+          "node": "R5",
+          "interface": "eth3"
+        },
+        {
+          "node": "R6",
+          "interface": "eth1"
+        },
+        {
+          "node": "R6",
+          "interface": "eth2"
+        },
+        {
+          "node": "R6",
+          "interface": "eth3"
+        },
+        {
+          "node": "R7",
+          "interface": "eth4"
+        },
+        {
+          "node": "edge4",
+          "interface": "eth1"
+        },
+        {
+          "node": "edge4",
+          "interface": "eth2"
+        }
+      ],
+      "capture_filters": "",
+      "node_state_commands": [
+        "ip -6 route show table all",
+        "ip -6 rule show",
+        "ip -6 sr tunsrc show",
+        "ip -6 sr hmac show",
+        "ip -d link show",
+        "ip -6 addr show",
+        "vtysh -c 'show isis neighbor'",
+        "vtysh -c 'show segment-routing srv6 locator'"
+      ]
+    },
+    "recovery": {
+      "min_consecutive_packets": 3,
+      "required_pdr": 0.8,
+      "path_stability_window": 2
+    },
+    "analysis": {
+      "correlation_window": 1.0,
+      "timestamp_tolerance": 0.1
+    }
+  },
+  "error": "'err'",
+  "capture_completeness": {
+    "interfaces_selected": 50,
+    "capture_files_produced": 15,
+    "captures_missing": [
+      "R2:eth1",
+      "R2:eth2",
+      "R2:eth3",
+      "R2:eth5",
+      "R2:eth6",
+      "R3:eth1",
+      "R3:eth2",
+      "R3:eth3",
+      "R3:eth5",
+      "R3:eth6",
+      "R4:eth1",
+      "R4:eth2",
+      "R4:eth3",
+      "R5:eth1",
+      "R5:eth2",
+      "R6:eth4",
+      "R7:eth1",
+      "R7:eth2",
+      "R7:eth3",
+      "R7:eth5",
+      "R7:eth6",
+      "R8:eth1",
+      "R8:eth2",
+      "R8:eth3",
+      "R8:eth4",
+      "R9:eth1",
+      "R9:eth2",
+      "R9:eth3",
+      "edge1:eth1",
+      "firewall:eth1",
+      "firewall:eth2",
+      "firewall:eth3",
+      "ids1:eth1",
+      "ids1:eth2",
+      "ids1:eth3"
+    ],
+    "interfaces_zero_packets": 0,
+    "interfaces_with_probe_observations": 8
+  },
+  "observed_path": [
+    "edge1",
+    "ids1",
+    "R4",
+    "R7"
+  ],
+  "observation_findings": {
+    "NO_OBSERVATION_AT_EXPECTED_PATH_NODE": 2
+  },
+  "rederived": {
+    "at": "2026-08-28T15:02:37Z",
+    "note": "the derived blocks above were rebuilt from raw/ by srv6obs.rederive; raw evidence and the collection-time record are unchanged",
+    "superseded": {
+      "execution_events": 147,
+      "correlation": {
+        "unique": 925,
+        "ambiguous": 0,
+        "duplicate_id": 0,
+        "no_key": 465
+      },
+      "observed_path": [
+        "edge1",
+        "ids1",
+        "R4",
+        "R7"
+      ]
+    }
+  }
+}

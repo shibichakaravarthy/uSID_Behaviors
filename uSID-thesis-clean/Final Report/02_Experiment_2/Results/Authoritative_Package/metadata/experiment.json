@@ -1,0 +1,122 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP2",
+  "title": "RFC behaviour characterisation",
+  "research_question": "For each executed SRv6 instruction in the frozen corpus, how does the observed packet-state transition compare with the transition an RFC-derived behaviour catalogue describes for that behaviour?",
+  "analytical_purpose": "Characterisation, not conformance testing. The experiment reports per-field correspondence, observability coverage and execution consistency as three independent quantities and deliberately produces no combined score and no PASS/FAIL verdict.",
+  "source_corpus": "runtime/corpus_frozen.json",
+  "acquisition_dependency": "None of its own. Experiment 2 acquires nothing: it reads the frozen Experiment 1 corpus. It is analytical reuse of a shared corpus, not an independent replication of Experiment 1.",
+  "run_id_set_sha256": "c71a1310b8abacaf0fa4ae798e51ccffdea9d50fc9115994d5268f1d5477a842",
+  "runs": 60,
+  "campaign_id": "EXP1_FINAL_20260829",
+  "methodology_version": "exp2-characterisation-v2",
+  "analysis_version": "srv6obs.experiments.exp2.characterisation",
+  "behaviour_catalogue": {
+    "path": "catalogue/behaviours.yaml",
+    "sha256": "00879f8be43e14f5b056d00a14adbf6ca6c196852ee948196930dbdc6cfb0219"
+  },
+  "sid_allocation": {
+    "path": "catalogue/sid_allocation.yaml",
+    "sha256": "edcc0ef27f8ad5525562da9260fec4c0fdfcfa72953fb5a96152e98c3d87b89b"
+  },
+  "formulas": [
+    "selected-field correspondence = corresponding / comparable, per (behaviour, representation, property)",
+    "observability coverage = properties with usable evidence / properties selected",
+    "execution consistency = modal empirical signature frequency / executions",
+    "NEXT-CSID expected DA = LBL || DA.Argument || 0^LNFL, using the LBL/LNFL read from that event's own installed node state (RFC 9800 4.1)",
+    "Classic expected DA = SegmentList[SL_after], SL_after = SL_before - 1 (RFC 8754/8986)"
+  ],
+  "headline_result": {
+    "selected_field_correspondence": "258000/264000",
+    "wording": "selected-field correspondence with the RFC-derived transformation catalogue; NOT an RFC compliance or conformance score"
+  },
+  "directly_observed": "IPv6 destination and source, Hop Limit, payload and packet length, next header, SRH presence, Segments Left, Last Entry, segment list, uSID carrier state, capture interface and frame digest.",
+  "contextual_not_observed": "The behaviour bound at a node is read from that run's frozen installed FIB state. It is CONTEXT for attributing an observed transformation, never on its own evidence that an instruction executed.",
+  "not_establishable": [
+    "internal kernel function invocation - no kernel tracing was deployed",
+    "End versus End.X, and End.DT6 versus End.DX6, from packet evidence alone",
+    "whether a representation-dependent difference is caused by SID compression or by the encapsulation mode, which vary together in the tested two-condition design",
+    "which trailing group of a uSID carrier is a function argument rather than the next micro-SID"
+  ],
+  "known_limitations": [
+    "shares one frozen acquisition corpus with Experiments 1 and 3",
+    "policies were acquired in a fixed sequence, so policy is confounded with acquisition order",
+    "containerised emulated laboratory; no hardware or performance claim follows",
+    "the headend inner Hop Limit finding is specific to the tested Linux SRv6 implementation"
+  ],
+  "canonical_datasets": [
+    {
+      "path": "results/FINAL/EXP2/data/EXP2_Additional_Changes.csv",
+      "sha256": "55cc017bc6cf09bf4db7b306e8ab73d7516da1876458d9ae464de2a4d2c47946",
+      "rows": 2
+    },
+    {
+      "path": "results/FINAL/EXP2/data/EXP2_Data_Integrity.csv",
+      "sha256": "e3aefda5c4fb3a0f9dae646d2ed6e761c1815b6f8ae199e3591fa0c68c464fde",
+      "rows": 17
+    },
+    {
+      "path": "results/FINAL/EXP2/data/EXP2_Empirical_Execution_Events.csv",
+      "sha256": "42d716a2f62eebc76e2410d8923862b3042fe73e6aa31e5f7a718ce7f6f6be18",
+      "rows": 32000
+    },
+    {
+      "path": "results/FINAL/EXP2/data/EXP2_Field_Correspondence.csv",
+      "sha256": "2ade5fb056a2cd0ba2007cc0bd43b1e3dafd28007cd539ea904ab0ef53eb4fc7",
+      "rows": 83
+    },
+    {
+      "path": "results/FINAL/EXP2/data/EXP2_Figure_Manifest.csv",
+      "sha256": "a5c771625041c501744d3b65611774543aa25c456dd06f93b1ff13e895cb0825",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP2/data/EXP2_Normalized_Comparison.csv",
+      "sha256": "91e62130000c5c77499b8faf95490303c491d9578f79614c30fb1045241725b7",
+      "rows": 264000
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_01_Program_RFC_Map.csv",
+      "sha256": "4deb16b9718312cf06bc0f3abadf4d57948e88f1be3bb30a97d47c737a5a9c32",
+      "rows": 32
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_02_RFC_Transformation_Model.csv",
+      "sha256": "e5c6dc6c42296ac90d2c883dbada294544ef5e5f83fe6a7220fc8b7b41d6231a",
+      "rows": 69
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_03_RFC_Expected_vs_Empirical.csv",
+      "sha256": "f4749bbcaa81b172a49fe757c9f9a77472361adabd3bc342da7891160640318f",
+      "rows": 83
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_04_Behaviour_Correspondence.csv",
+      "sha256": "75c46505cb9d17b571c090c00767b6bc2a24c8aaa1040c556fd165b4a4c79602",
+      "rows": 10
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_05_Observability_Coverage.csv",
+      "sha256": "cf0b371427340a3aec1f49e95df4e96293cb8f861cbe875d2e78a10b99d36f69",
+      "rows": 10
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_06_Execution_Consistency.csv",
+      "sha256": "3400920f248bbe465fee9925ae2cd0bb0788fc48ba4eb44148087b5add0115b9",
+      "rows": 32
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_07_Additional_Empirical_Changes.csv",
+      "sha256": "55cc017bc6cf09bf4db7b306e8ab73d7516da1876458d9ae464de2a4d2c47946",
+      "rows": 2
+    },
+    {
+      "path": "results/FINAL/EXP2/tables/Table_08_Classic_vs_NEXT_CSID.csv",
+      "sha256": "6893b0ac9fe6bdcfce19b917fd4b7869eec0d4bcd06bd5f7f5cb164098e9e22c",
+      "rows": 4
+    }
+  ],
+  "archive": "archive/exp2_obsolete_20260829T175327Z",
+  "generated_at": "2026-08-30T11:54:52.823420+00:00",
+  "generated_by": "srv6obs.experiments.exp2.characterisation"
+}

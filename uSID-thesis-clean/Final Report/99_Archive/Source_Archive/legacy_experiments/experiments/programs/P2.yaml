@@ -1,0 +1,20 @@
+schema: logical-program-v1
+id: P2
+name: P2
+description: Short primary path for single-carrier boundary comparison.
+endpoints:
+  source: fc00:1000:1101::10
+  destination: fc00:1000:1213::10
+headend: edge1
+instructions:
+  - node: R7
+    behaviour: End
+  - node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2
+traffic:
+  protocol: icmpv6-echo
+  payload_bytes: 56
+  count: 20
+  interval_seconds: 0.2

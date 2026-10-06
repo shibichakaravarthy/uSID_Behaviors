@@ -1,0 +1,21 @@
+# A representation-neutral program used only by the logical-program smoke test.
+schema: logical-program-v1
+id: example-linear
+name: Example linear program
+description: One transit instruction followed by IPv6 decapsulation at edge4.
+endpoints:
+  source: fc00:1000:1101::10
+  destination: fc00:1000:1213::10
+headend: edge1
+instructions:
+  - node: R7
+    behaviour: End
+  - node: edge4
+    behaviour: End.DX6
+    arguments:
+      nexthop: fc00:1000:c210::2
+traffic:
+  protocol: icmpv6-echo
+  payload_bytes: 56
+  count: 1
+  interval_seconds: 0.2

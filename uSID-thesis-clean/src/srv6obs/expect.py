@@ -262,27 +262,95 @@ def _usid_walk(program: LogicalProgram, catalogue: dict[str, Any],
             )
         return _declared(pending_carriers)
 
-    def carrier_state_field(carrier_index: int) -> dict[str, Any]:
-        return _declared({"active_carrier": carrier_index, "lblen": 32, "nflen": 16})
+    def carrier_state_field(carrier_index: int,
+                            active: Instruction | None = None) -> dict[str, Any]:
+        """The NEXT-CSID geometry that applies to the CURRENTLY ACTIVE CSID.
 
-    rules, basis = _transition(catalogue, "H.Encaps")
+        ``nflen`` is NOT a constant of this laboratory. RFC 9800 requires
+        support for LBL=32/LNFL=16 but permits other widths, and this
+        laboratory uses two: a transit ``End``/``uN`` runs at function ``0000``
+        and occupies ONE 16-bit slot (nflen 16, a /48 local SID), whereas an
+        ``End.X``/``uA`` carries a non-zero function and occupies TWO
+        (nflen 32, a /64 local SID). Both appear in the same corpus, and P03
+        mixes them inside a single carrier.
+
+        The width is therefore derived from the same allocation that builds
+        the carrier -- ``instruction_micro_sids`` returns the slots the
+        instruction occupies -- which is the identical rule
+        ``control.py`` uses when it INSTALLS the local SID
+        (``nflen = 16 * len(own_micro_sids)``). Declaring a flat 16 here
+        asserted a geometry the installed state contradicts at every End.X
+        node; see reports/NEXT_CSID_BIT_STRUCTURE_AUDIT.md.
+        """
+        value: dict[str, Any] = {"active_carrier": carrier_index, "lblen": 32}
+        if active is None:
+            value["nflen"] = None
+            value["nflen_basis"] = ("NOT_DETERMINABLE: no declared instruction owns "
+                                    "the active CSID at this step")
+            return _declared(value)
+        value["active_node"] = active.node
+        entry = catalogue_entry_name(active.behaviour, "usid", allocation)
+        compression = (catalogue.get(entry) or {}).get("compression")
+        if compression != "NEXT-CSID":
+            # RFC 9800 §4.1 defines the NEXT-CSID flavor for End, End.X, End.T,
+            # End.B6.Encaps(.Red) and End.BM only. A terminal End.DX6/End.DT6
+            # ending a compressed program is an UNFLAVOURED RFC 8986 behaviour:
+            # it has no Locator-Node-Function field, so it has no nflen. The
+            # frozen node state agrees -- edge4's local SID is installed with no
+            # `flavors next-csid`, hence no lblen/nflen at all.
+            value["nflen"] = None
+            value["nflen_basis"] = (
+                f"NOT_APPLICABLE: {entry} is an unflavoured RFC 8986 behaviour "
+                f"(catalogue compression={compression!r}), not a NEXT-CSID; "
+                "no Locator-Node-Function field exists")
+            return _declared(value)
+        slots = instruction_micro_sids(active, "usid", allocation)
+        value["nflen"] = 16 * len(slots)
+        value["nflen_basis"] = (
+            f"{len(slots)} x 16-bit micro-SID slot(s) allocated to "
+            f"{active.node}/{active.behaviour} ({entry}); the same rule "
+            "control.py installs the local SID with")
+        return _declared(value)
+
+    # The uSID headend is installed with `seg6 mode encap.red` in every
+    # admitted run of the frozen corpus, so the applicable catalogue entry
+    # is H.Encaps.Red (RFC 8986 5.2), not H.Encaps. Resolving H.Encaps here
+    # described the uSID arm with the rules of an encapsulation mode it was
+    # not installed with, and reported forwarding_state as "H.Encaps".
+    rules, basis = _transition(catalogue, "H.Encaps.Red")
     states.append({
         "step": 1,
-        "instruction": {"node": program.headend, "behaviour": "H.Encaps"},
+        # The logical instruction is the headend of the SAME logical program as
+        # the Classic arm ("H.Encaps"); "H.Encaps.Red" names the REPRESENTATION
+        # it is installed in. Keeping the logical name here and the installed
+        # entry in forwarding_state is what lets EXP3 compare the two arms
+        # step-for-step without the encapsulation mode renaming the instruction.
+        "instruction": {"node": program.headend, "behaviour": "H.Encaps",
+                        "installed_entry": "H.Encaps.Red"},
         "node": program.headend,
         "ipv6_destination": _declared(carriers[0]["destination_address"]),
         "segments_left": segments_left_field(0),
         "srh": srh_field(0),
-        "carrier_state": carrier_state_field(0),
+        "carrier_state": carrier_state_field(
+            0, program.instructions[0] if program.instructions else None),
         "hop_limit": _predicted(rules["hop_limit"], basis),
         "packet_length": _predicted(rules["packet_length"]),
-        "forwarding_state": _predicted("H.Encaps", basis),
+        "forwarding_state": _predicted("H.Encaps.Red", basis),
     })
 
     # Walk the same carrier/micro-SID structure represent.py built, one
     # instruction (one T_b application) at a time.
     carrier_index = 0
     remaining_micro_sids = _carrier_micro_sids(program.instructions, "usid", allocation, carriers[0])
+
+    def _next(index: int) -> Instruction | None:
+        """The instruction whose micro-SID leads the carrier AFTER step *index*.
+
+        Its allocation width is the NEXT-CSID geometry that applies to the
+        resulting state -- see :func:`carrier_state_field`.
+        """
+        return (program.instructions[index + 1]
+                if index + 1 < len(program.instructions) else None)
 
     for i, instruction in enumerate(program.instructions):
         entry_name = catalogue_entry_name(instruction.behaviour, "usid", allocation)
@@ -303,13 +371,13 @@ def _usid_walk(program: LogicalProgram, catalogue: dict[str, Any],
             destination = _declared(f"{locator}:{':'.join(remaining_micro_sids)}::")
             segments_left = segments_left_field(carrier_index)
             srh = srh_field(carrier_index)
-            carrier_state = carrier_state_field(carrier_index)
+            carrier_state = carrier_state_field(carrier_index, _next(i))
         elif carrier_index + 1 < m:
             carrier_index += 1
             destination = _declared(carriers[carrier_index]["destination_address"])
             segments_left = segments_left_field(carrier_index)
             srh = srh_field(carrier_index)
-            carrier_state = carrier_state_field(carrier_index)
+            carrier_state = carrier_state_field(carrier_index, _next(i))
             remaining_micro_sids = _carrier_micro_sids(
                 program.instructions[i + 1:], "usid", allocation, carriers[carrier_index]
             )
@@ -360,9 +428,16 @@ def _encapsulation_assumptions(representation: str,
     if representation != "usid":
         return {}
     encoding = allocation["representations"]["usid"]
+    mode = encoding.get("headend_encapsulation", "unspecified")
+    # Derived from the configured mode, never asserted. This flag was hard-coded
+    # False while the laboratory installed `encap seg6 mode encap.red` and while
+    # _predicted_srh_size already modelled a reduced SRH of (m-1) entries, so the
+    # published substrate assumption contradicted both the installed state and
+    # this module's own equation. Verified on the wire 2026-08-29: P01-uSID
+    # (m=2 carriers) carries exactly one SRH entry, fcbb:3000:10:100::.
     return {
-        "headend_encapsulation": encoding.get("headend_encapsulation", "unspecified"),
-        "reduced_srh": False,
+        "headend_encapsulation": mode,
+        "reduced_srh": mode.endswith("-red"),
         "note": (
             "Eq. 4.6 remains the theoretical prediction; this field records the "
             "configured Linux headend mode so observed residual SRH entries are "

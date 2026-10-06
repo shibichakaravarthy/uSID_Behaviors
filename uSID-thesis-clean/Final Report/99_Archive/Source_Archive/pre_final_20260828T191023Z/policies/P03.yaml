@@ -1,0 +1,55 @@
+# P03 — Policy-based / VRF-aware Routing
+#
+# P01 and P02 both end with End.DX6, which cross-connects to a CONFIGURED
+# nexthop and ignores the inner destination when it forwards. P03 ends with
+# End.DT6 instead, which decapsulates and then looks the INNER destination up
+# in VRF table 100. Three servers sit behind ce2 — webserver ::10,
+# backup-server ::20, cloudserver ::30 — so a table lookup can separate them
+# and a cross-connect cannot. That is the observable difference this policy
+# exists to produce.
+#
+# The VRF and the End.DT6/uDT6 SID are installed by deployment/*/edge4.sh.
+# See the note there on why the `unreachable default` guard is mandatory:
+# without it the VRF lookup silently falls through to the main table and the
+# behaviour appears to work while isolating nothing.
+schema: policy-v1
+policy_id: P03
+application: policy_based_routing
+description: >-
+  Steer Site A client traffic through the fabric to the egress PE, where the
+  packet is decapsulated and forwarded by a lookup of its inner destination in
+  a dedicated VRF table rather than by a fixed cross-connect.
+
+representations: [classic, usid]
+
+source_node: client1
+destination_node: webserver
+source_address: fc00:1000:1101::10
+destination_address: fc00:1000:1213::10
+headend: edge1
+
+behaviours:
+  - node: R6
+    behaviour: End
+  - node: R7
+    behaviour: End.X
+  - node: edge4
+    behaviour: End.DT6
+    arguments:
+      vrf_table: 100
+
+traffic:
+  - kind: icmpv6-echo
+    count: 100
+    interval_seconds: 0.1
+    payload_bytes: 56
+
+repetitions: 10
+
+capture:
+  # Every interface of every SR-capable node, both ends of every wire. The scope
+  # is chosen from the topology and the provisioning scripts alone, never from
+  # this policy's expected path, so an observation inside the SRv6 domain cannot
+  # land on an uninstrumented interface and "nothing was seen at node N" is a
+  # fact about the network rather than about where tcpdump happened to be.
+  mode: all_srv6_interfaces

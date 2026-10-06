@@ -1,0 +1,96 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP4",
+  "title": "Controlled failure",
+  "research_question": "How does the observed execution of the program change when a link on the programmed path is taken down, and what is observed when it is restored?",
+  "independent_variable": "the state of one link (R7 eth4), taken down and restored",
+  "held_constant": "policy P01, Classic representation, topology, traffic generator",
+  "evidence_collected": "continuous probing across a baseline window, a failure window and a post-restoration window, with the failure and restoration timestamped as they were applied; captures at 15 declared observation points",
+  "execution_event": "as E1, placed in a window by the observed timestamp of its own frames",
+  "directly_observed": "per probe: whether the request and the reply were seen in the captures, and when; per window: the reconstructed execution events and the node sequence",
+  "inferred": "the window each probe belongs to, from the time it was observed",
+  "not_establishable": "probes that were sent but captured nowhere: the generator is stopped before it prints its transmit count, so they are outside the accounting and no denominator is estimated for them",
+  "metrics": "per window: observed packet delivery and loss ratio, RTT distribution, reconstructed execution events, observed node sequence; time from restoration to the first end-to-end delivery",
+  "result_answers_question": "what the fault did to the program's execution, and whether execution was observed to return - reported as not established where no probe completed",
+  "generated_at": "2026-08-29T14:04:57Z",
+  "generated_by": "srv6obs.final.build",
+  "canonical_datasets": [
+    {
+      "path": "results/FINAL/EXP4/evidence/conditions.csv",
+      "sha256": "fa11c37b4679b0002bc5d9e8560271046cce47e7d2d473a298fd411029b70f3c",
+      "rows": 3
+    },
+    {
+      "path": "results/FINAL/EXP4/evidence/execution_events_by_phase.csv",
+      "sha256": "3f3c59eafc3ad84a04edee64745a8b1818937061657d67c58969b2503296977a",
+      "rows": 98
+    },
+    {
+      "path": "results/FINAL/EXP4/evidence/failure_metrics.csv",
+      "sha256": "a84703f66d772a9277fb7efc826b5910da5f214426828dcea9a652f54d365c47",
+      "rows": 23
+    },
+    {
+      "path": "results/FINAL/EXP4/evidence/figure_data/EXP4_Figure_01a.csv",
+      "sha256": "da6fdb412df343f377595337322e67ff4c9e6baa81b929dbf4950c8d743dd853",
+      "rows": 242
+    },
+    {
+      "path": "results/FINAL/EXP4/evidence/figure_data/EXP4_Figure_01b.csv",
+      "sha256": "77f421025dcf974be47798ab5cbfa12769f742ada63c8ac95a2daf2c01c7d044",
+      "rows": 3
+    },
+    {
+      "path": "results/FINAL/EXP4/evidence/phase_summary.csv",
+      "sha256": "77f421025dcf974be47798ab5cbfa12769f742ada63c8ac95a2daf2c01c7d044",
+      "rows": 3
+    },
+    {
+      "path": "results/FINAL/EXP4/evidence/probe_timeline.csv",
+      "sha256": "da6fdb412df343f377595337322e67ff4c9e6baa81b929dbf4950c8d743dd853",
+      "rows": 242
+    }
+  ],
+  "findings": {
+    "Fault injected": "R7 interface eth4, interface_shutdown, at 2026-08-28T09:14:50Z; restored at 2026-08-28T09:15:00Z (10 s held down)",
+    "Delivery per window": "NORMAL: PDR 1.000 (47/47 probes); FAILURE: PDR 0.021 (2/96 probes); RECOVERY: PDR 0.000 (0/99 probes)",
+    "Round-trip time, baseline": "mean 0.191 ms, median 0.172 ms, SD 0.058 ms over N = 47",
+    "Execution reconstructed per window": "NORMAL: 94 events, R7 -> edge4; FAILURE: 4 events, R7 -> edge4; RECOVERY: 0 events, no path observed",
+    "Main finding": "Taking down one link of the programmed path stopped the program from completing: delivery fell from 100 % to 2.1 % within the failure window, and the reconstructed execution fell from 94 events to 4. The SR policy pins the packet to R7's adjacency by SID, so IS-IS reconvergence around the failed link cannot repair it.",
+    "Time from restoration to first delivery": "NOT ESTABLISHED \u2014 no probe completed end to end within the 99-probe post-restoration window, so the measurement is undefined rather than long",
+    "Verification of the path claim": "INSUFFICIENT_EVIDENCE",
+    "Limitations": "one run, one policy (P01), one representation (Classic). The capture scope was the 15 points this experiment's own configuration declares, not the 50-interface domain-wide scope the repeatability corpus uses, so 'no observation at node N' is weaker evidence here than it is in E1-E3 and E5. The post-restoration window (10 s) was shorter than the network took to restore delivery, so recovery is reported as not observed rather than as not occurring."
+  },
+  "checks": [
+    {
+      "experiment": "EXP4",
+      "check": "the failure and the restoration were both recorded",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP4",
+      "check": "every observed probe falls in exactly one window",
+      "result": "PASS",
+      "detail": "0 outside"
+    },
+    {
+      "experiment": "EXP4",
+      "check": "PLR + PDR == 1 in every window where both are defined",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP4",
+      "check": "a lost probe contributes no RTT sample",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP4",
+      "check": "time to first delivery after restoration is reported as undefined where no probe completed",
+      "result": "PASS",
+      "detail": ""
+    }
+  ]
+}

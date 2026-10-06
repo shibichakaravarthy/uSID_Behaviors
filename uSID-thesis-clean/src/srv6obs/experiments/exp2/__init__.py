@@ -1,1 +1,1 @@
-"""Experiment 2 — SRv6 Program Structure and Execution Signature Analysis."""
+"""Experiment 2 — RFC behaviour conformance and observability."""

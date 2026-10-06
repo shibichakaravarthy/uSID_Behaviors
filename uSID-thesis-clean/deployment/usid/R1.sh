@@ -26,8 +26,6 @@
 # To demonstrate End.X (uA) properly, allocate a SEPARATE adjacency uSID for the
 # R1→R7 link rather than overloading the node uSID 0001; the old line is kept
 # below for reference.
-ip -6 route del fcbb:3000:1::/48 2>/dev/null || true
-ip -6 route add fcbb:3000:1::/48 encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0
+# Experiment local SIDs are installed by src/srv6obs/control.py.
 
 # Superseded — uA (End.X with next-csid) pinned to R7 (eth4):
-ip -6 route add fcbb:3000:1::/48 encap seg6local action End.X nh6 fc00:1000:208::2 flavors next-csid lblen 32 nflen 16 dev eth4

@@ -70,3 +70,9 @@ def warn(message: str) -> None:
 def error(message: str) -> None:
     """Something that stopped the run, or damaged its evidence."""
     _logger.error(message)
+
+
+def flush() -> None:
+    """Flush every active handler before an integrity manifest is computed."""
+    for handler in _logger.handlers:
+        handler.flush()

@@ -1,0 +1,85 @@
+{
+  "schema": "final-result-metadata-v1",
+  "experiment": "EXP5",
+  "title": "Repeatability of the reconstructed execution",
+  "research_question": "Do independent repetitions of the same condition reproduce the same reconstructed execution?",
+  "independent_variable": "the run index; everything else held constant",
+  "held_constant": "policy, representation, topology, traffic, capture scope",
+  "evidence_collected": "every complete run of every condition - each policy under each representation, repeated as the policy declares, 100 fingerprinted probes each; the admitted run count is reported in the manifest",
+  "execution_event": "as E1; the unit compared here is the RUN's execution signature",
+  "directly_observed": "each probe's ordered sequence of (node, observed transformation) pairs",
+  "inferred": "nothing beyond E1's own inferences",
+  "not_establishable": "a standard deviation over a single run - undefined, and reported as such rather than as zero",
+  "metrics": "execution signature per probe and per run; distinct signatures per condition; cross-run signature agreement; STC and PTD per run and their CV",
+  "result_answers_question": "whether the execution the pipeline reconstructs is a property of the program or of the run",
+  "generated_at": "2026-08-29T14:04:57Z",
+  "generated_by": "srv6obs.final.build",
+  "canonical_datasets": [
+    {
+      "path": "results/FINAL/EXP5/evidence/condition_agreement.csv",
+      "sha256": "42227fdee8115cd2ddc5543cb4ec17cecbd1357cda6956f266116b965bef8498",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP5/evidence/conditions.csv",
+      "sha256": "58fe0eaf48db85926fa9a352e83a38a92a764cae3af0f1ba5e811f3e184ae087",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP5/evidence/figure_data/EXP5_Figure_01a.csv",
+      "sha256": "2880e138291e3f1ddd4bc19877f3bb2e5394699741f4bc9d8afc92a23319ebad",
+      "rows": 60
+    },
+    {
+      "path": "results/FINAL/EXP5/evidence/figure_data/EXP5_Figure_01b.csv",
+      "sha256": "42227fdee8115cd2ddc5543cb4ec17cecbd1357cda6956f266116b965bef8498",
+      "rows": 6
+    },
+    {
+      "path": "results/FINAL/EXP5/evidence/packet_signatures.csv",
+      "sha256": "5a92f4a7b81689f92e2de6236df03ddad05b968848b9519e7f12201801376c26",
+      "rows": 6000
+    },
+    {
+      "path": "results/FINAL/EXP5/evidence/run_signatures.csv",
+      "sha256": "2880e138291e3f1ddd4bc19877f3bb2e5394699741f4bc9d8afc92a23319ebad",
+      "rows": 60
+    }
+  ],
+  "findings": {
+    "Runs and probes": "60 runs over 6 conditions, 6,000 probes with a reconstructed execution",
+    "Distinct execution signatures per condition": "P01 classic=1; P01 usid=1; P02 classic=1; P02 usid=1; P03 classic=1; P03 usid=1",
+    "Cross-run signature agreement": "P01 classic=1.000; P01 usid=1.000; P02 classic=1.000; P02 usid=1.000; P03 classic=1.000; P03 usid=1.000",
+    "Probes carrying their run's signature": "minimum across conditions 1.000",
+    "STC per run": "identical across every run of every condition",
+    "Main finding": "The reconstructed execution is a property of the program, not of the run. Each of the six conditions produced exactly one execution signature, every probe of every run carried it, and STC was identical run to run. The coefficient of variation of STC is therefore 0 by measurement rather than by rounding, and no variability is drawn where none exists.",
+    "Evidence quality": "each run is an independent installation, probe burst and capture; the signature is the run's modal sequence over all its correlated probes, not one probe standing for the run",
+    "Limitations": "repeatability here is repeatability of the reconstruction under a stable emulated substrate. It says nothing about a physical network, about long-run drift, or about conditions the corpus does not contain."
+  },
+  "checks": [
+    {
+      "experiment": "EXP5",
+      "check": "every run produced an execution signature",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP5",
+      "check": "agreement is reported against the whole sample of runs",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP5",
+      "check": "no standard deviation is reported for a single-run condition",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "experiment": "EXP5",
+      "check": "variability is reported only where it was measured",
+      "result": "PASS",
+      "detail": "stc_per_run_identical is TRUE for every condition"
+    }
+  ]
+}

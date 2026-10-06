@@ -31,7 +31,7 @@ def represent(program: LogicalProgram, representation: str,
     if encoding["encoding"] == "uncompressed":
         result["segment_list"] = [_classic_sid(slot, encoding) for slot in slots]
     elif encoding["encoding"] == "NEXT-CSID":
-        result["carriers"] = _carriers(slots, encoding)
+        result["carriers"] = _carriers(slots, encoding, allocation)
     else:
         raise ValueError(f"unsupported encoding {encoding['encoding']!r}")
     return result
@@ -95,7 +95,22 @@ def instruction_micro_sids(instruction: Instruction, representation: str,
     the same carrier shift ``_carriers`` computes.
     """
     slot = _slot(instruction, representation, allocation)
-    return [value for value in (slot["node"], slot["behaviour"]) if value != "0000"]
+    geometry = allocation.get("sid_geometry", {}).get(representation, {}).get(
+        instruction.behaviour)
+    if geometry is None:
+        raise ValueError(
+            f"no explicit SID geometry for {representation}/{instruction.behaviour}"
+        )
+    fields = [slot["node"]]
+    if int(geometry["function_len"]):
+        fields.append(slot["behaviour"])
+    encoded_width = int(geometry["encoded_width"])
+    if representation == "usid" and len(fields) * 16 != encoded_width:
+        raise ValueError(
+            f"{representation}/{instruction.behaviour}: allocation encodes "
+            f"{len(fields) * 16} bits but declares {encoded_width}"
+        )
+    return fields
 
 
 def carrier_capacity(encoding: dict[str, Any]) -> int:
@@ -131,16 +146,22 @@ def _carrier_address(locator: str, micro_sids: list[str], encoding: dict[str, An
     return address
 
 
-def _carriers(slots: list[dict[str, str]], encoding: dict[str, Any]) -> list[dict[str, Any]]:
+def _carriers(slots: list[dict[str, str]], encoding: dict[str, Any],
+              allocation: dict[str, Any]) -> list[dict[str, Any]]:
     capacity = carrier_capacity(encoding)
     locator = encoding["locator_block"].split("::", 1)[0]
     carriers = []
     chunk = []
     micro_sids = []
     for slot in slots:
-        instruction_micro_sids = [
-            value for value in (slot["node"], slot["behaviour"]) if value != "0000"
-        ]
+        # ``slots`` are already representation-specific, but width semantics
+        # live in sid_geometry.  Match the logical behaviour through the alias
+        # table rather than treating a zero-valued hextet as an absent field.
+        logical = _logical_behaviour(slot["behaviour"], "usid", allocation)
+        geometry = allocation["sid_geometry"]["usid"][logical]
+        instruction_micro_sids = [slot["node"]]
+        if int(geometry["function_len"]):
+            instruction_micro_sids.append(slot["behaviour"])
         if chunk and len(micro_sids) + len(instruction_micro_sids) > capacity:
             carriers.append({
                 "destination_address": _carrier_address(locator, micro_sids, encoding),

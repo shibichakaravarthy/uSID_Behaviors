@@ -1,0 +1,46 @@
+schema: behaviour-matrix-v1
+behaviours:
+  - behaviour: End
+    supported: true
+    implementation: "Linux kernel seg6 (classic) / uSID carrier (usid)"
+    execution_node: [R1, ids1, R7, R8, firewall, R6]
+    associated_policy: [P02, P03]
+    expected_observable_changes:
+      - "Segments Left decreases by 1 (classic) or Active uSID shifts (usid)"
+      - "Destination Address updated to next segment"
+      - "Hop Limit decrements"
+    required_capture_points: bracket_node
+
+  - behaviour: End.X
+    supported: true
+    implementation: "Linux kernel seg6 (classic) / uSID carrier (usid)"
+    execution_node: [R4, R7, R6]
+    associated_policy: [P01, P03]
+    expected_observable_changes:
+      - "Segments Left decreases by 1 (classic) or Active uSID shifts (usid)"
+      - "Destination Address updated to next segment"
+      - "Hop Limit decrements"
+      - "Forwarded out specific configured interface"
+    required_capture_points: bracket_node
+
+  - behaviour: End.DX6
+    supported: true
+    implementation: "Linux kernel seg6 (classic/usid)"
+    execution_node: [edge4]
+    associated_policy: [P01, P02]
+    expected_observable_changes:
+      - "Outer IPv6 header stripped (decapsulation)"
+      - "SRH stripped"
+      - "Packet forwarded to configured nexthop"
+    required_capture_points: bracket_node
+
+  - behaviour: End.DT6
+    supported: true
+    implementation: "Linux kernel seg6 (classic/usid)"
+    execution_node: [edge4]
+    associated_policy: [P03]
+    expected_observable_changes:
+      - "Outer IPv6 header stripped (decapsulation)"
+      - "SRH stripped"
+      - "Inner destination looked up in specific VRF"
+    required_capture_points: bracket_node

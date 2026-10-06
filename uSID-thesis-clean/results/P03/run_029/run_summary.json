@@ -1,51 +1,139 @@
 {
-  "run_id": "P03-usid-run_029",
+  "run_id": "P03-classic-run_029",
   "run_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P03/run_029",
+  "fiber_model": {
+    "fiber_model_enabled": true,
+    "fiber_model_version": "903152c2bb29d81e0e940f013dc093ae9095b5b7b4088d864d8ca518071ec6a6",
+    "fiber_model_profile": "canonical-fiber-model",
+    "requested_impairments": 60,
+    "verified_impairments": 60,
+    "application_timestamp": "2026-08-29T13:15:50Z",
+    "verification_timestamp": "2026-08-29T13:15:55Z",
+    "verification_status": "PASS",
+    "random_seed": null,
+    "evidence_directory": "/home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/P03/run_029/raw/fiber_model"
+  },
+  "capture_manifest": "raw/pcaps/capture_manifest.json",
   "status": "complete",
   "preflight": {
     "passed": true,
-    "checks": 66
+    "checks": 120
   },
-  "captures": 20,
-  "frames": 2405,
+  "post_fiber_preflight": {
+    "passed": true,
+    "checks": 120
+  },
+  "captures": 50,
+  "frames": 4019,
   "correlation": {
-    "unique": 2100,
+    "unique": 3200,
     "ambiguous": 0,
-    "no_key": 305
+    "duplicate_id": 0,
+    "no_key": 819
   },
   "performance": {
-    "mean_rtt": 37.922,
-    "sample_stddev": 0.5117962031271371,
-    "ipdv_mean": 0.45555555555555594
+    "mean_rtt": 32.35587539951666,
+    "sample_stddev": 0.5669467322139857,
+    "ipdv_mean": 0.6274808994306232
   },
   "delivery": {
     "transmitted": 100,
     "received": 100,
-    "loss_fraction": 0.0
+    "loss_fraction": 0.0,
+    "unanswered_packet_ids": [],
+    "note": "delivery of the probe. Never evidence that a behaviour executed, in either direction"
   },
   "events": {
-    "schema": "execution-event-summary-v1",
-    "run_id": "P03-usid-run_029",
+    "schema": "execution-event-summary-v3",
+    "experiment": "E1",
+    "experiment_declared": true,
+    "events_by_traffic_direction": {
+      "forward": 900,
+      "return": 700
+    },
+    "events_by_evidence_status": {
+      "CONFIRMED": 300,
+      "NOT_APPLICABLE": 1200,
+      "SUPPORTED": 100
+    },
+    "events_by_observed_transition": {
+      "DECAPSULATION": 100,
+      "ENCAPSULATION": 100,
+      "PLAIN_FORWARD": 1200,
+      "SEGMENT_ADVANCE": 200
+    },
+    "run_id": "P03-classic-run_029",
     "policy_id": "P03",
-    "representation": "usid",
+    "representation": "classic",
     "packets_correlated": 200,
     "packets_ambiguous": 0,
-    "frames_without_correlation_key": 305,
-    "execution_events": 1400,
+    "frames_without_correlation_key": 819,
+    "execution_events": 1600,
     "events_per_node": {
-      "R1": 100,
-      "R2": 100,
-      "R4": 100,
+      "R1": 200,
+      "R2": 200,
       "R6": 200,
       "R7": 100,
+      "R8": 100,
       "edge1": 200,
       "edge4": 200,
       "firewall": 200,
       "ids1": 200
     },
-    "pairs_rejected_same_link": 0,
-    "pairs_rejected_not_bracketed": 500,
+    "pairs_rejected_same_link": 1400,
+    "pairs_rejected_not_bracketed": 0,
     "events_path": "derived/execution_events.jsonl",
     "dataset_path": "derived/execution_event_rows.jsonl"
+  },
+  "capture_completeness": {
+    "interfaces_selected": 50,
+    "capture_files_produced": 50,
+    "captures_missing": [],
+    "interfaces_zero_packets": 0,
+    "interfaces_with_probe_observations": 20
+  },
+  "observed_path": [
+    "ce1",
+    "edge1",
+    "ids1",
+    "R1",
+    "R2",
+    "R6",
+    "R7",
+    "R6",
+    "firewall",
+    "edge4",
+    "ce2"
+  ],
+  "observation_findings": {
+    "MULTI_INTERFACE_OBSERVATION": 1,
+    "POSSIBLE_HAIRPIN": 2,
+    "POSSIBLE_LOOP": 1
+  },
+  "rederived": {
+    "at": "2026-08-30T19:09:01Z",
+    "note": "the derived blocks above were rebuilt from raw/ by srv6obs.rederive; raw evidence and the collection-time record are unchanged",
+    "superseded": {
+      "execution_events": 1600,
+      "correlation": {
+        "unique": 3200,
+        "ambiguous": 0,
+        "duplicate_id": 0,
+        "no_key": 819
+      },
+      "observed_path": [
+        "ce1",
+        "edge1",
+        "ids1",
+        "R1",
+        "R2",
+        "R6",
+        "R7",
+        "R6",
+        "firewall",
+        "edge4",
+        "ce2"
+      ]
+    }
   }
 }

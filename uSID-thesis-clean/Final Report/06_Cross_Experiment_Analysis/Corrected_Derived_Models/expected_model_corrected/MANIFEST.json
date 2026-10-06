@@ -1,0 +1,67 @@
+{
+  "schema": "corrected-expected-model-v1",
+  "generated_at": "2026-08-30T12:03:50.257836+00:00",
+  "generated_by": "srv6obs.expect.expected_trace",
+  "code_version": "6a4396f416b8",
+  "source_corpus": "runtime/corpus_frozen.json",
+  "source_corpus_run_id_set_sha256": "c71a1310b8abacaf0fa4ae798e51ccffdea9d50fc9115994d5268f1d5477a842",
+  "model_version": "expect-v2-per-behaviour-nflen",
+  "correction_note": "The frozen corpus was acquired BEFORE three corrections to the expected-model builder: (1) NEXT-CSID nflen is derived per behaviour from the allocation instead of hard-coded to 16; (2) an unflavoured terminal behaviour reports nflen as not applicable instead of a fabricated width; (3) the uSID headend resolves the H.Encaps.Red catalogue entry, matching the seg6 mode encap.red the frozen node state shows installed. These files are the model REBUILT from the same frozen policies and catalogues with the corrected builder. They do NOT replace the archived originals, which remain byte-identical and are the record of what the model said at acquisition time.",
+  "verdict_impact": "None. The three Classic conditions are byte-identical. The three uSID conditions differ only in carrier_state (nflen basis and active node added), forwarding_state (H.Encaps -> H.Encaps.Red), instruction (installed_entry added) and the hop_limit BASIS TEXT. The hop_limit RULE is UNCONSTRAINED in both, so no field comparison outcome changes.",
+  "conditions": [
+    {
+      "policy": "P01",
+      "representation": "classic",
+      "corrected_path": "results/derived/expected_model_corrected/expected_execution_P01_classic.json",
+      "corrected_sha256": "dabd366c7d8d46475d72932a1f93ba9061c273d339bdf412035ee59eb3ffddf3",
+      "frozen_reference_path": "results/P01/run_030/expected/expected_execution.json",
+      "frozen_sha256": "dabd366c7d8d46475d72932a1f93ba9061c273d339bdf412035ee59eb3ffddf3",
+      "differs": false
+    },
+    {
+      "policy": "P01",
+      "representation": "usid",
+      "corrected_path": "results/derived/expected_model_corrected/expected_execution_P01_usid.json",
+      "corrected_sha256": "e5e48e09abfc15ffab12b4b1f1ffbefec63ab870eef20420539696f2d0ef1604",
+      "frozen_reference_path": "results/P01/run_031/expected/expected_execution.json",
+      "frozen_sha256": "9debf636d649c8026474857735df5f7680736e852c0196dd584b0f35e2b3e415",
+      "differs": true
+    },
+    {
+      "policy": "P02",
+      "representation": "classic",
+      "corrected_path": "results/derived/expected_model_corrected/expected_execution_P02_classic.json",
+      "corrected_sha256": "b898023b77918faeda86c539f439e82076d8b9e9d9cb1e3ad8d92c1501f4b967",
+      "frozen_reference_path": "results/P02/run_024/expected/expected_execution.json",
+      "frozen_sha256": "b898023b77918faeda86c539f439e82076d8b9e9d9cb1e3ad8d92c1501f4b967",
+      "differs": false
+    },
+    {
+      "policy": "P02",
+      "representation": "usid",
+      "corrected_path": "results/derived/expected_model_corrected/expected_execution_P02_usid.json",
+      "corrected_sha256": "8522329f6b05f99730ab7c0d6a2a0e70cadaa6d55684e69767aaefdbb760bba4",
+      "frozen_reference_path": "results/P02/run_025/expected/expected_execution.json",
+      "frozen_sha256": "26e7c1ed9a07cd55b5592ddad51a1eff164afdd1c12f696d22e5d9bd863fcd04",
+      "differs": true
+    },
+    {
+      "policy": "P03",
+      "representation": "classic",
+      "corrected_path": "results/derived/expected_model_corrected/expected_execution_P03_classic.json",
+      "corrected_sha256": "f5ab9184e7bf93552a5c65d30f0c7dea63bc20c7ea23f7f1775caf7aed8a1cb9",
+      "frozen_reference_path": "results/P03/run_022/expected/expected_execution.json",
+      "frozen_sha256": "f5ab9184e7bf93552a5c65d30f0c7dea63bc20c7ea23f7f1775caf7aed8a1cb9",
+      "differs": false
+    },
+    {
+      "policy": "P03",
+      "representation": "usid",
+      "corrected_path": "results/derived/expected_model_corrected/expected_execution_P03_usid.json",
+      "corrected_sha256": "5910262d3a48de7e6d3b833b82e8661210d40b10903d5fb3caa78fd22f2e950e",
+      "frozen_reference_path": "results/P03/run_023/expected/expected_execution.json",
+      "frozen_sha256": "1639e1e41d92b09415fadd52ac1d0f2343fcd88164a500ec6c6c3b430d6ea018",
+      "differs": true
+    }
+  ]
+}

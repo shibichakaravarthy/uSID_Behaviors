@@ -1,0 +1,118 @@
+schema: run-exp4-v3
+run_id: P01-usid-run_004
+experiment: E4
+experiment_declared: true
+policy_id: P01
+representation: usid
+lab_name: uSID-lab
+run_number: 4
+repetition: 4
+started: '2026-08-29T21:46:43Z'
+topology_file: topology/uSID.yml
+policy_file: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/policies/P01.yaml
+node_roles:
+  edge1: edge
+  edge4: edge
+  R2: core
+  R3: core
+  R7: core
+  R1: core
+  R4: core
+  R5: core
+  R6: core
+  R8: core
+  R9: core
+  firewall: service
+  ids1: service
+  client1: endpoint
+  client2: endpoint
+  client3: endpoint
+  webserver: endpoint
+  backup-server: endpoint
+  cloudserver: endpoint
+  ce1: ce
+  ce2: ce
+  sw1: bridge
+  sw2: bridge
+sr_capable_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+observation_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+bracketed_nodes:
+- R1
+- R2
+- R3
+- R4
+- R5
+- R6
+- R7
+- R8
+- R9
+- edge1
+- edge4
+- firewall
+- ids1
+capture_mode: all_srv6_interfaces
+capture_points_planned: 50
+exp4_config:
+  experiment:
+    id: EXP4
+    name: Controlled Link-Failure Observation of SRv6 Network-Program Execution
+    policy: P01
+    representations:
+    - classic
+    - usid
+  fault:
+    instruction_node: R7
+  phases:
+    baseline_seconds: 15
+    fault_seconds: 20
+    link_restored_only_seconds: 10
+    recovery_seconds: 30
+  recovery:
+    consecutive_probes: 5
+    signature_scope: instruction_sequence
+  analysis:
+    phase_boundary_policy: exclude_uncertain
+  notes:
+    supersedes: The 2026-08-26 and 2026-08-28 EXP4 runs, archived under results/EXP4/archive/.
+      Those runs generated traffic with iputils ping, which carries no probe fingerprint,
+      and opened 15 hand-listed capture points instead of the policy's declared domain-wide
+      scope.
+status: complete
+fiber_model:
+  fiber_model_enabled: true
+  fiber_model_version: 903152c2bb29d81e0e940f013dc093ae9095b5b7b4088d864d8ca518071ec6a6
+  fiber_model_profile: canonical-fiber-model
+  requested_impairments: 60
+  verified_impairments: 60
+  application_timestamp: '2026-08-29T21:47:05Z'
+  verification_timestamp: '2026-08-29T21:47:13Z'
+  verification_status: PASS
+  random_seed: null
+  evidence_directory: /home/shibi/Networking/uSID_Behaviors/uSID-thesis-clean/results/EXP4/P01/usid/P01-usid-run_004/raw/fiber_model
+finished: '2026-08-29T21:49:33Z'

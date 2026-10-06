@@ -1,0 +1,3831 @@
+{
+  "schema": "size-control-v1",
+  "representation": "usid",
+  "predicted_bytes": {
+    "classic": 136,
+    "usid": {
+      "k_eff_6": 24,
+      "k_eff_5": 24
+    },
+    "slots": 9
+  },
+  "scope": {
+    "rule": "Eq. 4.5 / 4.6 predict the encapsulated packet's SRH, so the comparison covers only observation points inside the SRv6 domain. A state is in-domain when its observed outer Destination Address is not the program's declared endpoint destination.",
+    "endpoint_destination": "fc00:1000:1213::10",
+    "in_domain_state_count": 160,
+    "out_of_domain_state_count": 40
+  },
+  "observed_states": [
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 7,
+        "frame_sha256": "dbbea88a7723e02f07df6aace6b4e324abe62045eccf434d0722230ac7f28b40"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 8,
+        "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 8,
+        "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 5,
+        "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 6,
+        "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 6,
+        "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 6,
+        "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 5,
+        "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 7,
+        "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 7,
+        "frame_sha256": "6c08995a63194a1c2691b680a1a7fd912254377187f52c1eddefaefc9e1c3ef9"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 9,
+        "frame_sha256": "153476180e57ff0d24063f2451e2d7d28a492324abfdd077b05156f21c731471"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 10,
+        "frame_sha256": "f7989e2b3cd518f7828bc3362452e0e4b6a079f4f7a35c0a14f22e928c52772d"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 10,
+        "frame_sha256": "a1abf281b28b02a8f3f4c0f3f257691a01a67f3ad20cd12cd05863402e6c26ed"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 7,
+        "frame_sha256": "682ccc2ef577bc24ab8d33d5745b0b613d197b6a0f9169091986962c0d861417"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 7,
+        "frame_sha256": "b7e09da7dd77cf41f0c78ac0a34e5cf1d926f45fdedf16c5bc77ba574b935cf7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 7,
+        "frame_sha256": "98dc6690b93a634d937b3f7d5d61c1fde02cf91024b3e09dcc44f1444681d228"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 7,
+        "frame_sha256": "443b0ae50fcbfec1e9c7269f423b2549527620fcb066be714f6603577b0c586a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 6,
+        "frame_sha256": "ee11c13e42bb054053d04275a606585daf8e08126ff079edd8a08acb4b40101c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 9,
+        "frame_sha256": "7a82de4d12287cdd9bde7695858a0128f1b1d701132210ec35ed0391aedc7d5b"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 9,
+        "frame_sha256": "ec007907dc07a8336c9a814160c96f3a85455a91bb9aad4acb80a717b6655c38"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 11,
+        "frame_sha256": "ca8f901960b7485e08e4afcde27d45435b9874f523e47c1a56dc38430edbf293"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 12,
+        "frame_sha256": "582d8fcc3e11c87d61d12cb9d89488e1e01811e3d08818ba3176f7f4bf107c8f"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 12,
+        "frame_sha256": "84828b2f7b5689bee6aac76d4363e682de82e1d93a448dbb942ed98b1bf9dd6a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 8,
+        "frame_sha256": "7571b2691b64f6ccf56272d42be95cf4006cc8a74a1fa746b0dfe7921b1deecb"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 9,
+        "frame_sha256": "90034369e77b181f954e6215233206b70d9e79a59d4a65f8469f36c8511250c3"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 8,
+        "frame_sha256": "19fe8074f5d0c46b215230f19626cca25ff612f0cc80093d872a2a162d7687c0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 8,
+        "frame_sha256": "fdc0e417095a92a1148aa5fa52d71a8604a5d15715220a548382cb24bb903f22"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 7,
+        "frame_sha256": "08ee5823bc5dae1aa132f0ccc4b14e517441509f40f7818a6369ae362e064729"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 11,
+        "frame_sha256": "808be5bfc423f236027aa0c1079c1ebc273fcab5fe9ed6fdaae4a056c5fec572"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 11,
+        "frame_sha256": "2d9ef377ee2c76e68aed8503f14b471137abb30260d333c7a7779dd40926ca4b"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 13,
+        "frame_sha256": "ad16099977199f18e4c1895874f160013fc0ba49fbabdb8f49794361e81131eb"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 14,
+        "frame_sha256": "2163626decee1e69496b8a348f1257e51e88b8687dbb941ace0365050591d27b"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 14,
+        "frame_sha256": "083b4b5db215892a89a583eee05766aa07d54329a0c4d02e157862b88fae779f"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 9,
+        "frame_sha256": "357f8956f0b79824309f3401fd9be4ebae9a38bc7610ef4c4a3b4e4094a3a301"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 10,
+        "frame_sha256": "e0749c2f3c118fdf79a2a55dd2e7bb51f9b299145bff7ff520b31ac30d3785f1"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 9,
+        "frame_sha256": "2ac6a6bcc84d688d0e689bfa79fb2a0d8e0e642c4a1f9148cd8bf20b78ca4948"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 9,
+        "frame_sha256": "010fd320fd04e3326bb435dcd4745be4fc1c6230ef352f2bee2b47cd56373ef5"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 8,
+        "frame_sha256": "eb4b820475391a4b30dd7a221a218a93d00d282aa5e35057cd12cba0c2c361a6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 13,
+        "frame_sha256": "eee808c9e2010162d024fd5fd89f45f30a20fab585a5cc1dff962b56f8fb6146"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 13,
+        "frame_sha256": "78fe70d5e59a6c276b0e24c424eba8832e58109c72a77b69638a5e19fe9606bb"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 15,
+        "frame_sha256": "6db456e0fe73125faefe4030cbfd3f3ee6f903be74aea55eec2c3dabeef7fd84"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 16,
+        "frame_sha256": "91a64d229c9900308d79a82fc01c9f6e1eb971663a68139938f27d7efd2f0289"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 16,
+        "frame_sha256": "442771b3206e1e4e7c70659a61c672f5b2c930b369dc0c49774d7faa3da1a0f4"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 10,
+        "frame_sha256": "9c96571ef38d0638e77d4c7266c9ab10f86ad22acd4ed6722c2fed70422fd567"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 12,
+        "frame_sha256": "36b500c99aaa55e2369106b36212ca7540d782fa4e8c4e16896947ec88e357c5"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 10,
+        "frame_sha256": "3c6118f3c62d425c1620d26a932df629c65276dabc3668a2e1c5a0226a77de85"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 10,
+        "frame_sha256": "174c70186ca446d24b5b1ee71a274d327f28564ad161216a9c3722929d3d751e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 9,
+        "frame_sha256": "b588483a03bfdf71096f05431a5c5347f4d1c54a2dfafd4ced8435d5ddf113cc"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 15,
+        "frame_sha256": "0635e4e469eb6caca4f48882d172d49acc07048ba796949b27f4ec6b9d2ba5e8"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 15,
+        "frame_sha256": "06f7a7adc60655bf19bb4c961bba303befb6e27c80ce68282e1fad2dbda2ef64"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 18,
+        "frame_sha256": "2955b55137cc0ac8e9a661a2f41f5556b1df24aaea6faab911cee81ea67509b0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 18,
+        "frame_sha256": "2313932dc911819ba7a667e514b88f16c018b2ae7bd1f4aa6622080799d71ca9"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 18,
+        "frame_sha256": "e62b0842eca424271a950309e79fdf8ceb98bede00f71d63d3c3a59615edc056"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 11,
+        "frame_sha256": "de749f72d0d29c436db9a2598e7949cca8ee10caa1478e68959fc8e8045ac33e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 13,
+        "frame_sha256": "55c143589ef08129c8f76070e8a42bccf8bee46cf296afb6546744dcb8632774"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 11,
+        "frame_sha256": "87fa1809a9d6b93fb250f7180226c2b025bdb9ad0aa4c0ca32a5a7597edbeb14"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 11,
+        "frame_sha256": "750fbafa181b85ad44440faf83067862e964bdfcfeae12847ff55ece7fa06885"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 10,
+        "frame_sha256": "996f438a964eeb66dbf7f67d341ba757f2e65af56338d80df025698edc0e11ca"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 17,
+        "frame_sha256": "66c8c65a947e6e42054177e83ec54659b87983e38e8c854b25801f5576dc8a12"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 17,
+        "frame_sha256": "545da876eea769a7a4c2df73f4105520988398cbfe7af139bc0c7924d37cc344"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 20,
+        "frame_sha256": "f6c2db26c7bee75789300b74f5673f209f885a0e0ed165420847df3c303132f6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 20,
+        "frame_sha256": "9bfb7783588b13e79c3b78fc5cfb950801b68db6988cd795d86f9d64fbc8e173"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 20,
+        "frame_sha256": "6877a1c299dc70af78011fd294cf36204d3438235c182a1e6949c5cb3fff5fdf"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 12,
+        "frame_sha256": "5e59e46bde30ec5b711a91a5989900a1a7fe3ef65513ad4c475226698333dda0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 14,
+        "frame_sha256": "ffd84c7a93534eaad7a0bd1b5c1070f55bcc17af9f589d08f3c5e8974cc47742"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 12,
+        "frame_sha256": "35f350eef0717587d552383ecb60ebc63558c30137d4bb60e33712f90206e31a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 13,
+        "frame_sha256": "87562d234da11ca145e1e38bf967a7b55491714169b9d445006d9b8ac6d735c7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 11,
+        "frame_sha256": "2bfa9bedb4807efad83180c17bba08cdd9539b8c2c42ac61445f42c67e6b6617"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 19,
+        "frame_sha256": "6a09f9e95a1661808b30f4606e82de8895c903b1d492061807a13d89d5b40dd0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 19,
+        "frame_sha256": "f93d5b9adb057da8510e08f2a73a727dbe9442a517530e0a0a02509aeff4d8c7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 22,
+        "frame_sha256": "89f1369ec9021a5d9c929cb4434478e1f1ad093f299cc9b4599b194cb25388b6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 23,
+        "frame_sha256": "36b172bc95e23ae6753db9675b45f8be159e60e0aa46248f0d1432b4beb91f24"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 22,
+        "frame_sha256": "0dcf982ab521013286727145cdb3332d9a6e5393f9d7828998e4fa85ea312aef"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 13,
+        "frame_sha256": "b1c416a9b230ae3254f2085258fa45740b222f4c33c08f9053422c2129efb638"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 15,
+        "frame_sha256": "0fc645335d98c29a6028803b3fd243b0b745fb7323590e4b6fb51456f3e467eb"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 13,
+        "frame_sha256": "2df8e2a43c771728f30897e78d758aaa151bf7ded3b3063a42725388bc32d230"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 14,
+        "frame_sha256": "7830be6ad9c81f84845b975c26bb1334b8a5faac11802500dae2c961143d98a8"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 12,
+        "frame_sha256": "82e8e5c919f3108f5dfaeff7453e0c80e75f6984c9ca5122dde7b2cd98dcde2d"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 21,
+        "frame_sha256": "ba1bbbc1c9aef63ae46bb2e7f951f8806763217439a006332d7af26a86c32c48"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 21,
+        "frame_sha256": "ef2620796779732990a4565b832ac3c15be2bc2715479ed53521643fff2cc833"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 25,
+        "frame_sha256": "d0beb92e78296639c9edc24537d6bfaef26da7ce0df2aa02e64894d1ff274d2e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 25,
+        "frame_sha256": "c41aeaa4103f12fbf9b3d0ad8bd98f4c582a28f82b46e22a1ddf48c4a59325c7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 24,
+        "frame_sha256": "94a5ea5721954a6b7c1343ab1fb761898aa3317882d51f58e772b3bd39251f01"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 14,
+        "frame_sha256": "6879dc0914d8bc9097007a1db3bc7d96eeb9daf15cfae5add4a2380bb71bce0c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 16,
+        "frame_sha256": "96c308db83ba7e099bbb1ac0923e4d8eb440bded8616987d71c96e32400aae91"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 14,
+        "frame_sha256": "9818cded2d09abd5e8a98130bbe9dda4c74c53385ba363f2b80554e36e43ac36"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 15,
+        "frame_sha256": "4a906f1fe4aa7533f03cab71b2361ff8914a6a7a59481cd513747e7e720065c8"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 13,
+        "frame_sha256": "db93b01bd511ecfd81eb49dba948d7a6651bd6b6c723c5360390b98c7b3e96eb"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 23,
+        "frame_sha256": "5fbd91e80e07f0bd31ecf22f0250ad7a830bfa358af41f1ad8ffbf8da9283e34"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 25,
+        "frame_sha256": "a257d736edc65af5e9b9e9702c10bea5a6e9931444d18117937b3ac2ad94ae71"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 28,
+        "frame_sha256": "28c055b86bc86cc4bb761455ae02b582025553557750f8da099031c335ff8f59"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 29,
+        "frame_sha256": "cd882455c1d2491d5551f9659bcdd1d6d4ebb0257cf9103ecb5ded18098726b6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 26,
+        "frame_sha256": "9ee06f438b43d364782e57ee5037a4e3214721870c2f45117c415f227f9604f4"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 16,
+        "frame_sha256": "88913c123f212d803079c16d0b3b58012b25cff6890386458fbccf8351763cc7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 17,
+        "frame_sha256": "8c95b5a5980ee2bcab42c85183acfa5870bde78787c595455d69c91525c55dd9"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 15,
+        "frame_sha256": "f979e1e94aee8a928d20cda5695fce51dd29ce8b937dc4ae72d3bff52d7e2ba0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 16,
+        "frame_sha256": "f58339e0f34258fa379e2377e35b51488c0bb1590c5f3fb97802d99be8a94698"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 14,
+        "frame_sha256": "db9d580f008f1e82d569ab1e4ecdfec23cbcfa5f7e3a266982daa174275c88df"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 25,
+        "frame_sha256": "888e46f6832555780e1a7a883ca01bca2e0bd7c6e7bdb735c4218ea7695b5461"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 27,
+        "frame_sha256": "c65dd51162c36f5d95f94b1fdfd71fb348e54aabc4b617be826f240f827fcca7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 30,
+        "frame_sha256": "a782130e56cd9da931a21ecd48ba242170e5577e71e1c463da70f07c931585f2"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 31,
+        "frame_sha256": "e3ed81e059627d673fe45cbf5b1c8e27c404274252e8f3a57a798673df7fb0be"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 29,
+        "frame_sha256": "9e317b2f3e9894382db0b4cdab1c4c728151a9f36aa138d2cf213ef4ae61e6c4"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 17,
+        "frame_sha256": "b38071c8cc1bb7cf1a10aee814950d2ccc69b626ee37e7905dfe887cd83e5e42"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 18,
+        "frame_sha256": "7fcd14ec58198d0e3aaba0cd2da377a5762a1a4943c2ada1ccb278c2da867528"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 17,
+        "frame_sha256": "655a9b70a7bde81160f3b3a3276cf4c833fb94c458f24219b68aee8e1f6b902c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 18,
+        "frame_sha256": "e7a43f9b9e3dabddcc63e71fe2ee5a69a5313cb0a21ecf728dd568a154569161"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 15,
+        "frame_sha256": "f4200aabf846dce31142f38788d08bd2c3574d2a2b6d75301906224247b1193a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 27,
+        "frame_sha256": "951a8f94686e815ecff3b41a3bded86a15aa4d4cf67c8b26139f07ae1f850bae"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 29,
+        "frame_sha256": "1060d938d7685b8a0278acc32e5816f1709c227bceefb087b97f62da75bd991b"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 33,
+        "frame_sha256": "1da20c7455fce33f05a0fb60db6f93081f16a4ed51272ca25e2f65121e8c2814"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 33,
+        "frame_sha256": "70427496f40c2e9dc1432312f5a1d7c50b2363d93624305448be7383ec6578e6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 31,
+        "frame_sha256": "96e9101eba0755dcc5e38bea7126f9cafe24d247817091d33d2832b705df770a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 18,
+        "frame_sha256": "6e790cbce1731c42eee5702feb0c781760e513634d7c2173a9d85ab013160103"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 19,
+        "frame_sha256": "f60175fc0eba5f39f638881069ec270cb79a5a9ed6d355c395f7ad575f208f98"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 19,
+        "frame_sha256": "db8ed65ed35a67322cd1bf900ac50e57211e9152a95efd4bbb3a05bd2b8a3f37"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 19,
+        "frame_sha256": "75e4b8f7ecbbc627d4f2730bd6a1eb8b33d0469cea638b25981f32d8f9f7c874"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 16,
+        "frame_sha256": "798b19cb5749a05fadedf693b29968bedbdb20cadeb5067c81f0f6cb34a9f165"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 29,
+        "frame_sha256": "a7d4627ad29f96fec2bcaf6919b0c079011a2c65f04aca7b0b5db2cc402ee615"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 32,
+        "frame_sha256": "df1d9a4a7445b98c2784d0b32a8aaeeecf128fef15cba5345ceb47c602b7ea82"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 35,
+        "frame_sha256": "625fcbc611f783fcc486c9638665444914ef8e1484eed3dd03bff70a2471b763"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 35,
+        "frame_sha256": "77f11c47a1fe5e89aaf8dbee444e55048be8737f501594762a127e9b5f26955c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 34,
+        "frame_sha256": "f533260f2c3ae6f5374c330e7b0e88769a2924788b93f86d17015bca9772513e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 19,
+        "frame_sha256": "bef4ba2a1ecc9b808637f1609dc2139a8d0403f9333d57a9a4de93ed07da192a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 20,
+        "frame_sha256": "572d70cc19acd55167cc99f96886d8621c8f69a52c90fc2b3ccd7ad548dc876c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 20,
+        "frame_sha256": "8a39c37289154a77cd32e56ae24457a91012220de613f580c19ce1f648aa03a3"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 20,
+        "frame_sha256": "2d7975ddab056464a0a41eda1064e62d34718e07d0b1eee24e0a780f8427316c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 19,
+        "frame_sha256": "c0106913a0dddd0b286b6870f7a387c8d43c363139337aa3abbf07978dc46163"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 31,
+        "frame_sha256": "d0ed91e360740133dd30d473fc2c500a1c881f956548046727fdeddd88786648"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 35,
+        "frame_sha256": "0c0130e2e4c3a91e65ea140d0185a901deed0561cabb47bfe4cf9bff2e8edbf1"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 37,
+        "frame_sha256": "bd9ae1555ef111804be9a6e3cb23611ef5f3a50312a2d5181d3fc129b72a6513"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 37,
+        "frame_sha256": "ee574c765a021f01cf59a9daa2000d08397a57da8b65716bba4ad831e1e19ccc"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 37,
+        "frame_sha256": "ba37dd0cac1f77590d2924fec1b16b08a7490b7bcb33a51110da9df4524af040"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 20,
+        "frame_sha256": "72fedf5da0e12e6b96234f3424974d9b77b2eff589f70dc71273607e0f349da2"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 21,
+        "frame_sha256": "0538db4bbbc8fde8f804a3b207fcab16a2613e27c31c35a20e57808ec159875c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 21,
+        "frame_sha256": "eb0d9ce4083fa8b8ba25b8946f833ef32bd44fbd965adb34316607b0ea39dc9a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 21,
+        "frame_sha256": "9c8f6184a1f97f276adde1d6d722ea2529351451cf585278012817251b34d766"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 22,
+        "frame_sha256": "9d398ab023e5c8d05398c22e917efa0b7eb86f2130d8570339e90301c387fa76"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 35,
+        "frame_sha256": "b4dc2760e94242a221befb8cc8128d260c6ac33536a39f5e023fa1a6c9f5ac07"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 37,
+        "frame_sha256": "5a7baaa3f002f9eb1000c514af7b5d4f099f07d13395edbae69dd698c01ffef0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 39,
+        "frame_sha256": "cdd1fd0db309ee0568193747e6671f6814bc342a1328d4ae1edb3ac942c89f3c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 40,
+        "frame_sha256": "ebdee7ed26b50b20c056c09f8392128036008ad4c50b99c4a74ca1018f7ab58f"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 40,
+        "frame_sha256": "5d9321165d32d179b63b22650a2ea59bad8b8ea60340521e52db5691741e770e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 21,
+        "frame_sha256": "0c1721607a10ff636eeead1e89b73bdd9a6f31970f4686c73c3d7c0444822a75"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 22,
+        "frame_sha256": "573563898d0592e618f4bba3cbe1a3a34f7906d584bfd7701fb95b5a318aca80"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 22,
+        "frame_sha256": "80a693c01fdeb5201a678b3d503e0be3c31cf77509aab1c2d767766a2e832e9c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 22,
+        "frame_sha256": "9db037cd7edf389dc2c23f6bbbbf19077b8479b2e2ca5890174c188835e90f1c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 23,
+        "frame_sha256": "c40e65698a82ff447db2481421ca55e53d0deefe374474ce0fd0b164b2ced588"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 38,
+        "frame_sha256": "8c0a2f573d71d5332e2712d1fa708f1c2e3ac804187200c3a5781f8da5797e93"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 39,
+        "frame_sha256": "67e29aa7a0a14c8bb29de7588827503ea556d1b4fda49862224e09e77643e21a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 41,
+        "frame_sha256": "632b2bb4ec5cd89d9d7a0a781f87c25b180799c86d8e1f0ee89c932f49938d37"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 42,
+        "frame_sha256": "e23e6f2372fc178b88d1baeeb339312a14217814a843bbe5819afb8488e32992"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 42,
+        "frame_sha256": "809dacb1f7cd820b7939a2a4257dd2a2f2191c4c30e6ff52671f1594cbdae338"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 23,
+        "frame_sha256": "79779dfe7739bda9cb075f1fd5b87337075973bcb458da604c56e571e243ddd0"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 23,
+        "frame_sha256": "825e20591d8bf048a409a4be8a2328e1d74750a503d09d6e134efecb7b521246"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 23,
+        "frame_sha256": "0b6e0032dcdfdc4fe8da3184a056f8c3118db00de2f372775a051c64df344dae"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 23,
+        "frame_sha256": "5db92b32c94a7a136daca9f435906e6429ce7c83e63d39d7ea679828d4c665c7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 24,
+        "frame_sha256": "8b1b6f06f64c0e020eb819872b7f99d91ef45d67c9807dc713f7704b321995de"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 41,
+        "frame_sha256": "90e70056eda9cb780e55bcc791c8845a02bae0fc1638b21a347876d772f29d04"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 41,
+        "frame_sha256": "3dfb5ce9a440fc0e865ce10af4e6125bb3c0200ca700373f236c1a763faa275c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 43,
+        "frame_sha256": "2410f81701a6d3e8820de92c4e5176ab5afd3f102733b4ad1e8bb020c95b8e1f"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 44,
+        "frame_sha256": "90f8bcffd976df2091a7795f878084e2e42cde6d0e778d702f65d7c2aac130b4"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 44,
+        "frame_sha256": "4caea0b339bf5de522a451f7c39440020cadb1c532cefa3018079a49472e42b3"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 24,
+        "frame_sha256": "b9be10ea14b3d8b5e1cb528b349b07cf0a33f9402597f8dea73bd63a048c2eb7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 24,
+        "frame_sha256": "6cc0c21d01461ce19dff57d90433e305a1cfb9d135f63a368970733430c3756c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 24,
+        "frame_sha256": "cebe3793cd03bc5569a2db4678b4f1c39a6c04b54418cf4e78b36ecec78d1659"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 24,
+        "frame_sha256": "6960f7d96190bc97e55dd85d63af583994a075c35eb8d8210ee483d708137e4c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 25,
+        "frame_sha256": "b0846fac0fe79d5b504650def59f17e42c9e77d7d1e5dd409bfb77494e025840"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 43,
+        "frame_sha256": "1a4219b0e8b25604aec1fe61e46155411bf8849f274ad0b3e5e0d0317eb57bef"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 43,
+        "frame_sha256": "aacb41d5d3a2c743a791dbd8eb041161c0a13f1e090c2f7690a1bfa2ec0bcd16"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 45,
+        "frame_sha256": "10235046c3cb5f28d2240e91f136883efc1953740bd63635297da4f45dd695dc"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 46,
+        "frame_sha256": "2dd7d1aa379d3f0b31b4737e7bbda5bd86c2c9583830ff536bc4b8fe4f22e07a"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 46,
+        "frame_sha256": "ae185bba4c3d8c5417102976f51c705a5d3854b443658f18f7d0c4ed07f66609"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 25,
+        "frame_sha256": "4d933bbf1f10d5939df4d8ed1ba21ab541cabf796f2d2f4db8f8f4d0658227eb"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 27,
+        "frame_sha256": "8f427da5984f1a3d8885d236b8444080da45f103eb62b9bad2e49c07437377f7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 25,
+        "frame_sha256": "292bafc352a6cdadf06129febb8f3dc94832d673aa555ac2eca3e5d3d0a19228"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 25,
+        "frame_sha256": "67da79ce365c4fcf8fb6a4aa69767c4e449cb981f552d50d5d6cf80e556ee650"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 26,
+        "frame_sha256": "7797f2c167d2eb68290c10effbc3f17637979ec6dc9a681a638985246d4b1903"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 45,
+        "frame_sha256": "d27712df0a9eb684936ac065618c83b3f4c1b79bbe3ed5ba9b35d1eba64ddae5"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 45,
+        "frame_sha256": "e735d0936aacc5d7884f599f8dee30e9c04e0120bb9f5f8bfd329adcdf5377fd"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 47,
+        "frame_sha256": "04ab4cbf7e1786c01d3acd9912e7076009e2e2a41c6b96866b5625ef86107c95"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 48,
+        "frame_sha256": "218854813ac16c01e16c8cd207fb4120671779716a15f37b48723ad696ace556"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 48,
+        "frame_sha256": "9ad689ac6094fab665c7a8192aea2a7ecfa692829bd8052d9e52f26c34ef79c5"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 26,
+        "frame_sha256": "b8ec153ff18996635adc8e9a52b9a50796cbe82d2428a7872077205d1258d4f6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 28,
+        "frame_sha256": "7dfadcd3f7c5a60e8dfe96f4433d03be7b2d7f719a72655de57fabcecc26da51"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 26,
+        "frame_sha256": "36572a324cb33fa07a42d5476d84344c107fdecac6f19870503e51377b2ecb58"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 26,
+        "frame_sha256": "a9320177e715b6dcf5930ea1d939e5472072d0ea147a65d1f2a143658171379e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 27,
+        "frame_sha256": "2905933a0bedcdf8eb190d6851ffc7efbbacb57230597199c78e31260423a0ec"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 47,
+        "frame_sha256": "b4a9b81be0bc6c60df6286c85745a2f1b3cbc3227f9be5ee5cec56830cf7bde6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 47,
+        "frame_sha256": "223d7989e9476d675aee353a17daa8b3634077afd3d27ad60c44a1200671f1b1"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth1.pcap",
+        "frame_number": 50,
+        "frame_sha256": "c846292b7a0a9256c16b5586a6ca8ca4d0a1ce60e43ff18b41f56b46f705b16c"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 50,
+        "frame_sha256": "ac8af73bcfc0f3ce8f5449ebd21e8ae58d9c73300d11997884d83efc6f157213"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "ids1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 50,
+        "frame_sha256": "6a604bd4a92ff0f58eddf03cb4fbecd9e3fc771b0d64c640aaaf5cefecd30eec"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R1",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:2:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 27,
+        "frame_sha256": "1b12f8fda9451e7ff16b2133f1f19b4d21d235a5652c54e16505db896c07147e"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R2",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:4:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 29,
+        "frame_sha256": "c344990c417c0c1c7708700cae521243e855e9a75427e1c2dc4adf9c5e0bbfa7"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R4",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:7:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 27,
+        "frame_sha256": "855b495136245658c4af924d0b47b6cc97ba36b9d0e58795197028fdb60c45ee"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R7",
+        "interface": "eth5"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:8::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 28,
+        "frame_sha256": "6a780cce3a42a4071aa4b96811863271a24a2ec27dacfd7e7774494376229d5d"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "R8",
+        "interface": "eth4"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:77:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/R8_eth4.pcap",
+        "frame_number": 28,
+        "frame_sha256": "5e4d7ada553f334101bd92e7ff32f7e506115faa3370c08ca8bd681b5b79c4ca"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "firewall",
+        "interface": "eth3"
+      },
+      "in_srv6_domain": true,
+      "observed_destination": "fcbb:3000:10:100::",
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1,
+      "L_pkt_bytes": 168,
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 49,
+        "frame_sha256": "ba98aef611cb1f18df7540294c8903bba8c70527382189c21491f4d36a850bb6"
+      }
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "in_srv6_domain": false,
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_srh_bytes": 0,
+      "segment_count": 0,
+      "L_pkt_bytes": 104,
+      "provenance": {
+        "capture_file": "raw/captures/edge4_eth2.pcap",
+        "frame_number": 49,
+        "frame_sha256": "380eacf7c4ef1efde9ea53c3c5d3513752fdf415c1c4a993d5934eadac90fc42"
+      }
+    }
+  ],
+  "out_of_domain_states": [
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge1",
+        "interface": "eth1"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    },
+    {
+      "observation_point": {
+        "node": "edge4",
+        "interface": "eth2"
+      },
+      "observed_destination": "fc00:1000:1213::10",
+      "srh_present": false,
+      "L_pkt_bytes": 104,
+      "basis": "native packet outside the SRv6 domain; Eq. 4.5/4.6 do not apply"
+    }
+  ],
+  "distinct_observed": [
+    {
+      "srh_present": true,
+      "L_srh_bytes": 24,
+      "segment_count": 1
+    }
+  ],
+  "divergences": [],
+  "role": "control (\u00a74.4); never presented as a contribution and never a verdict"
+}

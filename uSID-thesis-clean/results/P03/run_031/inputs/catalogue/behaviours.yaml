@@ -779,35 +779,51 @@ catalogue:
   # with a guessed one. See `note` on each, and the open decision in
   # ai_workbench/ARCHITECTURE.md §13.
   uDX6:
-    title: "NEXT-CSID Decapsulation and IPv6 Cross-Connect"
-    specification: RFC 9800
-    section: "4.1"
+    title: "uDX6 (implementation alias for End.DX6 ending a NEXT-CSID carrier)"
+    kind: implementation_alias
+    alias_of: End.DX6
+    specification: null
+    section: null
     iana_codepoint: null
+    normative_behaviour: End.DX6
+    normative_specification: RFC 8986
+    normative_section: "4.4"
     summary: >-
-      NEXT-CSID form of End.DX6; the carrier walk reaches the terminating IPv6
-      cross-connect and removes the outer SRv6 encapsulation. Behaviourally
-      identical to End.DX6 — the flavor governs how the *next* SID is derived,
-      and a terminating behaviour has no next SID.
+      Vendor (Cisco uSID) name for a plain RFC 8986 End.DX6 that occupies the
+      final slots of a NEXT-CSID carrier. It is NOT an RFC 9800 flavor. RFC
+      9800 §4.1 defines the NEXT-CSID flavor for End, End.X, End.T,
+      End.B6.Encaps, End.B6.Encaps.Red and End.BM only; the decapsulation
+      behaviours appear in RFC 9800 only under REPLACE-CSID (§4.2.7).
     note: >-
-      RFC 9800 defines no NEXT-CSID codepoint for this behaviour. Whether the
-      thesis's "NEXT-CSID counterpart of End.DX6" (§4.5) is this entry or is a
-      plain End.DX6 occupying the final slots of a carrier is an open research
-      decision; the entry exists so that a uSID program terminating in a
-      decapsulation can be represented at all.
+      RESOLVED 2026-08-29 (was an open research decision). The normative basis
+      is RFC 9800 §4.1 paragraph 2: "When a CSID sequence compressed using the
+      NEXT-CSID flavor comprises at least two CSIDs, the last CSID in the
+      sequence is not required to have the NEXT-CSID flavor. It can be bound to
+      any SRv6 endpoint behavior, including [RFC8986] behaviors ... as long as
+      the updated Destination Address resulting from the processing of the
+      previous CSID in the sequence is a valid form for that last SID." The
+      laboratory therefore installs and reports the unflavoured RFC 8986
+      End.DX6. This entry is retained so the vendor term can be named and
+      distinguished, never cited as a normative behaviour.
     forwards_carrier: false
     binds_interface: true
     transition:
       terminates: true
       forwarding_basis: nexthop declared with the local SID
       rules: {srh_present: REMOVED, segments_left: REMOVED, segment_list: REMOVED, packet_length: SHRINKS, ipv6_destination: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
-    compression: NEXT-CSID
+    # Not a compressed behaviour in its own right: it is the unflavoured RFC
+    # 8986 behaviour permitted by RFC 9800 §4.1 to terminate a NEXT-CSID
+    # sequence. `compressed_sequence_position` records that context without
+    # claiming a flavor the RFC does not define.
+    compression: none
+    compressed_sequence_position: "last CSID of a NEXT-CSID sequence (RFC 9800 §4.1)"
     list_position: last
     last_segment_must_be_last: true
     sid_structure:
-      container_form: "fully formed 128-bit SID; the terminating CSID ends the carrier walk"
+      container_form: "fully formed 128-bit SID; the terminating SID ends the carrier walk"
       required_support: "LBL=32, LNFL=16"
       bound_property: "one or more L3 IPv6 adjacencies J"
-    parameters: [lblen, nflen]
+    parameters: []
     flavors_supported: []
     control_plane: [IGP, BGP-LS, BGP-IP/VPN/EVPN]
     observes:
@@ -816,29 +832,41 @@ catalogue:
       - Routing State
 
   uDT6:
-    title: "NEXT-CSID Decapsulation and IPv6 Table Lookup"
-    specification: RFC 9800
-    section: "4.1"
+    title: "uDT6 (implementation alias for End.DT6 ending a NEXT-CSID carrier)"
+    kind: implementation_alias
+    alias_of: End.DT6
+    specification: null
+    section: null
     iana_codepoint: null
+    normative_behaviour: End.DT6
+    normative_specification: RFC 8986
+    normative_section: "4.6"
     summary: >-
-      NEXT-CSID form of End.DT6; the carrier walk reaches the terminating IPv6
-      table lookup and removes the outer SRv6 encapsulation. Behaviourally
-      identical to End.DT6 — the flavor governs how the *next* SID is derived,
-      and a terminating behaviour has no next SID.
+      Vendor (Cisco uSID) name for a plain RFC 8986 End.DT6 that occupies the
+      final slots of a NEXT-CSID carrier. It is NOT an RFC 9800 flavor; see
+      uDX6 for the citation.
     note: >-
-      RFC 9800 defines no NEXT-CSID codepoint for this behaviour. Same open
-      research decision as uDX6.
+      RESOLVED 2026-08-29 on the same basis as uDX6 (RFC 9800 §4.1 paragraph 2).
+      Directly corroborated in this laboratory: in P03-uSID the packet reaches
+      edge4 with DA fcbb:3000:10:200:: and no SRH at all, i.e. the terminal SID
+      is a fully formed 128-bit address, which is "a valid form for that last
+      SID" in the sense §4.1 requires.
     forwards_carrier: false
     binds_interface: false
     transition:
       terminates: true
       forwarding_basis: lookup in the behaviour-bound table
       rules: {srh_present: REMOVED, segments_left: REMOVED, segment_list: REMOVED, packet_length: SHRINKS, ipv6_destination: UNCONSTRAINED, hop_limit: UNCONSTRAINED}
-    compression: NEXT-CSID
+    # Not a compressed behaviour in its own right: it is the unflavoured RFC
+    # 8986 behaviour permitted by RFC 9800 §4.1 to terminate a NEXT-CSID
+    # sequence. `compressed_sequence_position` records that context without
+    # claiming a flavor the RFC does not define.
+    compression: none
+    compressed_sequence_position: "last CSID of a NEXT-CSID sequence (RFC 9800 §4.1)"
     list_position: last
     last_segment_must_be_last: true
     sid_structure:
-      container_form: "fully formed 128-bit SID; the terminating CSID ends the carrier walk"
+      container_form: "fully formed 128-bit SID; the terminating SID ends the carrier walk"
       required_support: "LBL=32, LNFL=16"
       bound_property: "IPv6 FIB table T (not a forwarding decision)"
     parameters: [lblen, nflen]

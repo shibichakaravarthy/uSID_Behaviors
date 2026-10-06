@@ -1,0 +1,1445 @@
+{
+  "schema": "observability-v1",
+  "run_id": "P5-usid-multi_usid_20260825T132837Z",
+  "representation": "usid",
+  "observation_condition": "multi",
+  "generated_from": [
+    "derived/Tobs.json",
+    "inputs/experiments/programs/*.yaml (declared step -> node, no expected values)",
+    "inputs/catalogue/sid_allocation.yaml (SID decoding)",
+    "expected/Texp.json (required parameter NAMES only; every value discarded at load)"
+  ],
+  "evidence_scope": {
+    "declared_destination": "fc00:1000:1213::10",
+    "packets_in_declared_direction": 20,
+    "packets_excluded_other_direction": 20,
+    "packets_excluded_ambiguous_correlation": 0,
+    "basis": "a packet is an observation of P only if its endpoint destination is the destination P declares. Return-path traffic is retained in raw/ and in Tobs as evidence about an undeclared reverse program, and is excluded here on that stated basis, not dropped.",
+    "excluded_packet_ids": [
+      "Echo Reply|18256|1|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|2|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|3|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|4|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|5|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|6|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|7|fc00:1000:1213::10|fc00:1000:1101::10",
+      "Echo Reply|18256|8|fc00:1000:1213::10|fc00:1000:1101::10"
+    ]
+  },
+  "observed_sr_addresses": [
+    {
+      "address": "fcbb:3000:82:1:2:4:7:8",
+      "groups": [
+        "0082",
+        "0001",
+        "0002",
+        "0004",
+        "0007",
+        "0008"
+      ],
+      "leading_identifier": "0082",
+      "leading_node": "ids1",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 8,
+        "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:77:10:100::",
+      "groups": [
+        "0077",
+        "0010",
+        "0100",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "leading_identifier": "0077",
+      "leading_node": "firewall",
+      "carried_in": "srh.segment_list",
+      "provenance": {
+        "capture_file": "raw/captures/edge1_eth2.pcap",
+        "frame_number": 8,
+        "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:1:2:4:7:8:0",
+      "groups": [
+        "0001",
+        "0002",
+        "0004",
+        "0007",
+        "0008",
+        "0000"
+      ],
+      "leading_identifier": "0001",
+      "leading_node": "R1",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/ids1_eth2.pcap",
+        "frame_number": 8,
+        "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:2:4:7:8::",
+      "groups": [
+        "0002",
+        "0004",
+        "0007",
+        "0008",
+        "0000",
+        "0000"
+      ],
+      "leading_identifier": "0002",
+      "leading_node": "R2",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/R1_eth2.pcap",
+        "frame_number": 5,
+        "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:4:7:8::",
+      "groups": [
+        "0004",
+        "0007",
+        "0008",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "leading_identifier": "0004",
+      "leading_node": "R4",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/R2_eth2.pcap",
+        "frame_number": 6,
+        "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:7:8::",
+      "groups": [
+        "0007",
+        "0008",
+        "0000",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "leading_identifier": "0007",
+      "leading_node": "R7",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/R4_eth4.pcap",
+        "frame_number": 6,
+        "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:8::",
+      "groups": [
+        "0008",
+        "0000",
+        "0000",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "leading_identifier": "0008",
+      "leading_node": "R8",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/R7_eth5.pcap",
+        "frame_number": 6,
+        "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    },
+    {
+      "address": "fcbb:3000:10:100::",
+      "groups": [
+        "0010",
+        "0100",
+        "0000",
+        "0000",
+        "0000",
+        "0000"
+      ],
+      "leading_identifier": "0010",
+      "leading_node": "edge4",
+      "carried_in": "ipv6_destination",
+      "provenance": {
+        "capture_file": "raw/captures/firewall_eth3.pcap",
+        "frame_number": 7,
+        "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+      },
+      "geometry": {
+        "locator_block": "fcbb:3000::/32",
+        "node_len": 16,
+        "function_len": 16
+      }
+    }
+  ],
+  "program_level": "fully_observable",
+  "transitions": [
+    {
+      "step": 1,
+      "node": "edge1",
+      "behaviour": "H.Encaps",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of edge1 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "edge1",
+                "interface": "eth1",
+                "provenance": {
+                  "capture_file": "raw/captures/edge1_eth1.pcap",
+                  "frame_number": 7,
+                  "frame_sha256": "dbbea88a7723e02f07df6aace6b4e324abe62045eccf434d0722230ac7f28b40"
+                }
+              },
+              {
+                "node": "edge1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/edge1_eth2.pcap",
+                  "frame_number": 8,
+                  "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "edge1",
+              "observed_destination": "fc00:1000:1213::10",
+              "forwarding_entry": {
+                "matched_prefix_length": 128,
+                "entry": "fc00:1000:1213::10  encap seg6 mode encap.red segs 2 [ fcbb:3000:82:1:2:4:7:8 fcbb:3000:77:10:100:: ] dev eth2 metric 1024 pref medium",
+                "behaviour_association": null,
+                "egress_interface": "eth2",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_get_fc00:1000:1213::10.txt",
+                "ip_route_show_table_all.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "node": "ids1",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of ids1 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "edge1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/edge1_eth2.pcap",
+                  "frame_number": 8,
+                  "frame_sha256": "693ea9daae1ab9d956b3a2330acfd16ad1155e414bfa2362a7e82c5919a2b540"
+                }
+              },
+              {
+                "node": "ids1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/ids1_eth2.pcap",
+                  "frame_number": 8,
+                  "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/ids1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/ids1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/ids1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/ids1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/ids1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/ids1_eth2.pcap",
+              "frame_number": 8,
+              "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "ids1",
+              "observed_destination": "fcbb:3000:82:1:2:4:7:8",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:82::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth0",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "node": "R1",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of R1 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "ids1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/ids1_eth2.pcap",
+                  "frame_number": 8,
+                  "frame_sha256": "48406362ed338a04ad7fd32cb631f333ef34d6cf7c723d0e96bf84d256169fb7"
+                }
+              },
+              {
+                "node": "R1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/R1_eth2.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R1_eth2.pcap",
+              "frame_number": 5,
+              "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R1_eth2.pcap",
+              "frame_number": 5,
+              "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R1_eth2.pcap",
+              "frame_number": 5,
+              "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R1_eth2.pcap",
+              "frame_number": 5,
+              "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R1_eth2.pcap",
+              "frame_number": 5,
+              "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R1_eth2.pcap",
+              "frame_number": 5,
+              "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "R1",
+              "observed_destination": "fcbb:3000:1:2:4:7:8:0",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:1::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth0",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "node": "R2",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of R2 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "R1",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/R1_eth2.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "4f86ac36fc4f38f2a9993b1c4b116a52b9d48ddc6f28f699044b9a971cfdcea3"
+                }
+              },
+              {
+                "node": "R2",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/R2_eth2.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R2_eth2.pcap",
+              "frame_number": 6,
+              "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R2_eth2.pcap",
+              "frame_number": 6,
+              "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R2_eth2.pcap",
+              "frame_number": 6,
+              "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R2_eth2.pcap",
+              "frame_number": 6,
+              "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R2_eth2.pcap",
+              "frame_number": 6,
+              "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R2_eth2.pcap",
+              "frame_number": 6,
+              "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "R2",
+              "observed_destination": "fcbb:3000:2:4:7:8::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:2::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth1 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth1",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "node": "R4",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of R4 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "R2",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/R2_eth2.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "412da848d46041c788b3fa3f35cddd22707126ef4b1e0032c05577c2f4406de5"
+                }
+              },
+              {
+                "node": "R4",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R4_eth4.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R4_eth4.pcap",
+              "frame_number": 6,
+              "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "R4",
+              "observed_destination": "fcbb:3000:4:7:8::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:4::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth0",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "node": "R7",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of R7 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "R4",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R4_eth4.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "02f069a268ad0f5c38a531c280092cb85127be572f79908b2fc97f2a5058d7f1"
+                }
+              },
+              {
+                "node": "R7",
+                "interface": "eth5",
+                "provenance": {
+                  "capture_file": "raw/captures/R7_eth5.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R7_eth5.pcap",
+              "frame_number": 6,
+              "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R7_eth5.pcap",
+              "frame_number": 6,
+              "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R7_eth5.pcap",
+              "frame_number": 6,
+              "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R7_eth5.pcap",
+              "frame_number": 6,
+              "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R7_eth5.pcap",
+              "frame_number": 6,
+              "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R7_eth5.pcap",
+              "frame_number": 6,
+              "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "R7",
+              "observed_destination": "fcbb:3000:7:8::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:7::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth4 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth4",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "node": "R8",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of R8 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "R7",
+                "interface": "eth5",
+                "provenance": {
+                  "capture_file": "raw/captures/R7_eth5.pcap",
+                  "frame_number": 6,
+                  "frame_sha256": "d9662f8c65340b3cfd8ade5a844af54ab5e4ea33f11ddf4da5f3d5a286535371"
+                }
+              },
+              {
+                "node": "R8",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R8_eth4.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R8_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R8_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R8_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R8_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R8_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/R8_eth4.pcap",
+              "frame_number": 5,
+              "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "R8",
+              "observed_destination": "fcbb:3000:8::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:8::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth0",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_show_table_all.txt",
+                "vtysh_show_segment-routing_srv6_locator.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "node": "firewall",
+      "behaviour": "End",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of firewall bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "R8",
+                "interface": "eth4",
+                "provenance": {
+                  "capture_file": "raw/captures/R8_eth4.pcap",
+                  "frame_number": 5,
+                  "frame_sha256": "c425b64ce7e58266adeac40acd94a31c4e9242ab1b0dd24fd6ccbd55b74f8078"
+                }
+              },
+              {
+                "node": "firewall",
+                "interface": "eth3",
+                "provenance": {
+                  "capture_file": "raw/captures/firewall_eth3.pcap",
+                  "frame_number": 7,
+                  "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 7,
+              "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+            }
+          ]
+        },
+        {
+          "parameter": "segments_left",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 7,
+              "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 7,
+              "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+            }
+          ]
+        },
+        {
+          "parameter": "carrier_state",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 7,
+              "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 7,
+              "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/firewall_eth3.pcap",
+              "frame_number": 7,
+              "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "firewall",
+              "observed_destination": "fcbb:3000:77:10:100::",
+              "forwarding_entry": {
+                "matched_prefix_length": 48,
+                "entry": "fcbb:3000:77::/48  encap seg6local action End flavors next-csid lblen 32 nflen 16 dev eth0 metric 1024 pref medium",
+                "behaviour_association": "End",
+                "egress_interface": "eth0",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "node": "edge4",
+      "behaviour": "End.DX6",
+      "observation_placed_at_this_step": true,
+      "alignment_basis": "bracketed captures either side of the declared node for this step",
+      "parameters": [
+        {
+          "parameter": "executing_node",
+          "class": "D",
+          "basis": "bracketed_capture",
+          "reason": "captures either side of edge4 bracket exactly this node, and the declared program names it at exactly one step",
+          "evidence": [
+            [
+              {
+                "node": "firewall",
+                "interface": "eth3",
+                "provenance": {
+                  "capture_file": "raw/captures/firewall_eth3.pcap",
+                  "frame_number": 7,
+                  "frame_sha256": "609b85f4b8956558479f60b6892cda7d8da2dfc91a757a62c055d539f9b1b757"
+                }
+              },
+              {
+                "node": "edge4",
+                "interface": "eth2",
+                "provenance": {
+                  "capture_file": "raw/captures/edge4_eth2.pcap",
+                  "frame_number": 7,
+                  "frame_sha256": "6c08995a63194a1c2691b680a1a7fd912254377187f52c1eddefaefc9e1c3ef9"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "ipv6_destination",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge4_eth2.pcap",
+              "frame_number": 7,
+              "frame_sha256": "6c08995a63194a1c2691b680a1a7fd912254377187f52c1eddefaefc9e1c3ef9"
+            }
+          ]
+        },
+        {
+          "parameter": "srh",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge4_eth2.pcap",
+              "frame_number": 7,
+              "frame_sha256": "6c08995a63194a1c2691b680a1a7fd912254377187f52c1eddefaefc9e1c3ef9"
+            }
+          ]
+        },
+        {
+          "parameter": "hop_limit",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge4_eth2.pcap",
+              "frame_number": 7,
+              "frame_sha256": "6c08995a63194a1c2691b680a1a7fd912254377187f52c1eddefaefc9e1c3ef9"
+            }
+          ]
+        },
+        {
+          "parameter": "packet_length",
+          "class": "D",
+          "basis": "captured_frame_at_an_established_step",
+          "reason": "the value is present in a captured frame that the bracket places at this step",
+          "evidence": [
+            {
+              "capture_file": "raw/captures/edge4_eth2.pcap",
+              "frame_number": 7,
+              "frame_sha256": "6c08995a63194a1c2691b680a1a7fd912254377187f52c1eddefaefc9e1c3ef9"
+            }
+          ]
+        },
+        {
+          "parameter": "forwarding_state",
+          "class": "I",
+          "basis": "node_state_at_an_established_node",
+          "reason": "the forwarding entry a packet of this form matches at this node is readable from node state, and the node is established by the bracket; that this specific packet matched it is not shown by node state (Table 4.2)",
+          "evidence": [
+            {
+              "node": "edge4",
+              "observed_destination": "fcbb:3000:10:100::",
+              "forwarding_entry": {
+                "matched_prefix_length": 128,
+                "entry": "fcbb:3000:10:100::  encap seg6local action End.DX6 nh6 fc00:1000:c210::2 dev eth2 metric 1024 pref medium",
+                "behaviour_association": "End.DX6",
+                "egress_interface": "eth2",
+                "next_hop": null,
+                "source_file": "ip_route_show_table_all.txt"
+              },
+              "command_outputs_naming_it_verbatim": [
+                "ip_route_show_table_all.txt"
+              ],
+              "limitation": "static state: it shows which forwarding decision a packet of this form would match at this node, not that this packet matched it (Table 4.2). Installation is not execution."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "I requires strict uniqueness (\u00a74.7). Where more than one execution history is consistent with the evidence the parameter is U, including where a plausible reconstruction exists.",
+    "A capture point's declared rationale is never evidence. Only bracketed captures place an observation at a step."
+  ]
+}
